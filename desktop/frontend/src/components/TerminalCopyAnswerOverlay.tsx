@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import type { AgentSessionRef } from "../agentSession";
@@ -30,6 +31,7 @@ export function TerminalCopyAnswerOverlay({
   session: AgentSessionRef;
   show: boolean;
 }) {
+  const tr = useCoreText();
   const { copied, copy, flashCopied } = useCopyLastAnswer(projectName, session);
   const [open, setOpen] = useState(false);
   const { triggerRef, panelRef, style } = useAnchoredPanel<
@@ -73,14 +75,14 @@ export function TerminalCopyAnswerOverlay({
         ref={triggerRef}
         className="flex items-stretch rounded-full border border-[var(--composer-border)] bg-[var(--composer-surface)] text-[11px] font-medium text-[var(--composer-fg-muted)] opacity-80 shadow-sm transition-opacity hover:opacity-100"
       >
-        <Tooltip content="Copy last answer" delay={COMPOSER_TOOLTIP_DELAY_MS}>
+        <Tooltip content={tr("terminal:copyLastAnswer")} delay={COMPOSER_TOOLTIP_DELAY_MS}>
           <button
             type="button"
             // Keep the terminal focused: the copy itself never needs focus,
             // and a focus flip would blur xterm mid-session.
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => void copy()}
-            aria-label="Copy last answer"
+            aria-label={tr("terminal:copyLastAnswer")}
             className="flex items-center gap-1.5 rounded-l-full py-1 pl-2.5 pr-2 transition-colors hover:text-[var(--composer-fg)]"
           >
             {copied ? (
@@ -90,7 +92,7 @@ export function TerminalCopyAnswerOverlay({
             ) : (
               <CopyIcon size={12} />
             )}
-            {copied ? "Copied" : "Copy"}
+            {copied ? tr("terminal:copied") : tr("terminal:copy")}
           </button>
         </Tooltip>
         <span className="my-1 w-px bg-[var(--composer-border)]" />
@@ -98,7 +100,7 @@ export function TerminalCopyAnswerOverlay({
           type="button"
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => setOpen((v) => !v)}
-          aria-label="Copy an earlier answer"
+          aria-label={tr("terminal:copyAnEarlierAnswer")}
           aria-haspopup="menu"
           aria-expanded={open}
           className={`flex items-center rounded-r-full pl-1 pr-2 transition-colors hover:text-[var(--composer-fg)] [&>svg]:h-3 [&>svg]:w-3 ${

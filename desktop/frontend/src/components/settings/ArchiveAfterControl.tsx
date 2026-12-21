@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useEffect, useState } from "react";
 import {
   ARCHIVE_AMOUNT_MAX,
@@ -5,7 +6,6 @@ import {
   DEFAULT_ARCHIVE_AFTER,
   formatArchiveAfter,
   parseArchiveAfter,
-  UNIT_LABEL,
   type ArchiveAfter,
   type ArchiveUnit,
 } from "../../archiveAfter";
@@ -20,6 +20,7 @@ interface ArchiveAfterControlProps {
 
 /** "After [3] [days]", or "Never": how long a seen agent stays in the sidebar. */
 export function ArchiveAfterControl({ value, onChange }: ArchiveAfterControlProps) {
+  const tr = useCoreText();
   const parsed = parseArchiveAfter(value ?? DEFAULT_ARCHIVE_AFTER) ?? parseArchiveAfter(DEFAULT_ARCHIVE_AFTER);
   const after: ArchiveAfter | null = parsed === "never" ? null : parsed;
   const [draft, setDraft] = useState(String(after?.amount ?? 1));
@@ -39,7 +40,6 @@ export function ArchiveAfterControl({ value, onChange }: ArchiveAfterControlProp
     onChange(formatArchiveAfter({ amount: after?.amount ?? 1, unit: picked as ArchiveUnit }));
   };
 
-  const plural = (after?.amount ?? 1) === 1 ? 0 : 1;
   return (
     <div className="flex items-center gap-2">
       {after && (
@@ -49,7 +49,7 @@ export function ArchiveAfterControl({ value, onChange }: ArchiveAfterControlProp
           min={1}
           max={ARCHIVE_AMOUNT_MAX}
           value={draft}
-          aria-label="Archive after how many"
+          aria-label={tr("advanced:archiveAfterHowMany")}
           onChange={(e) => setDraft(e.target.value)}
           onBlur={commitAmount}
           onKeyDown={(e) => {
@@ -59,16 +59,16 @@ export function ArchiveAfterControl({ value, onChange }: ArchiveAfterControlProp
         />
       )}
       <SettingsSelect
-        aria-label="Archive seen agents automatically"
+        aria-label={tr("advanced:archiveSeenAgentsAutomatically")}
         value={after ? after.unit : NEVER}
         onChange={(e) => pickUnit(e.target.value)}
       >
         {ARCHIVE_UNITS.map((unit) => (
           <option key={unit} value={unit}>
-            {UNIT_LABEL[unit][plural]}
+            {tr("advanced:unit_" + unit, { count: after?.amount ?? 1 })}
           </option>
         ))}
-        <option value={NEVER}>Never</option>
+        <option value={NEVER}>{tr("advanced:never")}</option>
       </SettingsSelect>
     </div>
   );

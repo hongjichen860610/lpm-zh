@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { BookmarkPlus, GitFork, History, Pencil } from "lucide-react";
 import { copyToClipboard } from "../../copyToClipboard";
 import { clockLabel } from "../../sendLater/time";
@@ -24,6 +25,7 @@ const SHOWN_ON_HOVER = `-my-1 ${ON_HOVER}`;
 // asked it once the pointer is over it. Its actions sit under it beside the
 // time; Edit opens it in the composer, in its place.
 export function ConversationPrompt({ item }: { item: PromptItem }) {
+  const tr = useCoreText();
   const { projectName, fork } = useConversationScope();
   const [editing, setEditing] = useKept(editKey(item.id));
   const rewind = useConversationState((state) => state.rewind);
@@ -54,10 +56,10 @@ export function ConversationPrompt({ item }: { item: PromptItem }) {
   const actions: EntryAction[] = said
     ? [
         copyAction(() => item.text),
-        { label: "Edit and resend", icon: Pencil, onClick: edit },
-        ...(rewindHere ? [{ label: "Rewind to here", icon: History, onClick: rewindHere }] : []),
-        ...(forkHere ? [{ label: "Fork session", icon: GitFork, onClick: forkHere }] : []),
-        { label: "Save as skill", icon: BookmarkPlus, onClick: saveAsSkill },
+        { label: tr("terminal:convEditAndResend"), icon: Pencil, onClick: edit },
+        ...(rewindHere ? [{ label: tr("terminal:convRewindToHere"), icon: History, onClick: rewindHere }] : []),
+        ...(forkHere ? [{ label: tr("terminal:forkSession"), icon: GitFork, onClick: forkHere }] : []),
+        { label: tr("terminal:saveAsSkill"), icon: BookmarkPlus, onClick: saveAsSkill },
         ...(pin.action ? [pin.action] : []),
       ]
     : [];
@@ -85,11 +87,11 @@ export function ConversationPrompt({ item }: { item: PromptItem }) {
       </div>
       {menu([
         ...(pin.item ? [pin.item] : []),
-        { label: "Copy", onClick: () => void copyToClipboard(item.text) },
-        { label: "Edit and resend", onClick: edit },
-        ...(rewindHere ? [{ label: "Rewind to here", onClick: rewindHere }] : []),
-        { label: "Save as skill", onClick: saveAsSkill, group: true },
-        ...(forkHere ? [{ label: "Fork session", onClick: forkHere }] : []),
+        { label: tr("terminal:copy"), onClick: () => void copyToClipboard(item.text) },
+        { label: tr("terminal:convEditAndResend"), onClick: edit },
+        ...(rewindHere ? [{ label: tr("terminal:convRewindToHere"), onClick: rewindHere }] : []),
+        { label: tr("terminal:saveAsSkill"), onClick: saveAsSkill, group: true },
+        ...(forkHere ? [{ label: tr("terminal:forkSession"), onClick: forkHere }] : []),
       ])}
     </div>
   );

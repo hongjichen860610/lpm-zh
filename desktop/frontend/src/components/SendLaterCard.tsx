@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { ImageIcon } from "lucide-react";
@@ -32,6 +33,7 @@ const ACTION_CLASS =
 
 // The prompts behind one dot on the strip, each with what can be done to it.
 export function SendLaterCard({ items, anchor, fromHistoryKey, now, onClose }: SendLaterCardProps) {
+  const tr = useCoreText();
   const holds = useSendLater((s) => s.holds);
   const ref = useRef<HTMLDivElement>(null);
   useOverlay();
@@ -69,7 +71,7 @@ export function SendLaterCard({ items, anchor, fromHistoryKey, now, onClose }: S
     <div
       ref={ref}
       role="dialog"
-      aria-label="Scheduled prompts"
+      aria-label={tr("terminal:scheduledPrompts")}
       style={{ position: "fixed", left, width: WIDTH, bottom: window.innerHeight - anchor.top + 6 }}
       className="menu-pop z-[80] flex max-h-[360px] flex-col overflow-y-auto rounded-xl border border-[var(--border)] bg-[var(--bg-primary)] py-1 shadow-lg"
     >
@@ -96,24 +98,24 @@ export function SendLaterCard({ items, anchor, fromHistoryKey, now, onClose }: S
                 onClick={act(() => sendScheduledNow(item))}
                 className={`${ACTION_CLASS} font-medium text-[var(--accent-blue-text)]`}
               >
-                Send now
+                {tr("terminal:sendNow")}
               </button>
               {item.state === "missed" ? (
                 <>
                   <button type="button" onClick={act(() => newTimeFor(item, fromHistoryKey))} className={ACTION_CLASS}>
-                    New time
+                    {tr("terminal:newTime")}
                   </button>
                   <button type="button" onClick={act(() => keepScheduledAsDraft(item))} className={ACTION_CLASS}>
-                    Keep as draft
+                    {tr("terminal:keepAsDraft")}
                   </button>
                 </>
               ) : (
                 <>
                   <button type="button" onClick={act(() => editScheduled(item))} className={ACTION_CLASS}>
-                    Edit
+                    {tr("terminal:edit")}
                   </button>
                   <button type="button" onClick={act(() => cancelScheduled(item))} className={ACTION_CLASS}>
-                    {item.repeatMs ? "Stop repeating" : "Cancel"}
+                    {item.repeatMs ? "Stop repeating" : tr("terminal:cancel")}
                   </button>
                 </>
               )}

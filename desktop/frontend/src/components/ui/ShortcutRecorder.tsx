@@ -1,3 +1,5 @@
+import { shortcutHint } from "../../i18n/shortcutHint";
+import { useCoreText } from "../../i18n";
 import { Pencil } from "lucide-react";
 import { parseShortcut, formatShortcut } from "../../shortcutParse";
 import { useShortcutCapture } from "../../hooks/useShortcutCapture";
@@ -30,6 +32,7 @@ export function ShortcutRecorder({
   label = shortcutLabel,
   dimmed = false,
 }: ShortcutRecorderProps) {
+  const tr = useCoreText();
   const { recording, hint, toggle } = useShortcutCapture({ reserved, capture, onCapture: onChange });
   const text = label(value);
 
@@ -38,7 +41,7 @@ export function ShortcutRecorder({
       <button
         type="button"
         onClick={toggle}
-        aria-label={recording ? "Press the new keys" : `Change shortcut${text ? `, now ${text}` : ""}`}
+        aria-label={recording ? tr("workflow:pressTheNewKeys") : tr("workflow:changeShortcutSuffix", { suffix: text ? tr("workflow:nowKeys", { keys: text }) : "" })}
         className={`group ${SHORTCUT_BOX} bg-[var(--bg-primary)] transition-colors ${
           recording
             ? "border-[var(--accent-cyan)]"
@@ -46,11 +49,11 @@ export function ShortcutRecorder({
         } ${dimmed && !recording ? "opacity-55" : ""}`}
       >
         {recording ? (
-          <span className="px-1 text-[12px] font-medium text-[var(--text-secondary)]">Press keys…</span>
+          <span className="px-1 text-[12px] font-medium text-[var(--text-secondary)]">{tr("workflow:pressKeys")}</span>
         ) : text ? (
           <ShortcutKeys label={text} />
         ) : (
-          <span className="px-1 text-[12px] font-medium text-[var(--text-secondary)]">Set shortcut</span>
+          <span className="px-1 text-[12px] font-medium text-[var(--text-secondary)]">{tr("workflow:setShortcut")}</span>
         )}
         {!recording && (
           <Pencil
@@ -60,7 +63,7 @@ export function ShortcutRecorder({
           />
         )}
       </button>
-      {hint && <span className="text-[11px] text-[var(--text-error,#e15252)]">{hint}</span>}
+      {hint && <span className="text-[11px] text-[var(--text-error,#e15252)]">{shortcutHint(hint)}</span>}
     </div>
   );
 }

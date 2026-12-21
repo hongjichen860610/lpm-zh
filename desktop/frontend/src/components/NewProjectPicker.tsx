@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useMemo } from "react";
 import { Smartphone, SquareTerminal } from "lucide-react";
 import { useAppStore } from "../store/app";
@@ -39,6 +40,7 @@ function remoteSources(alias: string): IconListMenuItem<NewProjectKind>[] {
 }
 
 export function NewProjectPicker() {
+  const tr = useCoreText();
   const open = useAppStore((s) => s.addProjectPickerOpen);
   const onClose = useAppStore((s) => s.closeAddProjectPicker);
   const onPick = useAppStore((s) => s.pickAddProjectKind);
@@ -46,19 +48,19 @@ export function NewProjectPicker() {
   const start = useAppStore((s) => s.addProjectStart);
 
   const { root, linuxHostStack, serverStack, computerStack, phoneStack } = useMemo(() => {
-    const installScreen: DrillScreen = { title: "Linux host", width: WIDE_SCREEN, render: () => <InstallLpmScreen /> };
+    const installScreen: DrillScreen = { title: tr("projects:linux"), width: WIDE_SCREEN, render: () => <InstallLpmScreen /> };
     const computerScreen: DrillScreen = {
-      title: "Another computer",
+      title: tr("projects:computer"),
       width: SETTINGS_SCREEN,
       render: () => <AnotherComputerScreen />,
     };
     const phoneScreen: DrillScreen = {
-      title: "Phone",
+      title: tr("projects:phone"),
       width: SETTINGS_SCREEN,
       render: () => <PhoneScreen />,
     };
     const serverScreen: DrillScreen = {
-      title: "Server",
+      title: tr("projects:server"),
       width: SETTINGS_SCREEN,
       render: (api) => (
         <div className="max-h-[min(720px,80vh)] overflow-y-auto pb-1">
@@ -70,12 +72,12 @@ export function NewProjectPicker() {
       ),
     };
     const wslScreen: DrillScreen = {
-      title: "WSL folder",
+      title: tr("projects:wsl"),
       width: WIDE_SCREEN,
       render: () => <WslDistroScreen />,
     };
     const sources = target ? remoteSources(target.alias) : NEW_PROJECT_SOURCES;
-    const heading = target ? `Add a project on ${target.alias}` : "Add a project";
+    const heading = target ? tr("projects:addRemote", { host: target.alias }) : tr("projects:add");
     const root: DrillScreen = {
       render: (api) => (
         <div className="px-2 pb-1 pt-3.5">
@@ -86,13 +88,13 @@ export function NewProjectPicker() {
                 <CheckIcon />
               </span>
               <span>
-                Connected. <span className="text-[var(--text-secondary)]">Its projects now show in your sidebar.</span>
+                {tr("projects:connected")} <span className="text-[var(--text-secondary)]">{tr("projects:connectedHint")}</span>
               </span>
             </p>
           )}
           <ClipboardCloneCard className="mx-2 mt-3" />
           <div className={target ? "mt-3 flex flex-col" : "mt-1 flex flex-col"}>
-            {!target && <h4 className={SECTION_LABEL}>On {MACHINE.thisMachine}</h4>}
+            {!target && <h4 className={SECTION_LABEL}>{tr("projects:onMachine", { machine: tr("common:machine", { name: MACHINE.thisMachine }) })}</h4>}
             {sources.map((s) => (
               <button
                 key={s.key}
@@ -106,8 +108,10 @@ export function NewProjectPicker() {
                   {s.icon}
                 </div>
                 <div className="min-w-0 pt-0.5">
-                  <div className="text-[13px] font-medium text-[var(--text-primary)]">{s.label}</div>
-                  <div className="mt-0.5 text-[11px] leading-relaxed text-[var(--text-secondary)]">{s.desc}</div>
+                  <div className="text-[13px] font-medium text-[var(--text-primary)]">{s.key === "local" ? tr("projects:local") : tr("projects:clone")}</div>
+                  <div className="mt-0.5 text-[11px] leading-relaxed text-[var(--text-secondary)]">{target
+                    ? tr(s.key === "local" ? "projects:remoteFolder" : "projects:remoteRepo", { host: target.alias })
+                    : tr(s.key === "local" ? "projects:localHint" : "projects:repoHint")}</div>
                 </div>
               </button>
             ))}
@@ -120,9 +124,9 @@ export function NewProjectPicker() {
                   <SquareTerminal size={22} strokeWidth={1.5} />
                 </div>
                 <div className="min-w-0 flex-1 pt-0.5">
-                  <div className="text-[13px] font-medium text-[var(--text-primary)]">WSL folder</div>
+                  <div className="text-[13px] font-medium text-[var(--text-primary)]">{tr("projects:wsl")}</div>
                   <div className="mt-0.5 text-[11px] leading-relaxed text-[var(--text-secondary)]">
-                    Code in a Linux distro: it runs there, not on Windows
+                    {tr("projects:wslHint")}
                   </div>
                 </div>
                 <span className="mt-2 flex shrink-0 text-[var(--text-muted)]">
@@ -133,7 +137,7 @@ export function NewProjectPicker() {
             {!target && (
               <>
                 <div className="mx-4 mt-2 h-px bg-[var(--border)]" />
-                <h4 className={SECTION_LABEL}>Remote</h4>
+                <h4 className={SECTION_LABEL}>{tr("projects:remote")}</h4>
               </>
             )}
             {!target && (
@@ -145,9 +149,9 @@ export function NewProjectPicker() {
                   <ServerIcon />
                 </div>
                 <div className="min-w-0 flex-1 pt-0.5">
-                  <div className="text-[13px] font-medium text-[var(--text-primary)]">Server</div>
+                  <div className="text-[13px] font-medium text-[var(--text-primary)]">{tr("projects:server")}</div>
                   <div className="mt-0.5 text-[11px] leading-relaxed text-[var(--text-secondary)]">
-                    Set it up as a Linux host for many projects, or open one folder over SSH
+                    {tr("projects:serverHint")}
                   </div>
                 </div>
                 <span className="mt-2 flex shrink-0 text-[var(--text-muted)]">
@@ -164,9 +168,9 @@ export function NewProjectPicker() {
                   <LaptopIcon size={22} />
                 </div>
                 <div className="min-w-0 flex-1 pt-0.5">
-                  <div className="text-[13px] font-medium text-[var(--text-primary)]">Another computer</div>
+                  <div className="text-[13px] font-medium text-[var(--text-primary)]">{tr("projects:computer")}</div>
                   <div className="mt-0.5 text-[11px] leading-relaxed text-[var(--text-secondary)]">
-                    A Mac or PC running lpm — open its projects here
+                    {tr("projects:computerHint")}
                   </div>
                 </div>
                 <span className="mt-2 flex shrink-0 text-[var(--text-muted)]">
@@ -183,9 +187,9 @@ export function NewProjectPicker() {
                   <Smartphone size={22} strokeWidth={1.5} />
                 </div>
                 <div className="min-w-0 flex-1 pt-0.5">
-                  <div className="text-[13px] font-medium text-[var(--text-primary)]">Phone</div>
+                  <div className="text-[13px] font-medium text-[var(--text-primary)]">{tr("projects:phone")}</div>
                   <div className="mt-0.5 text-[11px] leading-relaxed text-[var(--text-secondary)]">
-                    Control your projects from lpm Link on iPhone, iPad or Android
+                    {tr("projects:phoneHint")}
                   </div>
                 </div>
                 <span className="mt-2 flex shrink-0 text-[var(--text-muted)]">
@@ -204,7 +208,7 @@ export function NewProjectPicker() {
       computerStack: [computerScreen],
       phoneStack: [phoneScreen],
     };
-  }, [onPick, target]);
+  }, [onPick, target, tr]);
 
   const startStack =
     target || !start

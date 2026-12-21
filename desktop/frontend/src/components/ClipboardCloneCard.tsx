@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useAppStore } from "../store/app";
 import { getSettings } from "../store/settings";
 import { shortPath } from "../toolkit";
@@ -11,12 +12,13 @@ export function ClipboardCloneCard({ className = "" }: { className?: string }) {
   const remote = useClipboardRemote();
   const pick = useAppStore((s) => s.pickAddProjectKind);
   const target = useAppStore((s) => s.addProjectTarget);
+  const tr = useCoreText();
   const dismiss = useCloneOffer((s) => s.dismiss);
   const prefill = useCloneOffer((s) => s.prefill);
   if (!remote) return null;
 
   const defaultDir = getSettings().defaultProjectDirectory;
-  const where = target ? `on ${target.alias}` : defaultDir ? `into ${shortPath(defaultDir)}` : "";
+  const where = target ? tr("projects:onHost", { host: target.alias }) : defaultDir ? tr("projects:into", { path: shortPath(defaultDir) }) : "";
 
   const clone = () => {
     prefill(remote.url);
@@ -32,10 +34,10 @@ export function ClipboardCloneCard({ className = "" }: { className?: string }) {
       </div>
       <div className="min-w-0 flex-1">
         <div className="truncate text-[13px] font-medium text-[var(--text-primary)]" title={remote.url}>
-          Clone {remote.label}?
+          {tr("projects:offer", { repo: remote.label })}
         </div>
         <div className="mt-0.5 truncate text-[11px] text-[var(--text-muted)]">
-          From your clipboard{where && ` · ${where}`}
+          {tr("projects:clipboard")}{where && ` · ${where}`}
         </div>
         <div className="mt-2.5 flex gap-2">
           <button
@@ -43,14 +45,14 @@ export function ClipboardCloneCard({ className = "" }: { className?: string }) {
             onClick={clone}
             className="rounded-md bg-[var(--text-primary)] px-2.5 py-1 text-[12px] font-medium text-[var(--bg-primary)] transition-opacity hover:opacity-85"
           >
-            Clone…
+            {tr("projects:cloneAction")}
           </button>
           <button
             type="button"
             onClick={() => dismiss(remote.url)}
             className="rounded-md px-2 py-1 text-[12px] text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
           >
-            Not now
+            {tr("projects:later")}
           </button>
         </div>
       </div>

@@ -1,9 +1,10 @@
+import { useCoreText } from "../../i18n";
 import type { ReactNode } from "react";
 import { FileIcon } from "../icons";
 
 export function BinaryFilePlaceholder({
   path,
-  message = "Binary file not shown",
+  message: providedMessage,
   children,
 }: {
   path: string;
@@ -11,6 +12,8 @@ export function BinaryFilePlaceholder({
   // What to do instead, under the path.
   children?: ReactNode;
 }) {
+  const tr = useCoreText();
+  const message = providedMessage ?? tr("git:noBinary");
   return (
     <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-[var(--text-muted)]">
       <FileIcon size={22} />

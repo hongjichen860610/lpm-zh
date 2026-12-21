@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useState } from "react";
 import { Clock } from "lucide-react";
 import { CancelPullRequestMerge } from "../../bridge/commands";
@@ -24,6 +25,7 @@ export function PrMergeArmed({
   projectPath: string;
   onClose: () => void;
 }) {
+  const tr = useCoreText();
   const [cancelling, setCancelling] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -34,7 +36,7 @@ export function PrMergeArmed({
       .then(() => usePrMergeWatch.getState().forget(projectPath))
       .catch((err: unknown) => {
         setCancelling(false);
-        setError(String(err).trim() || "lpm couldn't stop waiting.");
+        setError(String(err).trim() || tr("git:stopWaitError"));
       });
   };
 
@@ -46,7 +48,7 @@ export function PrMergeArmed({
       >
         <div className="flex items-center gap-1.5 text-[11.5px] font-medium text-[var(--text-primary)]">
           <Clock size={12} style={{ color: "var(--accent-amber)" }} />
-          Merging when checks pass
+          {tr("git:waiting")}
         </div>
         <p className="mt-0.5 text-[10.5px] leading-snug text-[var(--text-secondary)]">{armedText(watch, base, site)}</p>
       </div>
@@ -57,7 +59,7 @@ export function PrMergeArmed({
       )}
       <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1.5">
         <button type="button" onClick={cancel} disabled={cancelling} className={BTN_SECONDARY_SM}>
-          Cancel
+          {tr("git:cancel")}
         </button>
         <span className="ml-auto">
           <PrOpenOnGitHub url={url} onClose={onClose} site={site} />

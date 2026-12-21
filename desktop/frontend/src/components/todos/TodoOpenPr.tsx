@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useState } from "react";
 import { GitPullRequest } from "lucide-react";
 import { forgeWords, useGitHost } from "../../gitForge";
@@ -17,6 +18,7 @@ interface TodoOpenPrProps {
 // Auto Create PR for where the to-do ran: a new branch, a commit, a push and
 // the pull request, written by the agent picked for commit messages.
 export function TodoOpenPr({ shown, projectName, projectRoot, onChanged }: TodoOpenPrProps) {
+  const tr = useCoreText();
   const ai = useAIPicker(shown, projectName);
   const host = useGitHost(projectRoot, shown);
   const [params, setParams] = useState<AutoPRAIParams | null>(null);
@@ -25,7 +27,7 @@ export function TodoOpenPr({ shown, projectName, projectRoot, onChanged }: TodoO
       {shown && (
         <button type="button" onClick={() => setParams(aiRunPick(ai))} className={TODO_SMALL}>
           <GitPullRequest size={12} aria-hidden />
-          Commit & open {forgeWords(host?.kind).short}…
+          {tr("workflow:commitOpen")} {forgeWords(host?.kind).short}…
         </button>
       )}
       <AutoPRModal

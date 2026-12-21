@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useState } from "react";
 import { useOutsideClick } from "../../hooks/useOutsideClick";
 import type { ActionConfigLayer } from "../../actionConfig";
@@ -12,25 +13,25 @@ interface LayerChoice {
 }
 
 // Named by who gets the action, not by the config file it lands in.
-function configLayerChoices(project: string): LayerChoice[] {
+function configLayerChoices(project: string, tr: ReturnType<typeof useCoreText>): LayerChoice[] {
   return [
     {
       value: "project",
-      label: `Just me, in ${project}`,
-      inline: `just me, in ${project}`,
-      hint: "Only you see it. It stays out of the repo.",
+      label: tr("services:layer0", { project }),
+      inline: tr("services:layer1", { project }),
+      hint: tr("services:layerHint0"),
     },
     {
       value: "repo",
-      label: `Everyone on ${project}`,
-      inline: `everyone on ${project}`,
-      hint: "Saved in the repo, so teammates get it too",
+      label: tr("services:layer2", { project }),
+      inline: tr("services:layer3", { project }),
+      hint: tr("services:layerHint1"),
     },
     {
       value: "global",
-      label: "All my projects",
-      inline: "all my projects",
-      hint: "Shows up in every project",
+      label: tr("services:layerHint2"),
+      inline: tr("services:layerHint3"),
+      hint: tr("services:layerHint4"),
     },
   ];
 }
@@ -44,9 +45,10 @@ export function ConfigLayerMenu({
   value: ActionConfigLayer;
   onChange: (next: ActionConfigLayer) => void;
 }) {
+  const tr = useCoreText();
   const [open, setOpen] = useState(false);
   const ref = useOutsideClick<HTMLDivElement>(() => setOpen(false), open);
-  const choices = configLayerChoices(project);
+  const choices = configLayerChoices(project, tr);
   const current = choices.find((c) => c.value === value) ?? choices[0];
 
   const choose = (next: ActionConfigLayer) => {
@@ -68,7 +70,7 @@ export function ConfigLayerMenu({
       >
         <FolderIcon />
         <span>
-          Saves for <span className="text-[var(--text-secondary)]">{current.inline}</span>
+          {tr("services:savesFor")} <span className="text-[var(--text-secondary)]">{current.inline}</span>
         </span>
         <ChevronDownIcon />
       </button>

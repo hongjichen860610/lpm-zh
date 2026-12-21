@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import type { GenerateKeys } from "../../generate";
 import { useSpeechModels } from "../../hooks/useSpeechModels";
 import { modelFor } from "../../speech";
@@ -7,6 +8,7 @@ import { useSettingsTarget } from "./settingsTarget";
 // The speech model and voice `lpm generate speech` uses when the agent names
 // neither: any of OpenAI's or Google's, billed to the key above it.
 export function GenerateSpeechRows({ keys }: { keys: GenerateKeys | null }) {
+  const tr = useCoreText();
   const { settings, update, commands } = useSettingsTarget();
   const models = useSpeechModels(commands.speech);
   const model = models
@@ -22,7 +24,7 @@ export function GenerateSpeechRows({ keys }: { keys: GenerateKeys | null }) {
       voice={settings.generateVoice}
       keySaved={keys ? keys[model.key] : null}
       onChange={({ model: id, voice }) => void update({ generateSpeechModel: id, generateVoice: voice })}
-      modelLabel="Speech model"
+      modelLabel={tr("advanced:speechModel")}
       modelsAs="table"
       ids={{ model: "generate.speechModel", voice: "generate.voice" }}
     />

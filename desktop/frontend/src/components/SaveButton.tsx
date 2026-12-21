@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { primaryHint } from "../shortcutHints";
 import { BTN_PRIMARY } from "./ui/buttons";
 
@@ -11,6 +12,7 @@ export function SaveButton({
   disabled?: boolean;
   onSave: () => void;
 }) {
+  const tr = useCoreText();
   return (
     <button
       type="button"
@@ -18,7 +20,7 @@ export function SaveButton({
       disabled={saving || disabled}
       className={`${BTN_PRIMARY} inline-flex items-center gap-2`}
     >
-      {saving ? "Saving…" : "Save"}
+      {saving ? tr("services:saveBusy") : tr("services:save")}
       {!saving && <span className="text-[11px] opacity-70">{primaryHint("s")}</span>}
     </button>
   );

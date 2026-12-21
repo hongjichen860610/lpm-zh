@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import type { ReactNode } from "react";
 import { formatDuration } from "../../jobsFormat";
 import { useCompactChat } from "../../conversation/chatDensity";
@@ -32,6 +33,7 @@ export function ConversationWork({
   edits?: { added: number; removed: number };
   children?: ReactNode;
 }) {
+  const tr = useCoreText();
   const [shown, toggle] = useFold(id, useDetailedChat());
   const compact = useCompactChat();
   const allFailed = work.failed > 0 && work.failed === work.steps;
@@ -45,16 +47,16 @@ export function ConversationWork({
             </span>
             {!edits && (
               <span className={`shrink-0 whitespace-nowrap ${compact ? LINE_TONES.subject : "text-[var(--text-secondary)]"}`}>
-                {work.worked !== undefined ? `Worked ${formatDuration(work.worked)}` : "Worked"}
+                {work.worked !== undefined ? `Worked ${formatDuration(work.worked)}` : tr("terminal:worked")}
               </span>
             )}
             <span className={`flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-0.5 ${compact ? LINE_TONES.note : "text-[var(--text-muted)]"}`}>
               {workParts(work).map((part) => (
                 <ConversationWorkPart key={part.kind} part={part} lines={part.kind === "edited" ? edits : undefined} />
               ))}
-              {work.fixed > 0 && <span className="truncate">{work.fixed} retried</span>}
+              {work.fixed > 0 && <span className="truncate">{work.fixed} {tr("terminal:retried")}</span>}
               {work.failed > 0 && (
-                <span className={`truncate ${work.stuck ? "text-[var(--accent-red-text)]" : ""}`}>{work.failed} failed</span>
+                <span className={`truncate ${work.stuck ? "text-[var(--accent-red-text)]" : ""}`}>{work.failed} {tr("terminal:failedMore")}</span>
               )}
             </span>
           </ConversationFoldRow>

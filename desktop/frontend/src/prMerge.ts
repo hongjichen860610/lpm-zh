@@ -1,5 +1,6 @@
 import { checksSummary } from "./prChecks";
 import { prWords } from "./gitForge";
+import { i18n } from "./i18n";
 import type { PrCheckState, PrMergeMethod, PrMergeWatch, PullRequestMergeInfo } from "./types";
 
 // GitHub's merge button order.
@@ -46,7 +47,7 @@ export function conflicts(info: PullRequestMergeInfo): boolean {
   return info.merge.mergeable === "CONFLICTING" || info.merge.state === "DIRTY";
 }
 
-export const baseName = (info: PullRequestMergeInfo) => info.merge.base || "the base branch";
+export const baseName = (info: PullRequestMergeInfo) => info.merge.base || i18n.t("git:baseBranch");
 
 /** How the card can merge it now. A `note` says why the button is held back
  *  when the checks, review and conflict lines don't already. */
@@ -69,12 +70,12 @@ const MERGES_AS_IS = new Set(["CLEAN", "HAS_HOOKS", "UNSTABLE"]);
 // for, and someone GitHub lets bypass the rules may.
 export function mergeStatus(info: PullRequestMergeInfo): MergeStatus {
   const { merge } = info;
-  const base = merge.base || "its base branch";
+  const base = merge.base || i18n.t("git:itsBaseBranch");
   const none = { wait: false, now: false, bypass: false };
   const bypass = !!merge.canBypass && (merge.state === "BLOCKED" || merge.state === "BEHIND");
   if (info.isDraft || merge.state === "DRAFT") {
     const words = prWords(info);
-    const note = `Draft ${words.noun}s can't be merged. Mark it ready for review on ${words.site}.`;
+    const note = i18n.t("git:draftCannotMerge", { noun: words.noun, site: words.site });
     return { kind: "blocked", note, ...none };
   }
   if (conflicts(info)) return { kind: "blocked", ...none };
@@ -82,15 +83,15 @@ export function mergeStatus(info: PullRequestMergeInfo): MergeStatus {
   if (verdict === "fail") return { kind: "blocked", ...none, bypass };
   if (verdict === "pending") return { kind: "waiting", wait: true, now: MERGES_AS_IS.has(merge.state), bypass };
   if (MERGES_AS_IS.has(merge.state)) return { kind: "ready", ...none, now: true };
-  const bypassHint = bypass ? " You can bypass them from the arrow beside the merge button." : "";
+  const bypassHint = bypass ? i18n.t("git:bypassHint") : "";
   switch (merge.state) {
     case "BEHIND":
-      return { kind: "blocked", note: `This branch is behind ${base}. Update it before merging.`, ...none, bypass };
+      return { kind: "blocked", note: i18n.t("git:branchBehind", { base }), ...none, bypass };
     case "BLOCKED":
       if (merge.review === "CHANGES_REQUESTED" || merge.review === "REVIEW_REQUIRED") {
         return { kind: "blocked", ...none, bypass };
       }
-      return { kind: "blocked", note: `The rules on ${base} don't allow merging yet.${bypassHint}`, ...none, bypass };
+      return { kind: "blocked", note: i18n.t("git:mergeRulesBlock", { base, hint: bypassHint }), ...none, bypass };
     default:
       return { kind: "checking", ...none };
   }
@@ -115,24 +116,23 @@ interface CardLine {
 }
 
 export function reviewLine(review: string): CardLine | null {
-  if (review === "APPROVED") return { text: "Approved", tone: "pass" };
-  if (review === "CHANGES_REQUESTED") return { text: "Changes requested", tone: "fail" };
-  if (review === "REVIEW_REQUIRED") return { text: "Review required", tone: "pending" };
+  if (review === "APPROVED") return { text: i18n.t("git:reviewApproved"), tone: "pass" };
+  if (review === "CHANGES_REQUESTED") return { text: i18n.t("git:reviewChangesRequested"), tone: "fail" };
+  if (review === "REVIEW_REQUIRED") return { text: i18n.t("git:reviewRequired"), tone: "pending" };
   return null;
 }
 
 export function conflictLine(info: PullRequestMergeInfo): CardLine {
-  if (conflicts(info)) return { text: `Conflicts with ${baseName(info)}`, tone: "fail" };
-  if (info.merge.mergeable === "MERGEABLE") return { text: `No conflicts with ${baseName(info)}`, tone: "pass" };
-  return { text: "Checking for conflicts", tone: "pending" };
+  if (conflicts(info)) return { text: i18n.t("git:conflictsWith", { base: baseName(info) }), tone: "fail" };
+  if (info.merge.mergeable === "MERGEABLE") return { text: i18n.t("git:noConflictsWith", { base: baseName(info) }), tone: "pass" };
+  return { text: i18n.t("git:checkingConflicts"), tone: "pending" };
 }
 
-const bypassClause = (base: string) => `, bypassing the rules on ${base} if they still block it`;
+const bypassClause = (base: string) => i18n.t("git:bypassClause", { base });
 
 /** What "When checks pass" in the merge menu does. */
 export function waitText(running: number, bypass: boolean, base: string): string {
-  const checks = running === 1 ? "the running check passes" : `the ${running} running checks pass`;
-  return `lpm merges once ${checks}${bypass ? bypassClause(base) : ""}`;
+  return i18n.t("git:waitText", { count: running, bypass: bypass ? bypassClause(base) : "" });
 }
 
 /** What an armed wait will do, in the card. */
@@ -142,11 +142,15 @@ export function armedText(
   site = "GitHub",
 ): string {
   const bypass = watch.bypass ? bypassClause(base) : "";
-  const branch = watch.deleteBranch ? `, then delete the branch on ${site}` : "";
-  return `${MERGE_METHOD_LABEL[watch.method]} once the running checks pass${bypass}${branch}. Stops if a check fails.`;
+  const branch = watch.deleteBranch ? i18n.t("git:armedDeleteBranch", { site }) : "";
+  return i18n.t("git:armedMerge", {
+    method: i18n.t("git:mergeMethodLabel." + watch.method),
+    bypass,
+    branch,
+  });
 }
 
 export function mergedText(branch: string, deletedBranch: boolean): string {
-  const stays = branch ? `This checkout stays on ${branch}.` : "This checkout stays as it is.";
-  return deletedBranch ? `Its branch was deleted on GitHub. ${stays}` : stays;
+  const stays = branch ? i18n.t("git:checkoutStaysOn", { branch }) : i18n.t("git:checkoutStays");
+  return deletedBranch ? i18n.t("git:branchDeleted", { site: "GitHub", stays }) : stays;
 }

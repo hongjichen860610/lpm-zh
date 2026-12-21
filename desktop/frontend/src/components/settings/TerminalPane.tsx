@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useMemo, useState } from "react";
 import {
   MAX_TERMINAL_LINE_HEIGHT,
@@ -37,6 +38,7 @@ import { TerminalShellRow } from "./TerminalShellRow";
 import { useMachineList } from "./useMachineList";
 
 export function TerminalPane() {
+  const tr = useCoreText();
   const { settings, update, commands, machine } = useSettingsTarget();
   const shows = useRowReach();
   const fontSize = terminalFontSizeOf(settings.terminalFontSize);
@@ -64,7 +66,7 @@ export function TerminalPane() {
 
   return (
     <>
-      <SettingsSection title="Appearance">
+      <SettingsSection title={tr("advanced:appearance")}>
         {machine.kind === "local" && (
           <TerminalLookImport
             load={commands.listTerminalLooks}
@@ -86,8 +88,8 @@ export function TerminalPane() {
           {...rowProps("terminal.theme", {
             description:
               themeChoice.mode === "follow"
-                ? "One for dark mode and one for light, switching with the app"
-                : "Or follow the app: one for dark mode, one for light",
+                ? tr("advanced:oneForDarkModeAndOneFor")
+                : tr("advanced:orFollowTheAppOneForDark"),
           })}
           footer={
             <TerminalThemeGrid
@@ -107,7 +109,7 @@ export function TerminalPane() {
 
       <TerminalShellRow />
 
-      <SettingsSection title="Text">
+      <SettingsSection title={tr("advanced:text")}>
         <SettingsRow {...rowProps("terminal.fontFamily")}>
           <TerminalFontSelect
             value={font.family}
@@ -119,7 +121,7 @@ export function TerminalPane() {
         <SettingsRow {...rowProps("terminal.fontSize")}>
           <StepperControl
             value={String(fontSize)}
-            label="terminal font size"
+            label={tr("advanced:terminalFontSize")}
             canDecrease={fontSize > MIN_TERMINAL_FONT_SIZE}
             canIncrease={fontSize < MAX_TERMINAL_FONT_SIZE}
             onDecrease={() => stepFontSize(-1)}
@@ -129,7 +131,7 @@ export function TerminalPane() {
         <SettingsRow {...rowProps("terminal.lineHeight")}>
           <StepperControl
             value={font.lineHeight.toFixed(1)}
-            label="terminal line height"
+            label={tr("advanced:terminalLineHeight")}
             canDecrease={font.lineHeight > MIN_TERMINAL_LINE_HEIGHT}
             canIncrease={font.lineHeight < MAX_TERMINAL_LINE_HEIGHT}
             onDecrease={() => stepLineHeight(-0.1)}
@@ -139,7 +141,7 @@ export function TerminalPane() {
       </SettingsSection>
 
       {isMac && shows("terminal.cmdLineKeys") && (
-        <SettingsSection title="Keyboard">
+        <SettingsSection title={tr("advanced:keyboard")}>
           <SettingsRow {...rowProps("terminal.cmdLineKeys")}>
             <Toggle
               enabled={settings.terminalCmdLineKeys ?? true}
@@ -149,7 +151,7 @@ export function TerminalPane() {
         </SettingsSection>
       )}
 
-      <SettingsSection title="Files">
+      <SettingsSection title={tr("advanced:files")}>
         <SettingsRow {...rowProps("terminal.openInDefaultApp")}>
           <Toggle
             enabled={settings.terminalOpenInDefaultApp ?? false}
@@ -162,15 +164,15 @@ export function TerminalPane() {
             onChange={(e) =>
               void update({ filesTreeSide: e.target.value === "left" ? "left" : "right" })
             }
-            aria-label="Files tree position"
+            aria-label={tr("advanced:filesTreePosition")}
           >
-            <option value="right">Right</option>
-            <option value="left">Left</option>
+            <option value="right">{tr("advanced:right")}</option>
+            <option value="left">{tr("advanced:left")}</option>
           </SettingsSelect>
         </SettingsRow>
       </SettingsSection>
 
-      <SettingsSection title="Footer">
+      <SettingsSection title={tr("advanced:footer")}>
         <SettingsRow {...rowProps("terminal.appTips")}>
           <Toggle
             enabled={!(settings.appTipsDismissed ?? false)}

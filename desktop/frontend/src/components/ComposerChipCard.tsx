@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { BrowserOpenURL } from "../../bridge/runtime";
@@ -38,12 +39,12 @@ const FILE_OPTION = "flex items-center gap-2 font-mono text-[11.5px] text-[var(-
 const TERMINAL_LINES = [20, 40, 200];
 const SERVICE_LINES = [40, 120, 200];
 
-function lineChoice(options: number[], current: number, busy: boolean, pick: (n: number) => void): ReactNode {
+function lineChoice(tr: ReturnType<typeof useCoreText>, options: number[], current: number, busy: boolean, pick: (n: number) => void): ReactNode {
   return (
     <div className={OPTION}>
-      Lines
+      {tr("terminal:lineCount")}
       <SegmentedControl
-        ariaLabel="Lines"
+        ariaLabel={tr("terminal:lineCount")}
         value={String(current)}
         options={options.map((n) => ({ value: String(n), label: n, disabled: busy }))}
         onChange={(n) => n !== String(current) && pick(Number(n))}
@@ -64,6 +65,7 @@ function check(label: string, checked: boolean, busy: boolean, onChange: (checke
 // The card a mention chip opens on click: everything it holds, choices that
 // change what goes to the agent, and a way back to plain text.
 export function ComposerChipCard({ text, spec, anchor, env, onReplace, onShowAsText, onRemove, onClose }: ComposerChipCardProps) {
+  const tr = useCoreText();
   const ref = useOutsideClick<HTMLDivElement>(onClose);
   const { style } = useAnchoredPosition(ref, anchor);
   useDismissOnEscape(true, onClose);
@@ -89,7 +91,7 @@ export function ComposerChipCard({ text, spec, anchor, env, onReplace, onShowAsT
   const captureAgain = (job: () => Captured | Promise<Captured>) =>
     actions.push(
       <button key="again" type="button" className={BTN_SECONDARY} disabled={busy} onClick={() => run(job)}>
-        Capture again
+        {tr("terminal:captureAgain")}
       </button>,
     );
 
@@ -97,7 +99,7 @@ export function ComposerChipCard({ text, spec, anchor, env, onReplace, onShowAsT
     case "terminal":
       if (source.terminalId) {
         const lines = source.lines ?? lineCount(body);
-        options = lineChoice(TERMINAL_LINES, lines, busy, (n) => run(() => readTerminal(spec, n)));
+        options = lineChoice(tr, TERMINAL_LINES, lines, busy, (n) => run(() => readTerminal(spec, n)));
         captureAgain(() => readTerminal(spec, lines));
       }
       break;
@@ -106,8 +108,8 @@ export function ComposerChipCard({ text, spec, anchor, env, onReplace, onShowAsT
       const onlyErrors = source.onlyErrors ?? false;
       options = (
         <div className="flex flex-wrap items-center gap-4">
-          {lineChoice(SERVICE_LINES, lines, busy, (n) => run(() => readService(env, spec, n, onlyErrors)))}
-          {check("Only errors and warnings", onlyErrors, busy, (on) => run(() => readService(env, spec, lines, on)))}
+          {lineChoice(tr, SERVICE_LINES, lines, busy, (n) => run(() => readService(env, spec, n, onlyErrors)))}
+          {check(tr("terminal:errorsOnly"), onlyErrors, busy, (on) => run(() => readService(env, spec, lines, on)))}
         </div>
       );
       captureAgain(() => readService(env, spec, lines, onlyErrors));
@@ -131,7 +133,7 @@ export function ComposerChipCard({ text, spec, anchor, env, onReplace, onShowAsT
             </label>
           ))}
           <div className="text-[11px] text-[var(--text-muted)]">
-            {picked.size} of {plural(all.length, "file")} go along
+            {tr("terminal:includeFiles", { picked: picked.size, count: all.length })}
           </div>
         </div>
       );
@@ -140,7 +142,7 @@ export function ComposerChipCard({ text, spec, anchor, env, onReplace, onShowAsT
     }
     case "commit": {
       const withDiff = source.withDiff ?? commitInfo(body).hasDiff;
-      options = check("Include the diff", withDiff, busy, (on) => run(() => readCommit(env, spec, on)));
+      options = check(tr("terminal:chipIncludeTheDiff"), withDiff, busy, (on) => run(() => readCommit(env, spec, on)));
       break;
     }
     case "pr": {
@@ -148,8 +150,8 @@ export function ComposerChipCard({ text, spec, anchor, env, onReplace, onShowAsT
       const discussion = source.discussion ?? true;
       options = (
         <div className="flex flex-wrap gap-4">
-          {check("Description", description, busy, (on) => run(() => readPullRequest(env, spec, on, discussion)))}
-          {check("Reviews and comments", discussion, busy, (on) => run(() => readPullRequest(env, spec, description, on)))}
+          {check(tr("terminal:chipDescription"), description, busy, (on) => run(() => readPullRequest(env, spec, on, discussion)))}
+          {check(tr("terminal:chipReviewsAndComments"), discussion, busy, (on) => run(() => readPullRequest(env, spec, description, on)))}
         </div>
       );
       break;
@@ -164,7 +166,7 @@ export function ComposerChipCard({ text, spec, anchor, env, onReplace, onShowAsT
             className={BTN_PRIMARY}
             onClick={() => onReplace({ text: draft, spec: { ...spec, detail: linesDetail(draft) } })}
           >
-            Done
+            {tr("terminal:done")}
           </button>,
         );
       }
@@ -183,7 +185,7 @@ export function ComposerChipCard({ text, spec, anchor, env, onReplace, onShowAsT
               onClose();
             }}
           >
-            {spec.kind === "duplicate" ? "Open copy" : "Open project"}
+            {spec.kind === "duplicate" ? tr("terminal:chipOpenCopy") : tr("terminal:chipOpenProject")}
           </button>,
         );
       }
@@ -194,7 +196,7 @@ export function ComposerChipCard({ text, spec, anchor, env, onReplace, onShowAsT
   if (url) {
     actions.push(
       <button key="github" type="button" className={BTN_SECONDARY} onClick={() => BrowserOpenURL(url)}>
-        Open on GitHub
+        {tr("terminal:openOnGitHub")}
       </button>,
     );
   }
@@ -221,10 +223,10 @@ export function ComposerChipCard({ text, spec, anchor, env, onReplace, onShowAsT
       <div className="flex flex-wrap gap-1.5">
         {actions}
         <button type="button" className={BTN_SECONDARY} disabled={busy} onClick={onShowAsText}>
-          Show as text
+          {tr("terminal:showAsText")}
         </button>
         <button type="button" className={`${BTN_SECONDARY} text-[var(--accent-red-text)]!`} disabled={busy} onClick={onRemove}>
-          Remove
+          {tr("terminal:remove")}
         </button>
       </div>
     </div>,

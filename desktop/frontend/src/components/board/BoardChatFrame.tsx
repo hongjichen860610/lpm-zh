@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { ChevronLeft, ChevronRight, SquareArrowOutUpRight, X } from "lucide-react";
 import { useEventListener } from "../../hooks/useEventListener";
 import { chordLabel } from "../../keys";
@@ -25,6 +26,7 @@ interface BoardChatFrameProps {
 /** Around a card's chat opened over the board: a backdrop that closes it, the
  *  arrows to the card before and after, and the way out to its full view. */
 export function BoardChatFrame({ position, count, title, onStep, onClose, onOpenFull }: BoardChatFrameProps) {
+  const tr = useCoreText();
   const many = count > 1;
 
   useEventListener("keydown", (e) => {
@@ -53,17 +55,17 @@ export function BoardChatFrame({ position, count, title, onStep, onClose, onOpen
           type="button"
           onClick={onOpenFull}
           className={`${ROUND} h-7 gap-1.5 px-3 text-[11.5px] font-medium`}
-          title="Leave the board for this project"
+          title={tr("workflow:leaveTheBoardForThisProject")}
         >
           <SquareArrowOutUpRight size={12} />
-          Open full view
+          {tr("workflow:openFullView")}
         </button>
         <button
           type="button"
           onClick={onClose}
           className={`${ROUND} h-7 w-7`}
-          aria-label="Close the chat"
-          title={`Close (Esc or ${chordLabel(BOARD_CHORD)})`}
+          aria-label={tr("workflow:closeTheChat")}
+          title={tr("workflow:closeEscOrKeys", { keys: chordLabel(BOARD_CHORD) })}
         >
           <X size={14} />
         </button>
@@ -74,8 +76,8 @@ export function BoardChatFrame({ position, count, title, onStep, onClose, onOpen
             type="button"
             onClick={() => onStep(-1)}
             className={`${ROUND} fixed left-4 top-1/2 z-[42] h-9 w-9 -translate-y-1/2`}
-            aria-label="Previous agent"
-            title="Previous agent (←)"
+            aria-label={tr("workflow:previousAgent")}
+            title={tr("workflow:previousAgentAlt")}
           >
             <ChevronLeft size={16} />
           </button>
@@ -83,8 +85,8 @@ export function BoardChatFrame({ position, count, title, onStep, onClose, onOpen
             type="button"
             onClick={() => onStep(1)}
             className={`${ROUND} fixed right-4 top-1/2 z-[42] h-9 w-9 -translate-y-1/2`}
-            aria-label="Next agent"
-            title="Next agent (→)"
+            aria-label={tr("workflow:nextAgent")}
+            title={tr("workflow:nextAgentAlt")}
           >
             <ChevronRight size={16} />
           </button>

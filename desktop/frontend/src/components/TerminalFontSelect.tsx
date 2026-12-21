@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { AnchoredSelect } from "./ui/AnchoredSelect";
 import { TERMINAL_FONT_FAMILY, defaultTerminalFontName, terminalFontStack } from "./terminal-utils";
 
@@ -13,8 +14,9 @@ interface TerminalFontSelectProps {
 }
 
 export function TerminalFontSelect({ value, options, onChange, onHighlightChange }: TerminalFontSelectProps) {
+  const tr = useCoreText();
   const resolved = defaultTerminalFontName(options);
-  const label = (family?: string) => family ?? (resolved ? `Default (${resolved})` : "Default");
+  const label = (family?: string) => family ?? (resolved ? `Default (${resolved})` : tr("terminal:default"));
   const stack = (family?: string) =>
     family ? terminalFontStack(family) : TERMINAL_FONT_FAMILY;
 
@@ -25,7 +27,7 @@ export function TerminalFontSelect({ value, options, onChange, onHighlightChange
       onChange={onChange}
       onHighlightChange={onHighlightChange}
       label={label}
-      ariaLabel="Terminal font"
+      ariaLabel={tr("terminal:terminalFont")}
       renderValue={(family) => (
         <span
           className="min-w-0 flex-1 truncate text-left"

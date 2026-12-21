@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import type { useAIPicker } from "../hooks/useAIPicker";
 import type { MergeConflicts } from "../hooks/useMergeConflicts";
 import { openConflictFile } from "../conflictFileOpen";
@@ -32,6 +33,7 @@ export function MergeConflictsPanel({
   onContinue,
   onDone,
 }: MergeConflictsPanelProps) {
+  const tr = useCoreText();
   const { state, sides, pending } = conflicts;
   if (!state) return null;
   const remaining = remainingFiles(state).length;
@@ -76,7 +78,7 @@ export function MergeConflictsPanel({
           disabled={locked}
           className="text-[12px] text-[var(--accent-red)] transition-colors hover:underline disabled:opacity-40"
         >
-          Abort merge
+          {tr("git:abortMerge")}
         </button>
         <div className="flex items-center gap-2">
           {(remaining > 0 || aiBusy) &&
@@ -86,9 +88,9 @@ export function MergeConflictsPanel({
                 onCancel={onCancelAI}
                 generating={aiBusy}
                 disabled={aiBusy || locked}
-                title={`Resolve with ${ai.cliLabel}`}
-                label={`Resolve ${remaining} with AI`}
-                generatingLabel="Resolving…"
+                title={tr("git:resolveWith", { cli: ai.cliLabel })}
+                label={tr("git:resolveAI", { number: remaining })}
+                generatingLabel={tr("git:resolving")}
                 aiCLIs={ai.aiCLIs}
                 selectedCLI={ai.selectedCLI}
                 selectedModel={ai.selectedModel}
@@ -100,16 +102,16 @@ export function MergeConflictsPanel({
               />
             ) : (
               <span className="text-[11px] text-[var(--text-muted)]">
-                Install Claude Code, Codex, Gemini, or OpenCode to resolve with AI
+                {tr("git:installAI")}
               </span>
             ))}
           <button
             onClick={state.merging ? onContinue : onDone}
             disabled={remaining > 0 || locked}
-            title={remaining > 0 ? "Resolve every file first" : undefined}
+            title={remaining > 0 ? tr("git:resolveFirst") : undefined}
             className="rounded-lg bg-[var(--text-primary)] px-4 py-1.5 text-sm font-medium text-[var(--bg-primary)] transition-all hover:opacity-90 disabled:opacity-30"
           >
-            {!state.merging ? "Done" : pending === "" ? "Continuing…" : "Continue merge"}
+            {!state.merging ? tr("git:done") : pending === "" ? tr("git:continuing") : tr("git:continueMerge")}
           </button>
         </div>
       </div>

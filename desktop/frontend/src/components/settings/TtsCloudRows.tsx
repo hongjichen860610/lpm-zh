@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useSpeechKeys } from "../../hooks/useSpeechKeys";
 import { useSpeechModels } from "../../hooks/useSpeechModels";
 import { forgetSpeechVoices } from "../../hooks/useSpeechVoices";
@@ -11,6 +12,7 @@ import { useRowReach, useSettingsTarget } from "./settingsTarget";
 // Read aloud's cloud voice on the machine Settings shows: its model, voice and
 // key. The key is the one Images & speech saves, so either page can add it.
 export function TtsCloudRows({ provider }: { provider: SpeechProvider }) {
+  const tr = useCoreText();
   const { machine, settings, update, commands } = useSettingsTarget();
   const shows = useRowReach();
   const models = useSpeechModels(commands.speech);
@@ -22,7 +24,7 @@ export function TtsCloudRows({ provider }: { provider: SpeechProvider }) {
   if (!models) return null;
   if (!model) {
     return (
-      <SettingsRow label="Model" description={`Update lpm ${where} to read with ${openai ? "OpenAI" : "Google"}`}>
+      <SettingsRow label={tr("advanced:model")} description={tr("advanced:updateLpmWhereToReadWithProvider", { where, provider: openai ? "OpenAI" : "Google" })}>
         <span />
       </SettingsRow>
     );
@@ -54,7 +56,7 @@ export function TtsCloudRows({ provider }: { provider: SpeechProvider }) {
             keyLabel={model.keyLabel}
             saved={saved}
             where={where}
-            scope="Shared with Images & speech"
+            scope={tr("advanced:sharedWithImagesSpeech")}
             onSave={(key) => commands.generate.setKey(model.key, key).then(afterKey)}
             onClear={() => commands.generate.clearKey(model.key).then(afterKey)}
           />

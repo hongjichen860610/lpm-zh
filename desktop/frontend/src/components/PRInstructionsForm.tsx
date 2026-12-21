@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import type { KeyboardEvent } from "react";
 import { useYamlEditor } from "../hooks/useYamlEditor";
 import {
@@ -25,6 +26,7 @@ export function PRInstructionsForm({
   descSave,
   resetClears,
 }: PRInstructionsFormProps) {
+  const tr = useCoreText();
   const title = useYamlEditor(titleLoad, titleSave);
   const desc = useYamlEditor(descLoad, descSave);
 
@@ -47,7 +49,7 @@ export function PRInstructionsForm({
       <div className={`${CARD_CLASS} divide-y divide-[var(--border)]`}>
         <InstructionsCard
           bare
-          label="Title"
+          label={tr("git:title")}
           content={title.content}
           defaultText={DEFAULT_PR_TITLE_INSTRUCTIONS}
           resetClears={resetClears}
@@ -57,7 +59,7 @@ export function PRInstructionsForm({
         />
         <InstructionsCard
           bare
-          label="Description"
+          label={tr("git:description")}
           content={desc.content}
           defaultText={DEFAULT_PR_DESCRIPTION_INSTRUCTIONS}
           resetClears={resetClears}

@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import type { RefObject } from "react";
 import { createPortal } from "react-dom";
 import { copyToClipboard } from "../../copyToClipboard";
@@ -23,6 +24,7 @@ const PRE =
 // What a chip in a sent prompt stood for: the card the composer opens, to read
 // rather than change.
 export function ConversationPromptChipCard({ text, spec, anchor, trigger, onClose }: ConversationPromptChipCardProps) {
+  const tr = useCoreText();
   const ref = useOutsideClick<HTMLDivElement>((e) => {
     if (!trigger.current?.contains(e.target as Node)) onClose();
   });
@@ -40,7 +42,7 @@ export function ConversationPromptChipCard({ text, spec, anchor, trigger, onClos
       {spec.kind === "paste" && <pre className={PRE}>{text}</pre>}
       <div className="flex justify-end">
         <button type="button" className={BTN_SECONDARY_SM} onClick={() => void copyToClipboard(text)}>
-          Copy what was sent
+          {tr("terminal:copyWhatWasSent")}
         </button>
       </div>
     </div>,

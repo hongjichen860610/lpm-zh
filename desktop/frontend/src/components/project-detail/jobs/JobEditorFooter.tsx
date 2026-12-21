@@ -1,3 +1,4 @@
+import { useCoreText } from "../../../i18n";
 import { useMemo } from "react";
 import type { JobDraft } from "../../../jobsFormat";
 import { draftToSchedule } from "../../../jobsScheduleDraft";
@@ -26,8 +27,9 @@ export function JobEditorFooter({
   onSave,
   onDelete,
 }: JobEditorFooterProps) {
+  const tr = useCoreText();
   const run = useMemo(
-    () => describeFirstRun(draftToSchedule(draft), isEditing ? "Next run" : "First run"),
+    () => describeFirstRun(draftToSchedule(draft), isEditing ? tr("workflow:nextRun") : tr("workflow:firstRun")),
     [draft, isEditing],
   );
   const busy = imagesPending || saving;
@@ -58,7 +60,7 @@ export function JobEditorFooter({
             disabled={saving}
             className="rounded-lg px-3 py-2 text-[13px] font-medium text-[var(--accent-red)] transition-colors hover:bg-[var(--accent-red)]/10 disabled:opacity-40"
           >
-            Delete
+            {tr("workflow:delete")}
           </button>
         )}
         <button
@@ -68,14 +70,14 @@ export function JobEditorFooter({
           className="inline-flex items-center gap-2 rounded-lg bg-[var(--text-primary)] px-4 py-2 text-[13px] font-medium text-[var(--bg-primary)] shadow-sm transition hover:opacity-90 active:scale-[0.98] disabled:opacity-40 disabled:shadow-none"
         >
           {imagesPending
-            ? "Attaching images…"
+            ? tr("workflow:attachingImages")
             : saving
               ? isEditing
-                ? "Saving…"
-                : "Creating…"
+                ? tr("workflow:saving")
+                : tr("workflow:creating")
               : isEditing
-                ? "Save changes"
-                : "Create automation"}
+                ? tr("workflow:saveChanges")
+                : tr("workflow:createAutomation")}
           {!busy && (
             <kbd className="font-sans text-[11px] font-normal opacity-70">
               {enterHint({ meta: true })}

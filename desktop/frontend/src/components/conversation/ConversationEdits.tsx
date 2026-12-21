@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { memo, type ReactNode } from "react";
 import { count } from "../../count";
 import { filesTotal, sameItems } from "../../conversation/rows";
@@ -20,6 +21,7 @@ export const ConversationEdits = memo(function ConversationEdits({
   calls: ToolItem[];
   aside?: ReactNode;
 }) {
+  const tr = useCoreText();
   const [open, toggle] = useFold(id);
   const tones = useStepTones();
   const files = new Set(calls.map((call) => call.path ?? call.id)).size;
@@ -29,7 +31,7 @@ export const ConversationEdits = memo(function ConversationEdits({
     <div>
       <ConversationFoldRow open={open} onToggle={toggle} aside={aside}>
         <ConversationMark tone="done" />
-        <span className={tones.lead}>Edited {count(files, "file", "files")}</span>
+        <span className={tones.lead}>{tr("terminal:editedFiles", { count: files })}</span>
         {(added > 0 || removed > 0) && (
           <LineCounts added={added} removed={removed} className="shrink-0 font-mono text-xs font-semibold" />
         )}

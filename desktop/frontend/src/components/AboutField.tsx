@@ -1,10 +1,11 @@
+import { useCoreText } from "../i18n";
 import { useLayoutEffect, useMemo, useRef } from "react";
 import { linksIn } from "../aboutLinks";
 import { plural } from "../projectArchive";
 import { AboutLinkChip } from "./AboutLinkChip";
 import { FIELD_CLASS } from "./ui/fields";
 
-const ABOUT_PLACEHOLDER = "What it's for, with links to the ticket or thread";
+const ABOUT_PLACEHOLDER = "git:aboutHint";
 
 const LINE_PX = 18;
 const PAD_PX = 14;
@@ -21,6 +22,7 @@ interface AboutFieldProps {
 // A project's About as it's typed: one line while empty, growing with its text
 // up to `maxLines` and then scrolling, with the links it holds listed under it.
 export function AboutField({ value, onChange, ariaLabel, maxLines = 8, autoFocus, onKeyDown }: AboutFieldProps) {
+  const tr = useCoreText();
   const ref = useRef<HTMLTextAreaElement>(null);
   const links = useMemo(() => linksIn(value), [value]);
 
@@ -43,7 +45,7 @@ export function AboutField({ value, onChange, ariaLabel, maxLines = 8, autoFocus
         onKeyDown={onKeyDown}
         autoFocus={autoFocus}
         aria-label={ariaLabel}
-        placeholder={ABOUT_PLACEHOLDER}
+        placeholder={tr(ABOUT_PLACEHOLDER)}
         spellCheck={false}
         autoCapitalize="off"
         autoCorrect="off"

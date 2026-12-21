@@ -91,3 +91,9 @@ lpm starts, stops, duplicates, and switches between local dev projects, with a b
   (`-derivedDataPath build/DerivedData`), not a new folder per task: each one costs
   1–2 GB. If a task needs its own, delete it when done
 - Don't commit or push unless asked
+
+## lpm-zh 本地开发约定
+
+- 使用中文沟通。保留上游规范和 MIT 许可，先读 README.zh-CN.md 与 UPSTREAM_SYNC.md。main 只同步上游，在 codex/* 开发，未经授权不提交或推送。
+- 仅翻译界面。禁止改写终端输出、识别规则、命令、模型 ID、配置键和协议。参阅 I18N.md 和 GLOSSARY.zh-CN.md。
+- 用独立 HOME 和 LPM_DIR 测试。不要写入原 ~/.lpm，不连接真实模型。勿提交 .phase0、密钥、日志和产物。

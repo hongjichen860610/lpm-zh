@@ -1,3 +1,4 @@
+import { useCoreText } from "../../../i18n";
 import { useEffect, useRef, useState, useMemo} from "react";
 import { toast } from "../../../notifications/toast";
 import {
@@ -85,6 +86,7 @@ export function JobTaskView({
   onChanged,
   onOpenCopy,
 }: JobTaskViewProps) {
+  const tr = useCoreText();
   const [entries, setEntries] = useState<JobHistoryEntry[] | null>(null);
   const [reload, setReload] = useState(0);
   const [draft, setDraft] = useState<ComposerValue>(EMPTY_COMPOSER);
@@ -247,8 +249,8 @@ export function JobTaskView({
             setRemoving({ at: rootAt, whole: true });
           }}
           disabled={locked}
-          title="Remove this run"
-          aria-label="Remove this run"
+          title={tr("workflow:removeThisRunAlt")}
+          aria-label={tr("workflow:removeThisRunAlt")}
           className="flex shrink-0 items-center rounded-md p-2 text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--accent-red)] disabled:opacity-40"
         >
           <TrashIcon size={13} />
@@ -262,7 +264,7 @@ export function JobTaskView({
       >
         {!thread ? (
           <p className="py-10 text-center text-[12px] text-[var(--text-muted)]">
-            Loading…
+            {tr("workflow:loading")}
           </p>
         ) : (
           <div style={{ zoom: zoom.zoom }}>
@@ -318,7 +320,7 @@ export function JobTaskView({
                     onClick={onStop}
                     className="shrink-0 text-[11px] font-medium text-[var(--text-muted)] transition-colors hover:text-[var(--accent-red)]"
                   >
-                    Stop
+                    {tr("workflow:stop")}
                   </button>
                 </div>
                 <JobLiveConversation
@@ -372,10 +374,10 @@ export function JobTaskView({
             }}
             placeholder={
               locked
-                ? "Waiting for the run to finish…"
+                ? tr("workflow:waitingForTheRunToFinish")
                 : waiting
-                  ? "Answer above, or reply in your own words…"
-                  : "Reply…"
+                  ? tr("workflow:answerAboveOrReplyInYourOwn")
+                  : tr("workflow:reply")
             }
             disabled={locked}
             history={composerHistory}
@@ -396,7 +398,7 @@ export function JobTaskView({
                   <RowSelect value={effort} onChange={setEffort} options={efforts} />
                 )}
                 <span className="min-w-0 flex-1" />
-                <ComposerSendButton type="submit" disabled={!canSend} label="Send reply" />
+                <ComposerSendButton type="submit" disabled={!canSend} label={tr("workflow:sendReply")} />
               </>
             }
           />
@@ -408,12 +410,11 @@ export function JobTaskView({
 
       <ConfirmDialog
         open={removing !== null}
-        title={removing?.whole ? "Remove this run?" : "Remove this message?"}
+        title={removing?.whole ? tr("workflow:removeThisRun") : tr("workflow:removeThisMessage")}
         body={
           removing?.whole ? (
             <>
-              The run and its replies are removed from this automation's history. This
-              cannot be undone.
+              {tr("workflow:theRunAndItsRepliesAreRemovedAlt")}
               {threadCopy && (
                 <label className="mt-3 flex cursor-pointer items-center gap-1.5 text-[12px] text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]">
                   <input
@@ -422,15 +423,15 @@ export function JobTaskView({
                     onChange={(e) => setRemoveCopy(e.target.checked)}
                     className="accent-[var(--accent-blue)] h-3 w-3"
                   />
-                  Also remove {threadCopyName}, the copy it worked in
+                  {tr("workflow:alsoRemove")} {threadCopyName}{tr("workflow:theCopyItWorkedIn")}
                 </label>
               )}
             </>
           ) : (
-            "The message is removed from this automation's history. This cannot be undone."
+            tr("workflow:theMessageIsRemovedFromThisAutomation")
           )
         }
-        confirmLabel="Remove"
+        confirmLabel={tr("workflow:remove")}
         variant="destructive"
         onCancel={() => setRemoving(null)}
         onConfirm={() => void removeConfirmed()}
@@ -456,6 +457,7 @@ function EntryHeader({
   // trailing meta under its message.
   quiet?: boolean;
 }) {
+  const tr = useCoreText();
   const copyName = useAppStore((s) =>
     entry.copy ? displayNameForProjectName(entry.copy, s.projects) : "",
   );
@@ -478,7 +480,7 @@ function EntryHeader({
             onClick={onOpenProject}
             className="text-[11px] font-medium text-[var(--text-muted)] opacity-0 transition-opacity hover:text-[var(--text-primary)] focus-visible:opacity-100 group-hover:opacity-100"
           >
-            Open project
+            {tr("workflow:openProject")}
           </button>
         )}
         {onRemove && (
@@ -487,18 +489,18 @@ function EntryHeader({
             onClick={onRemove}
             className="text-[11px] font-medium text-[var(--text-muted)] opacity-0 transition-opacity hover:text-[var(--accent-red)] focus-visible:opacity-100 group-hover:opacity-100"
           >
-            Remove
+            {tr("workflow:remove")}
           </button>
         )}
         <span
           title={
             entry.compacted
-              ? "The original conversation ran out of room, so this reply continued in a fresh one seeded with a condensed history."
+              ? tr("workflow:theOriginalConversationRanOutOfRoom")
               : new Date(entry.at * 1000).toLocaleString()
           }
           className="text-[11px] tabular-nums text-[var(--text-muted)]"
         >
-          {[stats, entry.compacted ? "Condensed" : "", relativeAgo(entry.at)]
+          {[stats, entry.compacted ? tr("workflow:condensed") : "", relativeAgo(entry.at)]
             .filter(Boolean)
             .join(" · ")}
         </span>
@@ -534,10 +536,10 @@ function EntryHeader({
       )}
       {entry.compacted && (
         <span
-          title="The original conversation ran out of room, so this reply continued in a fresh one seeded with a condensed history."
+          title={tr("workflow:theOriginalConversationRanOutOfRoom")}
           className="shrink-0 text-[10px] font-medium uppercase tracking-[0.08em] text-[var(--text-muted)]"
         >
-          Condensed
+          {tr("workflow:condensed")}
         </span>
       )}
       {entry.result === "completed" && !entry.copy && onOpenProject && (
@@ -546,7 +548,7 @@ function EntryHeader({
           onClick={onOpenProject}
           className="shrink-0 text-[11px] font-medium text-[var(--text-muted)] opacity-0 transition-all hover:text-[var(--text-primary)] focus-visible:opacity-100 group-hover:opacity-100"
         >
-          Open project
+          {tr("workflow:openProject")}
         </button>
       )}
       {onRemove && (
@@ -555,7 +557,7 @@ function EntryHeader({
           onClick={onRemove}
           className="shrink-0 text-[11px] font-medium text-[var(--text-muted)] opacity-0 transition-all hover:text-[var(--accent-red)] focus-visible:opacity-100 group-hover:opacity-100"
         >
-          Remove
+          {tr("workflow:remove")}
         </button>
       )}
       <span
@@ -598,6 +600,7 @@ function EntryOutput({ text: raw }: { text: string }) {
 /// Copies the message as written — markdown source, so links and structure
 /// survive a paste into another agent or a doc.
 function CopyMessageButton({ text }: { text: string }) {
+  const tr = useCoreText();
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -613,8 +616,8 @@ function CopyMessageButton({ text }: { text: string }) {
         void navigator.clipboard.writeText(text);
         setCopied(true);
       }}
-      title={copied ? "Copied" : "Copy message"}
-      aria-label={copied ? "Copied" : "Copy message"}
+      title={copied ? tr("workflow:copied") : tr("workflow:copyMessage")}
+      aria-label={copied ? tr("workflow:copied") : tr("workflow:copyMessage")}
       className={`-ml-1 flex h-7 w-7 items-center justify-center rounded-md transition-colors hover:bg-[var(--bg-secondary)] ${
         copied
           ? "text-[var(--accent-green)]"
@@ -638,6 +641,7 @@ function ReadAloudButton({
   reading: boolean;
   onStart: (text: string) => Promise<void>;
 }) {
+  const tr = useCoreText();
   const enabled = useSettingsStore((s) => Boolean(s.ttsEnabled));
   const stopReading = useTTSStore((s) => s.stopReading);
   const waiting = useTTSStore((s) => s.status === "loading");
@@ -649,8 +653,8 @@ function ReadAloudButton({
       <button
         type="button"
         onClick={() => (reading ? stopReading() : void onStart(spoken))}
-        title={reading ? "Stop reading" : "Read aloud"}
-        aria-label={reading ? "Stop reading" : "Read aloud"}
+        title={reading ? tr("workflow:stopReading") : tr("workflow:readAloud")}
+        aria-label={reading ? tr("workflow:stopReading") : tr("workflow:readAloud")}
         className={`flex h-7 w-7 items-center justify-center rounded-md transition-colors hover:bg-[var(--bg-secondary)] ${
           reading ? "text-[var(--accent-blue)]" : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
         }`}

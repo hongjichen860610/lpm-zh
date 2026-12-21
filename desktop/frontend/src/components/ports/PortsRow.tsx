@@ -1,3 +1,4 @@
+import { i18n, useCoreText } from "../../i18n";
 import { Info } from "lucide-react";
 import { MACHINE } from "../../machineWords";
 import { portProtocol, protocolUrl } from "../../portProtocols";
@@ -27,9 +28,12 @@ interface PortsRowProps {
 }
 
 export function PortsRow({ port: p, nowMs, onOpen, onCopy, onStop, onKill, onSelectProject }: PortsRowProps) {
+  const tr = useCoreText();
   const canStop = !!p.project && !!p.service;
   const canKill = !p.own && !canStop && p.pid > 0;
-  const machine = p.machine === LOCAL_MACHINE ? MACHINE.ThisMachineTitle : p.machineName;
+  const machine = p.machine === LOCAL_MACHINE ? tr("common:machine", { name: MACHINE.ThisMachineTitle }) : p.machineName;
+  const uptime = uptimeLabel(p.startedAt, nowMs);
+  const elapsed = /^(\d+)([mhd])$/.exec(uptime);
   const system = systemHolder(p);
   const protocol = portProtocol(p.port, p.process);
   const holder = holderName(p);
@@ -48,14 +52,16 @@ export function PortsRow({ port: p, nowMs, onOpen, onCopy, onStop, onKill, onSel
             {machine}
           </span>
           <span className={`shrink-0 tabular-nums text-[var(--text-secondary)] ${PORTS_STACKED_NEXT}`}>
-            {uptimeLabel(p.startedAt, nowMs)}
+            {i18n.language === "en" ? uptime : elapsed
+              ? tr("services:elapsed_" + elapsed[2], { amount: elapsed[1] })
+              : uptime === "now" ? tr("navigation:now") : uptime}
           </span>
         </span>
         <span className={`flex items-center justify-end gap-1.5 ${PORTS_ACTIONS}`}>
           <span className={`w-[54px] ${PORTS_ACTION_SLOT}`}>
             {!p.own && !system && !protocol && (
-              <button onClick={onOpen} className={PORT_ACTION} title={`Open localhost:${p.port} in the browser`}>
-                Open
+              <button onClick={onOpen} className={PORT_ACTION} title={tr("services:openPort", { port: p.port })}>
+                {tr("services:open")}
               </button>
             )}
           </span>
@@ -64,25 +70,25 @@ export function PortsRow({ port: p, nowMs, onOpen, onCopy, onStop, onKill, onSel
               <button
                 onClick={onCopy}
                 className={PORT_ACTION}
-                title={protocol ? `Copy ${protocolUrl(protocol, p.port)}` : `Copy http://localhost:${p.port}`}
+                title={protocol ? tr("services:copyProtocol", { arg0: protocolUrl(protocol, p.port) }) : tr("services:copyPortUrl", { port: p.port })}
               >
                 <CopyIcon />
-                Copy URL
+                {tr("services:copyURL")}
               </button>
             )}
           </span>
           <span className={`w-[52px] ${PORTS_ACTION_SLOT}`}>
             {canStop && (
-              <button onClick={onStop} className={PORT_ACTION} title={`Stop ${p.service} in ${p.projectLabel || p.project}`}>
-                Stop
+              <button onClick={onStop} className={PORT_ACTION} title={tr("services:stopPort", { service: p.service, project: p.projectLabel || p.project })}>
+                {tr("services:stop")}
               </button>
             )}
             {canKill &&
               (system || protocol ? (
                 <PortsKillMenu holder={holder} onKill={onKill} />
               ) : (
-                <button onClick={onKill} className={PORT_DANGER} title={`End ${p.process || "the process"} (PID ${p.pid})`}>
-                  Kill
+                <button onClick={onKill} className={PORT_DANGER} title={tr("services:endPid", { arg0: p.process || tr("services:theProcess"), pid: p.pid })}>
+                  {tr("services:kill")}
                 </button>
               ))}
           </span>

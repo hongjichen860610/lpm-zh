@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { memo } from "react";
 import { branchTextColor, type GraphRow } from "../../gitGraph";
 import { commitCiMark, type CommitCiStates } from "../../commitCi";
@@ -38,6 +39,7 @@ export const HistoryCommitRow = memo(function HistoryCommitRow({
   onSelect,
   onHover,
 }: HistoryCommitRowProps) {
+  const tr = useCoreText();
   const agent = commitAgent(commit);
   const labels = rowLabels(commit, graph);
   const textColor = branchTextColor(graph.branch);
@@ -81,7 +83,7 @@ export const HistoryCommitRow = memo(function HistoryCommitRow({
           {commit.subject}
         </span>
         {agent && (
-          <span title={`With ${coAuthorName(commit.coAuthors[0])}`} className="flex shrink-0">
+          <span title={tr("git:coauthor", { name: coAuthorName(commit.coAuthors[0]) })} className="flex shrink-0">
             <AgentGlyph agent={agent} size={12} />
           </span>
         )}

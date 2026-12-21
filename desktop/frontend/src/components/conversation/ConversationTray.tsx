@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useState, type KeyboardEvent } from "react";
 import { shownAgents, trayKind, traySince, trayTally, type TrayAgent } from "../../conversation/agentsTray";
 import { COLUMN, SURFACE } from "./conversationScope";
@@ -30,6 +31,7 @@ interface ConversationTrayProps {
 // back at its end, then a line each, like the agents' card. A line opens that
 // agent's own chat, main's goes back, and the card folds down to one line.
 export function ConversationTray({ agents, open, folded, mainStep, zoom, onOpen, onMain, onFold, onLeave }: ConversationTrayProps) {
+  const tr = useCoreText();
   const [all, setAll] = useState(false);
   const since = traySince(agents);
   const shown = shownAgents(agents, open, all);
@@ -63,7 +65,7 @@ export function ConversationTray({ agents, open, folded, mainStep, zoom, onOpen,
   };
 
   return (
-    <div role="group" aria-label="Agents" onKeyDown={onKeyDown} className={`${COLUMN} shrink-0 pb-1.5 pt-1`} style={{ zoom }}>
+    <div role="group" aria-label={tr("terminal:agents")} onKeyDown={onKeyDown} className={`${COLUMN} shrink-0 pb-1.5 pt-1`} style={{ zoom }}>
       <div className={`@container overflow-hidden rounded-xl py-[3px] ${SURFACE}`}>
         {folded ? (
           <ConversationTrayFold
@@ -99,7 +101,7 @@ export function ConversationTray({ agents, open, folded, mainStep, zoom, onOpen,
                 onClick={() => setAll(true)}
                 className={MORE}
               >
-                Show {hidden.length} more{hidden.every((agent) => agent.state === "back") ? " (back)" : ""}
+                {tr("terminal:show")} {hidden.length} {tr("terminal:moreMoreMore")}{hidden.every((agent) => agent.state === "back") ? " (back)" : ""}
               </button>
             )}
           </>

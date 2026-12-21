@@ -1,3 +1,4 @@
+import { effortText as localizedEffort, useCoreText } from "../i18n";
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type MouseEvent } from "react";
 import { createPortal } from "react-dom";
 import { ChevronDown, Cpu, Loader2 } from "lucide-react";
@@ -66,6 +67,7 @@ export function ComposerModelButton({
   variant = "button",
   onOpenChange,
 }: ComposerModelButtonProps & ComposerToolPresentation) {
+  const tr = useCoreText();
   const [open, setOpen] = useState(false);
   // The model the level row belongs to and the level picked for it. Nothing is
   // applied until a level is clicked or the pick is committed.
@@ -196,15 +198,15 @@ export function ComposerModelButton({
   };
 
   const modelText = pick.model ? name || modelLabel(cli, pick.model) : "";
-  const effortText = pick.effort ? effortLabel(cli, pick.model, pick.effort) : "";
+  const effortText = pick.effort ? localizedEffort(pick.effort, effortLabel(cli, pick.model, pick.effort)) : "";
   const summary = [modelText, effortText].filter(Boolean).join(" · ");
 
   return (
     <div ref={triggerRef} className={variant === "row" ? "min-w-0 flex-1" : "min-w-0"}>
       {variant === "row" ? (
         <ContextMenuItem
-          label="Model"
-          description={summary || "Not reported yet"}
+          label={tr("agents:model")}
+          description={summary || tr("agents:notReported")}
           icon={<Cpu size={13} strokeWidth={1.75} />}
           trailing={applying ? <Loader2 size={12} className="animate-spin" /> : undefined}
           expanded={open}
@@ -214,7 +216,7 @@ export function ComposerModelButton({
         />
       ) : (
       <Tooltip
-        content={summary ? `Model  ·  ${summary}` : "Model"}
+        content={summary ? `${tr("agents:model")}  ·  ${summary}` : tr("agents:model")}
         delay={COMPOSER_TOOLTIP_DELAY_MS}
         disabled={open}
         triggerClassName="flex min-w-0"
@@ -224,7 +226,7 @@ export function ComposerModelButton({
           onMouseDown={keepEditorFocus}
           onClick={toggle}
           disabled={applying}
-          aria-label={summary ? `Model: ${summary}` : "Model"}
+          aria-label={summary ? `${tr("agents:model")}: ${summary}` : tr("agents:model")}
           aria-haspopup="menu"
           aria-expanded={open}
           className={`flex h-7 min-w-0 items-center gap-1.5 rounded-lg px-2 text-[12px] leading-none transition-colors hover:bg-[var(--composer-hover-bg)] disabled:opacity-60 ${
@@ -245,7 +247,7 @@ export function ComposerModelButton({
               )}
             </>
           ) : (
-            <span className="text-[var(--composer-fg-muted)]">Model</span>
+            <span className="text-[var(--composer-fg-muted)]">{tr("agents:model")}</span>
           )}
           {/* The spinner takes the chevron's slot rather than adding one, so a
               switch in flight doesn't shift the whole button row. */}

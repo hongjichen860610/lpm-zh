@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useState } from "react";
 import { ChevronDown, Copy, FolderGit2, Play } from "lucide-react";
 import { agentName } from "../../agentHandoff";
@@ -18,6 +19,7 @@ interface TodoRunButtonProps {
 // Run, naming the agent it starts, with a menu beside it to run with another
 // agent or in a duplicate or worktree of the project instead.
 export function TodoRunButton({ todo, agent, shown }: TodoRunButtonProps) {
+  const tr = useCoreText();
   const [open, setOpen] = useState(false);
   const runWith = (next: string) => {
     setOpen(false);
@@ -41,14 +43,14 @@ export function TodoRunButton({ todo, agent, shown }: TodoRunButtonProps) {
             shown || open ? "" : "opacity-0 group-hover:opacity-100 focus-within:opacity-100"
           }`}
         >
-          <button type="button" onClick={() => runWith(agent)} title={`Run with ${agentName(agent)}`} className={TODO_RUN_FACE}>
+          <button type="button" onClick={() => runWith(agent)} title={tr("workflow:runWithAgent", { agent: agentName(agent) })} className={TODO_RUN_FACE}>
             <Play size={11} fill="currentColor" aria-hidden />
-            Run with {shortAgent(agent)}
+            {tr("workflow:runWith")} {shortAgent(agent)}
           </button>
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}
-            aria-label="Choose the agent and where"
+            aria-label={tr("workflow:chooseTheAgentAndWhere")}
             aria-haspopup="menu"
             aria-expanded={open}
             className={TODO_RUN_CARET}
@@ -59,14 +61,14 @@ export function TodoRunButton({ todo, agent, shown }: TodoRunButtonProps) {
       )}
     >
       <ContextMenuItem
-        label="Run in a duplicate"
-        description="A copy of the project made for it"
+        label={tr("workflow:runInADuplicate")}
+        description={tr("workflow:aCopyOfTheProjectMadeFor")}
         icon={<Copy size={13} strokeWidth={1.5} />}
         onClick={() => runIn("copy")}
       />
       <ContextMenuItem
-        label="Run in a worktree"
-        description="A new branch in a Git worktree"
+        label={tr("workflow:runInAWorktree")}
+        description={tr("workflow:aNewBranchInAGitWorktree")}
         icon={<FolderGit2 size={13} strokeWidth={1.5} />}
         onClick={() => runIn("worktree")}
       />

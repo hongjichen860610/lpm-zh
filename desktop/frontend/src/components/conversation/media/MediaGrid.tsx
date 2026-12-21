@@ -1,3 +1,4 @@
+import { useCoreText } from "../../../i18n";
 import type { ReplyMedia } from "../../../conversation/types";
 import { MediaThumb } from "./MediaThumb";
 
@@ -11,6 +12,7 @@ export function MediaGrid({
   src: (path: string) => string | null;
   onOpen: (index: number) => void;
 }) {
+  const tr = useCoreText();
   return (
     <figure className="m-0 flex w-[560px] max-w-full flex-col gap-2">
       <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${Math.min(media.length, 4)}, minmax(0, 1fr))` }}>
@@ -24,7 +26,7 @@ export function MediaGrid({
           />
         ))}
       </div>
-      <figcaption className="text-[12px] text-[var(--text-muted)]">{media.length} images</figcaption>
+      <figcaption className="text-[12px] text-[var(--text-muted)]">{media.length} {tr("terminal:images")}</figcaption>
     </figure>
   );
 }

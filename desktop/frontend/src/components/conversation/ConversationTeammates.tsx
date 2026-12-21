@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { Users } from "lucide-react";
 import { count } from "../../count";
 import { teammateAccent } from "../../conversation/teammates";
@@ -12,6 +13,7 @@ import { ConversationTeammateRow } from "./ConversationTeammateRow";
 // a teammate going idle with nothing to say as a quiet line, and several as
 // one card with a line each.
 export function ConversationTeammates({ item }: { item: TeammateItem }) {
+  const tr = useCoreText();
   const { messages } = item;
   const only = messages.length === 1 ? messages[0] : undefined;
   if (only?.state === "idle" && !only.text) {
@@ -21,7 +23,7 @@ export function ConversationTeammates({ item }: { item: TeammateItem }) {
         <span aria-hidden="true" className="h-2 w-2 rounded-full" style={{ background: `var(--accent-${accent})` }} />
         <span>
           <ConversationTeammateName message={only} className="font-semibold" />{" "}
-          went idle{item.at !== undefined && ` · ${clockLabel(item.at)}`}
+          {tr("terminal:wentIdle")}{item.at !== undefined && ` · ${clockLabel(item.at)}`}
         </span>
       </p>
     );
@@ -30,7 +32,7 @@ export function ConversationTeammates({ item }: { item: TeammateItem }) {
   return (
     <ConversationGroupCard
       icon={Users}
-      label="From teammates"
+      label={tr("terminal:fromTeammates")}
       title={count(messages.length, "teammate message", "teammate messages")}
       aside={
         item.at !== undefined && (

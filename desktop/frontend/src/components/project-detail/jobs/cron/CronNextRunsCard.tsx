@@ -1,3 +1,4 @@
+import { useCoreText } from "../../../../i18n";
 import { useMemo } from "react";
 import { cronFrequency, cronRelative } from "../../../../cronDescribe";
 import { nextCronRuns, type CronSpec } from "../../../../cronExpr";
@@ -17,6 +18,7 @@ function dayLabel(at: number, now: Date): string {
 
 // The next few runs the line makes and how busy it is, or why there are none.
 export function CronNextRunsCard({ spec }: { spec: CronSpec | null }) {
+  const tr = useCoreText();
   const { runs, frequency, now } = useMemo(() => {
     const now = Math.floor(Date.now() / 1000);
     if (!spec) return { runs: [], frequency: "", now };
@@ -27,12 +29,12 @@ export function CronNextRunsCard({ spec }: { spec: CronSpec | null }) {
   return (
     <div className="rounded-xl bg-[var(--bg-secondary)]/40 px-4 py-3">
       <div className="flex items-baseline justify-between gap-3 pb-2">
-        <span className="text-[13px] font-semibold text-[var(--text-primary)]">Next runs</span>
+        <span className="text-[13px] font-semibold text-[var(--text-primary)]">{tr("workflow:nextRuns")}</span>
         <span className="text-[12px] text-[var(--text-muted)]">{frequency}</span>
       </div>
       {runs.length === 0 ? (
         <div className="border-t border-[var(--border)]/70 py-1.5 text-[13px] text-[var(--text-muted)]">
-          {spec ? "Never matches a real date" : "Waiting for a valid cron line"}
+          {spec ? tr("workflow:neverMatchesARealDate") : tr("workflow:waitingForAValidCronLine")}
         </div>
       ) : (
         runs.map((at) => (

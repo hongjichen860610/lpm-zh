@@ -1,6 +1,7 @@
 // Archived projects: out of the sidebar with their setup kept, listed on the
 // Archive page. Each machine keeps its own; a paired machine's come back with
 // their names peer-marked so every later call about them reaches that machine.
+import { i18n } from "./i18n";
 import {
   ArchivePreview,
   ListArchivedProjects,
@@ -123,11 +124,20 @@ export function rebuildableKinds(sizes: Iterable<ProjectSize | null | undefined>
 
 /** Where the Archive page is reached from, as the confirmation names it. */
 export function archiveLocation(inSidebar: readonly NavItemId[]): string {
-  return inSidebar.includes("archive") ? "Archive in the sidebar" : "More › Archive";
+  return inSidebar.includes("archive") ? i18n.t("workflow:archiveSidebar") : i18n.t("workflow:archiveMore");
 }
 
+const archiveCounts = new Map([
+  ["project", "workflow:archiveProject"],
+  ["automation", "workflow:archiveAutomation"],
+  ["terminal", "workflow:archiveTerminal"],
+  ["archived project", "workflow:archiveArchived"],
+  ["duplicate or worktree", "workflow:archiveCopies"],
+]);
+
 export function plural(n: number, one: string, many = `${one}s`): string {
-  return `${n} ${n === 1 ? one : many}`;
+  const key = archiveCounts.get(one);
+  return key ? i18n.t(key, { count: n }) : `${n} ${n === 1 ? one : many}`;
 }
 
 /** "duplicate", "worktree" or "copy" are all a project's copies to the user. */
@@ -160,9 +170,9 @@ export function sortArchived(
 
 /** "6 projects · 2 automations paused". */
 export function archiveSummary(list: readonly ArchivedProject[]): string {
-  if (list.length === 0) return "Projects you archive wait here, with their setup kept.";
+  if (list.length === 0) return i18n.t("workflow:archiveEmpty");
   const paused = list.reduce((n, p) => n + p.automations, 0);
   const parts = [plural(list.length, "project")];
-  if (paused > 0) parts.push(`${plural(paused, "automation")} paused`);
+  if (paused > 0) parts.push(i18n.t("workflow:archivePaused", { total: plural(paused, "automation") }));
   return parts.join(" · ");
 }

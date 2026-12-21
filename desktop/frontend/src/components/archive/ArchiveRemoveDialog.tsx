@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { trashName } from "../../platform";
 import { copiesWord, type ArchivedProject } from "../../projectArchive";
 import { useAppStore } from "../../store/app";
@@ -17,6 +18,7 @@ export function ArchiveRemoveDialog({
   removal: ArchiveRemoval | null;
   onClose: () => void;
 }) {
+  const tr = useCoreText();
   const removeProject = useAppStore((s) => s.removeProject);
   const removeProjectCascade = useAppStore((s) => s.removeProjectCascade);
   const removeProjectFromDisk = useAppStore((s) => s.removeProjectFromDisk);
@@ -33,28 +35,26 @@ export function ArchiveRemoveDialog({
   };
   const copiesGo =
     copies === 1
-      ? "Its duplicate or worktree is deleted from disk, folder included."
-      : `Its ${copiesWord(copies)} are deleted from disk, folders included.`;
+      ? tr("workflow:itsDuplicateOrWorktreeIsDeletedFrom")
+      : tr("workflow:itsCopiesAreDeletedFromDiskFolders", { copies: copiesWord(copies) });
 
   return (
     <ConfirmDialog
       open
       variant="destructive"
-      title={disk ? "Remove from disk" : "Remove project"}
-      confirmLabel={disk || copies > 0 ? "Delete" : "Remove"}
+      title={disk ? tr("workflow:removeFromDisk") : tr("workflow:removeProject")}
+      confirmLabel={disk || copies > 0 ? tr("workflow:delete") : tr("workflow:remove")}
       confirmText={label}
       onCancel={onClose}
       onConfirm={() => void remove()}
       body={
         <div className="flex flex-col gap-2">
           <p>
-            Remove <span className="font-medium text-[var(--text-primary)]">{label}</span> from
-            lpm{disk ? ` and move its folder to the ${trashName()}` : ""}? This deletes its
-            services, actions, terminals and automations.
-            {!disk && " Its notes, memory and folder on disk stay."}
+            {tr("workflow:remove")} <span className="font-medium text-[var(--text-primary)]">{label}</span> {tr("workflow:fromLpm")}{disk ? tr("workflow:andMoveItsFolderToTheTrash", { trash: trashName() }) : ""}{tr("workflow:thisDeletesItsServicesActionsTerminalsAnd")}
+            {!disk && tr("workflow:itsNotesMemoryAndFolderOnDisk")}
           </p>
-          {copies > 0 && <p>{copiesGo} This can't be undone.</p>}
-          {disk && <p>You can restore the folder from the {trashName()}.</p>}
+          {copies > 0 && <p>{copiesGo} {tr("workflow:thisCanTBeUndone")}</p>}
+          {disk && <p>{tr("workflow:youCanRestoreTheFolderFromThe")} {trashName()}.</p>}
         </div>
       }
     />

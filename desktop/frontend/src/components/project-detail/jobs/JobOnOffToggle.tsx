@@ -1,3 +1,4 @@
+import { useCoreText } from "../../../i18n";
 import { Switch } from "../../ui/Switch";
 
 interface JobOnOffToggleProps {
@@ -8,17 +9,18 @@ interface JobOnOffToggleProps {
 
 // The job page's on/off switch, labelled with the state it's in.
 export function JobOnOffToggle({ label, enabled, onToggle }: JobOnOffToggleProps) {
+  const tr = useCoreText();
   return (
     <button
       type="button"
       role="switch"
       aria-checked={enabled}
       aria-label={label}
-      title={enabled ? "Turn off" : "Turn on"}
+      title={enabled ? tr("workflow:turnOff") : tr("workflow:turnOn")}
       onClick={() => onToggle(!enabled)}
       className="flex shrink-0 items-center gap-2 rounded-md px-2.5 py-1.5 text-[12px] font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
     >
-      {enabled ? "On" : "Off"}
+      {enabled ? tr("workflow:enabled") : tr("workflow:off")}
       <Switch checked={enabled} />
     </button>
   );

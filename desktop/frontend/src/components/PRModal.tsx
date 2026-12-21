@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "../notifications/toast";
 import { ArrowRight, GitPullRequest, AlertCircle } from "lucide-react";
@@ -57,6 +58,7 @@ export function PRModal({
   onClose,
   onCreated,
 }: PRModalProps) {
+  const tr = useCoreText();
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [base, setBase] = useState("");
@@ -209,7 +211,7 @@ export function PRModal({
       stopped.current.add(part);
       if (limit.fail(err, rerunStopped)) return;
       stopped.current.delete(part);
-      toast.error(`${isTitle ? "Title" : "Description"} generation failed: ${err}`);
+      toast.error(tr("git:generationFailed", { field: isTitle ? tr("git:title") : tr("git:description"), error: err }));
     }
   };
   const generateTitle = (retry?: AIRetry) => generatePart("title", retry);
@@ -240,14 +242,14 @@ export function PRModal({
     commits.length > 0
       ? null
       : sameBranch
-        ? `Comparing ${base} with itself — pick a different base branch.`
-        : `No commits ahead of ${base || "base"} to include.`;
+        ? tr("git:sameBranch", { base })
+        : tr("git:nothingAhead", { base: base || "base" });
 
   const createDisabledReason = (() => {
     if (busy || loading || !ghAvailable) return null;
     if (noChangesReason) return noChangesReason;
     if (generating) return null;
-    if (title.trim().length === 0) return `Add a title to create the ${words.short}.`;
+    if (title.trim().length === 0) return tr("git:needTitle", { short: words.short });
     return null;
   })();
 
@@ -269,7 +271,7 @@ export function PRModal({
       rememberCreatedPr(projectPath, currentBranch, url, title.trim(), asDraft);
       onCreated();
     } catch (err) {
-      toast.error(`Create ${words.short} failed: ${err}`);
+      toast.error(tr("git:requestFailed", { short: words.short, error: err }));
     } finally {
       setBusy(false);
     }
@@ -294,17 +296,17 @@ export function PRModal({
         </div>
         <div className="min-w-0 flex-1">
           <h3 className="text-[15px] font-semibold leading-tight text-[var(--text-primary)]">
-            Create {words.title}
+            {tr("git:create")} {tr(words.kind === "gitlab" ? "git:mrtitle" : "git:prtitle")}
           </h3>
           <p className="mt-1 text-[12px] leading-snug text-[var(--text-muted)]">
-            Open a {words.noun} to merge your changes on{" "}
+            {tr("git:openA")} {tr(words.kind === "gitlab" ? "git:mrnoun" : "git:prnoun")} {tr("git:mergeOn")}{" "}
             {siteName(host)}.
           </p>
         </div>
         <button
           onClick={closeModal}
           disabled={busy}
-          aria-label="Close"
+          aria-label={tr("git:close")}
           className="-mr-1 -mt-1 shrink-0 rounded-md p-1 text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] disabled:opacity-40"
         >
           <XIcon />
@@ -365,11 +367,11 @@ export function PRModal({
                   onKeyDown={(e) => {
                     if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) submit();
                   }}
-                  placeholder={`${words.short} title`}
+                  placeholder={tr("git:shortTitle", { short: words.short })}
                   disabled={busy}
                   rows={1}
                   style={TITLE_MAX_HEIGHT}
-                  aria-label={`${words.title} title`}
+                  aria-label={tr("git:requestName", { noun: tr(words.kind === "gitlab" ? "git:mrtitle" : "git:prtitle") })}
                   className="w-full resize-none overflow-hidden bg-transparent px-3.5 pt-3 pb-2 text-base font-semibold leading-[1.4] text-[var(--text-primary)] outline-none placeholder:font-normal placeholder:text-[var(--text-muted)] disabled:opacity-60"
                 />
                 <div className="mx-3.5 border-t border-[var(--border)]/70" />
@@ -380,11 +382,11 @@ export function PRModal({
                   onKeyDown={(e) => {
                     if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) submit();
                   }}
-                  placeholder="Leave a description..."
+                  placeholder={tr("git:leaveDescription")}
                   disabled={busy}
                   rows={12}
                   style={DESC_MAX_HEIGHT}
-                  aria-label={`${words.title} description`}
+                  aria-label={tr("git:requestBody", { noun: tr(words.kind === "gitlab" ? "git:mrtitle" : "git:prtitle") })}
                   className={`w-full resize-none bg-transparent px-3.5 pt-2.5 text-sm leading-[1.6] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] disabled:opacity-60 ${
                     ai.anyAvailable ? "pb-1.5" : "pb-3"
                   }`}
@@ -416,10 +418,10 @@ export function PRModal({
                         generatingTitle || busy || !base || commits.length === 0
                       }
                       title={
-                        noChangesReason ?? `Generate title with ${ai.cliLabel}`
+                        noChangesReason ?? tr("git:generateTitleWith", { cli: ai.cliLabel })
                       }
-                      label="Generate Title"
-                      generatingLabel="Generating title..."
+                      label={tr("git:generateTitle")}
+                      generatingLabel={tr("git:generatingTitle")}
                       aiCLIs={ai.aiCLIs}
                       selectedCLI={ai.selectedCLI}
                       selectedModel={ai.selectedModel}
@@ -446,10 +448,10 @@ export function PRModal({
                       }
                       title={
                         noChangesReason ??
-                        `Generate description with ${ai.cliLabel}`
+                        tr("git:generateBodyWith", { cli: ai.cliLabel })
                       }
-                      label="Generate Description"
-                      generatingLabel="Generating description..."
+                      label={tr("git:generateBody")}
+                      generatingLabel={tr("git:generatingBody")}
                       aiCLIs={ai.aiCLIs}
                       selectedCLI={ai.selectedCLI}
                       selectedModel={ai.selectedModel}
@@ -475,7 +477,7 @@ export function PRModal({
             <div className="flex flex-col gap-1.5">
               <div className="flex items-center gap-2">
                 <span className="text-[12px] font-medium text-[var(--text-muted)]">
-                  Commits
+                  {tr("git:commits")}
                 </span>
                 <span className="rounded-full bg-[var(--bg-active)] px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-[var(--text-secondary)]">
                   {commits.length}
@@ -484,12 +486,12 @@ export function PRModal({
               <div className="max-h-[200px] min-h-0 overflow-y-auto rounded-lg border border-[var(--border)] bg-[var(--bg-secondary)]">
                 {loading && (
                   <div className="py-5 text-center text-xs text-[var(--text-muted)]">
-                    Loading...
+                    {tr("git:loadingDots")}
                   </div>
                 )}
                 {!loading && commits.length === 0 && (
                   <div className="py-5 text-center text-xs text-[var(--text-muted)]">
-                    No commits ahead of {base || "base"}
+                    {tr("git:noneAhead")} {base || "base"}
                   </div>
                 )}
                 {!loading &&
@@ -531,7 +533,7 @@ export function PRModal({
             )}
             {ai.anyAvailable && !prURL && (
               <Tooltip
-                content={`Auto-generate ${words.short} description on open`}
+                content={tr("git:autoDescription", { short: words.short })}
                 side="top"
                 align="start"
               >
@@ -542,12 +544,12 @@ export function PRModal({
                     onChange={toggleAutoGenerate}
                     className="h-3 w-3 accent-[var(--accent-blue)]"
                   />
-                  Auto-generate
+                  {tr("git:generateAuto")}
                 </label>
               </Tooltip>
             )}
             {!prURL && (
-              <InstructionsChip projectName={projectName} target="pr" backTitle={words.sentence} />
+              <InstructionsChip projectName={projectName} target="pr" backTitle={tr(words.kind === "gitlab" ? "git:mrsentence" : "git:prsentence")} />
             )}
             {!prURL && issue !== null && (
               <CloseIssueToggle
@@ -564,7 +566,7 @@ export function PRModal({
               disabled={busy}
               className="rounded-lg px-3.5 py-1.5 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] disabled:opacity-40"
             >
-              {prURL ? "Close" : "Cancel"}
+              {prURL ? tr("git:close") : tr("git:cancel")}
             </button>
             {!prURL && (
               <CreatePRSplitButton

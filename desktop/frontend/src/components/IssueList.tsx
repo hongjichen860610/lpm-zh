@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useOpenIssues } from "../hooks/useOpenIssues";
 import { filterIssues, type OpenIssue } from "../issues";
@@ -12,6 +13,7 @@ const NOTE = "px-3 py-2 text-[12px] text-[var(--text-muted)]";
 
 // A repository's open issues with a search box; ↑ ↓ and ↵ pick one.
 export function IssueList({ root, onPick, onClose }: IssueListProps) {
+  const tr = useCoreText();
   const { issues, error } = useOpenIssues(root, true);
   const [query, setQuery] = useState("");
   const [index, setIndex] = useState(0);
@@ -47,15 +49,15 @@ export function IssueList({ root, onPick, onClose }: IssueListProps) {
           e.preventDefault();
           e.stopPropagation();
         }}
-        placeholder="Search issues by number, title, label or author"
-        aria-label="Search issues"
+        placeholder={tr("git:searchIssues")}
+        aria-label={tr("git:findIssue")}
         autoComplete="off"
         autoCorrect="off"
         autoCapitalize="off"
         spellCheck={false}
         className="w-full rounded-md bg-[var(--bg-hover)] px-2.5 py-1.5 text-[13px] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)]"
       />
-      <div ref={listRef} role="listbox" aria-label="Open issues" className="mt-1.5 max-h-52 overflow-y-auto">
+      <div ref={listRef} role="listbox" aria-label={tr("git:openIssues")} className="mt-1.5 max-h-52 overflow-y-auto">
         {shown.map((issue, i) => (
           <button
             key={issue.number}
@@ -83,9 +85,9 @@ export function IssueList({ root, onPick, onClose }: IssueListProps) {
       {error ? (
         <p className={NOTE}>{error}</p>
       ) : issues === null ? (
-        <p className={NOTE}>Reading issues…</p>
+        <p className={NOTE}>{tr("git:readingIssues")}</p>
       ) : (
-        shown.length === 0 && <p className={NOTE}>{issues.length === 0 ? "No open issues" : "No matches"}</p>
+        shown.length === 0 && <p className={NOTE}>{issues.length === 0 ? tr("git:noIssue") : tr("git:noMatches")}</p>
       )}
     </div>
   );

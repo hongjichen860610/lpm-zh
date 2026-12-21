@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useState, type CSSProperties, type MouseEvent } from "react";
 import { isQuitChord, QUIT_LABEL, SETTINGS_CHORD } from "../appMenuKeys";
 import { checkForUpdates } from "../checkForUpdates";
@@ -26,6 +27,7 @@ interface AppMenuButtonProps {
  *  deliberate press confirms. With agents mid-task, the question lists them
  *  (QuitGuardHost). */
 export function AppMenuButton({ onSettings, onFeedback }: AppMenuButtonProps) {
+  const tr = useCoreText();
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [confirmQuit, setConfirmQuit] = useState(false);
@@ -67,7 +69,7 @@ export function AppMenuButton({ onSettings, onFeedback }: AppMenuButtonProps) {
   return (
     <div className="mr-auto pl-[15px]">
       {/* Not a native title: the webview would draw it over the open menu. */}
-      <Tooltip content="lpm menu" side="right" delay={500} disabled={menu !== null} triggerClassName="flex">
+      <Tooltip content={tr("advanced:appMenu")} side="right" delay={500} disabled={menu !== null} triggerClassName="flex">
         <button
           onClick={openMenu}
           // While open, keep this press from reaching the menu's outside-click
@@ -77,7 +79,7 @@ export function AppMenuButton({ onSettings, onFeedback }: AppMenuButtonProps) {
           }}
           style={{ "--app-draggable": "no-drag" } as CSSProperties}
           className="flex h-5 w-5 items-center justify-center rounded text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] [&_svg]:h-3.5 [&_svg]:w-3.5"
-          aria-label="lpm menu"
+          aria-label={tr("advanced:appMenu")}
           aria-haspopup="menu"
           aria-expanded={menu !== null}
         >
@@ -86,28 +88,28 @@ export function AppMenuButton({ onSettings, onFeedback }: AppMenuButtonProps) {
       </Tooltip>
       {menu && (
         <ContextMenuShell x={menu.x} y={menu.y} minWidth={200} onClose={() => setMenu(null)}>
-          <ContextMenuItem label="Settings…" shortcut={chordLabel(SETTINGS_CHORD)} onClick={pick(onSettings)} />
-          <ContextMenuItem label="Help Improve lpm…" onClick={pick(onFeedback)} />
-          <ContextMenuItem label="Star lpm on GitHub" onClick={pick(starOnGithub)} />
-          <ContextMenuItem label="Check for Updates…" onClick={pick(() => void checkForUpdates())} />
-          <ContextMenuItem label="About lpm" onClick={pick(() => setAboutOpen(true))} />
+          <ContextMenuItem label={tr("advanced:settings")} shortcut={chordLabel(SETTINGS_CHORD)} onClick={pick(onSettings)} />
+          <ContextMenuItem label={tr("advanced:feedback")} onClick={pick(onFeedback)} />
+          <ContextMenuItem label={tr("advanced:star")} onClick={pick(starOnGithub)} />
+          <ContextMenuItem label={tr("advanced:updates")} onClick={pick(() => void checkForUpdates())} />
+          <ContextMenuItem label={tr("advanced:aboutMenu")} onClick={pick(() => setAboutOpen(true))} />
           <ContextMenuSeparator />
           {/* The macOS View menu's sizes, with no keys: the zoom keys size terminal text. */}
-          <ContextMenuSubmenu label="Interface size">
-            <ContextMenuItem label="Bigger" onClick={pick(() => void stepInterfaceSize(1))} />
-            <ContextMenuItem label="Smaller" onClick={pick(() => void stepInterfaceSize(-1))} />
-            <ContextMenuItem label="Actual Size" onClick={pick(() => void stepInterfaceSize(0))} />
+          <ContextMenuSubmenu label={tr("advanced:size")}>
+            <ContextMenuItem label={tr("advanced:bigger")} onClick={pick(() => void stepInterfaceSize(1))} />
+            <ContextMenuItem label={tr("advanced:smaller")} onClick={pick(() => void stepInterfaceSize(-1))} />
+            <ContextMenuItem label={tr("advanced:actualSize")} onClick={pick(() => void stepInterfaceSize(0))} />
           </ContextMenuSubmenu>
           <ContextMenuSeparator />
-          <ContextMenuItem label="Quit lpm" shortcut={QUIT_LABEL} onClick={pick(requestQuit)} />
+          <ContextMenuItem label={tr("advanced:quitApp")} shortcut={QUIT_LABEL} onClick={pick(requestQuit)} />
         </ContextMenuShell>
       )}
       <AboutDialog open={aboutOpen} onClose={() => setAboutOpen(false)} />
       <ConfirmDialog
         open={confirmQuit}
-        title="Quit lpm?"
-        body={`Terminals and agents running in lpm will stop. Services keep running. Press ${QUIT_LABEL} again to quit.`}
-        confirmLabel="Quit"
+        title={tr("advanced:quitQuestion")}
+        body={tr("advanced:quitBody", { keys: QUIT_LABEL })}
+        confirmLabel={tr("advanced:quit")}
         onCancel={() => setConfirmQuit(false)}
         onConfirm={() => {
           setConfirmQuit(false);

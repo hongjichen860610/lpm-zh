@@ -1,5 +1,6 @@
+import { useCoreText } from "../i18n";
 import { BookmarkPlus } from "lucide-react";
-import { COMPOSER_TOOL_LABEL, type ComposerToolVariant } from "../composerTools";
+import type { ComposerToolVariant } from "../composerTools";
 import { COMPOSER_TOOLTIP_DELAY_MS } from "../composerText";
 import { COMPOSER_TOOL_BUTTON_CLASS } from "./composerToolStyles";
 import { ContextMenuItem } from "./ui/ContextMenuItem";
@@ -11,16 +12,18 @@ interface ComposerSaveCommandButtonProps {
   onClick: () => void;
 }
 
-const LABEL = COMPOSER_TOOL_LABEL.saveCommand;
+
 
 // Turns the prompt in the input into an lpm skill: the Skills tab opens with a
 // new skill holding it, ready for a name and a folder.
 export function ComposerSaveCommandButton({ variant = "button", disabled, onClick }: ComposerSaveCommandButtonProps) {
+  const tr = useCoreText();
+  const LABEL = tr("terminal:tool_saveCommand");
   if (variant === "row") {
     return (
       <ContextMenuItem
         label={LABEL}
-        description={disabled ? "Type a prompt first" : "Run it later by typing /name"}
+        description={disabled ? tr("terminal:typeFirst") : tr("terminal:slashUse")}
         icon={<BookmarkPlus size={13} />}
         disabled={disabled}
         onClick={onClick}
@@ -28,7 +31,7 @@ export function ComposerSaveCommandButton({ variant = "button", disabled, onClic
     );
   }
   return (
-    <Tooltip content={disabled ? "Type a prompt first" : LABEL} delay={COMPOSER_TOOLTIP_DELAY_MS}>
+    <Tooltip content={disabled ? tr("terminal:typeFirst") : LABEL} delay={COMPOSER_TOOLTIP_DELAY_MS}>
       <button
         type="button"
         onClick={onClick}

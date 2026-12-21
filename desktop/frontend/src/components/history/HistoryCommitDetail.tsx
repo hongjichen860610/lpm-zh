@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { SetClipboardText } from "../../../bridge/commands";
 import { count } from "../../count";
 import { coAuthorName, commitAgent, commitBody, lineTotals, type HistoryCommit } from "../../gitHistory";
@@ -13,6 +14,7 @@ import { useCommitFiles } from "./useCommitFiles";
 /** One commit: its message, who wrote it, the files it changed and the
  *  picked file's patch. */
 export function HistoryCommitDetail({ projectPath, commit }: { projectPath: string; commit: HistoryCommit }) {
+  const tr = useCoreText();
   const { files, error, selected, select, patch, patchLoading } = useCommitFiles(projectPath, commit.hash);
   const agent = commitAgent(commit);
   const body = commitBody(commit.body);
@@ -21,9 +23,9 @@ export function HistoryCommitDetail({ projectPath, commit }: { projectPath: stri
   const copyHash = async () => {
     try {
       await SetClipboardText(commit.hash);
-      toast.success("Commit hash copied");
+      toast.success(tr("git:hashCopied"));
     } catch {
-      toast.error("Copy failed");
+      toast.error(tr("git:copyFailed"));
     }
   };
 
@@ -35,7 +37,7 @@ export function HistoryCommitDetail({ projectPath, commit }: { projectPath: stri
           <button
             type="button"
             onClick={() => void copyHash()}
-            title="Copy the full hash"
+            title={tr("git:copyHash")}
             className="flex items-center gap-1 rounded px-1 font-mono text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] [&_svg]:h-3 [&_svg]:w-3"
           >
             {commit.short}
@@ -48,14 +50,14 @@ export function HistoryCommitDetail({ projectPath, commit }: { projectPath: stri
           {commit.parents > 1 && (
             <>
               <span>·</span>
-              <span>Merge</span>
+              <span>{tr("git:merge")}</span>
             </>
           )}
         </div>
         {commit.coAuthors.length > 0 && (
           <div className="flex items-center gap-1.5 text-[11px] text-[var(--text-secondary)]">
             {agent && <AgentGlyph agent={agent} size={12} />}
-            with {commit.coAuthors.map(coAuthorName).join(", ")}
+            {tr("git:with")} {commit.coAuthors.map(coAuthorName).join(", ")}
           </div>
         )}
         {body && (
@@ -66,12 +68,12 @@ export function HistoryCommitDetail({ projectPath, commit }: { projectPath: stri
       </div>
       <div className="max-h-[35%] shrink-0 overflow-y-auto border-b border-[var(--border)] px-2 py-2">
         <div className="flex items-center gap-2 px-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-          {files === null && !error ? "Files" : count(files?.length ?? 0, "file", "files")}
+          {files === null && !error ? tr("git:filesTitle") : count(files?.length ?? 0, "file", "files")}
           {totals && <LineCounts {...totals} className="normal-case tracking-normal" />}
         </div>
         {error && <div className="px-2 py-1 text-[12px] text-[var(--accent-red-text)]">{error}</div>}
         {files?.length === 0 && (
-          <div className="px-2 py-1 text-[12px] text-[var(--text-muted)]">This commit changes no files.</div>
+          <div className="px-2 py-1 text-[12px] text-[var(--text-muted)]">{tr("git:unchanged")}</div>
         )}
         {files?.map((file) => (
           <HistoryFileRow

@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import {
   ChevronDownIcon,
   ChevronLeftIcon,
@@ -74,6 +75,7 @@ export function ActionContextMenu({
   onClose,
   runAfter,
 }: ActionContextMenuProps) {
+  const tr = useCoreText();
   const close = (fn: () => void) => () => {
     fn();
     onClose();
@@ -81,41 +83,41 @@ export function ActionContextMenu({
   return (
     <ContextMenuShell x={x} y={y} onClose={onClose}>
       {runAfter}
-      <ContextMenuItem label="Edit action" icon={<PencilIcon />} onClick={close(onEdit)} />
-      <ContextMenuSubmenu label="Move" icon={<MoveIcon />}>
+      <ContextMenuItem label={tr("services:editAction")} icon={<PencilIcon />} onClick={close(onEdit)} />
+      <ContextMenuSubmenu label={tr("services:move")} icon={<MoveIcon />}>
         <ContextMenuItem
-          label="To header"
+          label={tr("services:toHeader")}
           icon={<ChevronUpIcon />}
           disabled={currentGroup === "header"}
           onClick={close(() => onMoveTo("header"))}
         />
         <ContextMenuItem
-          label="To footer"
+          label={tr("services:toFooter")}
           icon={<ChevronDownIcon />}
           disabled={currentGroup === "footer"}
           onClick={close(() => onMoveTo("footer"))}
         />
         <ContextMenuSeparator />
         <ContextMenuItem
-          label="Left"
+          label={tr("services:left")}
           icon={<ChevronLeftIcon />}
           disabled={!canMoveLeft}
           onClick={close(onMoveLeft)}
         />
         <ContextMenuItem
-          label="Right"
+          label={tr("services:right")}
           icon={<ChevronRightIcon />}
           disabled={!canMoveRight}
           onClick={close(onMoveRight)}
         />
         {(onNewZone || zoneTargets.length > 0) && <ContextMenuSeparator />}
         {onNewZone && (
-          <ContextMenuItem label={`New zone with “${actionLabel}”`} icon={<PlusIcon />} onClick={close(onNewZone)} />
+          <ContextMenuItem label={tr("services:newZoneWith", { actionLabel })} icon={<PlusIcon />} onClick={close(onNewZone)} />
         )}
         {zoneTargets.map((target) => (
           <ContextMenuItem
             key={target.group}
-            label={`Into “${target.label}”`}
+            label={tr("services:intoZone", { label: target.label })}
             icon={target.row === "footer" ? <PanelBottomIcon /> : <PanelTopIcon />}
             onClick={close(() => onMoveTo(target.group))}
           />
@@ -123,17 +125,17 @@ export function ActionContextMenu({
       </ContextMenuSubmenu>
       {zone && (
         <ContextMenuItem
-          label={`Zone “${zone.label}”…`}
+          label={tr("services:zoneAction", { label: zone.label })}
           icon={zoneDisplayOf(zone) === "footer" ? <PanelBottomIcon /> : <PanelTopIcon />}
           onClick={close(() => onZoneMenu(zone))}
         />
       )}
       {canUngroup && (
-        <ContextMenuItem label="Ungroup" icon={<LayersIcon />} onClick={close(onUngroup)} />
+        <ContextMenuItem label={tr("services:ungroup")} icon={<LayersIcon />} onClick={close(onUngroup)} />
       )}
       <ContextMenuItem
         destructive
-        label="Delete action"
+        label={tr("services:deleteAction")}
         icon={<TrashIcon />}
         onClick={close(onDelete)}
       />

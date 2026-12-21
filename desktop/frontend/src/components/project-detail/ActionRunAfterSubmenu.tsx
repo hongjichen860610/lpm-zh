@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { checkStateIcon } from "../ChecksButton";
 import { ClockIcon, SparkleIcon, ZapIcon } from "../icons";
 import { ContextMenuItem } from "../ui/ContextMenuItem";
@@ -21,13 +22,14 @@ export function ActionRunAfterSubmenu({
   options: RunAfterOption[];
   onPick: (option: RunAfterOption) => void;
 }) {
+  const tr = useCoreText();
   return (
     <ContextMenuSubmenu label={label} icon={<ClockIcon size={14} />}>
       {/* A submenu is as wide as its narrowest row lets it be, which would cut
           these names short: give them room, up to a point. */}
       <div className="w-max min-w-[220px] max-w-[360px]">
         {options.length === 0 ? (
-          <ContextMenuItem label="Nothing is running to wait for" disabled onClick={() => {}} />
+          <ContextMenuItem label={tr("services:nothingIsRunningToWaitFor")} disabled onClick={() => {}} />
         ) : (
           options.map((option) => (
             <ContextMenuItem

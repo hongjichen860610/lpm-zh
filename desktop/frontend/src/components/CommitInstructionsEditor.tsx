@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { GitCommitHorizontal } from "lucide-react";
 import { InstructionsEditor } from "./InstructionsEditor";
 import type { MachineScope } from "./settings/machineCommands";
@@ -13,12 +14,13 @@ export function CommitInstructionsEditor({
   onBack: () => void;
   backTitle?: string;
 }) {
+  const tr = useCoreText();
   const { load, save } = useMachineInstructions(machine.commands, "commit", DEFAULT_COMMIT_INSTRUCTIONS);
   return (
     <InstructionsEditor
       icon={GitCommitHorizontal}
-      title="Commit instructions"
-      description={`How AI writes commit messages. ${instructionsScope(machine.name)}`}
+      title={tr("git:commitInstructions")}
+      description={tr("git:commitGuide", { scope: instructionsScope(machine.name) })}
       defaultText={DEFAULT_COMMIT_INSTRUCTIONS}
       load={load}
       save={save}

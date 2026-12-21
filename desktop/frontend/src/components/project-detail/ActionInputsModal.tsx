@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useState, useRef, useEffect, type ReactNode } from "react";
 import { Modal } from "../ui/Modal";
 import type { ActionInfo } from "../../types";
@@ -29,6 +30,7 @@ export function ActionInputsModal({
   onCancel,
   onSubmit,
 }: ActionInputsModalProps) {
+  const tr = useCoreText();
   const inputs = action.inputs ?? [];
   const [values, setValues] = useState<Record<string, string>>(() => {
     const init: Record<string, string> = {};
@@ -132,7 +134,7 @@ export function ActionInputsModal({
             onClick={onCancel}
             className="rounded-lg border border-[var(--border)] px-4 py-2 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)]"
           >
-            Cancel
+            {tr("services:cancel")}
           </button>
           <button
             type="submit"

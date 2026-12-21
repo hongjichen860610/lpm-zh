@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { ChevronDown, MessageSquare } from "lucide-react";
 import { useState } from "react";
 import { count } from "../../count";
@@ -10,11 +11,12 @@ import { ContextMenuSeparator } from "../ui/ContextMenuSeparator";
 import { ContextMenuShell } from "../ui/ContextMenuShell";
 import { agentTargets, copyReviewComments, sendReviewComments, targetName } from "./sendReviewComments";
 
-const NO_AGENT = "No agent is running in this project. Start one, then send.";
+const NO_AGENT = "git:noAgent";
 
 // Over the diffs while there are comments: how many, and the way to send them
 // all to one of the project's agents as one message.
 export function ReviewCommentsBar({ project }: { project: string }) {
+  const tr = useCoreText();
   const saved = useSavedCount(project);
   const targets = agentTargets(useTerminalTargets((s) => s.byProject[project]));
   const recent = useComposerStore((s) => s.recent[project]);
@@ -34,15 +36,15 @@ export function ReviewCommentsBar({ project }: { project: string }) {
         <button
           type="button"
           disabled={!target}
-          title={target ? `Send every comment to ${targetName(target)} as one message` : NO_AGENT}
+          title={target ? tr("git:allComments", { name: targetName(target) }) : tr(NO_AGENT)}
           onClick={send}
           className={`h-7 min-w-0 truncate rounded-l-full pl-3 pr-2.5 font-medium ${BTN_PRIMARY_TONE} disabled:opacity-40`}
         >
-          {target ? `Send to ${targetName(target)}` : "Send"}
+          {target ? tr("git:sendTarget", { name: targetName(target) }) : tr("git:send")}
         </button>
         <button
           type="button"
-          aria-label="More ways to send"
+          aria-label={tr("git:moreSend")}
           aria-expanded={!!menu}
           onClick={(e) => setMenu(menu ? null : e.currentTarget)}
           className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-r-full border-l border-[color-mix(in_srgb,var(--bg-primary)_25%,transparent)] ${BTN_PRIMARY_TONE}`}
@@ -55,7 +57,7 @@ export function ReviewCommentsBar({ project }: { project: string }) {
           {targets.map((t) => (
             <ContextMenuItem
               key={t.id}
-              label={`Send to ${targetName(t)}`}
+              label={tr("git:sendTo", { name: targetName(t) })}
               checked={t.id === target?.id}
               onClick={() => {
                 setPicked(t.id);
@@ -64,17 +66,17 @@ export function ReviewCommentsBar({ project }: { project: string }) {
               }}
             />
           ))}
-          {targets.length === 0 && <ContextMenuItem label="Send" disabled title={NO_AGENT} onClick={() => {}} />}
+          {targets.length === 0 && <ContextMenuItem label={tr("git:send")} disabled title={tr(NO_AGENT)} onClick={() => {}} />}
           <ContextMenuSeparator />
           <ContextMenuItem
-            label="Copy as prompt"
+            label={tr("git:copyPrompt")}
             onClick={() => {
               setMenu(null);
               void copyReviewComments(project);
             }}
           />
           <ContextMenuItem
-            label="Discard comments"
+            label={tr("git:discardComments")}
             destructive
             onClick={() => {
               setMenu(null);

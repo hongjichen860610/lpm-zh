@@ -1,3 +1,4 @@
+import { i18n, useCoreText } from "../../i18n";
 import { useEffect, useState, type ReactNode } from "react";
 import { actionButtonStyle } from "../../actionColors";
 import { useOutsideClick } from "../../hooks/useOutsideClick";
@@ -66,6 +67,7 @@ export function ActionPreviewPanel({
   // Name of the AI agent a saved prompt is handed to, or null when none is set.
   promptFor?: string | null;
 }) {
+  const tr = useCoreText();
   const trimmedName = name.trim();
   const hasName = trimmedName.length > 0;
   const shownLabel = <EmojiLabel emoji={emoji} label={trimmedName} />;
@@ -128,7 +130,7 @@ export function ActionPreviewPanel({
     <div className="absolute right-0 top-full z-10 mt-2 w-56 overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--bg-primary)] py-1.5 shadow-2xl">
       {visibleOptions.length === 0 ? (
         <div className="px-4 py-2 text-[12px] italic text-[var(--text-muted)]">
-          Add menu options to fill this menu.
+          {tr("services:addMenuOptionsToFillThisMenu")}
         </div>
       ) : (
         visibleOptions.map((option, index) => (
@@ -137,7 +139,7 @@ export function ActionPreviewPanel({
             className="flex items-center gap-2.5 px-4 py-2 text-[12px] text-[var(--text-secondary)]"
           >
             <span className="flex-1 truncate">
-              {option.label.trim() || `Option ${index + 1}`}
+              {option.label.trim() || tr("services:optionNo", { arg0: index + 1 })}
             </span>
           </div>
         ))
@@ -162,7 +164,7 @@ export function ActionPreviewPanel({
       />
       <div className="relative flex min-h-[140px] flex-1 flex-col lg:min-h-0">
         <div className="mb-4 text-[10px] font-medium uppercase tracking-[0.12em] text-[var(--text-muted)]">
-          Preview
+          {tr("services:preview")}
         </div>
 
         <div className="flex flex-1 flex-col items-center justify-center">
@@ -173,7 +175,7 @@ export function ActionPreviewPanel({
                 highlight={frameHighlight}
               />
               <span className="text-[11px] text-[var(--text-muted)]">
-                Your action appears here.
+                {tr("services:yourActionAppearsHere")}
               </span>
             </div>
           ) : (
@@ -249,7 +251,7 @@ export function ActionPreviewPanel({
                           label={shownLabel}
                           inputs={inputs}
                           answers={answers}
-                          submitLabel={confirm ? "Next" : "Run"}
+                          submitLabel={confirm ? tr("services:next") : tr("services:run")}
                           onAnswer={(key, value) =>
                             setPicked((prev) => ({ ...prev, [key]: value }))
                           }
@@ -265,8 +267,8 @@ export function ActionPreviewPanel({
                   />
                   <span className="text-[11px] text-[var(--text-muted)]">
                     {demoFinished
-                      ? "Click the button to run it again."
-                      : "Click the button to try it."}
+                      ? tr("services:clickTheButtonToRunItAgain")
+                      : tr("services:clickTheButtonToTryIt")}
                   </span>
                 </>
               )}
@@ -336,13 +338,32 @@ function ActionSummary({
   questionCount: number;
   promptFor: string | null;
 }) {
+  const tr = useCoreText();
   const place = display === "footer" ? "the footer bar" : "the header";
   const trimmed = cmd.trim();
   const name = <Strong>{label}</Strong>;
   const plural = optionCount === 1 ? "" : "s";
 
   let body: ReactNode;
-  if (shape === "dropdown") {
+  if (i18n.language === "zh-CN") {
+    const location = tr(display === "footer" ? "services:bottom" : "services:topBar");
+    const mode = runMode === "terminal" && reuse ? "reuse" : runMode;
+    body = (
+      <>
+        {name} {tr("services:placed", { location })}
+        {shape === "dropdown" ? tr("services:dropdownSummary", { amount: optionCount })
+          : !trimmed ? tr("services:emptySummary") : (
+            <>
+              {tr("services:summary_" + mode)} <CmdChip cmd={trimmed} />
+              {promptFor && runMode === "terminal" && tr("services:promptFor", { agent: promptFor })}
+              {shape === "split" && tr("services:extraCommands", { amount: optionCount })}
+              {questionCount > 0 && tr("services:questions", { amount: questionCount })}
+              {confirm && tr("services:confirmSummary")}
+            </>
+          )}
+      </>
+    );
+  } else if (shape === "dropdown") {
     body = (
       <>
         {name} sits in {place} and opens a menu of{" "}
@@ -412,7 +433,7 @@ function ActionSummary({
   return (
     <div className="w-full rounded-lg border border-[var(--border)] bg-[var(--bg-primary)] px-3.5 py-3 shadow-sm">
       <div className="mb-1.5 text-[10px] font-medium uppercase tracking-[0.12em] text-[var(--text-muted)]">
-        What this does
+        {tr("services:whatThisDoes")}
       </div>
       <p className="text-[12px] leading-relaxed text-[var(--text-secondary)]">
         {body}

@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useRef, useState } from "react";
 import { Ellipsis, Quote } from "lucide-react";
 import { answerText } from "../../conversation/answerText";
@@ -65,6 +66,7 @@ export function ConversationAnswer({
   meta?: ReplyMeta;
   media?: ReplyMedia[];
 }) {
+  const tr = useCoreText();
   const { quote, fork, forkCopy, scroller, resolve, origin } = useConversationScope();
   const whole = answerText(text, lead);
   const shown = useRef<HTMLDivElement>(null);
@@ -75,12 +77,12 @@ export function ConversationAnswer({
   const pin = useMessagePin({ id, at, text: whole }, leadIds);
   const { made, named } = replyMedia(media, resolve);
   const { src, open, viewer } = useMediaViewer([...made, ...named]);
-  const copy: ConversationMenuItem = { label: "Copy", onClick: () => void copyToClipboard(shownText()) };
-  const quoteIt: ConversationMenuItem = { label: "Quote in reply", onClick: () => quote(whole) };
-  const copyMarkdown: ConversationMenuItem = { label: "Copy as Markdown", onClick: () => void copyToClipboard(whole) };
+  const copy: ConversationMenuItem = { label: tr("terminal:copy"), onClick: () => void copyToClipboard(shownText()) };
+  const quoteIt: ConversationMenuItem = { label: tr("terminal:convQuoteInReply"), onClick: () => quote(whole) };
+  const copyMarkdown: ConversationMenuItem = { label: tr("terminal:convCopyAsMarkdown"), onClick: () => void copyToClipboard(whole) };
   const forks: ConversationMenuItem[] = [
-    ...(fork && id ? [{ label: "Fork session", onClick: () => fork(id) }] : []),
-    ...(forkCopy && id ? [{ label: "Fork into copy", onClick: () => forkCopy(id) }] : []),
+    ...(fork && id ? [{ label: tr("terminal:forkSession"), onClick: () => fork(id) }] : []),
+    ...(forkCopy && id ? [{ label: tr("terminal:forkIntoCopy"), onClick: () => forkCopy(id) }] : []),
   ].map((item, i) => (i === 0 ? { ...item, group: true } : item));
   const footer = useReplyFooter();
   const [filesOpen, setFilesOpen] = useKept(id && `files:${id}`);
@@ -143,7 +145,7 @@ export function ConversationAnswer({
               : []),
             ...(inRow.quote ? [{ ...quoteIt, icon: Quote }] : []),
             ...(pin.action && inRow.pin ? [pin.action] : []),
-            { label: "More", icon: Ellipsis, onClick: openMore, expanded: fromMore || customizing },
+            { label: tr("terminal:more"), icon: Ellipsis, onClick: openMore, expanded: fromMore || customizing },
           ]}
         />
         {reply && meta && (

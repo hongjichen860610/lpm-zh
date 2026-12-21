@@ -1,11 +1,12 @@
+import { i18n } from "./i18n";
 import type { PrReview, PullRequestInfo } from "./types";
 
 type ReviewState = PrReview["state"];
 
 const LABEL: Record<ReviewState, string> = {
-  approved: "Approved",
-  changes: "Changes requested",
-  waiting: "Waiting for review",
+  approved: "reviewApproved",
+  changes: "reviewChangesRequested",
+  waiting: "reviewWaiting",
 };
 
 /** An open, ready pull request's review; a draft, merged or closed one has
@@ -16,21 +17,21 @@ export function shownReview(pr: PullRequestInfo): PrReview | null {
 }
 
 export function reviewLabel(review: PrReview): string {
-  return LABEL[review.state];
+  return i18n.t("git:" + LABEL[review.state]);
 }
 
 /** Who stands where, the verdict's own line first: "Approved by anna" over
  *  "Waiting on mark". */
 export function reviewHover(review: PrReview): string {
   const lines: Record<ReviewState, string> = {
-    approved: named("Approved by", review.approvedBy),
-    changes: named("Changes requested by", review.changesBy),
-    waiting: named("Waiting on", review.waitingOn),
+    approved: named("git:approvedBy", review.approvedBy),
+    changes: named("git:changesRequestedBy", review.changesBy),
+    waiting: named("git:waitingOn", review.waitingOn),
   };
-  const others = (Object.keys(lines) as ReviewState[]).filter((s) => s !== review.state).map((s) => lines[s]);
+  const others = (Object.keys(lines) as ReviewState[]).filter((state) => state !== review.state).map((state) => lines[state]);
   return [lines[review.state] || reviewLabel(review), ...others].filter(Boolean).join("\n");
 }
 
-function named(lead: string, who: readonly string[] | undefined): string {
-  return who?.length ? `${lead} ${who.join(", ")}` : "";
+function named(key: string, who: readonly string[] | undefined): string {
+  return who?.length ? i18n.t(key, { who: who.join(", ") }) : "";
 }

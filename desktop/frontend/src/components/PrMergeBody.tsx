@@ -1,10 +1,10 @@
+import { useCoreText } from "../i18n";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronDown, Clock, LoaderCircle } from "lucide-react";
 import { MergePullRequest, MergePullRequestWhenReady } from "../../bridge/commands";
 import { toast } from "../notifications/toast";
 import { checksLabel, checksSummary } from "../prChecks";
 import {
-  MERGE_METHOD_LABEL,
   allowedMethods,
   baseName,
   conflictLine,
@@ -46,6 +46,7 @@ export function PrMergeBody({
   comments?: ReactNode;
   onClose: () => void;
 }) {
+  const tr = useCoreText();
   const [method, setMethod] = useState<PrMergeMethod>(() => pickMethod(info.merge.methods, savedMergeMethod()));
   const [picked, setPicked] = useState<MergeMode | null>(null);
   const [choosing, setChoosing] = useState(false);
@@ -71,9 +72,9 @@ export function PrMergeBody({
   const hasMenu = methods.length > 1 || (status.wait && status.now) || status.bypass;
 
   const fail = (err: unknown) => {
-    const message = String(err).trim() || `${words.site} didn't merge it.`;
+    const message = String(err).trim() || tr("git:siteFailed", { site: words.site });
     if (!mounted.current) {
-      toast.error(`Couldn't merge ${words.ref(info.number)}`, { description: message });
+      toast.error(tr("git:unableMerge", { ref: words.ref(info.number) }), { description: message });
       return;
     }
     setBusy(false);
@@ -127,10 +128,10 @@ export function PrMergeBody({
     <div className="mt-2.5 flex flex-col gap-1.5">
       {summary ? (
         <PrMergeLine state={summary.verdict}>
-          {summary.verdict === "pass" ? "All checks passed" : checksLabel(summary)}
+          {summary.verdict === "pass" ? tr("git:checksPassed") : checksLabel(summary)}
         </PrMergeLine>
       ) : (
-        <PrMergeLine state="skipped">No checks</PrMergeLine>
+        <PrMergeLine state="skipped">{tr("git:noChecks")}</PrMergeLine>
       )}
       {review && <PrMergeLine state={review.tone}>{review.text}</PrMergeLine>}
       <PrMergeLine state={conflict.tone}>{conflict.text}</PrMergeLine>
@@ -156,7 +157,7 @@ export function PrMergeBody({
 
   const tone = mode === "bypass" ? "bg-[var(--accent-red)]" : "bg-[var(--accent-green)]";
   const label =
-    mode === "wait" ? "Merge when checks pass" : mode === "bypass" ? "Bypass rules and merge" : MERGE_METHOD_LABEL[method];
+    mode === "wait" ? tr("git:mergeOnPass") : mode === "bypass" ? tr("git:bypassMerge") : tr("git:mergeMethodLabel." + method);
 
   return (
     <>
@@ -188,16 +189,16 @@ export function PrMergeBody({
             ) : (
               mode === "wait" && <Clock size={12} />
             )}
-            {busy && mode !== "wait" ? "Merging" : label}
+            {busy && mode !== "wait" ? tr("git:mergeBusy") : label}
           </button>
           {hasMenu && (
             <button
               type="button"
               onClick={() => setChoosing((v) => !v)}
               disabled={busy || (!mode && !status.bypass)}
-              aria-label="When and how to merge"
+              aria-label={tr("git:mergeOptions")}
               aria-expanded={choosing}
-              title="When and how to merge"
+              title={tr("git:mergeOptions")}
               className={`${MERGE_BUTTON} ${tone} rounded-r-md border-l border-white/30 px-1.5`}
             >
               <ChevronDown size={12} />
@@ -221,7 +222,7 @@ export function PrMergeBody({
         />
       )}
       {info.merge.deletesBranch ? (
-        <p className="mt-2 text-[11px] text-[var(--text-muted)]">{words.site} deletes the branch once it's merged.</p>
+        <p className="mt-2 text-[11px] text-[var(--text-muted)]">{words.site} {tr("git:deletesBranch")}</p>
       ) : (
         <label className="mt-2 flex w-fit cursor-pointer items-center gap-1.5 text-[11px] text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]">
           <input
@@ -231,7 +232,7 @@ export function PrMergeBody({
             disabled={busy}
             className="h-3 w-3 accent-[var(--accent-blue)]"
           />
-          Delete the branch on {words.site}
+          {tr("git:deleteOn")} {words.site}
         </label>
       )}
     </>

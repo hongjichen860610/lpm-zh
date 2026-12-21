@@ -1,3 +1,4 @@
+import { i18n } from "../i18n";
 import { useEffect } from "react";
 import { EventsOn } from "../../bridge/runtime";
 import { CLEANUP_FAILED, scriptFailure } from "../copyScripts";
@@ -13,7 +14,7 @@ export function useCopyCleanupFailures(): void {
         const { title, details } = scriptFailure(payload.message);
         toast.error(title, {
           id: `${CLEANUP_FAILED}:${payload.name ?? ""}`,
-          description: "The copy was deleted, but what the script removes may still be there.",
+          description: i18n.t("git:cleanupWarning"),
           details,
         });
       }),

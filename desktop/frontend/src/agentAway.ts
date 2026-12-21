@@ -1,3 +1,4 @@
+import { i18n } from "./i18n";
 import { agentRelaunchCmd } from "./agentRelaunch";
 import { toast } from "./notifications/toast";
 import { useTerminalCommands } from "./store/terminalCommands";
@@ -25,9 +26,9 @@ function shellHasTab(terminalId: string): boolean {
 export function heldFromShell(target: AgentTarget): boolean {
   if (!shellHasTab(target.terminalId)) return false;
   const { agent, launchCmd } = target;
-  toast.error(`${agent} isn't running in this tab`, {
-    description: "Nothing was sent. Start it, then send again.",
-    action: launchCmd ? { label: `Start ${agent}`, onClick: () => void startAgent(target) } : undefined,
+  toast.error(i18n.t("terminal:notRunning", { agent }), {
+    description: i18n.t("terminal:notSent"),
+    action: launchCmd ? { label: i18n.t("terminal:startAgent", { agent }), onClick: () => void startAgent(target) } : undefined,
   });
   return true;
 }

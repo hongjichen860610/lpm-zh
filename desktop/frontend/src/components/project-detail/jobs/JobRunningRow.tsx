@@ -1,3 +1,4 @@
+import { useCoreText } from "../../../i18n";
 import { formatRunningFor, jobRunStep, type JobInfo } from "../../../jobsFormat";
 import { runningRunAsks } from "../../../jobLive";
 import { ChevronRightIcon } from "../../icons";
@@ -22,6 +23,7 @@ interface JobRunningRowProps {
 // what it is doing and where, what it has said lately, the question it asked,
 // and how to open it or step in.
 export function JobRunningRow({ project, job, now, onStop, onOpenCopy, onOpen }: JobRunningRowProps) {
+  const tr = useCoreText();
   const copy = job.runningIn;
   const step = jobRunStep(job);
 
@@ -36,7 +38,7 @@ export function JobRunningRow({ project, job, now, onStop, onOpenCopy, onOpen }:
           <button
             type="button"
             onClick={onOpen}
-            title="Open this run"
+            title={tr("workflow:openThisRun")}
             className="flex min-w-0 flex-1 items-center gap-1 text-left text-[14.5px] font-medium text-[var(--accent-cyan-text)] hover:underline"
           >
             <span className="truncate">{formatRunningFor(job.runningSince, now)}</span>
@@ -54,17 +56,17 @@ export function JobRunningRow({ project, job, now, onStop, onOpenCopy, onOpen }:
             onClick={onStop}
             className={`${ACTION_CLASS} hover:text-[var(--accent-red)]`}
           >
-            Stop
+            {tr("workflow:stop")}
           </button>
         </div>
         {step && <p className="mt-0.5 text-[13px] text-[var(--text-muted)]">{step}…</p>}
         {copy && (
           <p className="mt-0.5 truncate text-[13px] text-[var(--text-muted)]">
-            {"Working in "}
+            {tr("workflow:workingIn")}
             <button
               type="button"
               onClick={() => onOpenCopy(copy)}
-              title="Open the copy this run works in"
+              title={tr("workflow:openTheCopyThisRunWorksIn")}
               className="font-medium text-[var(--accent-cyan)] hover:underline"
             >
               {job.runningInName}
@@ -76,7 +78,7 @@ export function JobRunningRow({ project, job, now, onStop, onOpenCopy, onOpen }:
             project={project}
             jobId={job.id}
             running={job.running === true && !step}
-            placeholder="No output yet."
+            placeholder={tr("workflow:noOutputYetAlt")}
           />
         </div>
         <JobAskCards asks={runningRunAsks(job, project)} project={project} jobId={job.id} className="mt-3" />

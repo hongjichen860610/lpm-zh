@@ -1,3 +1,4 @@
+import { useCoreText } from "../../../i18n";
 import { useState } from "react";
 import { useNow } from "../../../hooks/useNow";
 import { AnswerJobQuestion, DismissJobQuestion } from "../../../../bridge/commands";
@@ -24,6 +25,7 @@ interface JobAskFormProps {
 // The open question's answer form. The first answer from any device wins, so
 // one that lost the race comes back as an error here.
 export function JobAskForm({ ask, project, jobId, onAnswered }: JobAskFormProps) {
+  const tr = useCoreText();
   const [drafts, setDrafts] = useState<Record<string, JobAskDraft>>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -68,7 +70,7 @@ export function JobAskForm({ ask, project, jobId, onAnswered }: JobAskFormProps)
       ))}
       {!instant && (
         <button type="submit" disabled={busy || missing !== null} className={`${SHEET_BUTTON.fill} mt-4`}>
-          {lead ? "Send answer" : "Send answers"}
+          {lead ? tr("workflow:sendAnswer") : tr("workflow:sendAnswers")}
         </button>
       )}
       {error && <p className="mt-2.5 text-[11.5px] leading-snug text-[var(--accent-red-text)]">{error}</p>}
@@ -78,10 +80,10 @@ export function JobAskForm({ ask, project, jobId, onAnswered }: JobAskFormProps)
           type="button"
           disabled={busy}
           onClick={() => void settle(DismissJobQuestion(project, jobId, ask.id))}
-          title="Close the question without an answer"
+          title={tr("workflow:closeTheQuestionWithoutAnAnswer")}
           className="rounded-md px-2.5 py-1 text-[12.5px] font-medium text-[var(--text-muted)] transition-colors enabled:hover:text-[var(--text-primary)] disabled:opacity-50"
         >
-          Skip question
+          {tr("workflow:skipQuestion")}
         </button>
       </div>
     </form>

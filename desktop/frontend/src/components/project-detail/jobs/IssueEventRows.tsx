@@ -1,3 +1,4 @@
+import { i18n, useCoreText } from "../../../i18n";
 import { useCallback } from "react";
 import { SegmentedControl } from "../../ui/SegmentedControl";
 import { RowSelect } from "./RowSelect";
@@ -10,9 +11,9 @@ import type { DuplicateMode, JobDraft } from "../../../jobsFormat";
 import { splitNames, TRACKER_OPTIONS, type IssueTracker } from "../../../jobsEvents";
 
 const RUNS_IN: { value: DuplicateMode; label: string }[] = [
-  { value: "worktree", label: "A Git worktree named from the issue" },
-  { value: "copy", label: "A fresh copy" },
-  { value: "none", label: "The project itself" },
+  { value: "worktree", get label() { return i18n.t("workflow:aGitWorktreeNamedFromTheIssue"); } },
+  { value: "copy", get label() { return i18n.t("workflow:aFreshCopy"); } },
+  { value: "none", get label() { return i18n.t("workflow:theProjectItself"); } },
 ];
 
 // An issue event's rows: where its issues are, the labels it listens for, a
@@ -32,16 +33,17 @@ export function IssueEventRows({
   host: string | undefined;
   canDuplicate: boolean;
 }) {
+  const tr = useCoreText();
   const forge = useGitHost(root, Boolean(root) && draft.eventTracker === "");
   const tracker: IssueTracker = draft.eventTracker || forge?.kind || "github";
   const loadLabels = useCallback(() => labelsOf(project, tracker, host), [project, tracker, host]);
 
   return (
     <>
-      <Row label="From">
+      <Row label={tr("workflow:from")}>
         <SegmentedControl
           variant="subtle"
-          ariaLabel="From"
+          ariaLabel={tr("workflow:from")}
           value={tracker}
           onChange={(eventTracker) => patch({ eventTracker })}
           options={TRACKER_OPTIONS}
@@ -49,13 +51,13 @@ export function IssueEventRows({
       </Row>
       {tracker === "linear" && <LinearConnectRow host={host} />}
       {draft.eventOn === "issueLabeled" && (
-        <Row label="Label">
+        <Row label={tr("workflow:label")}>
           <NamePicker
             key={tracker}
-            ariaLabel="Label"
+            ariaLabel={tr("workflow:label")}
             value={splitNames(draft.eventLabels)}
             onChange={(labels) => patch({ eventLabels: labels.join(", ") })}
-            anyLabel="Pick a label"
+            anyLabel={tr("workflow:pickALabel")}
             noun="label"
             load={project || tracker === "linear" ? loadLabels : undefined}
             required
@@ -63,11 +65,11 @@ export function IssueEventRows({
         </Row>
       )}
       {tracker === "linear" && (
-        <Row label="Team">
+        <Row label={tr("workflow:team")}>
           <input
-            aria-label="Team"
+            aria-label={tr("workflow:team")}
             value={draft.eventTeam}
-            placeholder="Any team"
+            placeholder={tr("workflow:anyTeam")}
             spellCheck={false}
             autoCapitalize="characters"
             autoCorrect="off"
@@ -77,9 +79,9 @@ export function IssueEventRows({
         </Row>
       )}
       {canDuplicate && (
-        <Row label="Runs in">
+        <Row label={tr("workflow:runsIn")}>
           <RowSelect
-            ariaLabel="Runs in"
+            ariaLabel={tr("workflow:runsIn")}
             value={draft.duplicateMode}
             onChange={(duplicateMode) => patch({ duplicateMode: duplicateMode as DuplicateMode })}
             options={RUNS_IN}

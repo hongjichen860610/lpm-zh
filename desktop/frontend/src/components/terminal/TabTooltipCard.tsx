@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import type { ReactNode } from "react";
 import { AgentStatusChip } from "../AgentStatusChip";
 import { TabPauseRows } from "./TabPauseRows";
@@ -64,6 +65,7 @@ export function TabTooltipCard({
   // The popup of the action the tab came from.
   popup?: ReactNode;
 }) {
+  const tr = useCoreText();
   const since = agentStatus?.since ?? null;
   const pause = agentStatus?.pause;
   // A paused turn's work ended when it stopped, though the turn has not.
@@ -79,13 +81,13 @@ export function TabTooltipCard({
       <span className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-1.5 text-[11px]">
         {showsState(agentStatus) && (
           <>
-            <span className={KEY}>Status</span>
+            <span className={KEY}>{tr("terminal:status")}</span>
             <AgentStatusChip status={agentStatus} showElapsed={false} />
           </>
         )}
         {since !== null && (
           <>
-            <span className={KEY}>{pause ? "Worked" : until !== undefined ? "Took" : "For"}</span>
+            <span className={KEY}>{pause ? tr("terminal:worked") : until !== undefined ? tr("terminal:timeTook") : tr("terminal:timeFor")}</span>
             <span className="flex min-w-0 items-center gap-1.5 font-medium tabular-nums">
               {elapsed}
               <span className={`truncate font-normal ${KEY}`}>
@@ -97,7 +99,7 @@ export function TabTooltipCard({
         {pause && <TabPauseRows pause={pause} />}
         {running && (
           <TabCardRow
-            label="Running"
+            label={tr("terminal:running")}
             value={running.command}
             mono
             note={formatDuration(Math.max(0, now - running.since) / 1000)}
@@ -105,16 +107,16 @@ export function TabTooltipCard({
         )}
         {last && (
           <TabCardRow
-            label="Last"
+            label={tr("terminal:last")}
             value={last.command}
             mono
             note={`${last.code === 0 ? `took ${formatDuration(last.ms / 1000)}` : `exit ${last.code}`} · ${relativeAgo(Math.floor(last.at / 1000))}`}
           />
         )}
-        {fork && <TabCardRow label="Fork of" value={fork.label} note={relativeAgo(Math.floor(fork.at / 1000))} />}
+        {fork && <TabCardRow label={tr("terminal:forkOf")} value={fork.label} note={relativeAgo(Math.floor(fork.at / 1000))} />}
         {origin && (
           <>
-            <span className={KEY}>Action</span>
+            <span className={KEY}>{tr("terminal:action")}</span>
             <span
               className="flex min-w-0 items-center gap-1.5 font-medium"
               style={{ color: actionTextColor(color) ?? "var(--text-secondary)" }}

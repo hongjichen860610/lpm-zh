@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import type { CopyScript } from "../copyScripts";
 import { ShellCommandInput } from "./ShellCommandInput";
 import { HELPER_TEXT } from "./ui/fields";
@@ -12,6 +13,7 @@ interface CopyScriptFieldProps {
 }
 
 export function CopyScriptField({ title, hint, placeholder, script, value, onChange }: CopyScriptFieldProps) {
+  const tr = useCoreText();
   const fromRepo = script.repo !== "" && value.trim() === script.repo;
   return (
     <div>
@@ -19,7 +21,7 @@ export function CopyScriptField({ title, hint, placeholder, script, value, onCha
         <span className="text-[13px] font-medium text-[var(--text-primary)]">{title}</span>
         {fromRepo && (
           <span className="text-[12px] text-[var(--text-muted)]">
-            From <span className="font-mono">.lpm.yml</span>
+            {tr("git:scriptFrom")} <span className="font-mono">.lpm.yml</span>
           </span>
         )}
         {script.repo !== "" && !fromRepo && (
@@ -28,7 +30,7 @@ export function CopyScriptField({ title, hint, placeholder, script, value, onCha
             onClick={() => onChange(script.repo)}
             className="text-[12px] text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]"
           >
-            Use the one in <span className="font-mono">.lpm.yml</span>
+            {tr("git:useRepo")} <span className="font-mono">.lpm.yml</span>
           </button>
         )}
       </div>

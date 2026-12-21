@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useMemo } from "react";
 import { tokenStyle } from "../highlight";
 import { gutterDigits, hunkLabel, parseDiffRows } from "./diffRows";
@@ -20,6 +21,7 @@ const GUTTER =
   "shrink-0 select-none pl-2 text-right tabular-nums text-[var(--text-muted)]";
 
 export function DiffViewer({ diff, loading, filePath }: DiffViewerProps) {
+  const tr = useCoreText();
   const rows = useMemo(() => parseDiffRows(diff), [diff]);
   const tokenMap = useRowTokens(rows, filePath);
   const gutterWidth = { width: `calc(${gutterDigits(rows)}ch + 0.5rem)` };
@@ -27,7 +29,7 @@ export function DiffViewer({ diff, loading, filePath }: DiffViewerProps) {
   if (loading) {
     return (
       <div className="px-3 py-3 text-[11px] text-[var(--text-muted)]">
-        Loading diff...
+        {tr("git:loadingDiff")}
       </div>
     );
   }
@@ -35,7 +37,7 @@ export function DiffViewer({ diff, loading, filePath }: DiffViewerProps) {
   if (!diff.trim()) {
     return (
       <div className="px-3 py-3 text-[11px] text-[var(--text-muted)]">
-        No changes
+        {tr("git:noChanges")}
       </div>
     );
   }

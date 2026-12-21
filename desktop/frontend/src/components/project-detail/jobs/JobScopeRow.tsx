@@ -1,3 +1,4 @@
+import { i18n, useCoreText } from "../../../i18n";
 import type { ComponentProps } from "react";
 import { Bell, BellOff, Lock, LockOpen } from "lucide-react";
 import { RowSelect } from "./RowSelect";
@@ -21,13 +22,13 @@ import { useSendToLinks } from "../../../hooks/useSendToLinks";
 import { useJobAccount } from "../../../hooks/useJobAccount";
 
 const ACCESS: { value: JobDraft["access"]; label: string }[] = [
-  { value: "full", label: "Full access" },
-  { value: "read", label: "Read only" },
+  { value: "full", get label() { return i18n.t("workflow:fullAccess"); } },
+  { value: "read", get label() { return i18n.t("workflow:readOnly"); } },
 ];
 
 const REPORT: { value: "every" | "found"; label: string }[] = [
-  { value: "every", label: "Report every run" },
-  { value: "found", label: "Only report findings" },
+  { value: "every", get label() { return i18n.t("workflow:reportEveryRun"); } },
+  { value: "found", get label() { return i18n.t("workflow:onlyReportFindings"); } },
 ];
 
 // Where the job runs, what an agent may do there, which of its runs get
@@ -68,6 +69,7 @@ export function JobScopeRow({
   // The computers the job runs on, where there is more than one to pick from.
   machines?: ComponentProps<typeof JobMachinesMenu>;
 }) {
+  const tr = useCoreText();
   const links = useSendToLinks(host);
   const unready = draft.sendTo.filter((id) => sendToReady(id, links) === false);
   const standalone = !draft.everyProject && draft.targets.length === 0;
@@ -80,14 +82,14 @@ export function JobScopeRow({
   const signedOut = account?.signedOut ?? null;
   const notes = [
     skippedCopies.length > 0 &&
-      `An automation that runs in more than one project skips copies — it won't run in ${listNames(skippedCopies)}.`,
+      tr("workflow:anAutomationThatRunsInMoreThan", { names: listNames(skippedCopies) }),
     canDuplicate && draft.duplicateMode !== "none" && copyNote(draft),
     draft.runMode === "prompt" &&
       draft.quiet &&
-      "A run that finds nothing leaves no trace: no notification and nothing in the automation's history.",
+      tr("workflow:aRunThatFindsNothingLeavesNo"),
     draft.sendTo.length > 0 &&
       !draft.sendTo.includes(LPM_DESTINATION) &&
-      "lpm won't notify you about this automation's runs, but they still land in its history.",
+      tr("workflow:lpmWonTNotifyYouAboutThis"),
     account?.note,
   ].filter((n): n is string => Boolean(n));
 
@@ -126,7 +128,7 @@ export function JobScopeRow({
           <RowSelect
             variant="pill"
             icon={draft.access === "read" ? <Lock size={13} /> : <LockOpen size={13} />}
-            ariaLabel="Access"
+            ariaLabel={tr("workflow:access")}
             value={draft.access}
             onChange={(v) => patch({ access: v as JobDraft["access"] })}
             options={ACCESS}
@@ -136,7 +138,7 @@ export function JobScopeRow({
           <RowSelect
             variant="pill"
             icon={draft.quiet ? <BellOff size={13} /> : <Bell size={13} />}
-            ariaLabel="Which runs to report"
+            ariaLabel={tr("workflow:whichRunsToReport")}
             value={draft.quiet ? "found" : "every"}
             onChange={(v) => patch({ quiet: v === "found" })}
             options={REPORT}
@@ -156,13 +158,13 @@ export function JobScopeRow({
       ))}
       {signedOut && (
         <p className="px-1 text-[12px] leading-snug text-[var(--accent-amber-text)]">
-          {signedOut.label} isn't signed in, so its runs can't start.{" "}
+          {signedOut.label} {tr("workflow:isnTSignedInSoItsRuns")}{" "}
           <button
             type="button"
             onClick={() => onAccountDialog({ kind: "signIn", account: signedOut })}
             className="font-medium text-[var(--accent-cyan-text)] hover:underline"
           >
-            Sign in
+            {tr("workflow:signIn")}
           </button>
         </p>
       )}
@@ -173,15 +175,15 @@ export function JobScopeRow({
         return (
           <p key={id} className="px-1 text-[12px] leading-snug text-[var(--accent-amber-text)]">
             {linked && key
-              ? `“${key}” isn't one of your ${label} chats any more. `
-              : `${label} isn't connected yet. `}
+              ? tr("workflow:keyIsnTOneOfYourLabel", { key, label })
+              : tr("workflow:labelIsnTConnectedYet", { label })}
             {linked && key ? (
               <button
                 type="button"
                 onClick={() => patch({ sendTo: draft.sendTo.filter((x) => x !== id) })}
                 className="font-medium text-[var(--accent-cyan-text)] hover:underline"
               >
-                Stop sending there
+                {tr("workflow:stopSendingThere")}
               </button>
             ) : (
               canConnect(id) && (
@@ -190,7 +192,7 @@ export function JobScopeRow({
                   onClick={() => onConnect(service, "connect")}
                   className="font-medium text-[var(--accent-cyan-text)] hover:underline"
                 >
-                  Connect {label}
+                  {tr("workflow:connect")} {label}
                 </button>
               )
             )}
@@ -203,14 +205,14 @@ export function JobScopeRow({
 
 // "Foo", "Foo and Bar", "Foo, Bar and 3 more".
 function listNames(names: string[]): string {
-  if (names.length <= 2) return names.join(" and ");
-  return `${names.slice(0, 2).join(", ")} and ${names.length - 2} more`;
+  if (names.length <= 2) return names.join(i18n.t("workflow:and"));
+  return i18n.t("workflow:namesAndTotalMore", { names: names.slice(0, 2).join(", "), total: names.length - 2 });
 }
 
 function copyNote(draft: JobDraft): string {
   const kind = draft.duplicateMode === "worktree" ? "worktree" : "copy";
   if (draft.scheduleKind === "event" && isIssueEvent(draft.eventOn)) {
-    return `Each issue gets a ${kind} of its own, leaving the project untouched.`;
+    return i18n.t("workflow:eachIssueGetsAKindOfIts", { kind });
   }
-  return `Each run works in a new ${kind}, leaving the project untouched. The next run waits until you've looked at the last one and removed it.`;
+  return i18n.t("workflow:eachRunWorksInANewKind", { kind });
 }

@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { LayersIcon } from "../icons";
 import { BASE_LEFT_PX } from "../treeRow";
 
@@ -9,13 +10,14 @@ interface FilesAllChangesRowProps {
 
 // Above the changed files: the whole working tree as one stack of diffs.
 export function FilesAllChangesRow({ count, selected, onToggle }: FilesAllChangesRowProps) {
+  const tr = useCoreText();
   return (
     <button
       type="button"
       onClick={onToggle}
       aria-pressed={selected}
       style={{ paddingLeft: `${BASE_LEFT_PX}px` }}
-      title="Show every change as one diff"
+      title={tr("git:oneDiff")}
       className={`flex w-full select-none items-center gap-1.5 py-[5px] pr-2.5 text-left transition-colors ${
         selected
           ? "bg-[var(--bg-active)] text-[var(--text-primary)]"
@@ -25,7 +27,7 @@ export function FilesAllChangesRow({ count, selected, onToggle }: FilesAllChange
       <span className="flex w-[26px] shrink-0 items-center justify-center text-[var(--text-muted)] [&>svg]:h-3.5 [&>svg]:w-3.5">
         <LayersIcon />
       </span>
-      <span className="min-w-0 flex-1 truncate text-xs font-medium">View all changes</span>
+      <span className="min-w-0 flex-1 truncate text-xs font-medium">{tr("git:viewAll")}</span>
       <span className="shrink-0 text-[11px] tabular-nums text-[var(--text-muted)]">{count}</span>
     </button>
   );

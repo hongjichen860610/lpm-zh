@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { Brain } from "lucide-react";
 import { useDetailedChat } from "../../conversation/chatView";
 import type { StepEntry } from "../../conversation/rows";
@@ -14,6 +15,7 @@ const CHIP = `flex h-[22px] shrink-0 items-center gap-1 rounded-[5px] px-1.5 tex
 // A step with the thought that came with it at the end of its line, "24s"
 // beside a brain, which opens to the words when the transcript kept them.
 export function ConversationThoughtLine({ entry, thought }: { entry: StepEntry; thought: ToolItem }) {
+  const tr = useCoreText();
   const [open, setOpen] = useKept(thoughtKey(thought.id), useDetailedChat());
   const time = thoughtTime(thought.verb);
   const shown = (
@@ -26,7 +28,7 @@ export function ConversationThoughtLine({ entry, thought }: { entry: StepEntry; 
     <button
       type="button"
       aria-expanded={open}
-      aria-label={`${open ? "Hide" : "Show"} thinking · ${thought.verb}`}
+      aria-label={`${open ? "Hide" : tr("terminal:show")} thinking · ${thought.verb}`}
       title={thought.verb}
       onClick={() => setOpen(!open)}
       className={`${CHIP} ${ROW_HOVER} hover:text-[var(--text-secondary)]`}

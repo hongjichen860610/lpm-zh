@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { count } from "../../count";
 import type { TrayAgent } from "../../conversation/agentsTray";
 import { ConversationMark } from "./ConversationMark";
@@ -8,6 +9,7 @@ import { useAgentTime } from "./useAgentTime";
 // Under an agent's own chat: what it's at while it works, or how it ended, its
 // report with `main`, the agent that sent it off.
 export function ConversationAgentStatus({ agent, main }: { agent: TrayAgent; main: string }) {
+  const tr = useCoreText();
   const { item, state } = agent;
   const time = useAgentTime(item, trayTone(state));
   const steps = item.agent?.steps;
@@ -15,7 +17,7 @@ export function ConversationAgentStatus({ agent, main }: { agent: TrayAgent; mai
     return (
       <p className="flex min-w-0 items-center gap-2 text-[13px]">
         <ConversationMark tone="running" />
-        <span className="shrink-0 font-semibold">Working</span>
+        <span className="shrink-0 font-semibold">{tr("terminal:working")}</span>
         {item.agent?.now && <span className={`min-w-0 truncate text-[var(--text-muted)] ${MONO}`}>{item.agent.now}</span>}
         {time && <span className="shrink-0 tabular-nums text-[var(--text-muted)]">· {time}</span>}
       </p>
@@ -25,7 +27,7 @@ export function ConversationAgentStatus({ agent, main }: { agent: TrayAgent; mai
     return (
       <p className="flex min-w-0 items-center gap-2 text-[13px] text-[var(--accent-red-text)]">
         <ConversationMark tone="failed" />
-        <span className="min-w-0 truncate">Failed{item.note ? ` · ${item.note}` : ""}</span>
+        <span className="min-w-0 truncate">{tr("terminal:failed")}{item.note ? ` · ${item.note}` : ""}</span>
       </p>
     );
   }

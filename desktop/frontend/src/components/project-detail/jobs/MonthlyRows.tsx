@@ -1,3 +1,4 @@
+import { useCoreText } from "../../../i18n";
 import { SegmentedControl } from "../../ui/SegmentedControl";
 import { MonthDayGrid } from "./MonthDayGrid";
 import { RowSelect } from "./RowSelect";
@@ -17,26 +18,27 @@ export function MonthlyRows({
   draft: JobDraft;
   patch: (values: Partial<JobDraft>) => void;
 }) {
+  const tr = useCoreText();
   const byDates = draft.dayRule === "dates";
   const shortDate = draft.monthDates.some((d) => d > 28);
 
   return (
     <>
-      <Row label="Pick by">
+      <Row label={tr("workflow:pickBy")}>
         <SegmentedControl
           variant="subtle"
-          ariaLabel="Pick by"
+          ariaLabel={tr("workflow:pickBy")}
           value={draft.dayRule === "nth" ? "nth" : "dates"}
           onChange={(dayRule) => patch({ dayRule })}
           options={[
-            { value: "dates", label: "Dates" },
-            { value: "nth", label: "Day of week" },
+            { value: "dates", label: tr("workflow:dates") },
+            { value: "nth", label: tr("workflow:dayOfWeek") },
           ]}
         />
       </Row>
       {byDates ? (
         <>
-          <Row label="On" alignTop>
+          <Row label={tr("workflow:on")} alignTop>
             <MonthDayGrid
               dates={draft.monthDates}
               last={draft.lastDay}
@@ -44,20 +46,20 @@ export function MonthlyRows({
             />
           </Row>
           {shortDate && (
-            <Row label="In shorter months">
+            <Row label={tr("workflow:inShorterMonths")}>
               <RowSelect
                 value={draft.shortMonths}
                 onChange={(v) => patch({ shortMonths: v as JobDraft["shortMonths"] })}
                 options={[
-                  { value: "skip", label: "Skip that month" },
-                  { value: "last", label: "Run on the last day" },
+                  { value: "skip", label: tr("workflow:skipThatMonth") },
+                  { value: "last", label: tr("workflow:runOnTheLastDay") },
                 ]}
               />
             </Row>
           )}
         </>
       ) : (
-        <Row label="On the">
+        <Row label={tr("workflow:onThe")}>
           <span className="flex items-center gap-1">
             <RowSelect
               value={draft.nth}
@@ -69,7 +71,7 @@ export function MonthlyRows({
               onChange={(v) => patch({ nthOf: v as NthOf })}
               options={NTH_OF.map((of) => ({ value: of, label: nthOfLabel(of) }))}
             />
-            <span className="text-[13px] text-[var(--text-muted)]">of the month</span>
+            <span className="text-[13px] text-[var(--text-muted)]">{tr("workflow:ofTheMonth")}</span>
           </span>
         </Row>
       )}

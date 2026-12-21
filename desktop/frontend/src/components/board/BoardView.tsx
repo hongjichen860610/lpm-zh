@@ -1,3 +1,4 @@
+import { i18n, useCoreText } from "../../i18n";
 import { useMemo, useState, type CSSProperties } from "react";
 import { openBoardCardFull, openBoardChat } from "../../boardChat";
 import { shownCards, withLaneDetails, type BoardLayout } from "../../boardLanes";
@@ -25,14 +26,15 @@ import { BoardViewMenu } from "./BoardViewMenu";
 const NO_CARDS: Card[] = [];
 const NO_DRAG = { "--app-draggable": "no-drag" } as CSSProperties;
 const LAYOUT_OPTIONS: { value: BoardLayout; label: string }[] = [
-  { value: "grid", label: "Grid" },
-  { value: "lanes", label: "Lanes" },
+  { value: "grid", get label() { return i18n.t("workflow:grid"); } },
+  { value: "lanes", get label() { return i18n.t("workflow:lanes"); } },
 ];
 
 /** Every agent in this project's copies, or in all projects, as cards: each
  *  named in the colour of its state, an idle one dimmed in its place, with its
  *  last output and a way to answer it, and its chat a click away. */
 export function BoardView() {
+  const tr = useCoreText();
   const { cards, elsewhere, family, scope } = useBoardCards();
   const projects = useAppStore((s) => s.projects);
   const selectProject = useAppStore((s) => s.selectProject);
@@ -68,10 +70,12 @@ export function BoardView() {
   useBoardCardPollers(chat ? NO_CARDS : cards, fetched);
 
   const labelOf = (p: ProjectInfo) => displayNameForProjectName(p.name, projects);
-  const nobody = `No agents ${family && scope === "project" ? `in ${labelOf(family)} or its copies` : "right now"}`;
+  const nobody = family && scope === "project"
+    ? tr("workflow:boardProjectEmpty", { project: labelOf(family) })
+    : tr("workflow:boardEmpty");
   const scopeOptions = [
-    { value: "project" as BoardScope, label: family ? labelOf(family) : "This project", disabled: !family },
-    { value: "all" as BoardScope, label: "All projects" },
+    { value: "project" as BoardScope, label: family ? labelOf(family) : tr("workflow:thisProject"), disabled: !family },
+    { value: "all" as BoardScope, label: tr("workflow:allProjects") },
   ];
 
   const step = (by: 1 | -1) => {
@@ -88,11 +92,11 @@ export function BoardView() {
       <div className={chat ? "invisible" : undefined}>
         <GlobalPageHeader
           wide
-          title="Board"
+          title={tr("workflow:board")}
           actions={
             <div className="flex items-center gap-2" style={NO_DRAG}>
-              <SegmentedControl compact value={layout} options={LAYOUT_OPTIONS} onChange={setLayout} ariaLabel="Layout" />
-              <SegmentedControl compact value={scope} options={scopeOptions} onChange={setScope} ariaLabel="Which projects" />
+              <SegmentedControl compact value={layout} options={LAYOUT_OPTIONS} onChange={setLayout} ariaLabel={tr("workflow:layout")} />
+              <SegmentedControl compact value={scope} options={scopeOptions} onChange={setScope} ariaLabel={tr("workflow:whichProjects")} />
               <BoardViewMenu onCustomize={() => setCustomizing(true)} />
             </div>
           }
@@ -105,7 +109,7 @@ export function BoardView() {
           <>
             {elsewhere && (
               <p className="mb-3 mt-1 px-1 text-[12.5px] text-[var(--text-muted)]">
-                {nobody}. These agents are in your other projects:
+                {nobody}{tr("workflow:theseAgentsAreInYourOtherProjects")}
               </p>
             )}
             {lanesOn ? (

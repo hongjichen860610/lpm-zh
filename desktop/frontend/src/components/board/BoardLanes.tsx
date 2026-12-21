@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { DndContext, DragOverlay, type Modifier } from "@dnd-kit/core";
 import { FOLDABLE_COLUMNS, LANE_LOOK, type BoardColumn, type BoardLane, type LaneCards } from "../../boardLanes";
@@ -56,6 +57,7 @@ interface BoardLanesProps {
  *  ship is shipped. A folded lane keeps its name and its count, and leaves its
  *  width to the others. */
 export function BoardLanes({ lanes, upNext, labelOf, view, scroller }: BoardLanesProps) {
+  const tr = useCoreText();
   const { heights, measure } = useMeasuredHeights();
   const folded = useBoard((s) => s.folded);
   const toggleFold = useBoard((s) => s.toggleFold);
@@ -177,7 +179,7 @@ export function BoardLanes({ lanes, upNext, labelOf, view, scroller }: BoardLane
               onClick={() => openTodosView()}
               className="w-full rounded-md py-1 text-center text-[11.5px] text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]"
             >
-              {upNext.later} later in To-dos
+              {upNext.later} {tr("workflow:laterInToDos")}
             </button>,
           ] satisfies LaneItem,
         ]
@@ -198,7 +200,7 @@ export function BoardLanes({ lanes, upNext, labelOf, view, scroller }: BoardLane
         id={card.key}
         drag={{ kind: "card", card }}
         disabled={lane !== "review"}
-        hint="Drag to To ship to commit it and open a pull request"
+        hint={tr("workflow:dragToToShipToCommitIt")}
       >
         <BoardCard card={card} projectLabel={labelOf(card.project)} view={view} scroller={scroller} lane={lane} />
       </BoardDraggable>,

@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { MessageSquare } from "lucide-react";
 import { providerMeta } from "../../agentStatus";
 import { count } from "../../count";
@@ -9,6 +10,7 @@ import { FLOATING_PILL, FLOATING_SURFACE, useConversationScope } from "./convers
 // the way to hand them all to this tab's agent as one message. Sits over the
 // jump-to-latest pill when that shows.
 export function ConversationCommentsPill({ lifted }: { lifted: boolean }) {
+  const tr = useCoreText();
   const { projectName, session, send } = useConversationScope();
   const saved = useSavedCount(projectName);
   if (saved === 0) return null;
@@ -25,7 +27,7 @@ export function ConversationCommentsPill({ lifted }: { lifted: boolean }) {
         onClick={() => sendSaved(projectName, send)}
         className={`h-6 shrink-0 rounded-full px-3 ${BTN_PRIMARY_TONE}`}
       >
-        Send to {agent}
+        {tr("terminal:sendTo")} {agent}
       </button>
     </div>
   );

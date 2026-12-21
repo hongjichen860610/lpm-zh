@@ -1,3 +1,4 @@
+import { effortText, useCoreText } from "../../i18n";
 import { ChevronDown } from "lucide-react";
 import { levelName, modelName, newTabModelLabel, type NewTabPick } from "../../newTabPick";
 import { AI_CLI_OPTIONS } from "../../types";
@@ -17,22 +18,25 @@ export function LaunchpadModelMenu({
   onChange: (pick: NewTabPick) => void;
   projectName: string;
 }) {
-  const summary = newTabModelLabel(pick);
-  if (!summary) return null;
+  const tr = useCoreText();
+  if (!newTabModelLabel(pick)) return null;
+  const model = pick.model ? modelName(pick.agent, pick.model) : tr("agents:defaultModel");
+  const level = effortText(pick.effort, levelName(pick.agent, pick.model, pick.effort));
+  const summary = pick.effort ? `${model} · ${level}` : model;
   const agentLabel = AI_CLI_OPTIONS.find((o) => o.value === pick.agent)?.label ?? pick.agent;
 
   return (
     <LaunchpadFooterMenu
       width={PANEL_WIDTH}
-      label={`${agentLabel} model and level`}
-      triggerLabel={`${agentLabel} model and level: ${summary}`}
+      label={tr("agents:modelPicker", { agent: agentLabel })}
+      triggerLabel={`${tr("agents:modelPicker", { agent: agentLabel })}: ${summary}`}
       triggerClassName="min-w-0 shrink"
       panelClassName="px-3 pb-3 pt-2.5"
       trigger={
         <>
-          <span className="min-w-0 truncate text-[var(--text-primary)]">{modelName(pick.agent, pick.model)}</span>
+          <span className="min-w-0 truncate text-[var(--text-primary)]">{model}</span>
           {pick.effort && (
-            <span className="shrink-0 text-[var(--text-muted)]">{levelName(pick.agent, pick.model, pick.effort)}</span>
+            <span className="shrink-0 text-[var(--text-muted)]">{level}</span>
           )}
           <ChevronDown size={12} strokeWidth={2} className="shrink-0 text-[var(--text-muted)]" />
         </>

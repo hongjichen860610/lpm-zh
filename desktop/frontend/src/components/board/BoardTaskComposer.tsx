@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Play } from "lucide-react";
 import { isImeComposing } from "../../imeComposing";
@@ -32,6 +33,7 @@ const AGENTS = AI_CLI_OPTIONS.map((o) => o.value);
 
 /** Writes a task down on the board: added to the to-dos, or run at once. */
 export function BoardTaskComposer({ projects, projectLabel, home, first, onClose }: BoardTaskComposerProps) {
+  const tr = useCoreText();
   const { text, project: picked } = useBoardTasks((s) => s.draft);
   const agent = useLastTodoAgent();
   const [saving, setSaving] = useState(false);
@@ -56,7 +58,7 @@ export function BoardTaskComposer({ projects, projectLabel, home, first, onClose
       write({ text: "" });
       onClose();
     } catch (e) {
-      toast.error(`Couldn't add the to-do: ${errorText(e)}`);
+      toast.error(tr("workflow:addTodoError", { error: errorText(e) }));
       setSaving(false);
     }
   };
@@ -69,12 +71,12 @@ export function BoardTaskComposer({ projects, projectLabel, home, first, onClose
       void save(isMac ? e.metaKey : e.ctrlKey);
     }
   };
-  const missing = project === "" ? "Pick a project first" : undefined;
+  const missing = project === "" ? tr("workflow:pickAProjectFirst") : undefined;
 
   return (
     <div
       role="group"
-      aria-label="New task"
+      aria-label={tr("workflow:newTask")}
       className="flex min-w-0 flex-col gap-2 rounded-xl border border-[var(--text-muted)] bg-[var(--bg-secondary)] p-2"
     >
       <textarea
@@ -83,8 +85,8 @@ export function BoardTaskComposer({ projects, projectLabel, home, first, onClose
         value={text}
         onChange={(e) => write({ text: e.target.value })}
         onKeyDown={onKeyDown}
-        placeholder="What should be done?"
-        aria-label="What should be done"
+        placeholder={tr("workflow:whatShouldBeDone")}
+        aria-label={tr("workflow:whatShouldBeDoneAlt")}
         className="max-h-60 w-full resize-none bg-transparent text-[12.5px] leading-snug text-[var(--text-primary)] outline-none [field-sizing:content] px-0.5 placeholder:text-[var(--text-muted)]"
       />
       <div className="flex min-w-0 gap-1">
@@ -95,8 +97,8 @@ export function BoardTaskComposer({ projects, projectLabel, home, first, onClose
             write({ project: name || null });
             field.current?.focus();
           }}
-          label={(name) => (name ? projectLabel(name) : "Project")}
-          ariaLabel="Project for the new task"
+          label={(name) => (name ? projectLabel(name) : tr("workflow:project"))}
+          ariaLabel={tr("workflow:projectForTheNewTask")}
           triggerClassName="min-w-0 flex-1 pl-2! pr-1.5!"
         />
         <AnchoredSelect
@@ -108,7 +110,7 @@ export function BoardTaskComposer({ projects, projectLabel, home, first, onClose
           }}
           label={agentName}
           renderValue={(cli) => <AgentGlyph agent={cli as (typeof AGENTS)[number]} size={13} />}
-          ariaLabel={`Runs with ${agentName(agent)}`}
+          ariaLabel={tr("workflow:runsWithAgent", { agent: agentName(agent) })}
           panelWidth={180}
           triggerClassName="shrink-0 pl-2! pr-1.5!"
         />
@@ -118,20 +120,20 @@ export function BoardTaskComposer({ projects, projectLabel, home, first, onClose
           type="button"
           className={`${choiceClass(true)} ${WAY_CLASS}`}
           disabled={!ready}
-          title={missing ?? `Save it for later (${keyName("Enter", isMac)})`}
+          title={missing ?? tr("workflow:saveItForLaterKey", { key: keyName("Enter", isMac) })}
           onClick={() => void save(false)}
         >
-          Add to to-do
+          {tr("workflow:addToToDo")}
         </button>
         <button
           type="button"
           className={`${choiceClass(false)} ${WAY_CLASS}`}
           disabled={!ready}
-          title={missing ?? `Start ${agentName(agent)} on it now, in its own copy of the project (${primaryHint("Enter")})`}
+          title={missing ?? tr("workflow:startAgentOnItNowInIts", { agent: agentName(agent), key: primaryHint("Enter") })}
           onClick={() => void save(true)}
         >
           <Play size={9} fill="currentColor" aria-hidden />
-          Run it
+          {tr("workflow:runIt")}
         </button>
       </div>
     </div>

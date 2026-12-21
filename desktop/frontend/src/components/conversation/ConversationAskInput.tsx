@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useState } from "react";
 import type { AgentDialogOption } from "../../agentDialog";
 import { isImeComposing } from "../../imeComposing";
@@ -25,6 +26,7 @@ export function ConversationAskInput({
   onSend: (text: string, approve: boolean) => void;
   onClose: () => void;
 }) {
+  const tr = useCoreText();
   const [text, setText] = useState(option.text ?? "");
   const plan = !!option.approves;
   const ticks = option.checked !== undefined;
@@ -56,15 +58,15 @@ export function ConversationAskInput({
       />
       <div className="flex flex-wrap items-center gap-1.5">
         <button type="button" disabled={!ready} onClick={() => send(false)} className={MAIN}>
-          {ticks ? "Add" : "Send"}
+          {ticks ? tr("terminal:add") : tr("terminal:send")}
         </button>
         {plan && (
           <button type="button" disabled={!ready} onClick={() => send(true)} className={OTHER}>
-            Approve with this feedback
+            {tr("terminal:approveWithThisFeedback")}
           </button>
         )}
         <button type="button" onClick={onClose} className={QUIET}>
-          Cancel
+          {tr("terminal:cancel")}
         </button>
       </div>
     </div>

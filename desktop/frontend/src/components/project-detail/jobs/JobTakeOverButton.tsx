@@ -1,3 +1,4 @@
+import { useCoreText } from "../../../i18n";
 import { useState } from "react";
 import { TakeOverJobRun } from "../../../../bridge/commands";
 import { errorText } from "../../../hooks/useJobCommands";
@@ -15,6 +16,7 @@ interface JobTakeOverButtonProps {
 // and carries its conversation on in a terminal, in the folder it was working
 // in. Watching it needs none of this: the run's own page streams it.
 export function JobTakeOverButton({ project, jobId, className }: JobTakeOverButtonProps) {
+  const tr = useCoreText();
   const [opening, setOpening] = useState(false);
 
   const takeOver = async () => {
@@ -36,10 +38,10 @@ export function JobTakeOverButton({ project, jobId, className }: JobTakeOverButt
       type="button"
       onClick={() => void takeOver()}
       disabled={opening}
-      title="Stops this run and carries it on in a terminal"
+      title={tr("workflow:stopsThisRunAndCarriesItOn")}
       className={className}
     >
-      {opening ? "Opening…" : "Take over in terminal"}
+      {opening ? tr("workflow:opening") : tr("workflow:takeOverInTerminal")}
     </button>
   );
 }

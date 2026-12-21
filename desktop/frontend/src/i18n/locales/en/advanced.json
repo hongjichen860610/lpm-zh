@@ -1,0 +1,702 @@
+{
+  "whenTheClaudeAccountHitsALimit": "When the Claude account hits a limit",
+  "askMe": "Ask me",
+  "switchToAnAccountWithRoom": "Switch to an account with room",
+  "whenEveryAccountIsAtALimit": "When every account is at a limit",
+  "stop": "Stop",
+  "writeItWith": "Write it with",
+  "noAgentCliIsInstalledOn": "No agent CLI is installed on",
+  "agent": "Agent",
+  "agentNotInstalled": "{{agent}} (not installed)",
+  "model": "Model",
+  "default": "Default",
+  "effort": "Effort",
+  "fastMode": "Fast mode",
+  "defaultModel": "Default model",
+  "effortEffort": "{{effort}} effort",
+  "defaultEffort": "Default effort",
+  "changeIn": "Change in",
+  "inTheSidebar": "In the sidebar",
+  "onAFinishedAgentStaysInThe": "On: a finished agent stays in the sidebar, muted once you've opened it, until you archive it or close its tab.",
+  "offOpeningAFinishedAgentRemovesIts": "Off: opening a finished agent removes its row, as before. Archive stays in the row's menu either way.",
+  "keepFinishedAgentsUntilArchived": "Keep finished agents until archived",
+  "seenAgentsPerProject": "seen agents per project",
+  "onAPinnedTabRunningAnAgent": "On: a pinned tab running an agent always has a row under its project, with a pin where the time would be once it has nothing to report. Folding the project hides only its other tasks.",
+  "offAPinnedTabShowsOnlyWhile": "Off: a pinned tab shows only while its agent has something to report, as before.",
+  "keepPinnedTabsInTheSidebar": "Keep pinned tabs in the sidebar",
+  "skillsTeachAiCodingAgentsHowLpm": "Skills teach AI coding agents how lpm works. Claude Code, Codex, Gemini CLI, and OpenCode pick them up automatically.",
+  "agentsLearnToCreateAndEditProject": "Agents learn to create and edit project configurations and to start, stop, and duplicate projects on your behalf.",
+  "theLpmCommandLineToolIsAlso": "The lpm command line tool is also installed, so agents — and you — can control projects from any terminal.",
+  "startingAgents": "Starting agents",
+  "pickAnAgentForNewTabs": "Pick an agent for new tabs",
+  "keepAgentsRunningWhenLpmQuits": "Keep agents running when lpm quits",
+  "aiWriting": "AI writing",
+  "messageInput": "Message input",
+  "showTheMessageInput": "Show the message input",
+  "closeADraftOnceItSSent": "Close a draft once it's sent",
+  "edit": "Edit…",
+  "readClaudeUsage": "Read Claude usage",
+  "addsLpmToThisLineToo": "adds lpm to this line too.",
+  "customize": "Customize…",
+  "lpmForYourAgents": "lpm for your agents",
+  "claudeAccountsAndPlanLimitsAreIn": "Claude accounts and plan limits are in",
+  "quickActions": "Quick actions",
+  "archiveAfterHowMany": "Archive after how many",
+  "archiveSeenAgentsAutomatically": "Archive seen agents automatically",
+  "never": "Never",
+  "exportedToPath": "Exported to {{path}}",
+  "exportFailedError": "Export failed: {{error}}",
+  "importFailedError": "Import failed: {{error}}",
+  "vaultKeyExportedToPath": "Vault key exported to {{path}}",
+  "vaultExportFailedError": "Vault export failed: {{error}}",
+  "vaultKeyImported": "Vault key imported",
+  "vaultImportFailedError": "Vault import failed: {{error}}",
+  "projectsAndSettings": "Projects and settings",
+  "export": "Export…",
+  "import": "Import…",
+  "notesEncryptionKey": "Notes encryption key",
+  "notesAreEncryptedWithThisKeyWithout": "Notes are encrypted with this key. Without a backup, they can't be restored on",
+  "backUp": "Back up…",
+  "restore": "Restore…",
+  "importConfig": "Import config",
+  "yourCurrentConfigurationWillBeBackedUp": "Your current configuration will be backed up before any changes are applied.",
+  "overwriteExistingProjects": "Overwrite existing projects",
+  "whenOffProjectsWithTheSameName": "When off, projects with the same name are skipped.",
+  "chooseFile": "Choose file…",
+  "backUpYourEncryptionKey": "Back up your encryption key",
+  "chooseAPasswordToProtectTheBackup": "Choose a password to protect the backup file. You'll need this password later to restore your key on {{machine}} — write it down or save it in a password manager. Anyone who has both the file and this password can read your notes.",
+  "backUpAlt": "Back up",
+  "restoreYourEncryptionKey": "Restore your encryption key",
+  "pickTheBackupFileInTheNext": "Pick the backup file in the next dialog, then enter the password you chose when you created it. If {{machine}} already has a different key stored, remove it{{location}} first.",
+  "fromTheKeychain": " from the Keychain",
+  "restoreAlt": "Restore",
+  "checking": "Checking…",
+  "hooksInstalledCorrectly": "Hooks installed correctly",
+  "hooksNotConfigured": "Hooks not configured",
+  "claudeCodeSettingsNotFound": "Claude Code settings not found",
+  "claudeCodeSSettingsTurnItsHooks": "Claude Code's settings turn its hooks off, so its progress can't show",
+  "partOfLpmIsMissingSoClaude": "Part of lpm is missing, so Claude Code's progress can't show. Reinstall lpm",
+  "claudeCodeHooksReinstalled": "Claude Code hooks reinstalled",
+  "failedToResetHooksError": "Failed to reset hooks: {{error}}",
+  "check": "Check",
+  "reset": "Reset",
+  "resetClaudeCodeHooks": "Reset Claude Code hooks",
+  "claudeCodeHooksAreNotConfiguredCorrectly": "Claude Code hooks are not configured correctly. Would you like to reinstall them?",
+  "installed": "Installed",
+  "notInstalled": "Not installed",
+  "install": "Install…",
+  "tryIt": "Try it",
+  "shortcut": "Shortcut",
+  "inAnyInputOrInATerminal": "In any input, or in a terminal to speak into its input",
+  "tryDictation": "Try dictation",
+  "saySomethingThenPressKeysToInsert": "Say something, then press {{keys}} to insert it",
+  "askEachTime": "Ask each time",
+  "lpmShowsThePromptModelAndCost": "lpm shows the prompt, model and cost before every image or clip.",
+  "askOncePerProject": "Ask once per project",
+  "theFirstRequestInAProjectAsks": "The first request in a project asks. After you allow it, that project runs straight away.",
+  "alwaysAllow": "Always allow",
+  "agentsMakeFilesWithoutAskingUpTo": "Agents make files without asking, up to the daily limit.",
+  "couldnTForgetTheProjects": "Couldn't forget the projects",
+  "nobodySitsAtMachineToAnswerSo": "Nobody sits at {{machine}} to answer, so its agents can generate only with Always allow.",
+  "allowed": "Allowed:",
+  "askAgainEverywhere": "Ask again everywhere",
+  "thisComputer": "this computer",
+  "descriptionSavedOnWhere": "{{description}}. Saved on {{where}}",
+  "labelApiKey": "{{label}} API key",
+  "keys": "Keys",
+  "eachKeyStaysOnThisComputerAgents": "Each key stays on this computer. Agents ask lpm for the file and never see the key.",
+  "pasteKey": "Paste key",
+  "whenAnAgentAsks": "When an agent asks",
+  "dailyLimit": "Daily limit",
+  "defaults": "Defaults",
+  "imageModel": "Image model",
+  "keepGeneratedOutOfGit": "Keep generated/ out of Git",
+  "usage": "Usage",
+  "speechModel": "Speech model",
+  "nothingYet": "Nothing yet",
+  "installsTheNextTimeYouReAway": "installs the next time you're away",
+  "looksForANewVersionEveryHour": "Looks for a new version every hour",
+  "lpmLooksForANewVersionEvery": "lpm looks for a new version every hour and installs it once:",
+  "nobodyHasUsed": "nobody has used",
+  "for10Minutes": "for 10 minutes",
+  "noAgentIsWorkingOrWaitingFor": "no agent is working or waiting for you",
+  "noActionIsRunning": "no action is running",
+  "everyTerminalIsBackAtItsPrompt": "every terminal is back at its prompt",
+  "installingRestartsLpmAgentsReopenInTheir": "Installing restarts lpm. Agents reopen in their conversations, and services keep running.",
+  "installUpdatesAutomatically": "Install updates automatically",
+  "importComplete": "Import complete",
+  "theArchiveWasReadButNoProjects": "The archive was read, but no projects were imported.",
+  "importedTotal": "Imported ({{total}})",
+  "skippedTotal": "Skipped ({{total}})",
+  "alreadyExistedLocallyReRunWithOverwrite": "Already existed locally. Re-run with overwrite to replace them.",
+  "notImportedTotal": "Not imported ({{total}})",
+  "theirNamesUseCharactersMachineCanT": "Their names use characters {{machine}} can't have in a file name. Rename them where they came from, then export again.",
+  "missingProjectFoldersTotal": "Missing project folders ({{total}})",
+  "theseProjectsReferenceFoldersThatDonT": "These projects reference folders that don't exist on {{machine}}. Clone or create them, then reopen the project.",
+  "missingToolsTotal": "Missing tools ({{total}})",
+  "referencedByProjectCommandsButNotFound": "Referenced by project commands but not found in PATH. Install them to run the affected services/actions.",
+  "previousConfigBackedUpTo": "Previous config backed up to",
+  "done": "Done",
+  "checkingAlt": "Checking...",
+  "installing": "Installing...",
+  "uninstalling": "Uninstalling...",
+  "kokoroEngine": "Kokoro Engine",
+  "uninstalled": "Uninstalled",
+  "uninstall": "Uninstall",
+  "installAlt": "Install",
+  "turnOn2StepVerificationInYour": "Turn on 2-Step Verification in your Google account",
+  "open2StepVerification": "Open 2-Step Verification",
+  "makeAnAppPasswordNamedLpm": "Make an app password named lpm",
+  "nameItLpmAndPressCreateGoogle": "Name it lpm and press Create. Google shows 16 letters once.",
+  "openAppPasswords": "Open App passwords",
+  "pasteItHere": "Paste it here",
+  "gmailAddress": "Gmail address",
+  "appPassword": "App password",
+  "16LettersFromGoogle": "16 letters from Google",
+  "name": "Name",
+  "optionalLikePersonal": "Optional, like Personal",
+  "signingIn": "Signing in…",
+  "connect": "Connect",
+  "cancel": "Cancel",
+  "theAppPasswordIsKeptWithThis": "The app password is kept with this machine's other secrets, never in a file. To cut lpm off, delete it on Google's App passwords page.",
+  "listeningForNewMail": "Listening for new mail",
+  "connecting": "Connecting…",
+  "notListeningNoAutomationHereUsesIt": "Not listening: no automation here uses it",
+  "canTListen": "Can't listen",
+  "couldnTRemoveTheAccount": "Couldn't remove the account",
+  "remove": "Remove",
+  "anAutomationCanStartWhenAnEmail": "An automation can start when an email arrives. lpm signs in to Gmail itself, so there's nothing to install. It only reads, leaving mail unread, and listens only while an automation uses the account.",
+  "addAccount": "Add account",
+  "newTemplate": "New template",
+  "pickAShortMemorableNameYouLl": "Pick a short, memorable name. You'll use it to add this template to your projects.",
+  "eGRails": "e.g. rails",
+  "afterSavingAddThisSnippetToAny": "After saving, add this snippet to any project's config:",
+  "creating": "Creating…",
+  "create": "Create",
+  "event": "Event",
+  "notOfferedForThisEvent": "Not offered for this event",
+  "notOffered": "Not offered",
+  "alerts": "Alerts",
+  "phonesChooseTheirOwnInLpmLink": "Phones choose their own in lpm Link, under Settings › Notifications.",
+  "sounds": "Sounds",
+  "whileYouType": "While you type",
+  "appIcon": "App icon",
+  "weeklyRecap": "Weekly recap",
+  "sendAutomationResultsTo": "Send automation results to",
+  "requestOnGithub": "Request on GitHub",
+  "passphraseMustBeAtLeast8Characters": "Passphrase must be at least 8 characters.",
+  "passphrasesDonTMatch": "Passphrases don't match.",
+  "passphrase": "Passphrase",
+  "atLeast8Characters": "At least 8 characters",
+  "confirmPassphrase": "Confirm passphrase",
+  "about": "About",
+  "unknown": "Unknown",
+  "isnTConnectedRightNowItsSettings": "isn’t connected right now. Its settings show here once it’s back.",
+  "runsAnOlderLpmThatCanT": "runs an older lpm that can’t share its settings. Update it, then open this again.",
+  "couldnTReadItsSettings": "Couldn’t read its settings —",
+  "retryRecovery": "Try again",
+  "tryAgain": "Try Again",
+  "loading": "Loading…",
+  "noneYetRightClickAProjectIn": "None yet. Right-click a project in the sidebar and choose Notifications to quiet it, mute it for a while, or give it a sound of its own.",
+  "mutedUntil": "Muted until",
+  "unmute": "Unmute",
+  "play": "Play",
+  "playLabelSSound": "Play {{label}}'s sound",
+  "sameAsTheProjectItWasCopied": "Same as the project it was copied from",
+  "backToNormal": "Back to normal",
+  "resetLabel": "Reset {{label}}",
+  "defaultSound": "Default sound",
+  "system": "System",
+  "chooseAudioFile": "Choose audio file",
+  "chooseAnAudioFileForLabel": "Choose an audio file for {{label}}",
+  "fromAnyApp": "From any app",
+  "quickTerminal": "Quick terminal",
+  "key": "Key",
+  "quietHours": "Quiet hours",
+  "severalBecomeOneBannerThatSaysHow": "Several become one banner that says how many there were, with one sound. Turn quiet hours off early and it comes right away.",
+  "whatWaitsOnlyAFewMinutesFor": "What waits only a few minutes for an answer, like an agent asking to sign in, still shows a banner, without a sound.",
+  "toastsInLpmStillShowAndPhones": "Toasts in lpm still show, and phones keep their own settings in lpm Link.",
+  "between": "Between",
+  "pickTwoDifferentTimesOrNothingWaits": "Pick two different times, or nothing waits",
+  "quietFrom": "Quiet from",
+  "and": "and",
+  "quietUntil": "Quiet until",
+  "removingLpm": "Removing lpm...",
+  "removingLpmSTools": "Removing lpm's tools...",
+  "theAppWillCloseWhenFinished": "The app will close when finished",
+  "machine": "Machine",
+  "savedOnMachine": "Saved on {{machine}}",
+  "decreaseLabel": "Decrease {{label}}",
+  "thisIsTheSmallest": "This is the smallest",
+  "increaseLabel": "Increase {{label}}",
+  "thisIsTheLargest": "This is the largest",
+  "bothLiveIn": "Both live in",
+  "aProjectTakesATemplateInWith": ". A project takes a template in with",
+  "saveEscToCancel": "Save (Esc to cancel)",
+  "rename": "Rename",
+  "editConfig": "Edit config",
+  "delete": "Delete",
+  "noTemplatesYet": "No templates yet",
+  "aTemplateHoldsTheActionsAndTerminals": "A template holds the actions and terminals several projects share, like one for all your Rails apps.",
+  "newTemplateAlt": "New template…",
+  "yourTemplates": "Your templates",
+  "reusableSetsOfActionsAndTerminalsYou": "Reusable sets of actions and terminals you can apply to multiple projects. Handy when several projects share a common setup — for example, one template for all your Rails apps.",
+  "deleteTemplate": "Delete template",
+  "configsThat": "? Configs that",
+  "thisTemplateWillFailToLoadUntil": "this template will fail to load until the reference is removed.",
+  "terminalsNowUseAppSLook": "Terminals now use {{app}}'s look",
+  "undo": "Undo",
+  "useTheLookOfATerminalYou": "Use the look of a terminal you already have",
+  "itsFontSizeAndColorsComeAcross": "Its font, size and colors come across. Nothing in the other app changes.",
+  "fontNotInstalledHere": "· font not installed here",
+  "useThisLook": "Use this look",
+  "appearance": "Appearance",
+  "oneForDarkModeAndOneFor": "One for dark mode and one for light, switching with the app",
+  "orFollowTheAppOneForDark": "Or follow the app: one for dark mode, one for light",
+  "text": "Text",
+  "terminalFontSize": "terminal font size",
+  "terminalLineHeight": "terminal line height",
+  "keyboard": "Keyboard",
+  "files": "Files",
+  "filesTreePosition": "Files tree position",
+  "right": "Right",
+  "left": "Left",
+  "footer": "Footer",
+  "shell": "Shell",
+  "shellNewTerminalsOpen": "Shell new terminals open",
+  "loginShell": "Login shell",
+  "dark": "Dark",
+  "light": "Light",
+  "appearanceMode": "{{appearance}} mode",
+  "andAlt": " and ",
+  "labelUsedInPicks": "{{label}}, used in {{picks}}",
+  "terminalThemes": "Terminal themes",
+  "oneTheme": "One theme",
+  "followAppAppearance": "Follow app appearance",
+  "terminalThemeMode": "Terminal theme mode",
+  "updateLpmWhereToReadWithProvider": "Update lpm {{where}} to read with {{provider}}",
+  "sharedWithImagesSpeech": "Shared with Images & speech",
+  "freeAndPrivateOnWhere": "Free and private, on {{where}}",
+  "openaiSVoicesBilledToYourOpenai": "OpenAI's voices, billed to your OpenAI key",
+  "geminiAndGoogleCloudVoicesBilledTo": "Gemini and Google Cloud voices, billed to your Google key",
+  "keysToReadSelectedText": "{{keys}} to read selected text",
+  "readTerminalTextAndAnswersAloud": "Read terminal text and answers aloud",
+  "engine": "Engine",
+  "voice": "Voice",
+  "playbackSpeed": "Playback speed",
+  "cancellingUpdate": "Cancelling update...",
+  "installingLpmRestartsInAMoment": "Installing. lpm restarts in a moment.",
+  "downloadingProgress": "Downloading... {{progress}}%",
+  "downloading": "Downloading...",
+  "usageLimits": "Usage limits",
+  "showUsageInTheSidebar": "Show usage in the sidebar",
+  "toolsInTheMeter": "Tools in the meter",
+  "limitInTheMeter": "Limit in the meter",
+  "open": "Open",
+  "rows": {
+    "notifications_channels": {
+      "label": "Where notifications reach you",
+      "hint": "For each kind of news: a toast in the app, a sound, or a system banner"
+    },
+    "notifications_projects": {
+      "label": "Projects",
+      "hint": "The projects you made quieter or gave a sound of their own on this computer"
+    },
+    "notifications_holdWhileTyping": {
+      "label": "Hold toasts while I type",
+      "hint": "They wait until you stop typing in the message input, then show"
+    },
+    "notifications_quietHours": {
+      "label": "Quiet hours",
+      "hint": "Sounds and banners wait between two times, then arrive together"
+    },
+    "notifications_appIconBadge": {
+      "label": "App icon badge",
+      "hint": "Show a count on the app icon"
+    },
+    "notifications_weeklyRecap": {
+      "label": "Weekly recap",
+      "hint": "On Mondays, a notification when last week's recap is ready"
+    },
+    "notifications_telegram": {
+      "label": "Telegram",
+      "hint": "Send automation results to a Telegram chat and answer their questions there"
+    },
+    "mail_accounts": {
+      "label": "Gmail",
+      "hint": "Start automations when an email arrives"
+    },
+    "notifications_sendToRequest": {
+      "label": "Another place to send results",
+      "hint": "Slack, Discord, email… ask for the one you'd use"
+    },
+    "shortcut_quickTerminal": {
+      "label": "Quick terminal",
+      "hint": "Drops a terminal over whatever app is in front, in the project last open in lpm"
+    },
+    "terminal_importLook": {
+      "label": "Use another terminal's look",
+      "hint": "Font, size and colors from Ghostty, iTerm2, Kitty, Alacritty or Windows Terminal"
+    },
+    "terminal_fontFamily": {
+      "label": "Font",
+      "hint": "Any monospaced font installed on this computer"
+    },
+    "terminal_fontSize": {
+      "label": "Font size",
+      "hint": "How big the terminal's text is"
+    },
+    "terminal_lineHeight": {
+      "label": "Line height",
+      "hint": "Space between lines. 1.0 is the tightest"
+    },
+    "terminal_theme": {
+      "label": "Theme",
+      "hint": "Terminal colors"
+    },
+    "terminal_themeFollow": {
+      "label": "Follow app appearance",
+      "hint": "One terminal theme for dark mode and one for light, switching with the app"
+    },
+    "terminal_shell": {
+      "label": "New terminals open",
+      "hint": "For plain terminals. Services, actions and agents keep the login shell"
+    },
+    "terminal_cmdLineKeys": {
+      "label": "Edit the line with ⌘ keys",
+      "hint": "⌘← and ⌘→ jump to the start and end, ⌘⌫ deletes to the start. Turn off if tmux uses Control-A"
+    },
+    "terminal_openInDefaultApp": {
+      "label": "Open files in default app",
+      "hint": "Clicking a file path opens it in the app this computer normally uses, instead of lpm's preview"
+    },
+    "terminal_filesTreeSide": {
+      "label": "Files tree position",
+      "hint": "Which side of the Files tab the folder tree sits on"
+    },
+    "terminal_appTips": {
+      "label": "App tips",
+      "hint": "A rotating tip or video lesson under each terminal"
+    },
+    "generate_geminiKey": {
+      "label": "Google Gemini",
+      "hint": "Nano Banana images and Gemini voices"
+    },
+    "generate_openaiKey": {
+      "label": "OpenAI",
+      "hint": "Speech and GPT Image. The same key Text to Speech uses"
+    },
+    "generate_googleCloudKey": {
+      "label": "Google Cloud",
+      "hint": "Chirp 3 HD, Studio, Neural2 and WaveNet voices"
+    },
+    "generate_approval": {
+      "label": "Approval",
+      "hint": "Whether lpm asks before an agent makes an image or audio"
+    },
+    "generate_dailyLimit": {
+      "label": "Daily limit",
+      "hint": "Past it, every request asks again, whatever the approval setting"
+    },
+    "generate_imageModel": {
+      "label": "Image model",
+      "hint": "Used when a request doesn't name one"
+    },
+    "generate_speechModel": {
+      "label": "Speech model",
+      "hint": "Used when a request doesn't name one"
+    },
+    "generate_voice": {
+      "label": "Voice",
+      "hint": "Used when a request doesn't name one"
+    },
+    "generate_keepOutOfGit": {
+      "label": "Keep generated/ out of Git",
+      "hint": "Files go to generated/ in the project unless the agent names another place"
+    },
+    "generate_usage": {
+      "label": "This month",
+      "hint": "Everything agents made through lpm, on every project"
+    },
+    "tts_enable": {
+      "label": "Enable",
+      "hint": "Read terminal text and answers aloud"
+    },
+    "tts_engine": {
+      "label": "Engine",
+      "hint": "Kokoro on this computer, or OpenAI's or Google's voices"
+    },
+    "tts_model": {
+      "label": "Model",
+      "hint": "Which OpenAI or Google speech model reads, and what a minute costs"
+    },
+    "tts_language": {
+      "label": "Language",
+      "hint": "The language a Google Cloud voice speaks"
+    },
+    "tts_cloudVoice": {
+      "label": "Voice",
+      "hint": "The cloud voice that reads, with a sample to hear"
+    },
+    "tts_key": {
+      "label": "API key",
+      "hint": "Key for cloud speech"
+    },
+    "tts_voice": {
+      "label": "Voice",
+      "hint": "Kokoro voice"
+    },
+    "tts_speed": {
+      "label": "Speed",
+      "hint": "Playback speed"
+    },
+    "tts_kokoro": {
+      "label": "Kokoro Engine",
+      "hint": "Kokoro TTS engine"
+    },
+    "agents_keepRunning": {
+      "label": "Keep agents running when lpm quits",
+      "hint": "Continue running after quitting"
+    },
+    "terminal_pickAgentOnNewTab": {
+      "label": "Pick an agent for new tabs",
+      "hint": "Choose an agent, model and prompt for new tabs"
+    },
+    "terminal_input": {
+      "label": "Show the message input",
+      "hint": "Write messages to agents below the terminal"
+    },
+    "terminal_autoCloseComposer": {
+      "label": "Close a draft once it's sent",
+      "hint": "With several drafts open, sending one closes its tab"
+    },
+    "agents_quickActions": {
+      "label": "Quick actions",
+      "hint": "Saved instructions in the input's Actions menu. lpm Link shows them too"
+    },
+    "ai_voiceToText": {
+      "label": "Dictation",
+      "hint": "Speak your prompts with VoiceToText, a separate Mac app"
+    },
+    "ai_statusLine": {
+      "label": "Claude Code status line",
+      "hint": "What shows under every Claude Code prompt"
+    },
+    "ai_claudeHooks": {
+      "label": "Claude Code progress",
+      "hint": "Shows what each Claude agent is doing, live in the sidebar. If it stops updating, Check repairs it"
+    },
+    "ai_codexStatusLine": {
+      "label": "Codex status line",
+      "hint": "What shows at the bottom of Codex"
+    },
+    "ai_accounts": {
+      "label": "Claude accounts",
+      "hint": "Every Claude login lpm knows here. Sign in, sign in again, rename or remove each one"
+    },
+    "ai_askOrgAccount": {
+      "label": "Ask before using an organization's account",
+      "hint": "Outside personal Pro and Max plans, use can be billed to the organization. Projects and automations already on it don't ask"
+    },
+    "ai_accountSwitching": {
+      "label": "Switch accounts automatically",
+      "hint": "New Claude sessions move to the next account as one nears its 5-hour or weekly limit"
+    },
+    "accounts_readClaudeUsage": {
+      "label": "Read Claude usage",
+      "hint": "Adds lpm to Claude Code's status line so it can see your 5-hour and weekly limits. Switching accounts needs it"
+    },
+    "accounts_sidebarUsage": {
+      "label": "Show usage in the sidebar",
+      "hint": "A small meter just above the sidebar footer"
+    },
+    "accounts_sidebarUsageTools": {
+      "label": "Tools in the meter",
+      "hint": "Which plans the meter follows"
+    },
+    "accounts_sidebarUsageWindow": {
+      "label": "Limit in the meter",
+      "hint": "“Whichever is higher” shows the limit you're closer to hitting"
+    },
+    "ai_onLimit": {
+      "label": "When the Claude account hits a limit",
+      "hint": "For commit messages, PR descriptions, branch names and other AI writing. Claude tabs keep their own"
+    },
+    "ai_limitFallback": {
+      "label": "When every account is at a limit",
+      "hint": "Write it with another agent instead of stopping"
+    },
+    "templates_list": {
+      "label": "Templates",
+      "hint": "Reusable project configurations"
+    },
+    "backup_export": {
+      "label": "Export config",
+      "hint": "Saves your projects and settings in one file, to bring to another computer"
+    },
+    "backup_import": {
+      "label": "Import config",
+      "hint": "Brings in projects and settings from an exported file. It can replace projects with the same name, after backing yours up"
+    },
+    "backup_vaultExport": {
+      "label": "Back up your key",
+      "hint": "Saves it to a password-protected file. Keep that somewhere safe"
+    },
+    "backup_vaultImport": {
+      "label": "Restore your key",
+      "hint": "Loads a saved key so this computer can read notes locked with it, if it has no key yet"
+    },
+    "mobile_devices": {
+      "label": "Mobile devices",
+      "hint": "Pair your iPhone to mirror terminals and control projects"
+    },
+    "mobile_tailscale": {
+      "label": "Built-in Tailscale",
+      "hint": "Reach this computer from your phone on any network, without the Tailscale app"
+    },
+    "mobile_keepAwake": {
+      "label": "Keep this computer awake",
+      "hint": "While remote control or Allow control is on and it's plugged in"
+    },
+    "connections_keepAwake": {
+      "label": "Keep this computer awake",
+      "hint": "While Allow control is on and it's plugged in, so your other computers can reach it"
+    },
+    "connections_peers": {
+      "label": "Connections",
+      "hint": "Control another machine's projects from this one"
+    },
+    "connections_tailscale": {
+      "label": "Built-in Tailscale",
+      "hint": "Reach your other computers from any network, without the Tailscale app"
+    },
+    "connections_port": {
+      "label": "Port",
+      "hint": "The port other computers connect to"
+    },
+    "connections_hostUpdates": {
+      "label": "Update hosts automatically",
+      "hint": "Automatically update connected hosts"
+    },
+    "connections_sync": {
+      "label": "Config sync",
+      "hint": "Mirror projects and settings between connected machines"
+    },
+    "usage": {
+      "label": "Open usage",
+      "hint": "See how much of each Claude and Codex plan you've used"
+    },
+    "general_keepFinishedAgents": {
+      "label": "Keep finished agents until archived",
+      "hint": "Opening a finished agent marks it seen instead of removing its row"
+    },
+    "general_autoArchiveAgents": {
+      "label": "Archive seen agents after",
+      "hint": "Counted from when you last opened the agent"
+    },
+    "general_seenAgentsShown": {
+      "label": "Seen agents per project",
+      "hint": "Any more fold into a “more seen” line"
+    },
+    "general_showPinnedAgentTabs": {
+      "label": "Keep pinned tabs in the sidebar",
+      "hint": "A pinned agent tab stays listed even with nothing running"
+    }
+  },
+  "introNotifications": "How lpm gets your attention when an agent or automation needs you",
+  "introTerminal": "How the built-in terminal looks, and what clicking a file path does",
+  "introShortcuts": "Shortcuts with a pencil can be changed: click one, then press the new keys.",
+  "introAgents": "Start agents, choose the model lpm writes with, and keep the sidebar tidy",
+  "introAccounts": "Your agent accounts and how much of each plan is left",
+  "introGenerate": "Let agents in any terminal make images and audio with your own keys. Ask in plain words, such as “make a nano banana image of…” or “read this aloud as an mp3”",
+  "introGit": "Keep projects up to date, and choose how pull, push and fetch behave",
+  "macKeys": "Requires ⌘ or ⌥.",
+  "pcKeys": "Requires Ctrl, plus Shift or Alt for letters.",
+  "appMenu": "lpm menu",
+  "settings": "Settings…",
+  "feedback": "Help Improve lpm…",
+  "star": "Star lpm on GitHub",
+  "updates": "Check for Updates…",
+  "aboutMenu": "About lpm",
+  "size": "Interface size",
+  "bigger": "Bigger",
+  "smaller": "Smaller",
+  "actualSize": "Actual Size",
+  "quitApp": "Quit lpm",
+  "quitQuestion": "Quit lpm?",
+  "quit": "Quit",
+  "quitBody": "Terminals and agents running in lpm will stop. Services keep running. Press {{keys}} again to quit.",
+  "version": "Version {{version}}",
+  "ok": "OK",
+  "activeLine": "Your AI-edited line is active",
+  "replaceLine": "Pick a layout above to replace it, or rebuild it item by item.",
+  "cleanLine": "Start with Clean",
+  "customLine": "Build a custom line",
+  "drop": "Drop here",
+  "tips": "All tips",
+  "zoomOut": "Zoom out",
+  "zoomReset": "Reset zoom",
+  "zoomIn": "Zoom in",
+  "sendReport": "Send report",
+  "sendingReport": "Sending…",
+  "sentReport": "Report sent",
+  "reportError": "Couldn't send",
+  "copying": "Copying…",
+  "copied": "Copied",
+  "copyFailed": "Copy failed",
+  "diagnostics": "Copy diagnostics",
+  "diagnosticsCopied": "Diagnostics copied to the clipboard",
+  "diagnosticsFailed": "Diagnostics could not be copied",
+  "crashSent": "Crash report sent",
+  "crashFailed": "The crash report could not be sent",
+  "problem": "lpm hit a problem",
+  "interfaceStopped": "The app interface stopped unexpectedly. Your services and terminal sessions are still running.",
+  "reportScope": "Send report shares this error and your lpm and OS versions with lpm's developers.",
+  "reloadWindow": "Reload window",
+  "errorDetails": "Error details",
+  "error": "Something went wrong",
+  "reload": "Reload",
+  "channel_agentWaiting": "Agent needs you",
+  "channel_agentDone": "Agent finished",
+  "channel_agentError": "Agent hit a problem",
+  "channel_automation": "Automation results",
+  "channel_automationHint": "Telegram too, when connected",
+  "channel_autoPull": "Auto pull",
+  "channel_peers": "Peers & sync",
+  "channel_sendLater": "Scheduled prompts",
+  "channel_sendLaterHint": "Sent, or missed while away",
+  "channel_keepAwake": "Keep awake ending",
+  "channel_keepAwakeHint": "Five minutes before it lets go",
+  "channel_ci": "CI results",
+  "channel_ciHint": "A commit you pushed fails, or passes again",
+  "channel_serviceCrash": "Service crashed",
+  "channel_serviceCrashHint": "In a project you aren't looking at",
+  "channel_inApp": "In app",
+  "channel_sound": "Sound",
+  "channel_banner": "Banner",
+  "sound_done": "Finished sound",
+  "soundHint_done": "Plays when an agent finishes",
+  "sound_waiting": "Needs approval sound",
+  "soundHint_waiting": "Plays when an agent is waiting for you",
+  "sound_error": "Error sound",
+  "soundHint_error": "Plays when an agent stops with an error",
+  "unit_m_one": "minute",
+  "unit_m_other": "minutes",
+  "unit_h_one": "hour",
+  "unit_h_other": "hours",
+  "unit_d_one": "day",
+  "unit_d_other": "days",
+  "unit_w_one": "week",
+  "unit_w_other": "weeks",
+  "window_fiveHour": "5-hour",
+  "window_weekly": "Weekly",
+  "window_higher": "Whichever is higher",
+  "tip_press": "Press ",
+  "tip_type": "Type ",
+  "tip_newline": " to add a new line without sending",
+  "tip_mention": " to mention files, branches, changes, or terminals",
+  "tip_terminal": " to open a fresh terminal tab",
+  "tip_cycle": " to jump between terminals and services",
+  "tip_review": " to review every uncommitted change as one diff",
+  "tip_duplicate": "Right-click a project and Duplicate to work in parallel"
+}

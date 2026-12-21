@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import type { MouseEvent, PointerEvent } from "react";
 import { GripVertical, Pencil } from "lucide-react";
 import { relativeTime } from "../../relativeTime";
@@ -46,6 +47,7 @@ const TAIL =
 // One to-do, the same wherever it's listed: its box, its title, its project,
 // how it stands, and what can be done with it from here.
 export function TodoRow({ todo, projectLabel, selected, picked, agent, onClick, onGrab, dragging, line }: TodoRowProps) {
+  const tr = useCoreText();
   const { text, tone } = meta(todo);
   const day = todoDay(todo);
   const done = todo.status === "done";
@@ -63,7 +65,7 @@ export function TodoRow({ todo, projectLabel, selected, picked, agent, onClick, 
       {onGrab ? (
         <span
           onPointerDown={(e) => onGrab(todo, e)}
-          title="Drag to change the order"
+          title={tr("workflow:dragToChangeTheOrder")}
           aria-hidden
           className="flex h-6 w-3.5 shrink-0 cursor-grab items-center justify-center text-[var(--text-muted)] opacity-0 transition-opacity active:cursor-grabbing group-hover:opacity-100"
         >
@@ -105,7 +107,7 @@ export function TodoRow({ todo, projectLabel, selected, picked, agent, onClick, 
           {todo.status === "todo" && todo.project !== "" && <TodoRunButton todo={todo} agent={agent} shown={selected} />}
           {(todo.status === "running" || todo.status === "review") && todoHasTab(todo) && (
             <button type="button" onClick={() => openTodoTab(todo)} className={TODO_SMALL}>
-              Open tab
+              {tr("workflow:openTab")}
             </button>
           )}
         </span>

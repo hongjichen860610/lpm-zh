@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { MoreHorizontalIcon, PanelBottomIcon, UndoIcon } from "./icons";
 import { ContextMenuItem } from "./ui/ContextMenuItem";
 import { ContextMenuSeparator } from "./ui/ContextMenuSeparator";
@@ -26,15 +27,16 @@ export function ComposerToolRowMenu({
   onReset,
   onClose,
 }: ComposerToolRowMenuProps) {
+  const tr = useCoreText();
   return (
     <ContextMenuShell x={x} y={y} minWidth={200} onClose={onClose}>
       <ContextMenuItem
-        label={inToolbar ? "Move to the More menu" : "Show as a button"}
+        label={inToolbar ? tr("terminal:moveMore") : tr("terminal:showAsAButton")}
         icon={inToolbar ? <MoreHorizontalIcon /> : <PanelBottomIcon />}
         title={
           inToolbar
-            ? `Tuck ${label} into the More menu`
-            : `Give ${label} its own button under the input`
+            ? tr("terminal:putInMore", { label })
+            : tr("terminal:ownBtn", { label })
         }
         onClick={() => {
           onClose();
@@ -43,13 +45,13 @@ export function ComposerToolRowMenu({
       />
       <ContextMenuSeparator />
       <ContextMenuItem
-        label="Reset to default"
+        label={tr("terminal:resetToDefault")}
         icon={<UndoIcon />}
         disabled={isDefault}
         title={
           isDefault
-            ? "The button row is already laid out the way it ships"
-            : "Put every button back where it started"
+            ? tr("terminal:alreadyDefault")
+            : tr("terminal:putEveryButtonBackWhereItStarted")
         }
         onClick={() => {
           onClose();

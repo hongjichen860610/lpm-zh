@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { pullDeck } from "../originActions";
 import { heldByChanges, isPlainPull, originMark } from "../originStatus";
 import { useDeckPull } from "../store/deckPull";
@@ -29,6 +30,7 @@ export function SidebarDeckPullRow({
   targets: DeckPullTarget[];
   indented: boolean;
 }) {
+  const tr = useCoreText();
   const entries = useOriginStatus((s) => s.entries);
   const pull = useDeckPull((s) => s.decks[deck]);
   const autostash = useSettingsStore((s) => !!s.gitPull?.autostash);
@@ -51,7 +53,7 @@ export function SidebarDeckPullRow({
       <div role="status" className={`${ROW_CLASS} ${pad} text-[var(--text-muted)]`}>
         <SpinnerIcon />
         <span>
-          {pull.done} of {pull.total} pulled
+          {tr("git:pullProgressCount", { done: pull.done, count: pull.total })}
         </span>
         <span
           aria-hidden
@@ -71,7 +73,7 @@ export function SidebarDeckPullRow({
   if (pull && pull.failed.length === 0) {
     return (
       <div role="status" className={`${ROW_CLASS} ${pad} text-[var(--accent-green-text)]`}>
-        ✓ {pull.total} pulled
+        ✓ {tr("git:pullProgressDone", { count: pull.total })}
       </div>
     );
   }
@@ -81,14 +83,14 @@ export function SidebarDeckPullRow({
     return (
       <div className={`${ROW_CLASS} ${pad}`}>
         <span className="min-w-0 truncate text-[var(--accent-red-text)]">
-          {stuck.length === 1 ? `${stuck[0].name} didn’t pull` : `${stuck.length} didn’t pull`}
+          {stuck.length === 1 ? tr("git:didNotPull", { name: stuck[0].name }) : tr("git:failedPulls", { number: stuck.length })}
         </span>
         <button
           type="button"
           onClick={() => void pullDeck(deck, targets)}
           className="shrink-0 rounded text-[var(--accent-sky-text)] outline-none hover:underline focus-visible:ring-1 focus-visible:ring-[var(--accent-cyan)]/60"
         >
-          Retry
+          {tr("git:retry")}
         </button>
       </div>
     );
@@ -99,17 +101,17 @@ export function SidebarDeckPullRow({
   const kind = deckKindLabel(copies);
   const label =
     copies.length < pullable.length
-      ? `Pull ${parentLabel} and ${copies.length} ${kind}`
-      : `Pull ${copies.length} ${kind}`;
+      ? tr("git:pullWith", { parent: parentLabel, number: copies.length, kind })
+      : tr("git:pullCopies", { number: copies.length, kind });
   const waiting =
     held.length === 0
       ? ""
-      : `. ${held.map((target) => target.name).join(", ")} ${held.length === 1 ? "has" : "have"} uncommitted changes`;
+      : tr(held.length === 1 ? "git:heldOne" : "git:heldMany", { names: held.map((target) => target.name).join(", ") });
   return (
     <button
       type="button"
       onClick={() => void pullDeck(deck, targets)}
-      title={`Pull ${pullable.map((target) => target.name).join(", ")}${waiting}`}
+      title={tr("git:pullNames", { names: pullable.map((target) => target.name).join(", "), waiting })}
       className={`${ROW_CLASS} ${pad} text-[var(--accent-sky-text)] outline-none transition-colors hover:bg-[var(--bg-hover)] focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-[var(--accent-cyan)]/60`}
     >
       ↓ {label}

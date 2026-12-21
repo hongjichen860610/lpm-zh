@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Sparkles } from "lucide-react";
 import { Modal } from "./ui/Modal";
@@ -25,6 +26,7 @@ export function ComposerVariantsModal({
   onChoose,
   onClose,
 }: ComposerVariantsModalProps) {
+  const tr = useCoreText();
   const [drafts, setDrafts] = useState<string[]>(variants);
 
   // Reseed editable copies whenever a fresh batch opens; edits are discarded on
@@ -55,18 +57,16 @@ export function ComposerVariantsModal({
           </div>
           <div className="min-w-0 flex-1">
             <h2 className="text-[15px] font-semibold tracking-tight text-[var(--text-primary)]">
-              Choose a variant
+              {tr("terminal:chooseAVariant")}
             </h2>
             <p className="mt-1 text-[12.5px] leading-5 text-[var(--text-muted)]">
-              {drafts.length} rewrites from{" "}
-              <span className="text-[var(--text-secondary)]">{actionLabel || "your action"}</span>. Edit
-              any of them, then pick the one to use.
+              {tr("terminal:variants", { amount: drafts.length, action: actionLabel || tr("terminal:yourAction") })}
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close"
+            aria-label={tr("terminal:close")}
             className="-mr-1.5 -mt-1 shrink-0 rounded-lg p-1.5 text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
           >
             <XIcon />
@@ -91,7 +91,7 @@ export function ComposerVariantsModal({
             onClick={onClose}
             className="rounded-lg px-3 py-1.5 text-[12.5px] font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
           >
-            Cancel
+            {tr("terminal:cancel")}
           </button>
         </footer>
       </div>
@@ -107,6 +107,7 @@ interface VariantCardProps {
 }
 
 function VariantCard({ index, value, onChange, onUse }: VariantCardProps) {
+  const tr = useCoreText();
   const ref = useRef<HTMLTextAreaElement>(null);
   useAutoGrowTextarea(ref, value, 240);
   const canUse = value.trim().length > 0;
@@ -122,7 +123,7 @@ function VariantCard({ index, value, onChange, onUse }: VariantCardProps) {
     <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-secondary)]/50 transition-colors focus-within:border-[var(--accent-cyan)]/50">
       <div className="flex items-center justify-between gap-2 px-3 pt-2">
         <span className="text-[11px] font-medium uppercase tracking-wide text-[var(--text-muted)]">
-          Variant {index + 1}
+          {tr("terminal:variant")} {index + 1}
         </span>
         <button
           type="button"
@@ -131,7 +132,7 @@ function VariantCard({ index, value, onChange, onUse }: VariantCardProps) {
           title={`Use this rewrite  ·  ${enterHint({ meta: true })}`}
           className="rounded-md bg-[var(--accent-cyan)] px-2.5 py-1 text-[11.5px] font-medium text-[var(--bg-primary)] transition-opacity hover:opacity-90 disabled:opacity-30"
         >
-          Use this
+          {tr("terminal:useThis")}
         </button>
       </div>
       <textarea

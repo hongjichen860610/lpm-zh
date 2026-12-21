@@ -1,3 +1,4 @@
+import { useCoreText } from "../../../i18n";
 import { useRef, useState } from "react";
 import { Maximize2, Pause, Play } from "lucide-react";
 import { chapterAt } from "../../../gallery/galleryModel";
@@ -21,6 +22,7 @@ export function MediaVideoPlayer({
   poster: string | null;
   onOpen: (at: number) => void;
 }) {
+  const tr = useCoreText();
   const preview = useMediaPreview(media.path, "video");
   const video = useRef<HTMLVideoElement>(null);
   const [time, setTime] = useState(0);
@@ -77,7 +79,7 @@ export function MediaVideoPlayer({
           playing ? "opacity-0 focus-within:opacity-100 group-hover/player:opacity-100" : "opacity-100"
         }`}
       >
-        <div role="group" aria-label="Chapters" className="flex gap-1">
+        <div role="group" aria-label={tr("terminal:chapters")} className="flex gap-1">
           {chapters.map((chapter, i) => {
             const end = chapters[i + 1]?.at ?? length;
             const span = Math.max(end - chapter.at, 0.001);
@@ -112,8 +114,8 @@ export function MediaVideoPlayer({
           </span>
           <button
             type="button"
-            aria-label="Full window"
-            title="Full window"
+            aria-label={tr("terminal:fullWindow")}
+            title={tr("terminal:fullWindow")}
             onClick={() => {
               video.current?.pause();
               onOpen(time);

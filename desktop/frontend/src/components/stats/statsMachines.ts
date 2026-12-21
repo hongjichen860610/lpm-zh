@@ -1,3 +1,4 @@
+import { i18n } from "../../i18n";
 import { MACHINE } from "../../machineWords";
 import { peerNoun } from "../../peer/platform";
 import type { UsageMachine } from "../../types";
@@ -28,19 +29,19 @@ export function isCounted(machine: UsageMachine): boolean {
 export function statsSubtitle(scope: string, machines: UsageMachine[]): string {
   const picked = machines.find((m) => m.id === scope);
   if (machines.length < 2 || scope === LOCAL_MACHINE) {
-    return "Local token usage across your lpm projects";
+    return i18n.t("workflow:localTokenUsageAcrossYourLpmProjects");
   }
-  if (picked) return `Token usage on ${picked.name}`;
+  if (picked) return i18n.t("workflow:tokenUsageOnName", { name: picked.name });
   const { many } = machinesNoun(machines);
   const counted = machines.filter(isCounted).length;
   return counted === machines.length
-    ? `Token usage across your ${machines.length} ${many}`
-    : `Token usage across ${counted} of your ${machines.length} ${many}`;
+    ? i18n.t("workflow:tokenUsageAcrossYourTotalMachine", { total: machines.length, machine: many })
+    : i18n.t("workflow:tokenUsageAcrossActiveOfYourTotal", { active: counted, total: machines.length, machine: many });
 }
 
 export function machineStatus(machine: UsageMachine): string {
   if (machine.local) return machine.name;
-  if (!machine.connected) return "Offline";
-  if (machine.error) return "Couldn't read its stats";
-  return "Online";
+  if (!machine.connected) return i18n.t("workflow:offline");
+  if (machine.error) return i18n.t("workflow:couldnTReadItsStats");
+  return i18n.t("workflow:online");
 }

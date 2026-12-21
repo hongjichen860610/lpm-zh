@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Modal } from "./ui/Modal";
 import { ChevronRightIcon, FolderIcon } from "./icons";
@@ -41,6 +42,7 @@ export function ProjectRenameModal({
   onRenameLabel,
   onMoveFolder,
 }: ProjectRenameModalProps) {
+  const tr = useCoreText();
   const [label, setLabel] = useState(displayName);
   const [expanded, setExpanded] = useState(false);
   const [root, setRoot] = useState(currentRoot);
@@ -131,7 +133,7 @@ export function ProjectRenameModal({
     >
       <form onSubmit={handleSubmit} noValidate>
         <h3 className="text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
-          Rename project
+          {tr("projects:renameProject")}
         </h3>
         <input
           ref={labelRef}
@@ -143,7 +145,7 @@ export function ProjectRenameModal({
         />
         {labelTaken && (
           <p role="alert" className="mt-1.5 pl-0.5 text-[11px] text-[var(--accent-red-text)]">
-            Another project is already called “{labelTrim}”.
+            {tr("projects:taken", { name: labelTrim })}
           </p>
         )}
 
@@ -161,7 +163,7 @@ export function ProjectRenameModal({
               >
                 <ChevronRightIcon />
               </span>
-              Rename folder on disk
+              {tr("projects:renameDisk")}
             </button>
 
             {expanded && (
@@ -180,13 +182,13 @@ export function ProjectRenameModal({
                         value={root}
                         onChange={(e) => editRoot(e.target.value)}
                         {...modalInputDefaults}
-                        placeholder="Folder location"
+                        placeholder={tr("projects:location")}
                         className="w-full rounded-lg border border-[var(--border)] bg-transparent py-2 pl-3 pr-9 font-mono text-[12px] text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-muted)] focus:border-[var(--accent-cyan)]"
                       />
                       <button
                         type="button"
                         onClick={browse}
-                        title="Choose parent folder"
+                        title={tr("projects:parent")}
                         className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
                       >
                         <FolderIcon />
@@ -202,7 +204,7 @@ export function ProjectRenameModal({
                       </p>
                     ) : (
                       <p className="mt-1.5 pl-0.5 text-[11px] text-[var(--text-muted)]">
-                        Moves the folder on {host ? host.alias : "your computer"}.
+                        {tr("projects:moveHost", { host: host ? host.alias : tr("projects:thisComputer") })}
                       </p>
                     )}
                   </>
@@ -227,14 +229,14 @@ export function ProjectRenameModal({
             onClick={onClose}
             className="rounded-lg px-3 py-1.5 text-sm font-medium text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]"
           >
-            Cancel
+            {tr("projects:cancel")}
           </button>
           <button
             type="submit"
             disabled={!canSubmit}
             className="rounded-lg bg-[var(--text-primary)] px-4 py-1.5 text-sm font-medium text-[var(--bg-primary)] transition-opacity hover:opacity-85 disabled:opacity-30"
           >
-            {submitting ? "Moving…" : "Save"}
+            {submitting ? tr("projects:moving") : tr("projects:save")}
           </button>
         </div>
       </form>
@@ -243,8 +245,8 @@ export function ProjectRenameModal({
           open={browsingHost}
           slug={host.slug}
           alias={host.alias}
-          title="Choose parent folder"
-          confirmLabel="Move here"
+          title={tr("projects:parent")}
+          confirmLabel={tr("projects:move")}
           onChoose={(parent) => {
             setBrowsingHost(false);
             moveInto(parent);

@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useState } from "react";
 import { useEventListener } from "../hooks/useEventListener";
 import { useOutsideClick } from "../hooks/useOutsideClick";
@@ -26,6 +27,7 @@ interface RowMenu {
 }
 
 export function SidebarFooterMore({ entries, isDefault, onMove, onReset, onUpdate }: SidebarFooterMoreProps) {
+  const tr = useCoreText();
   const [open, setOpen] = useState(false);
   const [rowMenu, setRowMenu] = useState<RowMenu | null>(null);
   // The row menu renders inside this boundary, so opening one is not an outside
@@ -82,8 +84,8 @@ export function SidebarFooterMore({ entries, isDefault, onMove, onReset, onUpdat
             ? "bg-[var(--bg-active)] text-[var(--text-primary)]"
             : "text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
         }`}
-        title={hints.length > 0 ? `More — ${hints.join(", ")}` : "Automations, usage, and more views"}
-        aria-label="More"
+        title={hints.length > 0 ? `${tr("navigation:more")} — ${hints.join(", ")}` : tr("navigation:moreHint")}
+        aria-label={tr("navigation:more")}
         aria-expanded={open}
       >
         <span className="relative flex shrink-0">
@@ -95,7 +97,7 @@ export function SidebarFooterMore({ entries, isDefault, onMove, onReset, onUpdat
             the first line open. */}
         <span className="flex h-5 min-w-0 flex-wrap overflow-hidden">
           <span className="h-5" />
-          <span className="pl-2">More</span>
+          <span className="pl-2">{tr("navigation:more")}</span>
         </span>
       </button>
       {open && (
@@ -121,12 +123,12 @@ export function SidebarFooterMore({ entries, isDefault, onMove, onReset, onUpdat
                   onReset();
                 }}
                 className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
-                title="Put every row back where it started"
+                title={tr("navigation:restore")}
               >
                 <span className="shrink-0">
                   <UndoIcon />
                 </span>
-                Reset to default
+                {tr("navigation:reset")}
               </button>
             </>
           )}

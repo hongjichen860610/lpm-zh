@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { Wrench } from "lucide-react";
 import type { RefObject } from "react";
 import { NAV_UTILITY_IDS, type NavItemId } from "../sidebarNav";
@@ -21,6 +22,7 @@ const DIVIDER = <div className="my-1 h-px bg-[var(--border)]" />;
 // a divider, Star on GitHub, in a panel beside it. Each keeps its own options,
 // so it can still move to the sidebar.
 export function SidebarNavToolsRow({ entries, menu, menuOpenId, onSelect, onOpenMenu }: SidebarNavToolsRowProps) {
+  const tr = useCoreText();
   const holding = entries.some((entry) => entry.id === menuOpenId);
   const places = entries.filter((entry) => !NAV_UTILITY_IDS.includes(entry.id));
   const app = entries.filter((entry) => NAV_UTILITY_IDS.includes(entry.id));
@@ -37,7 +39,7 @@ export function SidebarNavToolsRow({ entries, menu, menuOpenId, onSelect, onOpen
   return (
     <SidebarNavSubmenuRow
       entry={{
-        label: "Tools",
+        label: tr("navigation:tools"),
         icon: <Wrench size={14} strokeWidth={2} />,
         active: entries.some((entry) => entry.active),
         onSelect: () => {},

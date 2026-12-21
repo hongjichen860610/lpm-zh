@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { builtinShortcutGroups } from "../../builtinShortcuts";
 import { HOTKEYS, type HotkeyId } from "../../hotkeys";
 import { SettingsRow } from "../SettingsRow";
@@ -22,6 +23,7 @@ const HOTKEY_GROUP: Record<HotkeyId, string> = {
 };
 
 export function ShortcutsPane() {
+  const tr = useCoreText();
   const { settings } = useSettingsTarget();
   const groups = builtinShortcutGroups(Boolean(settings.experimentalTTS));
 
@@ -29,7 +31,7 @@ export function ShortcutsPane() {
     <>
       <QuickTerminalSection />
       {groups.map((group) => (
-        <SettingsSection key={group.id} title={group.title}>
+        <SettingsSection key={group.id} title={tr("workflow:shortcutGroup_" + group.id, { defaultValue: group.title })}>
           {HOTKEYS.filter((def) => HOTKEY_GROUP[def.id] === group.id).map((def) => (
             <SettingsRow key={def.id} id={`shortcut.${def.id}`} label={def.label} description={def.description}>
               <HotkeyEditor id={def.id} />

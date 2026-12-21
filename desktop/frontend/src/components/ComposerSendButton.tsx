@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { COMPOSER_TOOLTIP_DELAY_MS } from "../composerText";
 import { SEND_SHELL_CLASS, sendFaceClass, sendGlow, sendShellTint } from "./composerSendStyles";
 import { SendIcon } from "./icons";
@@ -21,18 +22,19 @@ export function ComposerSendButton({
   busy = false,
   type = "button",
   onClick,
-  label = "Send",
+  label,
 }: ComposerSendButtonProps) {
+  const tr = useCoreText();
   const inert = disabled || busy;
 
   return (
     <div className={`shrink-0 ${SEND_SHELL_CLASS} ${sendShellTint(inert)}`} style={sendGlow(inert)}>
-      <Tooltip content={`Send  ·  ${enterHint()}`} delay={COMPOSER_TOOLTIP_DELAY_MS}>
+      <Tooltip content={`${tr("terminal:send")}  ·  ${enterHint()}`} delay={COMPOSER_TOOLTIP_DELAY_MS}>
         <button
           type={type}
           onClick={onClick}
           disabled={inert}
-          aria-label={label}
+          aria-label={label ?? tr("terminal:send")}
           className={sendFaceClass(inert, "rounded-lg")}
         >
           <SendIcon />

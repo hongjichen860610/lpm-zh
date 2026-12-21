@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { ChevronDown, ChevronUp, Loader2, Search, X } from "lucide-react";
 import { chatGroups, chatSession, type ChatHit } from "../../conversation/chatSearch";
@@ -35,6 +36,7 @@ export function ConversationFindBar({
   chats: ConversationActions["chats"];
   zoom: number;
 }) {
+  const tr = useCoreText();
   const field = useRef<HTMLInputElement>(null);
   const listId = useId();
   const [scope, setScope] = useState<FindScope>("chat");
@@ -103,19 +105,19 @@ export function ConversationFindBar({
           </span>
         )}
         {everywhere && search.searching && (
-          <Loader2 size={12} aria-label="Searching" className="mx-1 shrink-0 animate-spin text-[var(--text-muted)]" />
+          <Loader2 size={12} aria-label={tr("terminal:searching")} className="mx-1 shrink-0 animate-spin text-[var(--text-muted)]" />
         )}
         {!everywhere && find.searching && more && (
-          <ConversationFindButton label="Search earlier entries" onClick={onEarlier} disabled={loadingEarlier}>
-            {loadingEarlier ? <Loader2 size={12} className="animate-spin" /> : <span className="text-xs font-medium">Earlier</span>}
+          <ConversationFindButton label={tr("terminal:searchEarlierEntries")} onClick={onEarlier} disabled={loadingEarlier}>
+            {loadingEarlier ? <Loader2 size={12} className="animate-spin" /> : <span className="text-xs font-medium">{tr("terminal:earlier")}</span>}
           </ConversationFindButton>
         )}
         {!everywhere && (
           <>
-            <ConversationFindButton label="Previous match" onClick={() => find.step(-1)} disabled={find.count === 0}>
+            <ConversationFindButton label={tr("terminal:previousMatch")} onClick={() => find.step(-1)} disabled={find.count === 0}>
               <ChevronUp size={14} />
             </ConversationFindButton>
-            <ConversationFindButton label="Next match" onClick={() => find.step(1)} disabled={find.count === 0}>
+            <ConversationFindButton label={tr("terminal:nextMatch")} onClick={() => find.step(1)} disabled={find.count === 0}>
               <ChevronDown size={14} />
             </ConversationFindButton>
           </>
@@ -128,7 +130,7 @@ export function ConversationFindBar({
             onScope={pickScope}
           />
         )}
-        <ConversationFindButton label="Close" onClick={find.close}>
+        <ConversationFindButton label={tr("terminal:close")} onClick={find.close}>
           <X size={14} />
         </ConversationFindButton>
         {everywhere && (

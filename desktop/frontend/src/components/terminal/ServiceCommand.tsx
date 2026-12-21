@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useEffect, useState } from "react";
 import { Tooltip } from "../ui/Tooltip";
 
@@ -8,6 +9,7 @@ interface ServiceCommandProps {
 // The command a service runs, next to its name on its own pane. A click
 // copies it.
 export function ServiceCommand({ cmd }: ServiceCommandProps) {
+  const tr = useCoreText();
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -17,7 +19,7 @@ export function ServiceCommand({ cmd }: ServiceCommandProps) {
   }, [copied]);
 
   return (
-    <Tooltip content={copied ? "Copied" : "Copy command"} side="bottom" align="start" triggerClassName="flex min-w-0">
+    <Tooltip content={copied ? tr("services:copied") : tr("services:copyCommand")} side="bottom" align="start" triggerClassName="flex min-w-0">
       <button
         type="button"
         onClick={() => void navigator.clipboard.writeText(cmd).then(() => setCopied(true))}

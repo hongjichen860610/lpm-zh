@@ -1,3 +1,4 @@
+import { i18n, useCoreText } from "../../../i18n";
 import type { ReactNode } from "react";
 import { ZapIcon } from "../../icons";
 import type { JobRunKind } from "../../../jobsFormat";
@@ -31,9 +32,9 @@ function PromptIcon() {
 }
 
 const KINDS: { value: JobRunKind; title: string; hint: string; icon: ReactNode }[] = [
-  { value: "prompt", title: "AI prompt", hint: "An agent follows instructions", icon: <SparkIcon /> },
-  { value: "cmd", title: "Command", hint: "One shell line", icon: <PromptIcon /> },
-  { value: "action", title: "Action", hint: "From the project config", icon: <ZapIcon /> },
+  { value: "prompt", get title() { return i18n.t("workflow:aiPrompt"); }, get hint() { return i18n.t("workflow:anAgentFollowsInstructions"); }, icon: <SparkIcon /> },
+  { value: "cmd", get title() { return i18n.t("workflow:command"); }, get hint() { return i18n.t("workflow:oneShellLine"); }, icon: <PromptIcon /> },
+  { value: "action", get title() { return i18n.t("workflow:action"); }, get hint() { return i18n.t("workflow:fromTheProjectConfig"); }, icon: <ZapIcon /> },
 ];
 
 // What the job does when it runs, as three tiles above the box that edits it.
@@ -47,10 +48,11 @@ export function RunKindPicker({
   onChange: (kind: JobRunKind) => void;
   actionsAvailable: boolean;
 }) {
+  const tr = useCoreText();
   return (
     <div
       role="group"
-      aria-label="What it does"
+      aria-label={tr("workflow:whatItDoes")}
       className="grid grid-cols-3 gap-1 rounded-xl border border-[var(--border)] bg-[var(--bg-secondary)]/20 p-1"
     >
       {KINDS.map((kind) => {
@@ -78,7 +80,7 @@ export function RunKindPicker({
               {kind.title}
             </span>
             <span className="w-full truncate text-[11.5px] text-[var(--text-muted)]">
-              {disabled ? "Needs exactly one project" : kind.hint}
+              {disabled ? tr("workflow:needsExactlyOneProject") : kind.hint}
             </span>
           </button>
         );

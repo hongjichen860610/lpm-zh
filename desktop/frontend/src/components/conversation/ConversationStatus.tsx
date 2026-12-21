@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { copyToClipboard } from "../../copyToClipboard";
 import type { StatusGroup } from "../../conversation/statusScreen";
 import { BTN_PRIMARY, BTN_SECONDARY } from "../ui/buttons";
@@ -26,6 +27,7 @@ const asText = (groups: StatusGroup[]) =>
 // /status typed in the chat: what Claude Code's own panel says, read off the
 // terminal under the chat and shown here.
 export function ConversationStatus({ view, onAgain, onClose }: ConversationStatusProps) {
+  const tr = useCoreText();
   const groups = view.state === "read" ? view.groups : null;
   return (
     <Modal
@@ -34,9 +36,9 @@ export function ConversationStatus({ view, onAgain, onClose }: ConversationStatu
       zIndexClassName="z-[60]"
       contentClassName="flex max-h-[min(80vh,40rem)] w-[36rem] max-w-[92vw] flex-col overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--bg-primary)] shadow-xl"
     >
-      <h3 className="px-5 pt-5 text-base font-semibold text-[var(--text-primary)]">Claude Code status</h3>
+      <h3 className="px-5 pt-5 text-base font-semibold text-[var(--text-primary)]">{tr("terminal:claudeCodeStatus")}</h3>
       <div aria-live="polite" className="min-h-0 flex-1 select-text overflow-y-auto px-5 pb-2 pt-3 text-[12px]">
-        {view.state === "reading" && <p className="py-4 text-[var(--text-muted)]">Asking Claude…</p>}
+        {view.state === "reading" && <p className="py-4 text-[var(--text-muted)]">{tr("terminal:askingClaude")}</p>}
         {view.state === "failed" && <p className="py-4 text-[var(--text-secondary)]">{view.error}</p>}
         {groups?.map((group, g) => (
           <section key={g} className="border-b border-[var(--border)] py-2.5 last:border-b-0">
@@ -61,14 +63,14 @@ export function ConversationStatus({ view, onAgain, onClose }: ConversationStatu
       <div className="flex justify-end gap-2 border-t border-[var(--border)] px-5 py-3">
         {groups && (
           <button type="button" className={BTN_SECONDARY} onClick={() => void copyToClipboard(asText(groups))}>
-            Copy
+            {tr("terminal:copy")}
           </button>
         )}
         <button type="button" className={BTN_SECONDARY} disabled={view.state === "reading"} onClick={onAgain}>
-          Refresh
+          {tr("terminal:refresh")}
         </button>
         <button type="button" autoFocus onClick={onClose} className={BTN_PRIMARY}>
-          Done
+          {tr("terminal:done")}
         </button>
       </div>
     </Modal>

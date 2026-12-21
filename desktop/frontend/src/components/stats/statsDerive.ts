@@ -1,3 +1,4 @@
+import { i18n } from "../../i18n";
 import type { AgentSessionUsage, DailyUsage, TokenUsage } from "../../types";
 
 export { providerMeta, type ProviderMeta } from "../../agentStatus";
@@ -42,10 +43,10 @@ export function tokenTypeSegments(totals: TokenUsage): TokenTypeSegment[] {
   };
   const sum = values.input + values.cached + values.output + values.reasoning;
   const labels: Record<TokenTypeKey, string> = {
-    input: "Input",
-    cached: "Cached",
-    output: "Output",
-    reasoning: "Reasoning",
+    input: i18n.t("workflow:input"),
+    cached: i18n.t("workflow:cached"),
+    output: i18n.t("workflow:output"),
+    reasoning: i18n.t("workflow:reasoning"),
   };
   return (Object.keys(values) as TokenTypeKey[]).map((key) => ({
     key,

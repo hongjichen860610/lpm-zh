@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { WrapText } from "lucide-react";
 import { SegmentedControl } from "../ui/SegmentedControl";
 import { Tooltip } from "../ui/Tooltip";
@@ -13,6 +14,7 @@ interface DiffStackControlsProps {
 }
 
 export function DiffStackControls({ sideBySide, canSplit, onSideBySide, wordWrap, onWordWrap }: DiffStackControlsProps) {
+  const tr = useCoreText();
   return (
     <>
       <SegmentedControl
@@ -20,9 +22,9 @@ export function DiffStackControls({ sideBySide, canSplit, onSideBySide, wordWrap
         options={canSplit ? LAYOUT_OPTIONS : NARROW_LAYOUT_OPTIONS}
         onChange={(layout) => onSideBySide(layout === "split")}
         variant="subtle"
-        ariaLabel="Diff layout"
+        ariaLabel={tr("git:diffLayout")}
       />
-      <Tooltip content="Wrap long lines" side="bottom">
+      <Tooltip content={tr("git:wrapLong")} side="bottom">
         <button
           type="button"
           onClick={() => onWordWrap(!wordWrap)}
@@ -34,7 +36,7 @@ export function DiffStackControls({ sideBySide, canSplit, onSideBySide, wordWrap
           }`}
         >
           <WrapText size={13} strokeWidth={1.9} />
-          Wrap
+          {tr("git:wrap")}
         </button>
       </Tooltip>
     </>

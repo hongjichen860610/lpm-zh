@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useMiniViewScreen } from "../../hooks/useMiniViewScreen";
 import { useBoard } from "../../store/board";
 
@@ -14,13 +15,14 @@ export const PREVIEW_NOTE = `${BOX} flex items-center justify-center text-[var(-
 /** A card's last lines of its agent's terminal, as its mini view shows them. A
  *  tab this window never opened has no screen to read yet. */
 export function BoardCardPreview({ terminalId, empty }: { terminalId: string; empty?: string }) {
+  const tr = useCoreText();
   const rows = useBoard((s) => s.rows);
   const { lines, alive } = useMiniViewScreen(terminalId, rows);
   const height = previewHeight(rows);
   if (!alive || lines.length === 0) {
     return (
       <div style={{ height }} className={PREVIEW_NOTE}>
-        {empty ?? (alive ? "No output yet" : "Open it once to show its output here")}
+        {empty ?? (alive ? tr("workflow:noOutputYet") : tr("workflow:openItOnceToShowItsOutput"))}
       </div>
     );
   }

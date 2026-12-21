@@ -1,3 +1,4 @@
+import { i18n } from "../../i18n";
 import type { KeyboardEvent, RefObject } from "react";
 import { isImeComposing } from "../../imeComposing";
 import { toast } from "../../notifications/toast";
@@ -54,8 +55,8 @@ async function deleteTodo(todo: Todo, waiting: Todo[]): Promise<void> {
     const anchor = next ? { before: next.id } : prev ? { after: prev.id } : null;
     if (anchor) await moveTodo(back.id, anchor).catch(() => undefined);
   };
-  toast(`Deleted “${todoTitle(todo.text)}”`, {
-    action: { label: "Undo", onClick: () => void restore().catch((e) => toast.error(`Couldn't put it back: ${errorText(e)}`)) },
+  toast(i18n.t("workflow:deletedTitle", { title: todoTitle(todo.text) }), {
+    action: { label: i18n.t("workflow:undo"), onClick: () => void restore().catch((e) => toast.error(i18n.t("workflow:restoreTodoError", { error: errorText(e) }))) },
   });
 }
 

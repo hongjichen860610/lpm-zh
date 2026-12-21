@@ -1,3 +1,4 @@
+import { useCoreText } from "../../../i18n";
 import type { ReactNode } from "react";
 import type { ContentZoom } from "../../../hooks/useContentZoom";
 import type { JobInfo } from "../../../jobsFormat";
@@ -19,12 +20,13 @@ export function JobRunPageHeader({
   onBack: () => void;
   children?: ReactNode;
 }) {
+  const tr = useCoreText();
   return (
     <div className="flex items-center gap-3 pt-6">
       <button
         type="button"
         onClick={onBack}
-        aria-label="Back to the automation"
+        aria-label={tr("workflow:backToTheAutomation")}
         className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
       >
         <ChevronLeftIcon />

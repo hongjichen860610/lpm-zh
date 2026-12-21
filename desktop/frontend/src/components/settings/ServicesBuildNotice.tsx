@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { TriangleAlert } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "../../notifications/toast";
@@ -16,6 +17,7 @@ interface Build {
 // Settings › General › Updates: services still on the lpm from before an
 // update, with the restart that moves them onto this one.
 export function ServicesBuildNotice({ appVersion }: { appVersion: string }) {
+  const tr = useCoreText();
   const [build, setBuild] = useState<Build | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [restarting, setRestarting] = useState(false);
@@ -31,7 +33,7 @@ export function ServicesBuildNotice({ appVersion }: { appVersion: string }) {
     setRestarting(true);
     try {
       await RestartServices();
-      toast.success(`Services restarted on lpm ${appVersion}`);
+      toast.success(tr("services:servicesUpdated", { appVersion }));
     } catch (err) {
       toast.error(String(err));
     } finally {
@@ -51,17 +53,17 @@ export function ServicesBuildNotice({ appVersion }: { appVersion: string }) {
       >
         <p className="flex min-w-0 items-center gap-2 text-xs text-[var(--text-primary)]">
           <TriangleAlert size={13} className="shrink-0 text-[var(--accent-amber)]" />
-          {restarting ? "Restarting services..." : `Services in ${where} still run on ${running}.`}
+          {restarting ? tr("services:restartingServices") : tr("services:servicesVersion", { where, running })}
         </p>
         <button onClick={() => setConfirming(true)} disabled={restarting} className={BTN_SECONDARY}>
-          {restarting ? <Spinner /> : "Restart services"}
+          {restarting ? <Spinner /> : tr("services:restartServices")}
         </button>
       </div>
       <ConfirmDialog
         open={confirming}
-        title="Restart all services?"
-        confirmLabel="Restart services"
-        body={`Services keep running through an update, so these are still on ${running}. Every running service stops and starts again on lpm ${appVersion}. Terminals and agents aren't affected.`}
+        title={tr("services:restartAllServices")}
+        confirmLabel={tr("services:restartServices")}
+        body={tr("services:servicesRestart", { running, appVersion })}
         onCancel={() => setConfirming(false)}
         onConfirm={() => void restart()}
       />

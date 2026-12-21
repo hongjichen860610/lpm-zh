@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { isImeComposing } from "../../imeComposing";
 import { rewindChoices, type RewindChoice } from "../../conversation/rewindChoices";
@@ -29,6 +30,7 @@ export function ConversationRewindPicker({
   onPick,
   onClose,
 }: ConversationRewindPickerProps) {
+  const tr = useCoreText();
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const choices = useMemo(() => rewindChoices(items), [items]);
@@ -72,9 +74,9 @@ export function ConversationRewindPicker({
     >
       <div onKeyDown={onKeyDown} className="flex min-h-0 flex-1 flex-col">
         <div className="px-5 pt-5">
-          <h3 className="text-base font-semibold text-[var(--text-primary)]">Rewind</h3>
+          <h3 className="text-base font-semibold text-[var(--text-primary)]">{tr("terminal:rewind")}</h3>
           <p className="mt-1 text-[12px] text-[var(--text-secondary)]">
-            Go back to before a prompt. Claude forgets what came after it.
+            {tr("terminal:goBackToBeforeAPromptClaude")}
           </p>
         </div>
         <div className="px-5 pb-3 pt-3.5">
@@ -88,8 +90,8 @@ export function ConversationRewindPicker({
                 setQuery(event.target.value);
                 setActive(0);
               }}
-              placeholder="Search prompts"
-              aria-label="Search prompts"
+              placeholder={tr("terminal:searchPrompts")}
+              aria-label={tr("terminal:searchPrompts")}
               role="combobox"
               aria-expanded
               aria-controls={LIST_ID}
@@ -104,7 +106,7 @@ export function ConversationRewindPicker({
         <div
           id={LIST_ID}
           role="listbox"
-          aria-label="Prompts to rewind to"
+          aria-label={tr("terminal:promptsToRewindTo")}
           onMouseDown={(event) => event.preventDefault()}
           onMouseMove={() => {
             pointerMoved.current = true;
@@ -123,7 +125,7 @@ export function ConversationRewindPicker({
           ))}
           {shown.length === 0 && (
             <p className="px-2.5 py-6 text-center text-[12px] text-[var(--text-muted)]">
-              {query.trim() ? "No prompt here matches." : "There's no prompt to go back to yet."}
+              {query.trim() ? tr("terminal:convNoPromptHereMatches") : tr("terminal:convThereSNoPromptToGoBackToYet")}
             </p>
           )}
           {more && (
@@ -134,13 +136,13 @@ export function ConversationRewindPicker({
                 onClick={onEarlier}
                 className="rounded-lg border border-[var(--border)] px-3 py-1.5 text-[11px] font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--accent-blue)] disabled:opacity-50"
               >
-                {loadingEarlier ? "Loading…" : "Show earlier prompts"}
+                {loadingEarlier ? tr("terminal:loading") : "Show earlier prompts"}
               </button>
             </div>
           )}
         </div>
         <div className="flex items-center justify-between gap-3 border-t border-[var(--border)] px-5 py-2.5 text-[11px] text-[var(--text-muted)]">
-          <span>↑↓ to choose · ↵ to rewind · esc to cancel</span>
+          <span>{tr("terminal:toChooseToRewindEscToCancel")}</span>
         </div>
       </div>
     </Modal>

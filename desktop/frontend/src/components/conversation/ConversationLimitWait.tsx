@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { Clock } from "lucide-react";
 import { stopAgent } from "../../agentStop";
 import { ConversationLimitActions } from "./ConversationLimitActions";
@@ -14,6 +15,7 @@ interface ConversationLimitWaitProps {
 // A turn the plan's limit stopped only until it resets: Claude waits, and then
 // goes on by itself. It can be told not to, or go on now on another account.
 export function ConversationLimitWait({ text, when }: ConversationLimitWaitProps) {
+  const tr = useCoreText();
   const { terminalId, accounts } = useConversationScope();
   // Claude drops its wait on Esc, and stays at its prompt.
   const stay = () => {
@@ -28,9 +30,9 @@ export function ConversationLimitWait({ text, when }: ConversationLimitWaitProps
       <p className="select-text break-words text-[12.5px] text-[var(--text-secondary)]">{text}</p>
       {when !== null &&
         (accounts ? (
-          <ConversationLimitActions accounts={accounts} instead={{ label: "Don't continue", run: stay }} always />
+          <ConversationLimitActions accounts={accounts} instead={{ label: tr("terminal:donTContinue"), run: stay }} always />
         ) : (
-          <ConversationNoticeActions label="Don't continue" run={stay} />
+          <ConversationNoticeActions label={tr("terminal:donTContinue")} run={stay} />
         ))}
     </div>
   );

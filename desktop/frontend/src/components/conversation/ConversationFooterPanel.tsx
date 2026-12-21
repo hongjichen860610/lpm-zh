@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useEffect, useRef } from "react";
 import { Lock, X } from "lucide-react";
 import {
@@ -41,6 +42,7 @@ export function ConversationFooterPanel({
   samples: Partial<Record<ReplyDetail, string>>;
   onClose: () => void;
 }) {
+  const tr = useCoreText();
   const body = useRef<HTMLDivElement>(null);
   useEffect(() => {
     body.current?.querySelector<HTMLElement>('[role="switch"]')?.focus();
@@ -62,36 +64,36 @@ export function ConversationFooterPanel({
 
   return (
     <ContextMenuShell anchor={anchor} side="right" bounds={bounds} minWidth={320} onClose={onClose}>
-      <div ref={body} role="dialog" aria-label="Reply footer" className="flex w-[320px] flex-col">
+      <div ref={body} role="dialog" aria-label={tr("terminal:replyFooter")} className="flex w-[320px] flex-col">
         <header className="flex items-start gap-2 px-3 pb-1 pt-2">
           <div className="min-w-0 flex-1">
-            <h2 className="text-[13.5px] font-semibold text-[var(--text-primary)]">Reply footer</h2>
-            <p className="text-[11.5px] text-[var(--text-muted)]">Applies to every conversation</p>
+            <h2 className="text-[13.5px] font-semibold text-[var(--text-primary)]">{tr("terminal:replyFooter")}</h2>
+            <p className="text-[11.5px] text-[var(--text-muted)]">{tr("terminal:appliesToEveryConversation")}</p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close"
+            aria-label={tr("terminal:close")}
             className="-mr-1 flex h-6 w-6 items-center justify-center rounded-md text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
           >
             <X size={14} aria-hidden="true" />
           </button>
         </header>
-        <h3 className={HEADING}>Buttons</h3>
+        <h3 className={HEADING}>{tr("terminal:buttons")}</h3>
         {REPLY_BUTTONS.filter((item) => (item !== "read" || canRead) && (item !== "pin" || canPin)).map((item) => row(item))}
         <div className="flex h-8 items-center gap-2 px-3">
-          <span className="text-[13px] text-[var(--text-primary)]">More ⋯</span>
+          <span className="text-[13px] text-[var(--text-primary)]">{tr("terminal:moreMore")}</span>
           <span className="ml-auto flex items-center gap-1.5 text-[12px] text-[var(--text-muted)]">
             <Lock size={11} aria-hidden="true" />
-            Always shown
+            {tr("terminal:alwaysShown")}
           </span>
         </div>
-        <h3 className={HEADING}>Details</h3>
+        <h3 className={HEADING}>{tr("terminal:details")}</h3>
         {REPLY_DETAILS.map((item) => row(item, samples[item]))}
-        <h3 className={HEADING}>When to show</h3>
+        <h3 className={HEADING}>{tr("terminal:whenToShow")}</h3>
         <div className="flex flex-col gap-1.5 px-3">
           <SegmentedControl
-            ariaLabel="When to show"
+            ariaLabel={tr("terminal:whenToShow")}
             value={footer.show}
             options={REPLY_FOOTER_SHOWS.map((show) => ({ value: show, label: REPLY_FOOTER_SHOW_LABEL[show] }))}
             onChange={footer.setShow}
@@ -101,10 +103,10 @@ export function ConversationFooterPanel({
         </div>
         <footer className="mt-2 flex items-center gap-2 border-t border-[var(--border)] px-2 pb-1 pt-2">
           <button type="button" onClick={footer.reset} disabled={footer.isDefault} className={`${BTN_QUIET} disabled:opacity-40`}>
-            Reset to default
+            {tr("terminal:resetToDefault")}
           </button>
           <button type="button" onClick={onClose} className={`${BTN_PRIMARY} ml-auto`}>
-            Done
+            {tr("terminal:done")}
           </button>
         </footer>
       </div>

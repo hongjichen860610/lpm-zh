@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useLayoutEffect, useRef } from "react";
 import { isImeComposing } from "../../imeComposing";
 import { hasPrimaryMod } from "../../keyEvents";
@@ -27,6 +28,7 @@ export function DiffCommentForm({
   label: string;
   saved: boolean;
 }) {
+  const tr = useCoreText();
   const field = useRef<HTMLTextAreaElement>(null);
   // A box in a diff is drawn before the editor puts it on the page, where it
   // can't be measured or focused yet: wait for it to be there.
@@ -57,8 +59,8 @@ export function DiffCommentForm({
         ref={field}
         value={draft}
         rows={2}
-        placeholder={`Comment on ${label} for the agent`}
-        aria-label={`Comment on ${label}`}
+        placeholder={tr("git:agentComment", { label })}
+        aria-label={tr("git:commentOn", { label })}
         onChange={(e) => type(id, e.target.value)}
         onKeyDown={(e) => {
           if (isImeComposing(e)) return;
@@ -75,13 +77,13 @@ export function DiffCommentForm({
         className="w-full resize-none rounded-md border border-[var(--border)] bg-[var(--bg-primary)] px-2 py-1.5 text-[12.5px] leading-[1.45] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] focus:border-[var(--accent-blue)]"
       />
       <div className="flex items-center gap-1.5">
-        <span className="flex-1 text-[11px] text-[var(--text-muted)]">{enterHint({ meta: true })} to save</span>
+        <span className="flex-1 text-[11px] text-[var(--text-muted)]">{enterHint({ meta: true })} {tr("git:toSave")}</span>
         <button
           type="button"
           onClick={() => cancel(project, id)}
           className={`${BUTTON} text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]`}
         >
-          Cancel
+          {tr("git:cancel")}
         </button>
         <button
           type="button"
@@ -89,7 +91,7 @@ export function DiffCommentForm({
           onClick={() => save(project, id)}
           className={`${BUTTON} ${BTN_PRIMARY_TONE} disabled:opacity-40`}
         >
-          {saved ? "Save" : "Comment"}
+          {saved ? tr("git:save") : tr("git:comment")}
         </button>
       </div>
     </div>

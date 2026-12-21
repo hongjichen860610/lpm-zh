@@ -1,3 +1,4 @@
+import { useCoreText } from "../../../i18n";
 import { useEffect, useState } from "react";
 import { hasOnOffSwitch } from "../../../jobsList";
 import { toast } from "../../../notifications/toast";
@@ -80,6 +81,7 @@ export function JobMessages({
   onOpenLive,
   onSeenUpTo,
 }: JobMessagesProps) {
+  const tr = useCoreText();
   const [entries, setEntries] = useState<JobHistoryEntry[] | null>(null);
   // A run pending removal, awaiting confirmation.
   const [removing, setRemoving] = useState<number | null>(null);
@@ -132,7 +134,7 @@ export function JobMessages({
 
   const storeProjects = useAppStore((s) => s.projects);
   const scheduleText = job.schedule ? formatSchedule(job.schedule) : "";
-  const nextRunText = job.enabled ? formatNextRun(job.nextFireAt) : "Off";
+  const nextRunText = job.enabled ? formatNextRun(job.nextFireAt) : tr("workflow:off");
   const { state: peerState } = usePeerState();
   // A standalone job of a paired machine's is that machine's sentinel, not a project.
   const projectLabel = stripMarker(project) ? displayNameForProjectName(project, storeProjects) : "";
@@ -151,7 +153,7 @@ export function JobMessages({
           <button
             type="button"
             onClick={onBack}
-            aria-label="Back to all automations"
+            aria-label={tr("workflow:backToAllAutomations")}
             className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
           >
             <ChevronLeftIcon />
@@ -184,15 +186,15 @@ export function JobMessages({
               disabled={!job.enabled || held}
               title={
                 held
-                  ? "Answer or skip its question first"
+                  ? tr("workflow:answerOrSkipItsQuestionFirst")
                   : job.enabled
                     ? undefined
-                    : "Turn it on to run it"
+                    : tr("workflow:turnItOnToRunIt")
               }
               className="flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[12px] font-medium text-[var(--text-secondary)] transition-colors enabled:hover:bg-[var(--bg-hover)] enabled:hover:text-[var(--text-primary)] disabled:cursor-not-allowed disabled:opacity-40"
             >
               <PlayIcon />
-              Run now
+              {tr("workflow:runNow")}
             </button>
           )}
           <button
@@ -201,14 +203,14 @@ export function JobMessages({
             className="flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[12px] font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
           >
             <PencilIcon size={12} />
-            Edit
+            {tr("workflow:edit")}
           </button>
           {onRemove && job.source !== "repo" && (
             <button
               type="button"
               onClick={onRemove}
-              title="Remove automation"
-              aria-label="Remove automation"
+              title={tr("workflow:removeAutomation")}
+              aria-label={tr("workflow:removeAutomation")}
               className="flex shrink-0 items-center rounded-md p-2 text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--accent-red)]"
             >
               <TrashIcon size={13} />
@@ -232,15 +234,15 @@ export function JobMessages({
         <JobAskCards asks={waiting} project={project} jobId={job.id} className="mb-4" style={{ zoom: zoom.zoom }} />
         {!job.valid ? (
           <p className="py-10 text-center text-[12px] text-[var(--accent-red)]">
-            {job.error || "This job can't run — edit it to fix its settings."}
+            {job.error || tr("workflow:thisJobCanTRunEditIt")}
           </p>
         ) : threads === null ? (
           <p className="py-10 text-center text-[12px] text-[var(--text-muted)]">
-            Loading…
+            {tr("workflow:loading")}
           </p>
         ) : threads.length === 0 && !job.running ? (
           <p className="py-10 text-center text-[12px] text-[var(--text-muted)]">
-            {job.enabled ? "No runs yet — use Run now to try it." : "No runs yet."}
+            {job.enabled ? tr("workflow:noRunsYetUseRunNowTo") : tr("workflow:noRunsYet")}
           </p>
         ) : (
           <div className="-mx-1 flex flex-col" style={{ zoom: zoom.zoom }}>
@@ -283,11 +285,10 @@ export function JobMessages({
 
       <ConfirmDialog
         open={removing !== null}
-        title="Remove this run?"
+        title={tr("workflow:removeThisRun")}
         body={
           <>
-            The run and its replies are removed from this job's history. This
-            cannot be undone.
+            {tr("workflow:theRunAndItsRepliesAreRemoved")}
             {removingCopy && (
               <label className="mt-3 flex cursor-pointer items-center gap-1.5 text-[12px] text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]">
                 <input
@@ -296,12 +297,12 @@ export function JobMessages({
                   onChange={(e) => setRemoveCopy(e.target.checked)}
                   className="accent-[var(--accent-blue)] h-3 w-3"
                 />
-                Also remove {displayNameForProjectName(removingCopy, storeProjects)}, the copy it worked in
+                {tr("workflow:alsoRemove")} {displayNameForProjectName(removingCopy, storeProjects)}{tr("workflow:theCopyItWorkedIn")}
               </label>
             )}
           </>
         }
-        confirmLabel="Remove"
+        confirmLabel={tr("workflow:remove")}
         variant="destructive"
         onCancel={() => setRemoving(null)}
         onConfirm={() => void removeRun()}

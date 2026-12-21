@@ -1,5 +1,6 @@
+import { useCoreText } from "../i18n";
 import { useDraggable } from "@dnd-kit/core";
-import { detailInfo, type LayoutDetail } from "../layoutDetail";
+import { type LayoutDetail } from "../layoutDetail";
 import { RowDetailFace } from "./RowDetailFace";
 
 interface RowLayoutChipProps {
@@ -13,8 +14,10 @@ interface RowLayoutChipProps {
 /** A detail in a builder's tray: drag it onto a line, or press it to
  *  pick it and then press + where it should go. */
 export function RowLayoutChip({ detail, value, picked, onPick }: RowLayoutChipProps) {
+  const tr = useCoreText();
   const { listeners, setNodeRef, isDragging } = useDraggable({ id: detail });
-  const { label, hint } = detailInfo(detail);
+  const label = tr("navigation:field_" + detail);
+  const hint = tr("navigation:hint_" + detail);
 
   return (
     <button
@@ -24,7 +27,7 @@ export function RowLayoutChip({ detail, value, picked, onPick }: RowLayoutChipPr
       onClick={onPick}
       data-row-chip={detail}
       aria-pressed={picked}
-      aria-label={`${label}. Drag it onto a line, or press to pick it and then press + where it goes`}
+      aria-label={tr("navigation:dragChip", { label })}
       title={hint}
       className={`inline-flex h-7 max-w-full touch-none cursor-grab items-center gap-1.5 rounded-md border bg-[var(--bg-primary)] px-2 text-[12px] text-[var(--text-primary)] shadow-sm outline-none transition-[border-color,box-shadow] focus-visible:ring-1 focus-visible:ring-[var(--accent-cyan)] active:cursor-grabbing ${
         picked

@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import type { MouseEvent } from "react";
 import { Eye } from "lucide-react";
 import { relativeTime } from "../relativeTime";
@@ -50,6 +51,7 @@ export function ComposerMemoryRow({
   onRename,
   onDelete,
 }: ComposerMemoryRowProps) {
+  const tr = useCoreText();
   // Keep clicks from pulling focus off the composer editor; the caret stays put
   // so the invocation lands where the user was typing.
   const keepEditorFocus = (e: MouseEvent) => e.preventDefault();
@@ -99,35 +101,35 @@ export function ComposerMemoryRow({
         className={`absolute right-2 top-1/2 flex -translate-y-1/2 items-center gap-0.5 ${ACTIONS_REVEAL}`}
       >
         {onView && (
-          <Tooltip content="Open in Memory" delay={COMPOSER_TOOLTIP_DELAY_MS}>
+          <Tooltip content={tr("terminal:openMemory")} delay={COMPOSER_TOOLTIP_DELAY_MS}>
             <button
               type="button"
               onMouseDown={keepEditorFocus}
               onClick={onView}
-              aria-label={`Open ${session.label} in Memory`}
+              aria-label={tr("terminal:openMem", { label: session.label })}
               className={`${ACTION_BUTTON} hover:text-[var(--accent-purple)]`}
             >
               <Eye size={12} />
             </button>
           </Tooltip>
         )}
-        <Tooltip content="Rename" delay={COMPOSER_TOOLTIP_DELAY_MS}>
+        <Tooltip content={tr("terminal:renameMore")} delay={COMPOSER_TOOLTIP_DELAY_MS}>
           <button
             type="button"
             onMouseDown={keepEditorFocus}
             onClick={onRename}
-            aria-label={`Rename ${session.label}`}
+            aria-label={tr("terminal:renameMem", { label: session.label })}
             className={`${ACTION_BUTTON} hover:text-[var(--text-primary)]`}
           >
             <PencilIcon size={12} />
           </button>
         </Tooltip>
-        <Tooltip content="Delete" delay={COMPOSER_TOOLTIP_DELAY_MS}>
+        <Tooltip content={tr("terminal:delete")} delay={COMPOSER_TOOLTIP_DELAY_MS}>
           <button
             type="button"
             onMouseDown={keepEditorFocus}
             onClick={onDelete}
-            aria-label={`Delete ${session.label}`}
+            aria-label={tr("terminal:delMem", { label: session.label })}
             className={`${ACTION_BUTTON} hover:text-[var(--accent-red)]`}
           >
             <TrashIcon size={12} />

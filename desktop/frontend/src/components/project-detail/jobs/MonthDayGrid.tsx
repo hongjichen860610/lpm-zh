@@ -1,3 +1,4 @@
+import { useCoreText } from "../../../i18n";
 import { ordinal } from "../../../jobsScheduleRules";
 
 const ON =
@@ -18,6 +19,7 @@ export function MonthDayGrid({
   last: boolean;
   onChange: (value: { dates: number[]; last: boolean }) => void;
 }) {
+  const tr = useCoreText();
   const toggle = (n: number) =>
     onChange({
       dates: dates.includes(n)
@@ -49,7 +51,7 @@ export function MonthDayGrid({
         aria-pressed={last}
         className={`col-span-4 h-8 rounded-md text-[12px] font-medium transition-colors ${last ? ON : OFF}`}
       >
-        Last day
+        {tr("workflow:lastDay")}
       </button>
     </div>
   );

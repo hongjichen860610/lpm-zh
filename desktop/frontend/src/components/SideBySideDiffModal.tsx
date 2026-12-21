@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useEffect, useMemo, useState } from "react";
 import { Modal } from "./ui/Modal";
 import { ConfirmDialog } from "./ui/ConfirmDialog";
@@ -25,6 +26,7 @@ export function SideBySideDiffModal({
   selected,
   onSetSelection,
 }: Props) {
+  const tr = useCoreText();
   const [dirtyCount, setDirtyCount] = useState(0);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
 
@@ -70,12 +72,10 @@ export function SideBySideDiffModal({
       </div>
       <ConfirmDialog
         open={confirmDiscard}
-        title="Discard unsaved edits?"
-        body={`You have unsaved changes in ${dirtyCount} file${
-          dirtyCount === 1 ? "" : "s"
-        }. Closing will discard them — the commit only includes saved changes.`}
-        cancelLabel="Keep editing"
-        confirmLabel="Discard & close"
+        title={tr("git:discardEdits")}
+        body={tr("git:unsaved", { count: dirtyCount })}
+        cancelLabel={tr("git:keepEditing")}
+        confirmLabel={tr("git:discardClose")}
         variant="destructive"
         zIndexClassName="z-[120]"
         onCancel={() => setConfirmDiscard(false)}

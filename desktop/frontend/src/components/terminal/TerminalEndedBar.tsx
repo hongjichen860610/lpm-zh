@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { RefreshIcon, XIcon } from "../icons";
 
 interface TerminalEndedBarProps {
@@ -12,6 +13,7 @@ interface TerminalEndedBarProps {
 // Stands in for the composer once the terminal's process has ended: nothing
 // typed here could reach it, so this says so and offers the two ways on.
 export function TerminalEndedBar({ targetLabel, exitCode, onRestart, onClose }: TerminalEndedBarProps) {
+  const tr = useCoreText();
   const how = exitCode === null ? "has ended" : `exited with code ${exitCode}`;
   return (
     <div
@@ -19,7 +21,7 @@ export function TerminalEndedBar({ targetLabel, exitCode, onRestart, onClose }: 
       className="terminal-surface flex items-center gap-2 border-t border-[var(--border)] bg-[var(--terminal-bg)] px-3 py-1.5 text-[12px]"
     >
       <span className="min-w-0 flex-1 truncate text-[var(--text-secondary)]">
-        {targetLabel} {how} — it no longer takes input.
+        {targetLabel} {how} {tr("terminal:itNoLongerTakesInput")}
       </span>
       {onRestart && (
         <button
@@ -28,7 +30,7 @@ export function TerminalEndedBar({ targetLabel, exitCode, onRestart, onClose }: 
           className="flex shrink-0 items-center gap-1.5 rounded-md border border-[var(--border)] px-2 py-0.5 text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-hover)]"
         >
           <RefreshIcon />
-          Restart
+          {tr("terminal:restart")}
         </button>
       )}
       <button
@@ -37,7 +39,7 @@ export function TerminalEndedBar({ targetLabel, exitCode, onRestart, onClose }: 
         className="flex shrink-0 items-center gap-1.5 rounded-md px-2 py-0.5 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
       >
         <XIcon />
-        Close tab
+        {tr("terminal:closeTab")}
       </button>
     </div>
   );

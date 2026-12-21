@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { Check } from "lucide-react";
 import { main } from "../../bridge/models";
 import { relativeTime } from "../relativeTime";
@@ -50,6 +51,7 @@ export function BranchRow({
   onDelete,
   onRemoveRemote,
 }: BranchRowProps) {
+  const tr = useCoreText();
   const age = relativeTime(b.committerDate);
   const canRename = !b.remote;
   const canDelete = !b.remote && !isCurrent;
@@ -82,7 +84,7 @@ export function BranchRow({
           />
           <button
             type="button"
-            title="Save"
+            title={tr("git:save")}
             onMouseDown={(e) => e.preventDefault()}
             onClick={onRenameSubmit}
             disabled={busy || !renameValue.trim() || renameValue.trim() === b.name}
@@ -107,7 +109,7 @@ export function BranchRow({
           <button
             onClick={onCheckout}
             disabled={busy}
-            title={b.remote ? `Create local tracking branch from ${b.remote}/${b.name}` : undefined}
+            title={b.remote ? tr("git:trackBranch", { remote: b.remote, name: b.name }) : undefined}
             className={`flex min-w-0 flex-1 items-center gap-2.5 px-4 py-2 text-left text-[13px] disabled:opacity-50 ${isCurrent ? "text-[var(--accent-blue)]" : "text-[var(--text-secondary)]"}`}
           >
             {b.remote ? <CloudBranchIcon size={14} /> : <BranchIcon size={14} />}
@@ -118,7 +120,7 @@ export function BranchRow({
               </span>
               {isCurrent && uncommitted > 0 && (
                 <span className="text-[11px] text-[var(--text-muted)]">
-                  Uncommitted: {uncommitted} file{uncommitted === 1 ? "" : "s"}
+                  {tr("git:rowCount", { count: uncommitted })}
                 </span>
               )}
             </span>
@@ -131,7 +133,7 @@ export function BranchRow({
             >
               {web && <BranchWebPill web={web} />}
               <BranchActionButton
-                title={copied ? "Copied" : `Copy branch name (${branchKeyLabel("copy")})`}
+                title={copied ? tr("git:copied") : tr("git:copyKey", { shortcut: branchKeyLabel("copy") })}
                 onClick={onCopy}
               >
                 {copied ? (
@@ -142,7 +144,7 @@ export function BranchRow({
               </BranchActionButton>
               {canRename && (
                 <BranchActionButton
-                  title={`Rename branch (${branchKeyLabel("rename")})`}
+                  title={tr("git:renameKey", { shortcut: branchKeyLabel("rename") })}
                   onClick={onStartRename}
                 >
                   <PencilIcon size={13} />
@@ -150,7 +152,7 @@ export function BranchRow({
               )}
               {canDelete && (
                 <BranchActionButton
-                  title={`Delete branch (${branchKeyLabel("delete")})`}
+                  title={tr("git:deleteKey", { shortcut: branchKeyLabel("delete") })}
                   onClick={onDelete}
                   danger
                 >
@@ -159,7 +161,7 @@ export function BranchRow({
               )}
               {b.remote && (
                 <BranchActionButton
-                  title={`Remove from list (${branchKeyLabel("delete")})`}
+                  title={tr("git:removeKey", { shortcut: branchKeyLabel("delete") })}
                   onClick={onRemoveRemote}
                 >
                   <CloudOffIcon size={13} />

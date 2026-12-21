@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { DownloadIcon } from "../icons";
 
 interface TerminalDropOverlayProps {
@@ -8,8 +9,9 @@ interface TerminalDropOverlayProps {
 }
 
 export function TerminalDropOverlay({ fileCount = 1, label, compact = false }: TerminalDropOverlayProps) {
+  const tr = useCoreText();
   const text =
-    label ?? (fileCount > 1 ? `Drop ${fileCount} files to add` : "Drop file to add");
+    label ?? (fileCount > 1 ? tr("terminal:dropSeveral", { fileCount }) : tr("terminal:dropFile"));
   return (
     <div className="terminal-drop-overlay pointer-events-none absolute inset-0 z-20 flex items-center justify-center overflow-hidden rounded-[inherit]">
       <div className="terminal-drop-tint absolute inset-0" />

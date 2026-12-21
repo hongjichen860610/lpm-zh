@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { MessageSquare, SquareTerminal } from "lucide-react";
 import { agentTabViewChordLabel, setAgentTabView, useAgentTabView } from "../../conversation/agentTabView";
@@ -6,9 +7,9 @@ import type { AgentTabView } from "../../store/settings";
 import { Tooltip } from "../ui/Tooltip";
 import { ConversationViewsPopup } from "./ConversationViewsPopup";
 
-const SIDES: { view: AgentTabView; label: string; icon: typeof SquareTerminal }[] = [
-  { view: "terminal", label: "Terminal", icon: SquareTerminal },
-  { view: "conversation", label: "Chat", icon: MessageSquare },
+const SIDES: { view: AgentTabView; icon: typeof SquareTerminal }[] = [
+  { view: "terminal", icon: SquareTerminal },
+  { view: "conversation", icon: MessageSquare },
 ];
 
 // Long enough that passing over Chat, or a click on the way elsewhere, doesn't flash the views.
@@ -18,6 +19,7 @@ export const VIEWS_OPEN_DELAY_MS = 300;
 // conversation, the one showing lit. Resting on Chat, or ↓ on it, brings up
 // how much of the work it can show, each one click away from the terminal too.
 export function ConversationViewToggle() {
+  const tr = useCoreText();
   const view = useAgentTabView();
   const groupRef = useRef<HTMLDivElement>(null);
   const chatRef = useRef<HTMLButtonElement>(null);
@@ -46,10 +48,11 @@ export function ConversationViewToggle() {
     <div
       ref={groupRef}
       role="group"
-      aria-label="View"
+      aria-label={tr("terminal:view")}
       className="mr-1 flex shrink-0 items-center gap-0.5 rounded-[7px] bg-[color-mix(in_srgb,var(--text-primary)_7%,transparent)] p-0.5"
     >
-      {SIDES.map(({ view: side, label, icon: Icon }) => {
+      {SIDES.map(({ view: side, icon: Icon }) => {
+        const label = tr(side === "conversation" ? "terminal:chat" : "terminal:terminal");
         const on = view === side;
         const isChat = side === "conversation";
         return (
@@ -57,7 +60,7 @@ export function ConversationViewToggle() {
             key={side}
             content={
               <>
-                {on ? label : `Show the ${label.toLowerCase()}`}
+                {on ? label : tr("terminal:convSwitch", { label: label.toLowerCase() })}
                 <span className="ml-1 opacity-70">{agentTabViewChordLabel()}</span>
               </>
             }

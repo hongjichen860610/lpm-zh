@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { ChevronDown, SquareTerminal } from "lucide-react";
 import { useState } from "react";
 import { shortQuestion, type ClosingQuestion } from "../../conversation/closingQuestion";
@@ -27,10 +28,11 @@ export function ConversationAskQuestion({
   /** Given while the agent waits: the way to its terminal. */
   onShowTerminal?: () => void;
 }) {
+  const tr = useCoreText();
   const { send } = useConversationScope();
   const [screen, setScreen] = useState(false);
   const [sent, setSent] = useState(false);
-  if (sent) return <p className="text-xs text-[var(--text-muted)]">Sent</p>;
+  if (sent) return <p className="text-xs text-[var(--text-muted)]">{tr("terminal:sent")}</p>;
   return (
     <section
       aria-label={`${agent}'s question`}
@@ -56,8 +58,8 @@ export function ConversationAskQuestion({
           {onShowTerminal && (
             <button
               type="button"
-              aria-label="Terminal screen"
-              title="Terminal screen"
+              aria-label={tr("terminal:terminalScreen")}
+              title={tr("terminal:terminalScreen")}
               aria-expanded={screen}
               onClick={() => setScreen(!screen)}
               className={SCREEN_BUTTON}
@@ -72,7 +74,7 @@ export function ConversationAskQuestion({
         <div className="flex flex-col gap-1.5">
           <ConversationScreenTail terminalId={terminalId} />
           <button type="button" onClick={onShowTerminal} className={`${LINK_BUTTON} self-start`}>
-            Answer in terminal
+            {tr("terminal:answerInTerminal")}
           </button>
         </div>
       )}

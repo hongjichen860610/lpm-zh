@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { ExternalLink } from "lucide-react";
 import { openExternal } from "../messageLinks";
 
@@ -6,6 +7,7 @@ const PILL =
 
 // The page a step made or changed, at the end of its line, opening in the browser.
 export function ConversationStepLink({ url, name }: { url: string; name?: string }) {
+  const tr = useCoreText();
   return (
     <a
       href={url}
@@ -14,7 +16,7 @@ export function ConversationStepLink({ url, name }: { url: string; name?: string
       aria-label={name ? `Open ${name}` : "Open in browser"}
       className={`ml-1.5 ${PILL}`}
     >
-      Open
+      {tr("terminal:open")}
       <ExternalLink size={10} aria-hidden="true" />
     </a>
   );

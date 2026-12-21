@@ -31,6 +31,24 @@ const ID_ACTUAL_SIZE: &str = "lpm-menu-actual-size";
 // UI offers these entries there instead (AppMenuButton.tsx).
 #[cfg(target_os = "macos")]
 pub fn build_and_set(app: &AppHandle) -> tauri::Result<()> {
+    use tauri::Listener;
+
+    let handle = app.clone();
+    app.listen("lpm-display-language", move |event| {
+        let Ok(lang) = serde_json::from_str::<String>(event.payload()) else { return };
+        if !matches!(lang.as_str(), "en" | "zh-CN") {
+            return;
+        }
+        if let Err(e) = install(&handle, lang == "zh-CN") {
+            eprintln!("warning: failed to update app menu: {e}");
+        }
+    });
+    install(app, false)
+}
+
+#[cfg(target_os = "macos")]
+fn install(app: &AppHandle, chinese: bool) -> tauri::Result<()> {
+    let text = |en: &'static str, zh: &'static str| if chinese { zh } else { en };
     let version = option_env!("LPM_VERSION").unwrap_or("dev");
     let year = chrono::Local::now().format("%Y");
     let about = AboutMetadataBuilder::new()
@@ -39,32 +57,32 @@ pub fn build_and_set(app: &AppHandle) -> tauri::Result<()> {
         .copyright(Some(format!("© {year}")))
         .build();
 
-    let settings = MenuItemBuilder::with_id(ID_SETTINGS, "Settings…")
+    let settings = MenuItemBuilder::with_id(ID_SETTINGS, text("Settings…", "设置…"))
         .accelerator("CmdOrCtrl+,")
         .build(app)?;
-    let feedback = MenuItemBuilder::with_id(ID_FEEDBACK, "Help Improve lpm…").build(app)?;
-    let star = MenuItemBuilder::with_id(ID_STAR, "Star lpm on GitHub").build(app)?;
+    let feedback = MenuItemBuilder::with_id(ID_FEEDBACK, text("Help Improve lpm…", "帮助改进 lpm…")).build(app)?;
+    let star = MenuItemBuilder::with_id(ID_STAR, text("Star lpm on GitHub", "在 GitHub 上为 lpm 加星")).build(app)?;
     let check_updates =
-        MenuItemBuilder::with_id(ID_CHECK_UPDATES, "Check for Updates…").build(app)?;
+        MenuItemBuilder::with_id(ID_CHECK_UPDATES, text("Check for Updates…", "检查更新…")).build(app)?;
     // Not the native Quit, which ends the app at once: agents may be mid-task,
     // and the window asks first (lifecycle::request_quit).
-    let quit = MenuItemBuilder::with_id(ID_QUIT, "Quit lpm")
+    let quit = MenuItemBuilder::with_id(ID_QUIT, text("Quit lpm", "退出 lpm"))
         .accelerator("CmdOrCtrl+Q")
         .build(app)?;
 
     let app_menu = SubmenuBuilder::new(app, "lpm")
-        .about(Some(about))
+        .about_with_text(text("About lpm", "关于 lpm"), Some(about))
         .separator()
         .item(&settings)
         .item(&feedback)
         .item(&star)
         .item(&check_updates)
         .separator()
-        .services()
+        .services_with_text(text("Services", "服务"))
         .separator()
-        .hide()
-        .hide_others()
-        .show_all()
+        .hide_with_text(text("Hide lpm", "隐藏 lpm"))
+        .hide_others_with_text(text("Hide Others", "隐藏其他"))
+        .show_all_with_text(text("Show All", "显示全部"))
         .separator()
         .item(&quit)
         .build()?;
@@ -73,7 +91,7 @@ pub fn build_and_set(app: &AppHandle) -> tauri::Result<()> {
     // Monaco editors is a hidden textarea holding only a fragment of the
     // document. Emit to the frontend instead, which routes select-all to the
     // focused editor (menuEdit.ts).
-    let select_all = MenuItemBuilder::with_id(ID_SELECT_ALL, "Select All")
+    let select_all = MenuItemBuilder::with_id(ID_SELECT_ALL, text("Select All", "全选"))
         .accelerator("CmdOrCtrl+A")
         .build(app)?;
 
@@ -81,39 +99,39 @@ pub fn build_and_set(app: &AppHandle) -> tauri::Result<()> {
     // and a disabled item still swallows ⌘Z/⌘⇧Z, so a field with its own undo
     // stack (the terminal composer) could never see them. Emit instead; the
     // frontend routes them to the focused field (menuEdit.ts).
-    let undo = MenuItemBuilder::with_id(ID_UNDO, "Undo")
+    let undo = MenuItemBuilder::with_id(ID_UNDO, text("Undo", "撤销"))
         .accelerator("CmdOrCtrl+Z")
         .build(app)?;
-    let redo = MenuItemBuilder::with_id(ID_REDO, "Redo")
+    let redo = MenuItemBuilder::with_id(ID_REDO, text("Redo", "重做"))
         .accelerator("CmdOrCtrl+Shift+Z")
         .build(app)?;
 
-    let edit = SubmenuBuilder::new(app, "Edit")
+    let edit = SubmenuBuilder::new(app, text("Edit", "编辑"))
         .item(&undo)
         .item(&redo)
         .separator()
-        .cut()
-        .copy()
-        .paste()
+        .cut_with_text(text("Cut", "剪切"))
+        .copy_with_text(text("Copy", "复制"))
+        .paste_with_text(text("Paste", "粘贴"))
         .item(&select_all)
         .build()?;
 
     // The interface size, as Settings › General offers it. No keys: ⌘+ and ⌘−
     // already size the terminal text.
-    let bigger = MenuItemBuilder::with_id(ID_BIGGER, "Bigger").build(app)?;
-    let smaller = MenuItemBuilder::with_id(ID_SMALLER, "Smaller").build(app)?;
-    let actual_size = MenuItemBuilder::with_id(ID_ACTUAL_SIZE, "Actual Size").build(app)?;
-    let view = SubmenuBuilder::new(app, "View")
+    let bigger = MenuItemBuilder::with_id(ID_BIGGER, text("Bigger", "放大")).build(app)?;
+    let smaller = MenuItemBuilder::with_id(ID_SMALLER, text("Smaller", "缩小")).build(app)?;
+    let actual_size = MenuItemBuilder::with_id(ID_ACTUAL_SIZE, text("Actual Size", "实际大小")).build(app)?;
+    let view = SubmenuBuilder::new(app, text("View", "视图"))
         .item(&bigger)
         .item(&smaller)
         .item(&actual_size)
         .build()?;
 
-    let window = SubmenuBuilder::new(app, "Window")
-        .minimize()
-        .maximize()
+    let window = SubmenuBuilder::new(app, text("Window", "窗口"))
+        .minimize_with_text(text("Minimize", "最小化"))
+        .maximize_with_text(text("Zoom", "缩放"))
         .separator()
-        .fullscreen()
+        .fullscreen_with_text(text("Enter Full Screen", "进入全屏幕"))
         .build()?;
 
     let menu = MenuBuilder::new(app)

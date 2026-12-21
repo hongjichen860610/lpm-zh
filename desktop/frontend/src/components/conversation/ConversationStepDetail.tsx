@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { FileText, Loader2 } from "lucide-react";
 import { changeAt } from "../../conversation/preview";
 import type { ConversationPart as Part, ToolItem } from "../../conversation/types";
@@ -14,6 +15,7 @@ const fromEnd = (item: ToolItem, part: Part) =>
 // that names its file, which then needs no part or button of its own. `calm`
 // when it opened by itself: it's read once the reader isn't just passing by.
 export function ConversationStepDetail({ item, calm = false }: { item: ToolItem; calm?: boolean }) {
+  const tr = useCoreText();
   const { openFile } = useConversationScope();
   const { parts: read, error } = useStepParts(item, calm);
   // A subagent started to work on its own reports after its call is over.
@@ -34,10 +36,10 @@ export function ConversationStepDetail({ item, calm = false }: { item: ToolItem;
       ) : !shown ? (
         <p className="conversation-wait-in flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
           <Loader2 size={12} className="animate-spin" />
-          Loading…
+          {tr("terminal:loading")}
         </p>
       ) : shown.length === 0 && !item.path ? (
-        <p className="text-xs text-[var(--text-muted)]">Nothing more to show.</p>
+        <p className="text-xs text-[var(--text-muted)]">{tr("terminal:nothingMoreToShow")}</p>
       ) : (
         shown.map(({ part, i }) => (
           <ConversationPart
@@ -55,7 +57,7 @@ export function ConversationStepDetail({ item, calm = false }: { item: ToolItem;
         <div>
           <button type="button" onClick={() => openFile(item.path!)} className={PILL_BUTTON}>
             <FileText size={13} />
-            Open file
+            {tr("terminal:openFile")}
           </button>
         </div>
       )}

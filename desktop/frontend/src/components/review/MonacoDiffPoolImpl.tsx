@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import {
   forwardRef,
   useCallback,
@@ -197,6 +198,7 @@ export const MonacoDiffPool = forwardRef<MonacoDiffPoolHandle, MonacoDiffPoolPro
     },
     ref,
   ) {
+  const tr = useCoreText();
     const scrollRef = useRef<HTMLDivElement>(null);
     const holdingRef = useRef<HTMLDivElement>(null);
     const frameBodyRef = useRef<Map<string, HTMLDivElement>>(new Map());
@@ -923,14 +925,14 @@ export const MonacoDiffPool = forwardRef<MonacoDiffPoolHandle, MonacoDiffPoolPro
           res = await WriteFileIfUnchanged(joinAbs(projectRoot, path), expected, content);
         } catch (e) {
           savingRef.current.delete(path);
-          toast.error(e instanceof Error ? e.message : "Could not save file");
+          toast.error(e instanceof Error ? e.message : tr("git:saveFailed"));
           return;
         }
         if (res?.written) {
           entry.diskBaseline = content;
           entry.cleanVersionId = entry.models.modified.getAlternativeVersionId();
           patchRow(path, { dirty: false, theirs: undefined });
-          toast.success("Saved");
+          toast.success(tr("git:saved"));
         } else {
           patchRow(path, { theirs: res?.currentContent ?? "" });
         }
@@ -1454,7 +1456,7 @@ export const MonacoDiffPool = forwardRef<MonacoDiffPoolHandle, MonacoDiffPoolPro
               <LayersIcon />
             </div>
             <p className="text-xs font-medium text-[var(--text-secondary)]">
-              Nothing to review
+              {tr("git:noReview")}
             </p>
           </div>
         ) : (

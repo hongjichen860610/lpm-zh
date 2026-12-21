@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { type RefObject, useMemo, useState } from "react";
 import { CoffeeIcon } from "../components/icons";
 import { KeepAwakeBadge } from "../components/KeepAwakeBadge";
@@ -32,6 +33,7 @@ export function useFooterKeepAwake({
   /** The row sits in the sidebar rather than in More. */
   inSidebar: boolean;
 }) {
+  const tr = useCoreText();
   const local = useKeepAwakeSession(null);
   const connected = useMemo(
     () =>
@@ -66,7 +68,7 @@ export function useFooterKeepAwake({
 
   const entry: SidebarNavEntry = {
     id: "awake",
-    label: "Keep awake",
+    label: tr("navigation:FooterKeepAwake"),
     icon: (
       <span className={localMode !== "off" ? "text-[var(--accent-amber-text)]" : undefined}>
         <CoffeeIcon awake={local.state?.active === true} />
@@ -76,7 +78,7 @@ export function useFooterKeepAwake({
     // open, so More doesn't light up for it.
     active: menu !== null && inSidebar,
     onSelect: toggle,
-    description: `Keep ${MACHINE.thisMachine} awake while agents work, for a set time, or until you turn it off.`,
+    description: tr("navigation:awakeIntro", { host: tr("common:machine", { name: MACHINE.thisMachine }) }),
     hoverCard: card,
     popupOpen: menu !== null,
     submenu: <KeepAwakeMachinesPanel machines={machines} local={local} initial={firstPick(machines)} />,

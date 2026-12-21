@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent } from "react";
 import { createPortal } from "react-dom";
 import { ArrowUp, Loader2, Minus, Plus, Settings2, Sparkles } from "lucide-react";
@@ -55,6 +56,7 @@ export function ComposerActionsButton({
   variant = "button",
   onOpenChange,
 }: ComposerActionsButtonProps & ComposerToolPresentation) {
+  const tr = useCoreText();
   const [open, setOpen] = useState(false);
   // A one-off instruction typed into the popover, run immediately as a transient
   // action without being saved to the shared action list.
@@ -180,7 +182,7 @@ export function ComposerActionsButton({
     <div ref={triggerRef} className={variant === "row" ? "min-w-0 flex-1" : undefined}>
       {variant === "row" ? (
         <ContextMenuItem
-          label={canStop ? "Stop refining" : "Refine with AI"}
+          label={canStop ? tr("terminal:stopRefining") : tr("terminal:refineWithAI")}
           icon={
             canStop ? (
               <StopIcon />
@@ -197,7 +199,7 @@ export function ComposerActionsButton({
         />
       ) : (
       <Tooltip
-        content={showStop ? "Stop" : busy ? "Refining…" : "Refine with AI"}
+        content={showStop ? tr("terminal:stop") : busy ? tr("terminal:refining") : tr("terminal:refineWithAI")}
         delay={COMPOSER_TOOLTIP_DELAY_MS}
       >
         <button
@@ -209,7 +211,7 @@ export function ComposerActionsButton({
           onMouseLeave={() => setStopHover(false)}
           onFocus={() => setStopHover(true)}
           onBlur={() => setStopHover(false)}
-          aria-label={showStop ? "Stop rewrite" : "AI actions"}
+          aria-label={showStop ? tr("terminal:stopRewrite") : tr("terminal:aiActions")}
           aria-expanded={open}
           className={`flex h-7 w-7 items-center justify-center rounded-lg transition-colors disabled:opacity-50 ${
             open
@@ -238,7 +240,7 @@ export function ComposerActionsButton({
           >
             {enabledActions.length === 0 ? (
               <div className="px-3.5 py-3 text-center">
-                <p className="text-[12px] text-[var(--text-muted)]">No actions enabled yet.</p>
+                <p className="text-[12px] text-[var(--text-muted)]">{tr("terminal:noActionsEnabledYet")}</p>
               </div>
             ) : (
               <ul className="max-h-64 min-h-0 overflow-y-auto py-1.5">
@@ -255,7 +257,7 @@ export function ComposerActionsButton({
                         title={
                           canRun
                             ? `${action.label} · ${count === 1 ? "1 result" : `${count} results`} with ${cliLabel}`
-                            : "Type something first"
+                            : tr("terminal:typeSomethingFirst")
                         }
                         className={`flex w-full items-center gap-2.5 py-2 pl-3.5 pr-[92px] text-left text-[12.5px] text-[var(--text-secondary)] transition-colors disabled:opacity-40 ${
                           canRun ? "group-hover:bg-[var(--bg-hover)] group-hover:text-[var(--text-primary)]" : ""
@@ -320,8 +322,8 @@ export function ComposerActionsButton({
                   value={custom}
                   onChange={(e) => setCustom(e.target.value)}
                   onKeyDown={onInputKeyDown}
-                  placeholder="Ask AI to rewrite…"
-                  aria-label="Custom instruction"
+                  placeholder={tr("terminal:askAIToRewrite")}
+                  aria-label={tr("terminal:customInstruction")}
                   autoComplete="off"
                   autoCorrect="off"
                   autoCapitalize="off"
@@ -355,8 +357,8 @@ export function ComposerActionsButton({
                   onMouseDown={keepEditorFocus}
                   onClick={runCustom}
                   disabled={!canRunCustom}
-                  title={canRun ? "Run instruction" : "Type something first"}
-                  aria-label="Run instruction"
+                  title={canRun ? tr("terminal:runInstruction") : tr("terminal:typeSomethingFirst")}
+                  aria-label={tr("terminal:runInstruction")}
                   className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full transition-all ${
                     canRunCustom
                       ? "bg-[var(--accent-cyan)] text-[var(--bg-primary)] hover:brightness-110 active:scale-95"
@@ -377,7 +379,7 @@ export function ComposerActionsButton({
               className="flex w-full shrink-0 items-center gap-2.5 border-t border-[var(--border)] px-3.5 py-2.5 text-left text-[12px] font-medium text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
             >
               <Settings2 size={14} strokeWidth={1.75} />
-              Manage actions
+              {tr("terminal:manageActions")}
             </button>
           </div>,
           document.body,
@@ -404,13 +406,14 @@ interface CountStepperProps {
 // multi-result choice reads at a glance. Mouse-down is intercepted so adjusting
 // the count never pulls focus off the composer.
 function CountStepper({ value, onChange, onMouseDown, className = "" }: CountStepperProps) {
+  const tr = useCoreText();
   return (
     <div onMouseDown={onMouseDown} className={`flex shrink-0 items-center gap-0.5 ${className}`}>
       <button
         type="button"
         onClick={() => onChange(value - 1)}
         disabled={value <= 1}
-        aria-label="Fewer results"
+        aria-label={tr("terminal:fewerResults")}
         className="flex h-6 w-6 items-center justify-center rounded-md text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] disabled:opacity-25 disabled:hover:bg-transparent"
       >
         <Minus size={13} strokeWidth={2} />
@@ -426,7 +429,7 @@ function CountStepper({ value, onChange, onMouseDown, className = "" }: CountSte
         type="button"
         onClick={() => onChange(value + 1)}
         disabled={value >= MAX_VARIANTS}
-        aria-label="More results"
+        aria-label={tr("terminal:moreResults")}
         className="flex h-6 w-6 items-center justify-center rounded-md text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] disabled:opacity-25 disabled:hover:bg-transparent"
       >
         <Plus size={13} strokeWidth={2} />

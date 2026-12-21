@@ -1,3 +1,4 @@
+import { i18n, useCoreText } from "../i18n";
 import { Clock } from "lucide-react";
 import type { ContentZoom } from "../hooks/useContentZoom";
 import { GLOBAL_COLUMN, GlobalPageHeader } from "./GlobalPageHeader";
@@ -11,8 +12,8 @@ import { ZoomControl } from "./ui/ZoomControl";
 export type AutomationsViewMode = "list" | "week";
 
 const VIEW_OPTIONS = [
-  { value: "list" as const, label: "List", tooltip: "Every automation as a feed, newest activity first" },
-  { value: "week" as const, label: "Week", tooltip: "When each automation fires, across the week" },
+  { value: "list" as const, get label() { return i18n.t("workflow:list"); }, get tooltip() { return i18n.t("workflow:everyAutomationAsAFeedNewestActivity"); } },
+  { value: "week" as const, get label() { return i18n.t("workflow:weekView"); }, get tooltip() { return i18n.t("workflow:whenEachAutomationFiresAcrossTheWeek"); } },
 ];
 
 interface AutomationsHeaderProps {
@@ -32,34 +33,34 @@ interface AutomationsHeaderProps {
 }
 
 function summary(scoped: boolean, unreadCount: number, view: AutomationsViewMode, filter: JobListFilter): string {
-  if (view === "list" && filter === "needs") return "The automations waiting for your answer.";
-  if (view === "list" && filter === "failed") return "The automations whose last run failed.";
+  if (view === "list" && filter === "needs") return i18n.t("workflow:theAutomationsWaitingForYourAnswer");
+  if (view === "list" && filter === "failed") return i18n.t("workflow:theAutomationsWhoseLastRunFailed");
   if (unreadCount > 0) {
-    return `${unreadCount} ${unreadCount === 1 ? "automation has" : "automations have"} new messages since you last looked.`;
+    return i18n.t("workflow:unread", { count: unreadCount });
   }
   if (view === "week") {
     return scoped
-      ? "When this project's automations fire, across the week."
-      : "When every automation fires, across the week.";
+      ? i18n.t("workflow:whenThisProjectSAutomationsFireAcross")
+      : i18n.t("workflow:whenEveryAutomationFiresAcrossTheWeek");
   }
   return scoped
-    ? "The automations that run in this project."
-    : "Every automation across your projects, in one place.";
+    ? i18n.t("workflow:theAutomationsThatRunInThisProject")
+    : i18n.t("workflow:everyAutomationAcrossYourProjectsInOne");
 }
 
 const FILTERS: { value: JobListFilter; label: string; countTone?: string; tooltip?: string }[] = [
-  { value: "all", label: "All" },
+  { value: "all", get label() { return i18n.t("workflow:all"); } },
   {
     value: "needs",
-    label: "Needs you",
+    get label() { return i18n.t("workflow:needsYou"); },
     countTone: "text-[var(--accent-amber)]",
-    tooltip: "Only the automations waiting for your answer",
+    get tooltip() { return i18n.t("workflow:onlyTheAutomationsWaitingForYourAnswer"); },
   },
   {
     value: "failed",
-    label: "Failed",
+    get label() { return i18n.t("workflow:failed"); },
     countTone: "text-[var(--accent-red-text)]",
-    tooltip: "Only the automations whose last run failed",
+    get tooltip() { return i18n.t("workflow:onlyTheAutomationsWhoseLastRunFailed"); },
   },
 ];
 
@@ -80,6 +81,7 @@ export function AutomationsHeader({
   onMarkAllSeen,
   onNewJob,
 }: AutomationsHeaderProps) {
+  const tr = useCoreText();
   // The reader zoom stays on ⌘+ / ⌘− in the list; its stepper shows there only
   // once the list is zoomed, so it can be put back.
   const showZoom = hasJobs && (view === "week" || zoom.percent !== 100);
@@ -94,14 +96,14 @@ export function AutomationsHeader({
     tooltip: f.tooltip,
   }));
   const header = {
-    title: "Automations",
+    title: tr("workflow:automations"),
     icon: scoped ? Clock : undefined,
     description: summary(scoped, unreadCount, view, filter),
     actions: (
       <>
         {unreadCount > 0 && (
           <button type="button" onClick={onMarkAllSeen} className={`${BTN_SECONDARY} whitespace-nowrap`}>
-            Mark all read
+            {tr("workflow:markAllRead")}
           </button>
         )}
         <button
@@ -110,7 +112,7 @@ export function AutomationsHeader({
           className={`${BTN_PRIMARY} flex items-center gap-1.5 whitespace-nowrap`}
         >
           <PlusIcon />
-          New automation
+          {tr("workflow:newAutomation")}
         </button>
       </>
     ),
@@ -127,8 +129,8 @@ export function AutomationsHeader({
         <div className={`mt-4 flex items-center gap-2 ${scoped ? "" : GLOBAL_COLUMN}`}>
           {view === "list" && filters.length > 1 && (
             <>
-              <span className="text-[12px] text-[var(--text-muted)]">Show</span>
-              <SegmentedControl value={filter} options={filters} onChange={onFilterChange} ariaLabel="Show" />
+              <span className="text-[12px] text-[var(--text-muted)]">{tr("workflow:show")}</span>
+              <SegmentedControl value={filter} options={filters} onChange={onFilterChange} ariaLabel={tr("workflow:show")} />
             </>
           )}
           <div className="ml-auto flex items-center gap-2">
@@ -142,7 +144,7 @@ export function AutomationsHeader({
                 canZoomOut={zoom.canZoomOut}
               />
             )}
-            <SegmentedControl value={view} options={VIEW_OPTIONS} onChange={onViewChange} ariaLabel="Automations view" />
+            <SegmentedControl value={view} options={VIEW_OPTIONS} onChange={onViewChange} ariaLabel={tr("workflow:automationsView")} />
           </div>
         </div>
       )}

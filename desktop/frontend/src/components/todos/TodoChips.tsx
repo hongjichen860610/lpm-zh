@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useMemo } from "react";
 import { openCount, todoProjects, type Todo, type TodoScope } from "../../todos";
 import { TODO_CHIP, TODO_CHIP_OFF, TODO_CHIP_ON } from "./todoStyles";
@@ -18,11 +19,12 @@ const INBOX_SCOPE: TodoScope = { kind: "inbox" };
 
 // All, the Inbox, and each project with open to-dos, with how many each holds.
 export function TodoChips({ todos, scope, onScope, projectOrder, projectLabel }: TodoChipsProps) {
+  const tr = useCoreText();
   const chips = useMemo(() => {
     const inbox = openCount(todos, INBOX_SCOPE);
     const list: { scope: TodoScope; label: string; count: number }[] = [
-      { scope: { kind: "all" }, label: "All", count: openCount(todos) },
-      ...(inbox > 0 || same(scope, INBOX_SCOPE) ? [{ scope: INBOX_SCOPE, label: "Inbox", count: inbox }] : []),
+      { scope: { kind: "all" }, label: tr("workflow:all"), count: openCount(todos) },
+      ...(inbox > 0 || same(scope, INBOX_SCOPE) ? [{ scope: INBOX_SCOPE, label: tr("workflow:inbox"), count: inbox }] : []),
       ...todoProjects(todos, projectOrder).map((name) => {
         const project: TodoScope = { kind: "project", name };
         return { scope: project, label: projectLabel(name), count: openCount(todos, project) };
@@ -35,7 +37,7 @@ export function TodoChips({ todos, scope, onScope, projectOrder, projectLabel }:
   }, [todos, scope, projectOrder, projectLabel]);
 
   return (
-    <div role="tablist" aria-label="Which to-dos" className="flex flex-wrap gap-1.5">
+    <div role="tablist" aria-label={tr("workflow:whichToDos")} className="flex flex-wrap gap-1.5">
       {chips.map((chip) => {
         const on = same(chip.scope, scope);
         return (

@@ -1,8 +1,7 @@
+import { useCoreText } from "../i18n";
 import { Archive, ArrowUpRight, Circle, CircleCheck, CircleDot, Copy, GitFork, Pin, PinOff, Settings2, Users } from "lucide-react";
 import { ARCHIVE_AGENT_CHORD } from "../agentArchive";
 import { isMovableAgent, moveAgent, movesByMemory } from "../agentMoves";
-import { FINISH_PAUSED_LABEL, PAUSED_LABEL } from "../agentPause";
-import { AGENT_STATE_LABEL } from "../agentStatus";
 import { chordLabel } from "../keys";
 import { peerSlugOf } from "../peer/markers";
 import type { SidebarAgentRow } from "../sidebarAgents";
@@ -50,6 +49,7 @@ export function SidebarAgentMenu({
   onSettings,
   onClose,
 }: SidebarAgentMenuProps) {
+  const tr = useCoreText();
   const close = (fn: () => void) => () => {
     fn();
     onClose();
@@ -60,23 +60,23 @@ export function SidebarAgentMenu({
   return (
     <ContextMenuShell x={x} y={y} minWidth={190} onClose={onClose}>
       <div className="px-3 pb-1 pt-1.5 text-[10.5px] text-[var(--text-muted)]">
-        {agent.provider} · {agent.pause ? PAUSED_LABEL : AGENT_STATE_LABEL[agent.state]}
+        {agent.provider} · {agent.pause ? tr("terminal:state_paused") : tr("terminal:state_" + agent.state)}
         {seen && " · Seen"}
       </div>
-      <ContextMenuItem label="Open" icon={<ArrowUpRight size={12} />} onClick={close(onOpen)} />
+      <ContextMenuItem label={tr("agents:openTab")} icon={<ArrowUpRight size={12} />} onClick={close(onOpen)} />
       {onFinishPause && (
         <ContextMenuItem
-          label={FINISH_PAUSED_LABEL}
+          label={tr("terminal:finish")}
           icon={<CircleCheck size={12} />}
           onClick={close(onFinishPause)}
         />
       )}
       {act && (
         <>
-          <ContextMenuItem label="Copy last answer" icon={<Copy size={12} />} onClick={act("copyAnswer")} />
-          <ContextMenuItem label="Fork session" icon={<GitFork size={12} />} onClick={act("fork")} />
+          <ContextMenuItem label={tr("agents:copyAnswer")} icon={<Copy size={12} />} onClick={act("copyAnswer")} />
+          <ContextMenuItem label={tr("agents:fork")} icon={<GitFork size={12} />} onClick={act("fork")} />
           {!peerSlugOf(projectName) && (
-            <ContextMenuItem label="Share tab…" icon={<Users size={12} />} onClick={act("share")} />
+            <ContextMenuItem label={tr("agents:share")} icon={<Users size={12} />} onClick={act("share")} />
           )}
           {agent.terminalId && (
             <TabMoveToSubmenu projectName={projectName} terminalId={agent.terminalId} onClose={onClose} />
@@ -91,7 +91,7 @@ export function SidebarAgentMenu({
           )}
           {agent.pinned !== undefined && (
             <ContextMenuItem
-              label={agent.pinned ? "Unpin tab" : "Pin tab"}
+              label={agent.pinned ? tr("agents:unpin") : tr("agents:pin")}
               icon={agent.pinned ? <PinOff size={12} /> : <Pin size={12} />}
               onClick={act("pin")}
             />
@@ -100,11 +100,11 @@ export function SidebarAgentMenu({
       )}
       <ContextMenuSeparator />
       {onMarkUnread && (
-        <ContextMenuItem label="Mark as unread" icon={<CircleDot size={12} />} onClick={close(onMarkUnread)} />
+        <ContextMenuItem label={tr("agents:unread")} icon={<CircleDot size={12} />} onClick={close(onMarkUnread)} />
       )}
-      {onMarkSeen && <ContextMenuItem label="Mark as seen" icon={<Circle size={12} />} onClick={close(onMarkSeen)} />}
+      {onMarkSeen && <ContextMenuItem label={tr("agents:seen")} icon={<Circle size={12} />} onClick={close(onMarkSeen)} />}
       <ContextMenuItem
-        label="Archive"
+        label={tr("agents:archive")}
         description={onArchive ? undefined : archiveBlocked(agent)}
         icon={<Archive size={12} />}
         shortcut={chordLabel(ARCHIVE_AGENT_CHORD)}
@@ -112,12 +112,12 @@ export function SidebarAgentMenu({
         onClick={close(() => onArchive?.())}
       />
       {onSettings && (
-        <ContextMenuItem label="Agent settings…" icon={<Settings2 size={12} />} onClick={close(onSettings)} />
+        <ContextMenuItem label={tr("agents:settings")} icon={<Settings2 size={12} />} onClick={close(onSettings)} />
       )}
       {act && (
         <>
           <ContextMenuSeparator />
-          <ContextMenuItem label="Close tab" icon={<XIcon />} onClick={act("close")} />
+          <ContextMenuItem label={tr("agents:closeTab")} icon={<XIcon />} onClick={act("close")} />
         </>
       )}
     </ContextMenuShell>

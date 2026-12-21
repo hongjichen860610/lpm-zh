@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ExternalLink, LoaderCircle } from "lucide-react";
 import { CheckFailedLog } from "../../bridge/commands";
@@ -22,6 +23,7 @@ export function CheckLogPanel({
   check: PrCheck;
   onOpenFull: () => void;
 }) {
+  const tr = useCoreText();
   const [reading, setReading] = useState<Reading>({ kind: "loading" });
   const [attempt, setAttempt] = useState(0);
   const scroller = useRef<HTMLPreElement>(null);
@@ -52,7 +54,7 @@ export function CheckLogPanel({
       {reading.kind === "loading" && (
         <div className="flex items-center gap-2 px-2.5 py-2 text-[var(--text-muted)]">
           <LoaderCircle size={12} className="animate-spin" />
-          Reading the log…
+          {tr("git:logLoading")}
         </div>
       )}
       {reading.kind === "error" && (
@@ -63,7 +65,7 @@ export function CheckLogPanel({
             onClick={() => setAttempt((n) => n + 1)}
             className="mt-1 text-[var(--accent-blue)] hover:underline"
           >
-            Try again
+            {tr("git:tryAgain")}
           </button>
         </div>
       )}
@@ -74,12 +76,12 @@ export function CheckLogPanel({
               {reading.log.step}
             </span>
             <span className="ml-auto shrink-0">
-              {reading.log.more ? `last ${reading.log.lines.length} lines` : "failed"}
+              {reading.log.more ? tr("git:lastLines", { lines: reading.log.lines.length }) : tr("git:failed")}
             </span>
           </div>
           <pre
             ref={scroller}
-            aria-label={`Log of ${reading.log.step}`}
+            aria-label={tr("git:logStep", { step: reading.log.step })}
             className="max-h-56 select-text overflow-auto bg-[var(--terminal-bg)] px-2.5 py-1.5 font-mono text-[10.5px] leading-[1.45] text-[color-mix(in_srgb,var(--terminal-fg)_85%,var(--terminal-bg))]"
           >
             {reading.log.lines.map((line, i) => (
@@ -96,7 +98,7 @@ export function CheckLogPanel({
         className="flex w-full items-center gap-1.5 rounded-b-md px-2.5 py-1.5 text-left text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
       >
         <ExternalLink size={11} />
-        Show the full log
+        {tr("git:fullLog")}
       </button>
     </div>
   );

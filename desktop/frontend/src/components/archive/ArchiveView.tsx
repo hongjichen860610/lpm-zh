@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useEffect, useMemo, useState } from "react";
 import { Archive, Search } from "lucide-react";
 import { FreeProjectSpace } from "../../../bridge/commands";
@@ -29,6 +30,7 @@ import { useProjectSizes } from "./useProjectSizes";
 /** Every archived project, with what it keeps and the space it takes, and the
  *  ways to bring it back or get that space back. */
 export function ArchiveView() {
+  const tr = useCoreText();
   const byMachine = useProjectArchiveStore((s) => s.byMachine);
   const peers = useProjectArchiveStore((s) => s.peers);
   const load = useProjectArchiveStore((s) => s.load);
@@ -89,25 +91,25 @@ export function ArchiveView() {
     }
     remeasure();
     if (freed > 0) {
-      toast.success(`Freed ${formatBytes(freed)}`, {
-        description: `The folders are in the ${trashName()} until you empty it.`,
+      toast.success(tr("workflow:freedSize", { size: formatBytes(freed) }), {
+        description: tr("workflow:theFoldersAreInTheTrashUntil", { trash: trashName() }),
       });
     }
     if (failed.length > 0) {
-      toast.error("Couldn't free some space", { description: failed.join("\n") });
+      toast.error(tr("workflow:couldnTFreeSomeSpace"), { description: failed.join("\n") });
     }
   };
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <GlobalPageHeader
-        title="Archive"
+        title={tr("workflow:archive")}
         description={
           <>
             {archiveSummary(all)}
             {measuredAll && total > 0 && ` · ${formatBytes(total)} on disk`}
             {measuredAll && rebuildable > 0 && (
-              <span className="text-[var(--accent-cyan)]"> · {formatBytes(rebuildable)} rebuildable</span>
+              <span className="text-[var(--accent-cyan)]"> · {formatBytes(rebuildable)} {tr("workflow:rebuildable")}</span>
             )}
           </>
         }
@@ -119,8 +121,8 @@ export function ArchiveView() {
                 <input
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Search archived projects"
-                  aria-label="Search archived projects"
+                  placeholder={tr("workflow:searchArchivedProjects")}
+                  aria-label={tr("workflow:searchArchivedProjects")}
                   className="min-w-0 flex-1 bg-transparent text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
                 />
               </label>
@@ -129,9 +131,9 @@ export function ArchiveView() {
                   type="button"
                   onClick={() => setFreeing(freeable)}
                   className={`${PORT_ACTION} h-8 px-3`}
-                  title={`Move folders a reinstall recreates to the ${trashName()}`}
+                  title={tr("workflow:moveFoldersAReinstallRecreatesToThe", { trash: trashName() })}
                 >
-                  Free {formatBytes(rebuildable)}…
+                  {tr("workflow:free")} {formatBytes(rebuildable)}…
                 </button>
               )}
             </>
@@ -146,10 +148,9 @@ export function ArchiveView() {
               <span className="mb-3 grid h-10 w-10 place-items-center rounded-full bg-[var(--bg-hover)] text-[var(--text-muted)]">
                 <Archive size={18} aria-hidden />
               </span>
-              <p className="text-[13px] font-medium text-[var(--text-primary)]">Nothing is archived</p>
+              <p className="text-[13px] font-medium text-[var(--text-primary)]">{tr("workflow:nothingIsArchived")}</p>
               <p className="mt-1 max-w-md text-[12px] leading-relaxed text-[var(--text-muted)]">
-                Right-click a project in the sidebar and pick Archive project to take it out of
-                the list. Its setup, notes and folder stay, and it waits here.
+                {tr("workflow:rightClickAProjectInTheSidebar")}
               </p>
             </div>
           ) : (
@@ -162,19 +163,19 @@ export function ArchiveView() {
                     onChange={(e) =>
                       setSelected(e.target.checked ? new Set(shown.map((p) => p.name)) : new Set())
                     }
-                    aria-label="Select every project shown"
+                    aria-label={tr("workflow:selectEveryProjectShown")}
                     className="h-3.5 w-3.5 accent-[var(--accent-cyan)]"
                   />
-                  <span className="font-medium text-[var(--text-primary)]">{picked.length} selected</span>
+                  <span className="font-medium text-[var(--text-primary)]">{picked.length} {tr("workflow:selected")}</span>
                   {pickedBytes > 0 && (
                     <span className="tabular-nums text-[var(--text-muted)]">{formatBytes(pickedBytes)}</span>
                   )}
                   <span className="flex-1" />
                   <button type="button" onClick={() => setSelected(new Set())} className={PORT_ACTION}>
-                    Clear
+                    {tr("workflow:clear")}
                   </button>
                   <button type="button" onClick={() => bringBack(picked)} className={ARCHIVE_PRIMARY}>
-                    Unarchive {picked.length}
+                    {tr("workflow:unarchive")} {picked.length}
                   </button>
                 </div>
               ) : (
@@ -185,13 +186,13 @@ export function ArchiveView() {
                     type="checkbox"
                     checked={false}
                     onChange={() => setSelected(new Set(shown.map((p) => p.name)))}
-                    aria-label="Select every project shown"
+                    aria-label={tr("workflow:selectEveryProjectShown")}
                     className="h-3.5 w-3.5 accent-[var(--accent-cyan)]"
                   />
-                  <ArchiveSortHeader id="name" label="Project" sort={sort} onSort={setSort} />
-                  <ArchiveSortHeader id="archived" label="Archived" sort={sort} onSort={setSort} />
-                  <ArchiveSortHeader id="size" label="Size" sort={sort} onSort={setSort} />
-                  <span>Automations</span>
+                  <ArchiveSortHeader id="name" label={tr("workflow:project")} sort={sort} onSort={setSort} />
+                  <ArchiveSortHeader id="archived" label={tr("workflow:archived")} sort={sort} onSort={setSort} />
+                  <ArchiveSortHeader id="size" label={tr("workflow:size")} sort={sort} onSort={setSort} />
+                  <span>{tr("workflow:automations")}</span>
                   <span />
                 </div>
               )}
@@ -212,16 +213,14 @@ export function ArchiveView() {
               ))}
               {shown.length === 0 && (
                 <p className="px-4 py-8 text-center text-[12px] text-[var(--text-muted)]">
-                  No archived project matches “{query}”.
+                  {tr("workflow:noArchivedProjectMatches")}{query}”.
                 </p>
               )}
             </div>
           )}
           {all.length > 0 && (
             <p className="mt-3 max-w-3xl px-1 text-[12px] leading-relaxed text-[var(--text-muted)]">
-              Archived projects stay out of the sidebar, the project switcher and the phone, and
-              their automations don't run. Open shows one in the sidebar until you leave it, still
-              archived. Unarchive puts one back where it was, set up as before.
+              {tr("workflow:archivedProjectsStayOutOfTheSidebar")}
             </p>
           )}
         </div>

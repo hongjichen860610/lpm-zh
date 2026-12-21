@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useCallback, useMemo } from "react";
 import { GLOBAL_MODEL_URI } from "../monaco-uris";
 import type { SettingsMachine } from "../settingsMachine";
@@ -6,13 +7,14 @@ import { YamlConfigEditor } from "./YamlConfigEditor";
 import { NAV_ICONS } from "./settings/navIcons";
 
 export function GlobalConfigEditor({ machine }: { machine: SettingsMachine }) {
+  const tr = useCoreText();
   const slug = machine.kind === "peer" ? machine.slug : null;
   const name = machine.kind === "peer" ? machine.name : null;
   const layer = useMemo(() => globalLayerOf(slug), [slug]);
   const save = useCallback((content: string) => saveLayer(layer, content), [layer]);
   return (
     <YamlConfigEditor
-      title={name ? `Global config · ${name}` : "Global config"}
+      title={name ? tr("services:globalNamed", { name }) : tr("services:globalConfig")}
       description={`Actions and terminals defined here are available in every project${
         name ? ` on ${name}` : ""
       }.`}

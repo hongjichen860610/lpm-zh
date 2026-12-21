@@ -1,3 +1,4 @@
+import { i18n, useCoreText } from "../../i18n";
 import { useMemo } from "react";
 import {
   CARD_DETAIL_GROUPS,
@@ -33,7 +34,7 @@ const PRESETS = (Object.keys(CARD_PRESET_LABELS) as CardPresetId[]).map((id) => 
   label: CARD_PRESET_LABELS[id],
 }));
 // Drawn when the board has no card to show it with.
-const PLACEHOLDER: CardNames = { task: "What the agent works on", project: "Project", agent: "Claude Code" };
+const PLACEHOLDER: CardNames = { get task() { return i18n.t("workflow:whatTheAgentWorksOn"); }, get project() { return i18n.t("workflow:project"); }, agent: "Claude Code" };
 const NO_CARDS: BoardCard[] = [];
 
 interface BoardCardLayoutDialogProps {
@@ -46,6 +47,7 @@ interface BoardCardLayoutDialogProps {
 /** The Board cards builder: the Project rows builder for the cards on the
  *  board, beside them so they change as the layout does. */
 export function BoardCardLayoutDialog({ sample, projectLabel, onClose }: BoardCardLayoutDialogProps) {
+  const tr = useCoreText();
   const card = useBoardCardLayout();
   const sidebar = useSidebarRowLayout();
   const saved = useSettingsStore((s) => s.boardCardLayout !== undefined);
@@ -71,11 +73,10 @@ export function BoardCardLayoutDialog({ sample, projectLabel, onClose }: BoardCa
 
   return (
     <RowLayoutDialogShell
-      title="Board cards"
+      title={tr("workflow:boardCards")}
       intro={
         <>
-          Drag details onto <span className="font-medium text-[var(--text-secondary)]">{names[card.title]}</span>'s
-          card, drawn as the board draws it. Every card follows.
+          {tr("workflow:dragDetailsOnto")} <span className="font-medium text-[var(--text-secondary)]">{names[card.title]}</span>{tr("workflow:sCardDrawnAsTheBoardDraws")}
         </>
       }
       left={Infinity}
@@ -86,7 +87,7 @@ export function BoardCardLayoutDialog({ sample, projectLabel, onClose }: BoardCa
       canReset={saved}
       onReset={() => void saveSettings({ boardCardLayout: undefined })}
       options={<BoardCardLayoutOptions options={own} onTitle={setTitle} onChange={save} />}
-      note="Always on a card: the title, the eye button and the agent's state with its time. The preview and the reply box are set in View. A line with nothing to say for a card stays hidden on it. Same as sidebar draws your Project rows until you change a line or an option here."
+      note={tr("workflow:alwaysOnACardTheTitleThe")}
     >
       <RowLayoutEditor
         lines={view.lines}

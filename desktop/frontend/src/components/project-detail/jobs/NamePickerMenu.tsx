@@ -1,3 +1,4 @@
+import { useCoreText } from "../../../i18n";
 import { useEffect, useRef, useState } from "react";
 import { RowMenuItem } from "./RowMenuItem";
 import { errorText } from "../../../hooks/useJobCommands";
@@ -18,6 +19,7 @@ export function NamePickerMenu({
   noun: string;
   load?: LoadNames;
 }) {
+  const tr = useCoreText();
   const [query, setQuery] = useState("");
   const [known, setKnown] = useState<string[] | null>(load ? null : []);
   const [problem, setProblem] = useState<string | null>(null);
@@ -63,8 +65,8 @@ export function NamePickerMenu({
         <input
           ref={inputRef}
           value={query}
-          placeholder={`Find or type a ${noun}`}
-          aria-label={`Find or type a ${noun}`}
+          placeholder={tr("workflow:findOrTypeANoun", { noun })}
+          aria-label={tr("workflow:findOrTypeANoun", { noun })}
           spellCheck={false}
           autoCapitalize="off"
           autoCorrect="off"
@@ -83,8 +85,8 @@ export function NamePickerMenu({
         {shown.map((name) => (
           <RowMenuItem key={name} label={name} active={value.includes(name)} onClick={() => toggle(name)} />
         ))}
-        {typed && !exists && <RowMenuItem label={`Add “${typed}”`} active={false} onClick={add} />}
-        {known === null && <p className="px-2.5 py-1.5 text-[12px] text-[var(--text-muted)]">Loading…</p>}
+        {typed && !exists && <RowMenuItem label={tr("workflow:addName", { name: typed })} active={false} onClick={add} />}
+        {known === null && <p className="px-2.5 py-1.5 text-[12px] text-[var(--text-muted)]">{tr("workflow:loading")}</p>}
         {problem && <p className="px-2.5 py-1.5 text-[12px] leading-snug text-[var(--text-muted)]">{problem}</p>}
       </div>
     </>

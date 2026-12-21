@@ -1,3 +1,5 @@
+import { i18n } from "./i18n";
+import { initMenuLanguage } from "./i18n/menuLanguage";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -52,7 +54,10 @@ initializeDiagnostics(surface);
 initCrashReports();
 initStorageFullNotice();
 initInterfaceSize();
-if (surface === "main") initInterfaceSizeMenu();
+if (surface === "main") {
+  initInterfaceSizeMenu();
+  initMenuLanguage();
+}
 
 function reloadWindow() {
   window.location.reload();
@@ -92,7 +97,7 @@ function renderStartupFailure(error: Error) {
       <AppRecovery
         error={error}
         onRetry={reloadWindow}
-        retryLabel="Reload window"
+        retryLabel={i18n.t("advanced:reloadWindow")}
       />
     </StrictMode>,
   );

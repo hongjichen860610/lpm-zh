@@ -1,3 +1,4 @@
+import { i18n } from "../../../../i18n";
 import type { CSSProperties } from "react";
 import {
   formatRunningFor,
@@ -39,15 +40,15 @@ const HATCH =
 function approximateReason(job: OccurrenceJob): string {
   const schedule = job.schedule;
   if (schedule?.mode === "calendar") {
-    if (schedule.pickDays) return "Expected — the days are drawn at random each week";
+    if (schedule.pickDays) return i18n.t("workflow:expectedTheDaysAreDrawnAtRandom");
     if (schedule.untilMinutes !== undefined) {
-      return "Expected — the minute is drawn from the window";
+      return i18n.t("workflow:expectedTheMinuteIsDrawnFromThe");
     }
   }
   if (schedule?.mode === "interval" && schedule.everyMaxSecs) {
-    return "Expected — the gap between runs varies";
+    return i18n.t("workflow:expectedTheGapBetweenRunsVaries");
   }
-  return "Expected — the exact time isn't fixed";
+  return i18n.t("workflow:expectedTheExactTimeIsnTFixed");
 }
 
 function statePhrase(occurrence: JobOccurrence, now: number): string {
@@ -55,16 +56,16 @@ function statePhrase(occurrence: JobOccurrence, now: number): string {
     case "running":
       return formatRunningFor(occurrence.job.runningSince, now * 1000);
     case "ran": {
-      const label = jobResultLabel(occurrence.result) || "Ran";
+      const label = jobResultLabel(occurrence.result) || i18n.t("workflow:ran");
       const ago = relativeTime(occurrence.at);
       return ago === "now" ? `${label}, just now` : `${label}, ${ago} ago`;
     }
     case "due":
-      return `Due ${untilLabel(occurrence.at, now)}`;
+      return i18n.t("workflow:dueTime", { time: untilLabel(occurrence.at, now) });
     case "past":
-      return "Was due — no run recorded";
+      return i18n.t("workflow:wasDueNoRunRecorded");
     case "paused":
-      return "Off — would have run here";
+      return i18n.t("workflow:offWouldHaveRunHere");
   }
 }
 

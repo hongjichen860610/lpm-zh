@@ -1,3 +1,4 @@
+import { useCoreText } from "../../../../i18n";
 import {
   jobResultLabel,
   jobResultTone,
@@ -43,20 +44,21 @@ function stamp(atSecs: number, now: number): string {
 }
 
 export function ScheduleRecent({ runs, now, onOpen }: ScheduleRecentProps) {
+  const tr = useCoreText();
   return (
     <aside className={PANEL}>
       <h3 className={HEADING}>
-        Recently finished
+        {tr("workflow:recentlyFinished")}
         {runs.length > 0 && <span className={HEADING_COUNT}>{runs.length}</span>}
       </h3>
 
       {runs.length === 0 ? (
-        <p className={QUIET}>No runs recorded yet.</p>
+        <p className={QUIET}>{tr("workflow:noRunsRecordedYet")}</p>
       ) : (
         runs.map((run) => {
           const job = run.job;
           const unread = run.unread;
-          const outcome = jobResultLabel(run.result) || "Finished";
+          const outcome = jobResultLabel(run.result) || tr("workflow:finished");
           return (
             <button
               key={run.key}
@@ -98,7 +100,7 @@ export function ScheduleRecent({ runs, now, onOpen }: ScheduleRecentProps) {
                   }`}
                 />
                 <span className="min-w-0 truncate">
-                  {unread > 0 ? `${unread > 9 ? "9+" : unread} new` : outcome}
+                  {unread > 0 ? tr("workflow:totalNewAlt", { total: unread > 9 ? "9+" : unread }) : outcome}
                 </span>
                 <span className="shrink-0 whitespace-nowrap text-[var(--text-muted)]">
                   · {relativeAgo(run.at)}

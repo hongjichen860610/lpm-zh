@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useRef, type ReactNode } from "react";
 import { Play } from "lucide-react";
 import type { AgentSessionRef } from "../../agentSession";
@@ -28,6 +29,7 @@ interface BoardCardReadProps {
  *  agent has a reply to read aloud. While the card's reply is read, it shows
  *  the tab's bars and the time left, and pauses or plays. */
 export function BoardCardRead({ projectName, agent, session, children }: BoardCardReadProps) {
+  const tr = useCoreText();
   const enabled = useSettingsStore((s) => Boolean(s.ttsEnabled));
   const terminalId = agent.terminalId;
   const reading = useIsReading(terminalId);
@@ -58,8 +60,8 @@ export function BoardCardRead({ projectName, agent, session, children }: BoardCa
           read();
         }}
         className={OFFER_CLASS}
-        aria-label={`Read the reply aloud — ${agent.title}`}
-        title="Read the reply aloud"
+        aria-label={tr("workflow:readTheReplyAloudName", { name: agent.title })}
+        title={tr("workflow:readTheReplyAloud")}
       >
         <Play size={9} fill="currentColor" strokeWidth={0} />
         Read

@@ -1,3 +1,4 @@
+import { useCoreText } from "../../../../i18n";
 import { Fragment } from "react";
 import type { JobInfo } from "../../../../jobsFormat";
 import type { Board, BoardCell, BoardDay } from "../../../../scheduleBoard";
@@ -37,6 +38,7 @@ function cellTint(day: BoardDay): string {
 }
 
 export function ScheduleGrid({ board, now, scopeLabelFor, onOpen }: ScheduleGridProps) {
+  const tr = useCoreText();
   if (board.rows.length === 0) return null;
 
   const nowHour = new Date(now * 1000).getHours();
@@ -52,7 +54,7 @@ export function ScheduleGrid({ board, now, scopeLabelFor, onOpen }: ScheduleGrid
       >
         {total > 1 && (
           <span className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--text-muted)]">
-            {total} at once
+            {total} {tr("workflow:atOnce")}
             <span className="h-px flex-1 bg-[var(--border)]" />
           </span>
         )}
@@ -67,13 +69,13 @@ export function ScheduleGrid({ board, now, scopeLabelFor, onOpen }: ScheduleGrid
         ))}
         {cell.hidden > 0 && (
           <span className="block truncate pl-1 text-[10px] text-[var(--text-muted)]">
-            +{cell.hidden} more
+            +{cell.hidden} {tr("workflow:more")}
           </span>
         )}
         {showNowLine && (
           <span className="relative mt-auto block h-px bg-[var(--text-primary)]">
             <span className="absolute -top-2 left-0 rounded-[3px] bg-[var(--text-primary)] px-1 text-[10px] font-bold tabular-nums text-[var(--bg-primary)]">
-              {formatClock(now)} now
+              {formatClock(now)} {tr("workflow:nowAlt")}
             </span>
           </span>
         )}
@@ -84,11 +86,11 @@ export function ScheduleGrid({ board, now, scopeLabelFor, onOpen }: ScheduleGrid
   return (
     <div
       role="group"
-      aria-label="Week schedule"
+      aria-label={tr("workflow:weekSchedule")}
       className="grid min-w-0 grid-cols-[52px_repeat(7,minmax(0,1fr))] overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--bg-primary)]"
     >
       <div className="sticky top-0 z-10 border-b border-[var(--border)] bg-[var(--bg-secondary)] px-2 py-1.5 text-[10px] uppercase tracking-[0.08em] text-[var(--text-muted)]">
-        Time
+        {tr("workflow:time")}
       </div>
       {board.days.map((day) => (
         <div
@@ -109,7 +111,7 @@ export function ScheduleGrid({ board, now, scopeLabelFor, onOpen }: ScheduleGrid
           <span className="tabular-nums text-[var(--text-muted)]">{day.date.getDate()}</span>
           {day.isToday && (
             <span className="ml-auto shrink-0 rounded-[3px] bg-[var(--accent-blue)] px-1.5 text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--bg-primary)]">
-              Today
+              {tr("workflow:today")}
             </span>
           )}
         </div>
@@ -128,7 +130,7 @@ export function ScheduleGrid({ board, now, scopeLabelFor, onOpen }: ScheduleGrid
                 className="col-span-7 flex min-h-[20px] items-center justify-center border-l border-t border-[var(--border)] text-[10px] text-[var(--text-muted)]"
                 style={{ backgroundImage: QUIET_HATCH }}
               >
-                nothing scheduled {span}
+                {tr("workflow:nothingScheduled")} {span}
               </div>
             </Fragment>
           );

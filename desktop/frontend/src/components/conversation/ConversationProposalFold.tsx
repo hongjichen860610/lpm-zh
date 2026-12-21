@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useMemo } from "react";
 import { FileText } from "lucide-react";
 import { proposalGist, PROPOSAL_LABEL, type ProposalState } from "../../conversation/proposal";
@@ -9,13 +10,14 @@ import { SURFACE, useFold } from "./conversationScope";
 // A plan the reader has answered, on a line that opens to the whole of it. Its
 // fold is its own, so one read in full before approving still shuts.
 export function ConversationProposalFold({ id, plan, state }: { id: string; plan: string; state: ProposalState }) {
+  const tr = useCoreText();
   const [shown, toggle] = useFold(`answered:${id}`);
   const { title, steps } = useMemo(() => proposalGist(plan), [plan]);
   return (
-    <section aria-label="Proposed plan" className={`overflow-hidden rounded-xl ${SURFACE}`}>
+    <section aria-label={tr("terminal:proposedPlan")} className={`overflow-hidden rounded-xl ${SURFACE}`}>
       <ConversationFoldRow open={shown} onToggle={toggle}>
         <FileText size={14} aria-hidden="true" className="shrink-0 text-[var(--text-secondary)]" />
-        <span className="shrink-0 font-semibold text-[var(--text-primary)]">Plan</span>
+        <span className="shrink-0 font-semibold text-[var(--text-primary)]">{tr("terminal:plan")}</span>
         <span className="flex min-w-0 flex-1 text-[var(--text-muted)]">
           <span className="truncate">{title}</span>
           {steps > 0 && <span className="shrink-0 whitespace-pre">{`${title ? " · " : ""}${steps} steps`}</span>}

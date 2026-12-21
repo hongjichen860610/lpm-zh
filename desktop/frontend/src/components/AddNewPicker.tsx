@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { ZapIcon, TerminalIcon, LayersIcon } from "./icons";
 import { PlayIcon } from "./project-detail/icons";
 import { IconListMenu, type IconListMenuItem } from "./ui/IconListMenu";
@@ -42,11 +43,12 @@ const items: IconListMenuItem<NewItemType>[] = [
 ];
 
 export function AddNewPicker({ open, onClose, onPick }: AddNewPickerProps) {
+  const tr = useCoreText();
   return (
     <IconListMenu
       open={open}
-      title="What would you like to add?"
-      items={items}
+      title={tr("projects:addWhat")}
+      items={items.map((item) => ({ ...item, label: tr(`projects:${item.key}`), desc: tr(`projects:${item.key}Hint`) }))}
       onClose={onClose}
       onPick={onPick}
     />

@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 export type FindScope = "chat" | "all";
 
 // Whether find looks in this chat or in every chat of the project.
@@ -14,6 +15,7 @@ export function ConversationFindScope({
   count: number | null;
   onScope: (scope: FindScope) => void;
 }) {
+  const tr = useCoreText();
   const option = (value: FindScope, text: string) => (
     <button
       type="button"
@@ -30,9 +32,9 @@ export function ConversationFindScope({
     </button>
   );
   return (
-    <div role="radiogroup" aria-label="Find in" className="order-last flex w-full min-w-0 items-center gap-0.5 pt-1 @lg:order-none @lg:mx-1 @lg:w-auto @lg:shrink-0 @lg:pt-0">
-      {option("chat", count === null ? "This chat" : `This chat · ${count}`)}
-      {option("all", `All ${label} chats`)}
+    <div role="radiogroup" aria-label={tr("terminal:findIn")} className="order-last flex w-full min-w-0 items-center gap-0.5 pt-1 @lg:order-none @lg:mx-1 @lg:w-auto @lg:shrink-0 @lg:pt-0">
+      {option("chat", count === null ? tr("terminal:convThisChat") : tr("terminal:convThisCount", { count }))}
+      {option("all", tr("terminal:convAll", { label }))}
     </div>
   );
 }

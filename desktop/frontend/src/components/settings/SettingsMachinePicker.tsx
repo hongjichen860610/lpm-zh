@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { ChevronDown, Laptop, Server } from "lucide-react";
 import { MACHINE } from "../../machineWords";
 import { isLinuxHost } from "../../peer/platform";
@@ -14,6 +15,7 @@ export function SettingsMachinePicker({
   value: string | null;
   onChange: (slug: string | null) => void;
 }) {
+  const tr = useCoreText();
   if (peers.length === 0) return null;
   const selected = peers.find((p) => p.slug === value);
   const Icon = selected && isLinuxHost(selected) ? Server : Laptop;
@@ -24,7 +26,7 @@ export function SettingsMachinePicker({
         className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
       />
       <select
-        aria-label="Machine"
+        aria-label={tr("advanced:machine")}
         value={value ?? ""}
         onChange={(e) => onChange(e.target.value || null)}
         className="w-full appearance-none truncate rounded-md border border-[var(--border)] bg-[var(--bg-primary)] py-1.5 pl-8 pr-7 text-sm text-[var(--text-primary)] outline-none transition-colors hover:border-[var(--text-muted)] focus:border-[var(--text-primary)]/40"

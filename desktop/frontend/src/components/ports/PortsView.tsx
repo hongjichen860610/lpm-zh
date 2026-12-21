@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useMemo, useState } from "react";
 import { LoaderCircle, RefreshCw, Search } from "lucide-react";
 import { usePeerState } from "../../peer/usePeerState";
@@ -17,6 +18,7 @@ import { usePortsPolling } from "./usePortsPolling";
 const POLL_MS = 5_000;
 
 export function PortsView() {
+  const tr = useCoreText();
   const overview = useListeningPorts((s) => s.overview);
   const loading = useListeningPorts((s) => s.loading);
   const error = useListeningPorts((s) => s.error);
@@ -34,16 +36,16 @@ export function PortsView() {
   const failed = (overview?.machines ?? []).filter((m) => m.error);
   const machineCount = new Set(ports.map((p) => p.machine)).size;
   const subtitle = overview
-    ? `${ports.length} ${ports.length === 1 ? "port" : "ports"} listening${
-        computers && machineCount > 1 ? ` on ${machineCount} computers` : ""
-      }, with the project or program that holds each.`
-    : "Reading the ports…";
+    ? tr(computers && machineCount > 1 ? "services:portsMany" : "services:portsLocal", {
+        count: ports.length, machines: machineCount,
+      })
+    : tr("services:readingThePorts");
   const now = Date.now();
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <GlobalPageHeader
-        title="Ports"
+        title={tr("services:ports")}
         description={subtitle}
         actions={
           <>
@@ -52,8 +54,8 @@ export function PortsView() {
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Filter by port or name"
-                aria-label="Filter ports"
+                placeholder={tr("services:filterByPortOrName")}
+                aria-label={tr("services:filterPorts")}
                 className="min-w-0 flex-1 bg-transparent text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
               />
             </label>
@@ -65,14 +67,14 @@ export function PortsView() {
                 className={`flex h-8 items-center gap-2 rounded-md px-2 text-[12px] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] ${FOCUS}`}
               >
                 <Switch checked={computers} />
-                Paired computers
+                {tr("services:pairedComputers")}
               </button>
             )}
             <button
               onClick={() => void load()}
               disabled={loading}
-              aria-label="Refresh ports"
-              title="Refresh (updates every 5 seconds)"
+              aria-label={tr("services:refreshPorts")}
+              title={tr("services:refreshUpdatesEvery5Seconds")}
               className={`flex h-8 w-8 items-center justify-center rounded-md border border-[var(--border)] text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] disabled:opacity-50 ${FOCUS}`}
             >
               {loading ? <LoaderCircle size={14} className="animate-spin" /> : <RefreshCw size={14} />}
@@ -84,7 +86,7 @@ export function PortsView() {
       <div className={GLOBAL_COLUMN}>
         {error && (
           <div className="mt-3 rounded-xl border border-[var(--accent-red)]/30 bg-[var(--accent-red)]/8 px-4 py-3 text-sm text-[var(--accent-red-text)]">
-            Could not read the ports: {error}
+            {tr("services:couldNotReadThePorts")} {error}
           </div>
         )}
         {failed.map((m) => (
@@ -100,14 +102,14 @@ export function PortsView() {
             <div
               className={`${PORTS_GRID} sticky top-0 z-[1] border-b border-[var(--border)] bg-[var(--bg-secondary)] px-4 py-2 ${CAPS_LABEL}`}
             >
-              <span>Port</span>
-              <span>Process</span>
+              <span>{tr("services:port")}</span>
+              <span>{tr("services:process")}</span>
               <span className="contents @max-[44rem]/ports:hidden">
-                <span>Owner</span>
-                <span>Computer</span>
-                <span>Up</span>
+                <span>{tr("services:owner")}</span>
+                <span>{tr("services:computer")}</span>
+                <span>{tr("services:up")}</span>
               </span>
-              <span className={`text-right ${PORTS_ACTIONS}`}>Actions</span>
+              <span className={`text-right ${PORTS_ACTIONS}`}>{tr("services:actions")}</span>
             </div>
             {shown.map((p) => (
               <PortsRow
@@ -122,16 +124,16 @@ export function PortsView() {
               />
             ))}
             {!overview && (
-              <p className="px-4 py-8 text-center text-[12px] text-[var(--text-muted)]">Reading the ports…</p>
+              <p className="px-4 py-8 text-center text-[12px] text-[var(--text-muted)]">{tr("services:readingThePorts")}</p>
             )}
             {overview && shown.length === 0 && (
               <p className="px-4 py-8 text-center text-[12px] text-[var(--text-muted)]">
-                {ports.length === 0 ? "Nothing is listening on a TCP port." : `No port matches “${query}”.`}
+                {ports.length === 0 ? tr("services:nothingIsListeningOnATCPPort") : tr("services:noMatch", { query })}
               </p>
             )}
           </div>
           <p className="mt-3 px-1 text-[12px] text-[var(--text-muted)]">
-            Ports held by your projects show the project and a Stop button. Updates every 5 seconds.
+            {tr("services:portsHeldByYourProjectsShowThe")}
           </p>
         </div>
       </div>

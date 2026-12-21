@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { Play, RotateCcw } from "lucide-react";
 import { useNow } from "../../hooks/useNow";
 import { LEVELS, effectiveLevel, isMuted, type ProjectNotifyLevel } from "../../projectNotify";
@@ -16,6 +17,7 @@ import { ProjectSoundPicker } from "./ProjectSoundPicker";
 // Every project made quieter or given its own sound on this computer, to
 // review and change in one place. Each is set from its menu in the sidebar.
 export function ProjectNotifySection() {
+  const tr = useCoreText();
   const map = useSettingsStore((s) => s.projectNotify);
   const projects = useAppStore((s) => s.projects);
   const entries = Object.entries(map ?? {});
@@ -32,8 +34,7 @@ export function ProjectNotifySection() {
     <SettingsSection id={row.id} title={row.label} description={row.description}>
       {rows.length === 0 ? (
         <p className="px-4 py-3 text-[12px] text-[var(--text-muted)]">
-          None yet. Right-click a project in the sidebar and choose Notifications to quiet it, mute it for a while, or
-          give it a sound of its own.
+          {tr("advanced:noneYetRightClickAProjectIn")}
         </p>
       ) : (
         rows.map(({ name, policy, project, label }) => {
@@ -49,9 +50,9 @@ export function ProjectNotifySection() {
                 </div>
                 {muted && (
                   <div className="flex items-center gap-1 text-[11px] text-[var(--text-muted)]">
-                    Muted until {whenInSentence(policy.mutedUntil!, now)}
+                    {tr("advanced:mutedUntil")} {whenInSentence(policy.mutedUntil!, now)}
                     <button type="button" onClick={() => unmuteProject(target)} className={TEXT_ACTION}>
-                      Unmute
+                      {tr("advanced:unmute")}
                     </button>
                   </div>
                 )}
@@ -70,8 +71,8 @@ export function ProjectNotifySection() {
               <ProjectSoundPicker target={target} value={policy.sound} label={label} />
               <button
                 type="button"
-                title="Play"
-                aria-label={`Play ${label}'s sound`}
+                title={tr("advanced:play")}
+                aria-label={tr("advanced:playLabelSSound", { label })}
                 onClick={() => previewProjectSound(policy.sound)}
                 className={ICON_ACTION}
               >
@@ -79,8 +80,8 @@ export function ProjectNotifySection() {
               </button>
               <button
                 type="button"
-                title={target.original ? "Same as the project it was copied from" : "Back to normal"}
-                aria-label={`Reset ${label}`}
+                title={target.original ? tr("advanced:sameAsTheProjectItWasCopied") : tr("advanced:backToNormal")}
+                aria-label={tr("advanced:resetLabel", { label })}
                 onClick={() => setProjectNotify(target, null)}
                 className={ICON_ACTION}
               >

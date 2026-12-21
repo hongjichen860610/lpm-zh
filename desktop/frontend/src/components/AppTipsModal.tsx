@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useEffect, useRef, useState } from "react";
 import { Lightbulb, Minus, Plus } from "lucide-react";
 import { Modal } from "./ui/Modal";
@@ -20,6 +21,7 @@ const touchDist = (t: TouchList) =>
   Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
 
 export function AppTipsModal({ open, onClose }: AppTipsModalProps) {
+  const tr = useCoreText();
   const [zoom, setZoom] = useState(1);
   const listRef = useRef<HTMLUListElement>(null);
   const zoomRef = useRef(1);
@@ -82,7 +84,7 @@ export function AppTipsModal({ open, onClose }: AppTipsModalProps) {
       <div className="flex items-center gap-2 border-b border-[var(--border)] px-5 py-4">
         <Lightbulb className="h-4 w-4 text-[var(--accent-amber)]" />
         <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-          All tips
+          {tr("advanced:tips")}
         </h3>
         <span className="text-[11px] tabular-nums text-[var(--text-muted)]">
           {APP_TIPS.length}
@@ -92,8 +94,8 @@ export function AppTipsModal({ open, onClose }: AppTipsModalProps) {
             type="button"
             onClick={() => setZoom((z) => clampZoom(z - ZOOM_STEP))}
             disabled={zoom <= ZOOM_MIN}
-            aria-label="Zoom out"
-            title="Zoom out"
+            aria-label={tr("advanced:zoomOut")}
+            title={tr("advanced:zoomOut")}
             className="flex h-5 w-5 items-center justify-center rounded text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] disabled:opacity-30 disabled:hover:bg-transparent"
           >
             <Minus className="h-3 w-3" />
@@ -101,8 +103,8 @@ export function AppTipsModal({ open, onClose }: AppTipsModalProps) {
           <button
             type="button"
             onClick={() => setZoom(1)}
-            aria-label="Reset zoom"
-            title="Reset zoom"
+            aria-label={tr("advanced:zoomReset")}
+            title={tr("advanced:zoomReset")}
             className="w-[42px] rounded py-0.5 text-center text-[11px] tabular-nums text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
           >
             {Math.round(zoom * 100)}%
@@ -111,8 +113,8 @@ export function AppTipsModal({ open, onClose }: AppTipsModalProps) {
             type="button"
             onClick={() => setZoom((z) => clampZoom(z + ZOOM_STEP))}
             disabled={zoom >= ZOOM_MAX}
-            aria-label="Zoom in"
-            title="Zoom in"
+            aria-label={tr("advanced:zoomIn")}
+            title={tr("advanced:zoomIn")}
             className="flex h-5 w-5 items-center justify-center rounded text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] disabled:opacity-30 disabled:hover:bg-transparent"
           >
             <Plus className="h-3 w-3" />

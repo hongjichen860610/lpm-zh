@@ -1,3 +1,4 @@
+import { useCoreText } from "../../../i18n";
 import { ClockIcon } from "../../icons";
 import { StatusChip } from "../../ui/StatusChip";
 import { hasOnOffSwitch } from "../../../jobsList";
@@ -8,7 +9,7 @@ import { holdsJob, waitingAsks } from "../../../jobAsk";
 import { nextRunLabel } from "../../../jobNextRun";
 import { useNow } from "../../../hooks/useNow";
 import {
-  formatRunningFor,
+  runningElapsed,
   formatSchedule,
   jobRunPlace,
   type JobInfo,
@@ -40,6 +41,7 @@ function toneClass(tone: JobPreviewTone): string {
 // when it runs, and the last thing it said. A question or a failed run puts a
 // chip on that line and its button in the row's right-hand column.
 export function JobRow({ job, scopeLabel, divider, onRunNow, onStop, onToggleEnabled, onOpen, onEdit, onRemove }: JobRowProps) {
+  const tr = useCoreText();
   const now = useNow(job.running === true);
   const unread = job.unread ?? 0;
   // Every project it runs in is archived, so its schedule waits for one to come back.
@@ -55,22 +57,19 @@ export function JobRow({ job, scopeLabel, divider, onRunNow, onStop, onToggleEna
 
   // A shared job runs in many folders at once, so its "running" line aggregates
   // how many are live rather than a single elapsed clock.
-  const runningFor = formatRunningFor(job.runningSince, now);
-  const elapsedSuffix = runningFor.startsWith("Running —")
-    ? runningFor.slice("Running".length)
-    : "";
+  const elapsedSuffix = runningElapsed(job.runningSince, now);
   const runningText =
     job.targetCount && job.targetCount > 1
-      ? `Running in ${job.runningCount ?? 0} of ${job.targetCount}${elapsedSuffix}`
-      : runningFor;
+      ? tr("workflow:runningInActiveOfTotalElapsed", { active: job.runningCount ?? 0, total: job.targetCount, elapsed: elapsedSuffix })
+      : tr("workflow:running") + elapsedSuffix;
   const place = jobRunPlace(job);
   const preview = jobRowPreview(job, place ? `${runningText} · ${place}` : runningText);
 
   const meta = [
     scopeLabel,
-    job.source === "repo" ? "in repo" : "",
+    job.source === "repo" ? tr("workflow:inRepo") : "",
     job.valid && job.schedule ? formatSchedule(job.schedule) : "",
-    job.lastRunAt ? `ran ${relativeAgo(job.lastRunAt)}` : "",
+    job.lastRunAt ? tr("workflow:ranTime", { time: relativeAgo(job.lastRunAt) }) : "",
   ]
     .filter(Boolean)
     .join(" · ");
@@ -87,7 +86,7 @@ export function JobRow({ job, scopeLabel, divider, onRunNow, onStop, onToggleEna
       )}
       <span className="flex w-2.5 shrink-0 justify-center pt-4">
         {unread > 0 && !chip && (
-          <span aria-label="Unread" className="h-2 w-2 rounded-full bg-[var(--accent-blue)]" />
+          <span aria-label={tr("workflow:unread")} className="h-2 w-2 rounded-full bg-[var(--accent-blue)]" />
         )}
       </span>
       <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[var(--bg-hover)] text-[19px] text-[var(--text-muted)]">
@@ -128,7 +127,7 @@ export function JobRow({ job, scopeLabel, divider, onRunNow, onStop, onToggleEna
             )}
             {archived && !chip && (
               <StatusChip tone="attention" className="mr-2 align-[1px]">
-                Paused · project archived
+                {tr("workflow:pausedProjectArchived")}
               </StatusChip>
             )}
             {!off && preview.tone === "running" && (

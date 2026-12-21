@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PageRunContext } from "../popup/pageRun";
 import { usePageRunner } from "../popup/usePageRunner";
@@ -38,13 +39,15 @@ interface GlobalTerminalsViewProps {
   sidebarCollapsed?: boolean;
 }
 
-const LABEL = "Terminals";
+
 const NO_ACTIONS: { actions: ActionInfo[]; zones: ZoneInfo[] } = { actions: [], zones: [] };
 
 export function GlobalTerminalsView({
   visible = true,
   sidebarCollapsed = false,
 }: GlobalTerminalsViewProps) {
+  const tr = useCoreText();
+  const LABEL = tr("navigation:terminals");
   const [terminalCount, setTerminalCount] = useState(() => {
     const saved = getProjectTerminals(GLOBAL_TERMINALS_KEY);
     return countPersistedTabs(saved.panes) + countPageTabs(GLOBAL_TERMINALS_KEY);
@@ -91,7 +94,7 @@ export function GlobalTerminalsView({
   const { wrapped, rowRef, innerRef } = useOverflowWrap([headerWrapKey(layout, zones)]);
   const newTabProject = useMemo<LaunchpadProject>(
     () => ({ name: GLOBAL_TERMINALS_KEY, label: LABEL, root: "", actions }),
-    [actions],
+    [actions, LABEL],
   );
 
   const handleNewTerminal = useCallback((shell?: string) => {
@@ -156,9 +159,9 @@ export function GlobalTerminalsView({
                   <TerminalIcon />
                 </div>
                 <div className="flex flex-col items-center gap-1.5">
-                  <h3 className="text-sm font-medium text-[var(--text-primary)]">No terminals yet</h3>
+                  <h3 className="text-sm font-medium text-[var(--text-primary)]">{tr("navigation:noTerm")}</h3>
                   <p className="text-xs text-[var(--text-muted)]">
-                    Quick shells for scripts, system commands, and anything that isn't tied to a single project.
+                    {tr("navigation:quickTerm")}
                   </p>
                 </div>
                 <NewTerminalButton
@@ -172,7 +175,7 @@ export function GlobalTerminalsView({
                   className="flex items-center gap-2 rounded-lg bg-[var(--text-primary)] px-4 py-2 text-xs font-medium text-[var(--bg-primary)] transition-all hover:opacity-85"
                 >
                   <TerminalIcon />
-                  New Terminal
+                  {tr("navigation:newTerm")}
                   <kbd className="ml-1 text-[10px] opacity-85">{chordLabel({ key: "t", meta: true })}</kbd>
                 </NewTerminalButton>
               </div>
@@ -212,10 +215,10 @@ export function GlobalTerminalsView({
           open={modals.confirm.action !== null}
           body={
             <>
-              Run <span className="font-medium text-[var(--text-primary)]">{modals.confirm.action?.label}</span>?
+              {tr("navigation:confirmRun", { action: modals.confirm.action?.label ?? "" })}
             </>
           }
-          confirmLabel="Run"
+          confirmLabel={tr("navigation:run")}
           onCancel={modals.confirm.onCancel}
           onConfirm={modals.confirm.onConfirm}
         />

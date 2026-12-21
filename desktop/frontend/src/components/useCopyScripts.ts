@@ -1,3 +1,4 @@
+import { i18n } from "../i18n";
 import { useEffect, useRef, useState } from "react";
 import { AllowCopyScripts, CopyScripts as ReadCopyScripts, SetCopyScripts } from "../../bridge/commands";
 import type { CopyScript, CopyScripts } from "../copyScripts";
@@ -78,7 +79,7 @@ export function useCopyScripts(projectName: string): CopyScriptsForm {
       })
       .catch((err: unknown) => {
         asked.current = { setup: "\0", cleanup: "\0" };
-        toast.error(`Couldn't save the scripts for copies: ${String(err)}`);
+        toast.error(i18n.t("git:scriptError", { error: String(err) }));
         return false;
       });
     saving.current = mine;
@@ -93,7 +94,7 @@ export function useCopyScripts(projectName: string): CopyScriptsForm {
     AllowCopyScripts(projectName, heldCommand(scripts.setup), heldCommand(scripts.cleanup))
       .then(setScripts)
       .catch((err: unknown) => {
-        toast.error(`Couldn't allow the repo's scripts: ${String(err)}`);
+        toast.error(i18n.t("git:allowError", { error: String(err) }));
         ReadCopyScripts(projectName)
           .then(show)
           .catch(() => {});

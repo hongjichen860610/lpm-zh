@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { PencilIcon } from "../icons";
 
 interface LocalPortFieldProps {
@@ -23,6 +24,7 @@ export function LocalPortField({
   onCommit,
   onCancel,
 }: LocalPortFieldProps) {
+  const tr = useCoreText();
   if (editing) {
     return (
       <input
@@ -39,7 +41,7 @@ export function LocalPortField({
           if (e.key === "Escape") onCancel();
         }}
         className="flex-1 rounded-md border border-[var(--text-primary)] bg-[var(--bg-sidebar)] px-2 py-0.5 text-xs font-mono text-[var(--text-primary)] focus:outline-none"
-        aria-label="Local port"
+        aria-label={tr("services:localPort")}
       />
     );
   }
@@ -55,8 +57,8 @@ export function LocalPortField({
       <button
         onClick={onEdit}
         className="flex h-5 w-5 items-center justify-center rounded text-[var(--text-muted)] opacity-0 transition-opacity hover:bg-[var(--bg-active)] hover:text-[var(--text-primary)] group-hover:opacity-100"
-        aria-label="Change local port"
-        title="Change local port"
+        aria-label={tr("services:changeLocalPort")}
+        title={tr("services:changeLocalPort")}
       >
         <PencilIcon size={12} />
       </button>

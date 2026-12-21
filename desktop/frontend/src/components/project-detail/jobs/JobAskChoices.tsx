@@ -1,3 +1,4 @@
+import { useCoreText } from "../../../i18n";
 import { Check } from "lucide-react";
 import { togglePick } from "../../../jobAsk";
 import type { JobAskFieldProps } from "./JobAskField";
@@ -8,6 +9,7 @@ import { SHEET_BUTTON } from "./jobAskSheet";
 // answers with it; otherwise a click marks the pick — one, or several when the
 // question takes them. A box takes an answer of the user's own when allowed.
 export function JobAskChoices({ question: q, draft, onChange, onAnswer, disabled }: JobAskFieldProps) {
+  const tr = useCoreText();
   const own = draft.other.trim();
   return (
     <div className="flex flex-col gap-2">
@@ -42,14 +44,14 @@ export function JobAskChoices({ question: q, draft, onChange, onAnswer, disabled
             onChange={(e) =>
               onChange({ ...draft, other: e.target.value, picks: q.multiple ? draft.picks : [] })
             }
-            placeholder="Something else…"
+            placeholder={tr("workflow:somethingElse")}
             disabled={disabled}
             className="min-h-10 flex-1"
           />
           {onAnswer && (
             <div className="w-24 shrink-0">
               <button type="submit" disabled={disabled || !own} className={SHEET_BUTTON.fill}>
-                Send
+                {tr("workflow:send")}
               </button>
             </div>
           )}

@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useState, useMemo } from "react";
 import { Layers, Play, Plus, SquareTerminal, Zap } from "lucide-react";
 import { AddNewPicker, type NewItemType } from "./AddNewPicker";
@@ -51,6 +52,7 @@ export function VisualConfigEditor({
   onEditYaml,
   isRemote = false,
 }: VisualConfigEditorProps) {
+  const tr = useCoreText();
   const parsed = useMemo(() => {
     try {
       return { form: parseYaml(content), error: "" };
@@ -120,7 +122,7 @@ export function VisualConfigEditor({
   return (
     <div className="flex flex-col">
       <div className={`grid gap-4 ${withAccount ? "grid-cols-3" : "grid-cols-2"}`}>
-        <ConfigField label="Project name">
+        <ConfigField label={tr("services:projectName")}>
           <ConfigInput value={form.name} onChange={(v) => update({ name: v })} placeholder="my-project" />
         </ConfigField>
         <RootDirectoryField value={form.root} onChange={(root) => update({ root })} browsable={withAccount} />
@@ -128,7 +130,7 @@ export function VisualConfigEditor({
       </div>
 
       {form.services.length > 0 && (
-        <ConfigSection title="Services" count={form.services.length} icon={Zap} addLabel="Add service" onAdd={() => handleAddNew("service")}>
+        <ConfigSection title={tr("services:services")} count={form.services.length} icon={Zap} addLabel={tr("services:addService")} onAdd={() => handleAddNew("service")}>
           {form.services.map((svc, i) => {
             const id = rowId("services", i);
             return (
@@ -140,17 +142,17 @@ export function VisualConfigEditor({
                 onToggle={() => toggleExpand(id)}
                 onDelete={() => deleteItem("services", i)}
               >
-                <ConfigField label="Name (key)">
+                <ConfigField label={tr("services:nameKey")}>
                   <ConfigInput value={svc.key} onChange={(v) => updateService(i, { key: v })} placeholder="frontend" />
                 </ConfigField>
-                <ConfigField label="Command">
+                <ConfigField label={tr("services:command")}>
                   <ConfigInput value={svc.cmd} onChange={(v) => updateService(i, { cmd: v })} placeholder="npm run dev" mono />
                 </ConfigField>
                 <div className="grid grid-cols-2 gap-4">
-                  <ConfigField label="Port">
+                  <ConfigField label={tr("services:port")}>
                     <ConfigInput value={svc.port} onChange={(v) => updateService(i, { port: v })} placeholder="3000" />
                   </ConfigField>
-                  <ConfigField label="Working directory">
+                  <ConfigField label={tr("services:workingDirectory")}>
                     <ConfigInput value={svc.cwd} onChange={(v) => updateService(i, { cwd: v })} placeholder="./frontend" />
                   </ConfigField>
                 </div>
@@ -162,7 +164,7 @@ export function VisualConfigEditor({
       )}
 
       {form.actions.length > 0 && (
-        <ConfigSection title="Actions" count={form.actions.length} icon={Play} addLabel="Add action" onAdd={() => handleAddNew("action")}>
+        <ConfigSection title={tr("services:actions")} count={form.actions.length} icon={Play} addLabel={tr("services:addAction")} onAdd={() => handleAddNew("action")}>
           {form.actions.map((act, i) => {
             const id = rowId("actions", i);
             return (
@@ -174,39 +176,39 @@ export function VisualConfigEditor({
                 onToggle={() => toggleExpand(id)}
                 onDelete={() => deleteItem("actions", i)}
               >
-                <ConfigField label="Name (key)">
+                <ConfigField label={tr("services:nameKey")}>
                   <ConfigInput value={act.key} onChange={(v) => updateAction(i, { key: v })} placeholder="deploy" />
                 </ConfigField>
-                <ConfigField label="Command">
+                <ConfigField label={tr("services:command")}>
                   <ConfigInput value={act.cmd} onChange={(v) => updateAction(i, { cmd: v })} placeholder="./deploy.sh" mono />
                 </ConfigField>
                 <div className="grid grid-cols-2 gap-4">
-                  <ConfigField label="Label">
+                  <ConfigField label={tr("services:label")}>
                     <ConfigInput value={act.label} onChange={(v) => updateAction(i, { label: v })} placeholder="Deploy" />
                   </ConfigField>
-                  <ConfigField label="Working directory">
+                  <ConfigField label={tr("services:workingDirectory")}>
                     <ConfigInput value={act.cwd} onChange={(v) => updateAction(i, { cwd: v })} placeholder="./backend" />
                   </ConfigField>
                 </div>
                 <div className="grid grid-cols-2 gap-4">
-                  <ConfigField label="Display">
+                  <ConfigField label={tr("services:display")}>
                     <ConfigDisplaySelect value={act.display} onChange={(v) => updateAction(i, { display: v })} />
                   </ConfigField>
-                  <ConfigField label="Type">
+                  <ConfigField label={tr("services:type")}>
                     <ConfigSelect
                       value={act.type}
                       onChange={(v) => updateAction(i, { type: v })}
                       options={[
-                        { value: "", label: "Modal" },
-                        { value: "terminal", label: "Terminal tab" },
-                        { value: "command", label: "Active terminal" },
-                        { value: "background", label: "Background" },
-                        { value: "app", label: "Mini app" },
+                        { value: "", label: tr("services:modal") },
+                        { value: "terminal", label: tr("services:terminalTab") },
+                        { value: "command", label: tr("services:activeTerminal") },
+                        { value: "background", label: tr("services:background") },
+                        { value: "app", label: tr("services:miniApp") },
                       ]}
                     />
                   </ConfigField>
                 </div>
-                <ConfigToggle checked={act.confirm} onChange={(v) => updateAction(i, { confirm: v })} label="Require confirmation" />
+                <ConfigToggle checked={act.confirm} onChange={(v) => updateAction(i, { confirm: v })} label={tr("services:requireConfirmation")} />
                 <ConfigEnvEditor entries={act.env} onChange={(v) => updateAction(i, { env: v })} />
                 <ConfigInputsEditor entries={act.inputs} onChange={(v) => updateAction(i, { inputs: v })} />
               </ConfigRow>
@@ -217,10 +219,10 @@ export function VisualConfigEditor({
 
       {form.terminals.length > 0 && (
         <ConfigSection
-          title="Terminals"
+          title={tr("services:terminals")}
           count={form.terminals.length}
           icon={SquareTerminal}
-          addLabel="Add terminal"
+          addLabel={tr("services:addTerminal")}
           onAdd={() => handleAddNew("terminal")}
         >
           {form.terminals.map((term, i) => {
@@ -234,21 +236,21 @@ export function VisualConfigEditor({
                 onToggle={() => toggleExpand(id)}
                 onDelete={() => deleteItem("terminals", i)}
               >
-                <ConfigField label="Name (key)">
+                <ConfigField label={tr("services:nameKey")}>
                   <ConfigInput value={term.key} onChange={(v) => updateTerminal(i, { key: v })} placeholder="logs" />
                 </ConfigField>
-                <ConfigField label="Command">
+                <ConfigField label={tr("services:command")}>
                   <ConfigInput value={term.cmd} onChange={(v) => updateTerminal(i, { cmd: v })} placeholder="tail -f logs/app.log" mono />
                 </ConfigField>
                 <div className="grid grid-cols-2 gap-4">
-                  <ConfigField label="Label">
+                  <ConfigField label={tr("services:label")}>
                     <ConfigInput value={term.label} onChange={(v) => updateTerminal(i, { label: v })} placeholder="App Logs" />
                   </ConfigField>
-                  <ConfigField label="Working directory">
+                  <ConfigField label={tr("services:workingDirectory")}>
                     <ConfigInput value={term.cwd} onChange={(v) => updateTerminal(i, { cwd: v })} placeholder="./backend" />
                   </ConfigField>
                 </div>
-                <ConfigField label="Display">
+                <ConfigField label={tr("services:display")}>
                   <ConfigDisplaySelect value={term.display} onChange={(v) => updateTerminal(i, { display: v })} />
                 </ConfigField>
                 <ConfigEnvEditor entries={term.env} onChange={(v) => updateTerminal(i, { env: v })} />
@@ -259,7 +261,7 @@ export function VisualConfigEditor({
       )}
 
       {form.profiles.length > 0 && (
-        <ConfigSection title="Profiles" count={form.profiles.length} icon={Layers} addLabel="Add profile" onAdd={() => handleAddNew("profile")}>
+        <ConfigSection title={tr("services:profiles")} count={form.profiles.length} icon={Layers} addLabel={tr("services:addProfile")} onAdd={() => handleAddNew("profile")}>
           {form.profiles.map((prof, i) => {
             const id = rowId("profiles", i);
             return (
@@ -271,10 +273,10 @@ export function VisualConfigEditor({
                 onToggle={() => toggleExpand(id)}
                 onDelete={() => deleteItem("profiles", i)}
               >
-                <ConfigField label="Name (key)">
+                <ConfigField label={tr("services:nameKey")}>
                   <ConfigInput value={prof.key} onChange={(v) => updateProfile(i, { key: v })} placeholder="backend-only" />
                 </ConfigField>
-                <ConfigField label="Services">
+                <ConfigField label={tr("services:services")}>
                   {serviceKeys.length > 0 ? (
                     <div className="flex flex-col gap-1.5">
                       {serviceKeys.map((svcKey) => (
@@ -295,7 +297,7 @@ export function VisualConfigEditor({
                       ))}
                     </div>
                   ) : (
-                    <span className="text-[12px] text-[var(--text-muted)]">Add services first</span>
+                    <span className="text-[12px] text-[var(--text-muted)]">{tr("services:addServicesFirst")}</span>
                   )}
                 </ConfigField>
               </ConfigRow>
@@ -306,7 +308,7 @@ export function VisualConfigEditor({
 
       <button type="button" onClick={() => setPickerOpen(true)} className={`-ml-1.5 mb-10 mt-6 self-start ${TEXT_ACTION}`}>
         <Plus size={13} strokeWidth={2} />
-        Add service, action, terminal or profile
+        {tr("services:addServiceActionTerminalOrProfile")}
       </button>
 
       <AddNewPicker open={pickerOpen} onClose={() => setPickerOpen(false)} onPick={handleAddNew} />

@@ -1,3 +1,4 @@
+import { useCoreText } from "../../../i18n";
 import { User } from "lucide-react";
 import { MAIN_LOGIN } from "../../../claudePoolText";
 import { useAccountUsage } from "../../../hooks/useAccountUsage";
@@ -27,10 +28,11 @@ export function JobAccountMenu({
   onChange: (value: string | null) => void;
   onAdd: () => void;
 }) {
+  const tr = useCoreText();
   const usageOf = useAccountUsage(host);
   const { source, defaultName, fallback, inUse, label, signedIn } = account;
-  const chip = inUse === null ? "Each project's account" : label(inUse);
-  const detail = (id: string) => (signedIn(id) ? undefined : "Not signed in");
+  const chip = inUse === null ? tr("workflow:eachProjectSAccount") : label(inUse);
+  const detail = (id: string) => (signedIn(id) ? undefined : tr("workflow:notSignedIn"));
   const usage = (id: string) => (signedIn(id) ? usageOf(id) : null);
 
   return (
@@ -39,7 +41,7 @@ export function JobAccountMenu({
       icon={<User size={13} />}
       tone={account.signedOut ? "warn" : "normal"}
       label={chip}
-      ariaLabel={`Claude account: ${chip}`}
+      ariaLabel={tr("workflow:claudeAccountName", { name: chip })}
       menuClassName="w-72 overflow-y-auto p-1"
     >
       {(close) => {
@@ -49,7 +51,7 @@ export function JobAccountMenu({
         };
         return (
           <>
-            <div className={HEADER_CLASS}>Claude account</div>
+            <div className={HEADER_CLASS}>{tr("workflow:claudeAccount")}</div>
             {!standalone && (
               <>
                 <JobAccountRow
@@ -81,7 +83,7 @@ export function JobAccountMenu({
             <div className="mx-1 my-1 border-t border-[var(--border)]" />
             {source.accounts.length === 0 && (
               <p className="px-2.5 pb-1 pt-0.5 text-[11.5px] leading-snug text-[var(--text-muted)]">
-                Add another Claude login to run automations on it.
+                {tr("workflow:addAnotherClaudeLoginToRunAutomations")}
               </p>
             )}
             <button
@@ -95,7 +97,7 @@ export function JobAccountMenu({
               <span className="flex h-3.5 w-3.5 shrink-0 items-center justify-center [&_svg]:h-3.5 [&_svg]:w-3.5">
                 <PlusIcon />
               </span>
-              Add account…
+              {tr("workflow:addAccount")}
             </button>
           </>
         );

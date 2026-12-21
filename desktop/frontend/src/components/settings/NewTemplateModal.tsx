@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { modalInputClass, modalInputDefaults } from "../../forms/styles";
 import { Modal } from "../ui/Modal";
 
@@ -16,6 +17,7 @@ export function NewTemplateModal({
   onCancel: () => void;
   onSubmit: () => void;
 }) {
+  const tr = useCoreText();
   const canSubmit = value.trim().length > 0 && !busy;
   return (
     <Modal
@@ -24,9 +26,9 @@ export function NewTemplateModal({
       zIndexClassName="z-[60]"
       contentClassName="w-[420px] rounded-xl border border-[var(--border)] bg-[var(--bg-primary)] p-6 shadow-xl"
     >
-      <h3 className="text-base font-semibold text-[var(--text-primary)]">New template</h3>
+      <h3 className="text-base font-semibold text-[var(--text-primary)]">{tr("advanced:newTemplate")}</h3>
       <p className="mt-1 text-xs text-[var(--text-muted)]">
-        Pick a short, memorable name. You'll use it to add this template to your projects.
+        {tr("advanced:pickAShortMemorableNameYouLl")}
       </p>
       <input
         autoFocus
@@ -39,11 +41,11 @@ export function NewTemplateModal({
             onSubmit();
           }
         }}
-        placeholder="e.g. rails"
+        placeholder={tr("advanced:eGRails")}
         className={`${modalInputClass} mt-4 font-mono`}
       />
       <div className="mt-3 text-[11px] text-[var(--text-muted)]">
-        After saving, add this snippet to any project's config:
+        {tr("advanced:afterSavingAddThisSnippetToAny")}
         <pre className="mt-1 rounded-md border border-[var(--border)] bg-[var(--bg-secondary)] px-3 py-2 font-mono text-[11px] text-[var(--text-primary)]">
 {`extends: [${value.trim() || "your-name"}]`}
         </pre>
@@ -53,14 +55,14 @@ export function NewTemplateModal({
           onClick={onCancel}
           className="rounded-md border border-[var(--border)] px-3 py-1.5 text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"
         >
-          Cancel
+          {tr("advanced:cancel")}
         </button>
         <button
           onClick={onSubmit}
           disabled={!canSubmit}
           className="rounded-md bg-[var(--text-primary)] px-3 py-1.5 text-xs font-medium text-[var(--bg-primary)] transition-opacity hover:opacity-85 disabled:opacity-40"
         >
-          {busy ? "Creating…" : "Create"}
+          {busy ? tr("advanced:creating") : tr("advanced:create")}
         </button>
       </div>
     </Modal>

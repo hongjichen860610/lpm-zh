@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import type { KeyboardEvent } from "react";
 
 interface SendLaterDatePanelProps {
@@ -36,6 +37,7 @@ const FIELD_CLASS =
 
 // Any day and time, for when the line's stretch to tomorrow morning is too short.
 export function SendLaterDatePanel({ value, onChange, onBack, onCommit }: SendLaterDatePanelProps) {
+  const tr = useCoreText();
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.key !== "Enter") return;
     e.preventDefault();
@@ -45,7 +47,7 @@ export function SendLaterDatePanel({ value, onChange, onBack, onCommit }: SendLa
     <div className="flex flex-col gap-2.5 px-1 py-1">
       <div className="flex flex-wrap items-center gap-2">
         <label className="flex items-center gap-2 text-[11px] text-[var(--text-muted)]">
-          Day
+          {tr("terminal:day")}
           <input
             id="send-later-date"
             type="date"
@@ -60,7 +62,7 @@ export function SendLaterDatePanel({ value, onChange, onBack, onCommit }: SendLa
           />
         </label>
         <label className="flex items-center gap-2 text-[11px] text-[var(--text-muted)]">
-          Time
+          {tr("terminal:time")}
           <input
             id="send-later-time"
             type="time"
@@ -79,7 +81,7 @@ export function SendLaterDatePanel({ value, onChange, onBack, onCommit }: SendLa
         onClick={onBack}
         className="self-start text-[11px] text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]"
       >
-        ‹ Back to the timeline
+        {tr("terminal:backToTheTimeline")}
       </button>
     </div>
   );

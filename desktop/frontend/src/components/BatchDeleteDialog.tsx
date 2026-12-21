@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useEffect, useState } from "react";
 import { Modal } from "./ui/Modal";
 import { RemovalCopyRow } from "./RemovalCopyRow";
@@ -34,6 +35,7 @@ export function BatchDeleteDialog({
   onCancel,
   onConfirm,
 }: BatchDeleteDialogProps) {
+  const tr = useCoreText();
   const [typed, setTyped] = useState("");
   useEffect(() => setTyped(""), [open]);
 
@@ -56,7 +58,7 @@ export function BatchDeleteDialog({
       {groups.deleted.length > 0 && (
         <section className="mt-4 rounded-lg border border-[color-mix(in_srgb,var(--accent-red)_45%,transparent)]">
           <h4 className={`${GROUP_HEADER} text-[var(--accent-red-text)]`}>
-            Deleted from disk · can't undo
+            {tr("git:deleteDisk")}
           </h4>
           <ul className={GROUP_LIST}>
             {groups.deleted.map((p) => (
@@ -69,7 +71,7 @@ export function BatchDeleteDialog({
       {groups.kept.length > 0 && (
         <section className="mt-3 rounded-lg border border-[var(--border)]">
           <h4 className={`${GROUP_HEADER} text-[var(--text-muted)]`}>
-            Removed from lpm · folder kept
+            {tr("git:keepFolder")}
           </h4>
           <ul className={GROUP_LIST}>
             {groups.kept.map((p) => {
@@ -90,11 +92,11 @@ export function BatchDeleteDialog({
       )}
 
       <label className="mt-4 block text-[11px] text-[var(--text-muted)]">
-        Type{" "}
+        {tr("git:type")}{" "}
         <span className="select-all rounded bg-[var(--bg-hover)] px-1 font-mono text-[var(--text-secondary)]">
           {phrase}
         </span>{" "}
-        to confirm
+        {tr("git:confirm")}
       </label>
       <input
         autoFocus
@@ -118,14 +120,14 @@ export function BatchDeleteDialog({
           onClick={onCancel}
           className="rounded-lg border border-[var(--border)] px-4 py-2 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)]"
         >
-          Cancel
+          {tr("git:cancel")}
         </button>
         <button
           onClick={onConfirm}
           disabled={!canConfirm}
           className="rounded-lg bg-[var(--accent-red)] px-4 py-2 text-sm font-medium text-white transition-all hover:opacity-85 disabled:opacity-40"
         >
-          Delete {total}
+          {tr("git:delete")} {total}
         </button>
       </div>
     </Modal>

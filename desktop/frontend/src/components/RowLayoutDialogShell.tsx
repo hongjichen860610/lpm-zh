@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { RotateCcw, X } from "lucide-react";
 import type { ReactNode } from "react";
 import { BTN_SECONDARY_SM } from "./ui/buttons";
@@ -44,6 +45,7 @@ export function RowLayoutDialogShell<P extends string>({
   note,
   children,
 }: RowLayoutDialogShellProps<P>) {
+  const tr = useCoreText();
   return (
     <Modal open onClose={onClose} backdrop={false}>
       <div
@@ -60,7 +62,7 @@ export function RowLayoutDialogShell<P extends string>({
             <button
               type="button"
               onClick={onClose}
-              aria-label="Close"
+              aria-label={tr("navigation:close")}
               className="flex h-7 w-7 items-center justify-center rounded-md text-[var(--text-muted)] outline-none hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] focus-visible:ring-1 focus-visible:ring-[var(--accent-cyan)]"
             >
               <X size={15} />
@@ -68,9 +70,9 @@ export function RowLayoutDialogShell<P extends string>({
           </div>
         </header>
         <div className="flex items-center gap-3 border-b border-[var(--border)] px-5 py-2.5">
-          <span className="text-[10.5px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">Start from</span>
-          <SegmentedControl ariaLabel="Start from" value={preset ?? ("" as P)} options={presets} onChange={onPreset} />
-          {!preset && <span className="text-[11.5px] text-[var(--text-muted)]">Your own layout</span>}
+          <span className="text-[10.5px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">{tr("navigation:startFrom")}</span>
+          <SegmentedControl ariaLabel={tr("navigation:startFrom")} value={preset ?? ("" as P)} options={presets} onChange={onPreset} />
+          {!preset && <span className="text-[11.5px] text-[var(--text-muted)]">{tr("navigation:own")}</span>}
           <button
             type="button"
             onClick={onReset}
@@ -78,13 +80,13 @@ export function RowLayoutDialogShell<P extends string>({
             className={`${BTN_SECONDARY_SM} ml-auto inline-flex items-center gap-1.5 disabled:opacity-50`}
           >
             <RotateCcw size={12} />
-            Reset
+            {tr("navigation:resetLayout")}
           </button>
         </div>
         <div className="flex min-h-0 flex-col gap-5 overflow-y-auto px-5 py-4">
           {children}
           <section className="flex flex-col gap-2">
-            <h3 className="text-[10.5px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">Options</h3>
+            <h3 className="text-[10.5px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">{tr("navigation:options")}</h3>
             {options}
           </section>
           <p className="text-[11.5px] leading-relaxed text-[var(--text-muted)]">{note}</p>

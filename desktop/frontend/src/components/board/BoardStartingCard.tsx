@@ -1,9 +1,10 @@
+import { useCoreText } from "../../i18n";
 import { Loader2 } from "lucide-react";
 import { agentName } from "../../agentHandoff";
 import type { TaskStart } from "../../boardUpNext";
 import { todoTitle, type Todo } from "../../todos";
 
-const MAKING = { worktree: "worktree", copy: "duplicate" };
+const MAKING = { worktree: "workflow:makingTree", copy: "workflow:makingCopy" };
 
 interface BoardStartingCardProps {
   todo: Todo;
@@ -13,6 +14,7 @@ interface BoardStartingCardProps {
 
 /** A task just run from the board, until its agent has a card of its own. */
 export function BoardStartingCard({ todo, start: { agent, place }, projectLabel }: BoardStartingCardProps) {
+  const tr = useCoreText();
   // Its copy is ready once the to-do says it's running.
   const making = place !== "here" && todo.status === "todo";
   return (
@@ -25,7 +27,7 @@ export function BoardStartingCard({ todo, start: { agent, place }, projectLabel 
         <Loader2 size={12} className="shrink-0 animate-spin text-[var(--text-muted)]" aria-hidden />
       </div>
       <p className="text-[12px] leading-snug text-[var(--text-muted)]">
-        {making ? `Making a ${MAKING[place]} of ${projectLabel}…` : `Starting ${agentName(agent)}…`}
+        {making ? tr(MAKING[place], { project: projectLabel }) : tr("workflow:startingAgent", { agent: agentName(agent) })}
       </p>
     </div>
   );

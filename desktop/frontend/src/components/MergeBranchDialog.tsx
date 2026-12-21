@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "../notifications/toast";
 import { Modal } from "./ui/Modal";
@@ -57,6 +58,7 @@ export function MergeBranchDialog({
   onClose,
   onMerged,
 }: MergeBranchDialogProps) {
+  const tr = useCoreText();
   const [mode, setMode] = useState<Mode>("picking");
   const [source, setSource] = useState<main.Branch | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -183,7 +185,7 @@ export function MergeBranchDialog({
     setBusy(true);
     try {
       await GitMerge(projectPath, branchKey(source));
-      toast.success(`Merged ${source.name} into ${currentBranch}`);
+      toast.success(tr("git:mergedInto", { source: source.name, target: currentBranch }));
       onMerged();
       onClose();
     } catch (err) {
@@ -192,7 +194,7 @@ export function MergeBranchDialog({
       if (state.files.length > 0) {
         setMode("conflicts");
       } else {
-        toast.error(`Merge failed: ${err}`);
+        toast.error(tr("git:mergeError", { error: err }));
       }
     } finally {
       setBusy(false);
@@ -218,15 +220,15 @@ export function MergeBranchDialog({
       onMerged();
       const left = remainingFiles(state).length;
       if (left > 0) {
-        toast.warning(`${left} file${left === 1 ? "" : "s"} still ${left === 1 ? "has" : "have"} conflicts`);
+        toast.warning(tr("git:remainingConflicts", { count: left }));
       } else if (state.merging) {
-        toast.success("Conflicts resolved — continue the merge to commit it");
+        toast.success(tr("git:resolvedContinue"));
       } else {
-        toast.success("Conflicts resolved — review and commit");
+        toast.success(tr("git:resolvedReview"));
         onClose();
       }
     } catch (err) {
-      if (!isCanceledError(err)) toast.error(`AI resolve failed: ${err}`);
+      if (!isCanceledError(err)) toast.error(tr("git:resolveFailed", { error: err }));
     } finally {
       setProgressLine("");
     }
@@ -242,7 +244,7 @@ export function MergeBranchDialog({
   const continueMerge = async () => {
     const merged = conflicts.state?.source;
     if (!(await conflicts.continueMerge())) return;
-    toast.success(merged ? `Merged ${merged} into ${currentBranch}` : "Merge committed");
+    toast.success(merged ? tr("git:mergedBranch", { source: merged, target: currentBranch }) : tr("git:mergeCommitted"));
     onMerged();
     onClose();
   };
@@ -251,11 +253,11 @@ export function MergeBranchDialog({
     if (aiBusy || elsewhere) return;
     try {
       await GitAbortMerge(projectPath);
-      toast.success("Merge aborted");
+      toast.success(tr("git:mergeAborted"));
       onMerged();
       onClose();
     } catch (err) {
-      toast.error(`Abort failed: ${err}`);
+      toast.error(tr("git:abortError", { error: err }));
     }
   };
 
@@ -264,9 +266,9 @@ export function MergeBranchDialog({
 
   const commitCountLabel = (() => {
     if (!source) return "";
-    if (commitCount === null) return "Checking…";
-    if (commitCount === 0) return "Up to date — nothing to merge";
-    return `${commitCount} commit${commitCount === 1 ? "" : "s"} will be merged`;
+    if (commitCount === null) return tr("git:checking");
+    if (commitCount === 0) return tr("git:upToDate");
+    return tr("git:willMerge", { count: commitCount });
   })();
 
   return (
@@ -286,12 +288,12 @@ export function MergeBranchDialog({
         <h3 className="min-w-0 truncate text-sm font-semibold text-[var(--text-primary)]">
           {mode === "conflicts" && conflicts.state
             ? mergeTitle(conflicts.state, currentBranch)
-            : "Merge"}
+            : tr("git:merge")}
         </h3>
         <button
           onClick={closeDialog}
           disabled={busy}
-          aria-label="Close"
+          aria-label={tr("git:close")}
           className="rounded-md p-0.5 text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] disabled:opacity-40"
         >
           <XIcon />
@@ -319,7 +321,7 @@ export function MergeBranchDialog({
                   {source?.remote ? <CloudBranchIcon size={14} /> : <BranchIcon size={14} />}
                   <span className="flex min-w-0 flex-1 items-center gap-1.5">
                     <span className="truncate font-mono">
-                      {source ? source.name : "No branches"}
+                      {source ? source.name : tr("git:noBranches")}
                     </span>
                     {source?.remote && <RemoteBadge remote={source.remote} />}
                   </span>
@@ -332,7 +334,7 @@ export function MergeBranchDialog({
                       ref={searchRef}
                       value={query}
                       onChange={(e) => setQuery(e.target.value)}
-                      placeholder="Search branches"
+                      placeholder={tr("git:searchBranches")}
                       autoComplete="off"
                       autoCorrect="off"
                       autoCapitalize="off"
@@ -343,7 +345,7 @@ export function MergeBranchDialog({
                   <div className="max-h-[280px] overflow-y-auto py-1">
                     {filtered.length === 0 && (
                       <div className="px-3 py-2 text-[12px] text-[var(--text-muted)]">
-                        {query ? "No matches" : "No other branches"}
+                        {query ? tr("git:noMatches") : tr("git:noOtherBranches")}
                       </div>
                     )}
                     {filtered.map((b) => {
@@ -378,7 +380,7 @@ export function MergeBranchDialog({
               <span className="text-[var(--text-muted)]">→</span>
               <span className="flex min-w-0 items-center gap-1.5 text-[13px] text-[var(--text-secondary)]">
                 <BranchIcon size={14} />
-                <span className="truncate font-mono">{currentBranch || "current branch"}</span>
+                <span className="truncate font-mono">{currentBranch || tr("git:currentBranch")}</span>
               </span>
             </div>
             <p className="mt-2 flex min-h-[16px] items-center gap-2 text-[11px] text-[var(--text-muted)]">
@@ -386,7 +388,7 @@ export function MergeBranchDialog({
               {fetching && (
                 <span className="ml-auto inline-flex items-center gap-1 text-[var(--text-muted)]">
                   <span className="inline-block h-1 w-1 animate-pulse rounded-full bg-[var(--text-muted)]" />
-                  Fetching latest…
+                  {tr("git:fetchingLatest")}
                 </span>
               )}
             </p>
@@ -397,14 +399,14 @@ export function MergeBranchDialog({
               disabled={busy}
               className="rounded-lg px-3.5 py-1.5 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] disabled:opacity-40"
             >
-              Cancel
+              {tr("git:cancel")}
             </button>
             <button
               onClick={merge}
               disabled={!canMerge}
               className="rounded-lg bg-[var(--text-primary)] px-4 py-1.5 text-sm font-medium text-[var(--bg-primary)] transition-all hover:opacity-90 disabled:opacity-30"
             >
-              {busy ? "Merging…" : "Merge"}
+              {busy ? tr("git:merging") : tr("git:merge")}
             </button>
           </div>
         </>

@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useState, useEffect, useMemo, useRef, useCallback, useImperativeHandle } from "react";
 import { toast } from "../notifications/toast";
 import { FocusMainWindow, RemoteSetTerminalLabels } from "../../bridge/commands";
@@ -202,6 +203,7 @@ export interface TerminalViewHandle {
 }
 
 export function TerminalView({ projectName, projectLabel, projectRoot, services, terminalTheme, onTerminalCountChange, fontSize, onZoomIn, onZoomOut, paneStatus, visible = true, onScreen = visible, keysActive = true, onResumeSession, actions, onRunAction, onEditService, ref }: TerminalViewProps) {
+  const tr = useCoreText();
   const duplicateProject = useAppStore(
     (s) => s.projects.find((p) => p.name === projectName) ?? null,
   );
@@ -1422,7 +1424,7 @@ export function TerminalView({ projectName, projectLabel, projectRoot, services,
       ) : (
         <div className="terminal-surface flex min-h-0 flex-1 flex-col items-center justify-center gap-3 text-[var(--text-muted)]">
           <TerminalIcon />
-          <p className="text-xs">No terminals yet</p>
+          <p className="text-xs">{tr("terminal:noTerminalsYet")}</p>
           <NewTerminalButton
             project={newTabProject}
             onNewTerminal={(shell) => void createTerminal(false, shell)}
@@ -1434,7 +1436,7 @@ export function TerminalView({ projectName, projectLabel, projectRoot, services,
             onOpenRequestHandled={newTab.clearEmptyRequest}
             className="flex items-center gap-2 rounded-lg bg-[var(--text-primary)] px-4 py-2 text-xs font-medium text-[var(--bg-primary)] transition-all hover:opacity-85"
           >
-            New Terminal
+            {tr("terminal:newTerminal")}
             <kbd className="ml-1 text-[10px] opacity-85">{chordLabel({ key: "t", meta: true })}</kbd>
           </NewTerminalButton>
         </div>
@@ -1443,17 +1445,17 @@ export function TerminalView({ projectName, projectLabel, projectRoot, services,
       </div>
       <ConfirmDialog
         open={forkCopyRequest !== null}
-        title="Fork into a copy"
+        title={tr("terminal:forkIntoACopy")}
         body={
           <>
-            Create a copy of this project and continue the{" "}
+            {tr("terminal:createACopyOfThisProjectAnd")}{" "}
             <span className="font-medium text-[var(--text-primary)]">
               {forkCopyRequest?.label}
             </span>{" "}
-            conversation there. The original keeps running here.
+            {tr("terminal:conversationThereTheOriginalKeepsRunningHere")}
           </>
         }
-        confirmLabel="Create copy"
+        confirmLabel={tr("terminal:createCopy")}
         onCancel={() => setForkCopyRequest(null)}
         onConfirm={() => {
           const req = forkCopyRequest;

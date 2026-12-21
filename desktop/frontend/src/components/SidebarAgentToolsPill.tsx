@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useEffect, useState } from "react";
 import { toast } from "../notifications/toast";
 import { RefreshAgentTools } from "../../bridge/commands";
@@ -11,6 +12,7 @@ import {
 import { BTN_SECONDARY } from "./ui/buttons";
 
 export function SidebarAgentToolsPill() {
+  const tr = useCoreText();
   const [skill, setSkill] = useState<SkillResult>({ status: "loading" });
   const [cli, setCli] = useState<CliResult>({ status: "loading" });
   const [installing, setInstalling] = useState(false);
@@ -46,10 +48,10 @@ export function SidebarAgentToolsPill() {
     <div className="mx-2 mb-2 flex items-center gap-2.5 rounded-lg border border-[var(--border)] bg-[var(--bg-secondary)]/40 py-2 pl-3 pr-2">
       <span className="min-w-0 flex-1">
         <span className="block text-[12px] font-medium text-[var(--text-primary)]">
-          {installing ? "Installing agent tools…" : "Agent tools"}
+          {installing ? tr("terminal:installingAgentTools") : tr("terminal:agentTools")}
         </span>
         <span className="block text-[11px] leading-snug text-[var(--text-muted)]">
-          lpm's CLI and skills for Claude Code and Codex
+          {tr("terminal:lpmSCLIAndSkillsForClaude")}
         </span>
       </span>
       {!installing && (
@@ -58,7 +60,7 @@ export function SidebarAgentToolsPill() {
           onClick={handleInstall}
           className={`${BTN_SECONDARY} shrink-0`}
         >
-          {action === "install" ? "Install" : "Update"}
+          {action === "install" ? tr("terminal:install") : tr("terminal:update")}
         </button>
       )}
     </div>

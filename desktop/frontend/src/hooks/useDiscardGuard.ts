@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { createElement, useEffect, useState } from "react";
 import { ConfirmDialog } from "../components/ui/ConfirmDialog";
 
@@ -20,6 +21,7 @@ export function useDiscardGuard({
   saving = false,
   onClose,
 }: DiscardGuardOptions) {
+  const tr = useCoreText();
   const [guardOpen, setGuardOpen] = useState(false);
 
   useEffect(() => {
@@ -34,10 +36,10 @@ export function useDiscardGuard({
 
   const dialog = createElement(ConfirmDialog, {
     open: guardOpen,
-    title: "Discard changes?",
-    body: `Your edits to this ${entity} won't be saved.`,
-    confirmLabel: "Discard",
-    cancelLabel: "Keep editing",
+    title: tr("services:discardPrompt"),
+    body: tr("services:discardBody", { entity: tr("services:entity_" + entity, { defaultValue: entity }) }),
+    confirmLabel: tr("services:discard"),
+    cancelLabel: tr("services:keepEditing"),
     variant: "destructive",
     onCancel: () => setGuardOpen(false),
     onConfirm: () => {

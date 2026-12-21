@@ -1,5 +1,6 @@
+import { useCoreText } from "../i18n";
 import { useState, type ReactNode } from "react";
-import { COMPOSER_TOOL_LABEL, type ComposerToolId } from "../composerTools";
+import type { ComposerToolId } from "../composerTools";
 import { ComposerToolRowMenu } from "./ComposerToolRowMenu";
 
 interface ComposerToolbarSlotProps {
@@ -13,6 +14,7 @@ interface ComposerToolbarSlotProps {
 // One tool given its own button in the terminal input's row. Right-click
 // sends it back into the More menu.
 export function ComposerToolbarSlot({ id, isDefault, onMove, onReset, children }: ComposerToolbarSlotProps) {
+  const tr = useCoreText();
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
   return (
     <span
@@ -27,7 +29,7 @@ export function ComposerToolbarSlot({ id, isDefault, onMove, onReset, children }
         <ComposerToolRowMenu
           x={menu.x}
           y={menu.y}
-          label={COMPOSER_TOOL_LABEL[id]}
+          label={tr("terminal:tool_" + id)}
           inToolbar
           isDefault={isDefault}
           onMove={onMove}

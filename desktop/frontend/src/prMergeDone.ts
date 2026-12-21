@@ -1,4 +1,5 @@
 import { readMergedCopy } from "./mergedCopies";
+import { i18n } from "./i18n";
 import { toast } from "./notifications/toast";
 import { mergedText } from "./prMerge";
 import { useAppStore } from "./store/app";
@@ -12,7 +13,7 @@ import { useSettingsStore } from "./store/settings";
 // now rather than at the next sweep.
 export async function afterMerge(projectPath: string, number: number, deletedBranch: boolean): Promise<void> {
   const branch = useBranchPr.getState().entries[projectPath]?.branch ?? "";
-  toast.success(`Merged #${number}`, { description: mergedText(branch, deletedBranch) });
+  toast.success(i18n.t("git:mergedNumber", { number }), { description: mergedText(branch, deletedBranch) });
   useBranchPr.getState().markMerged(projectPath);
   const copy = useAppStore.getState().projects.find((p) => p.root === projectPath);
   if (!copy?.parentName || !(useSettingsStore.getState().checkOrigin ?? true)) return;

@@ -1,3 +1,4 @@
+import { useCoreText } from "../../../i18n";
 import { AI_CLI_OPTIONS, aiModelLabel, aiModels } from "../../../types";
 import { effortsFor } from "../../../agentModelOptions";
 import { RowMenu } from "./RowMenu";
@@ -25,13 +26,14 @@ export function RowModelSelect({
   effort,
   onChange,
 }: ModelPick & { onChange: (pick: ModelPick) => void }) {
+  const tr = useCoreText();
   const efforts = effortsFor(agent, model);
   const picked = AI_CLI_OPTIONS.find((o) => o.value === agent);
   const modelLabel = picked
     ? model
       ? `${picked.label} · ${aiModelLabel(picked.value, model)}`
       : picked.label
-    : model || agent || "Default";
+    : model || agent || tr("workflow:defaultAlt");
   const effortLabel = effort ? efforts.find((e) => e.value === effort)?.label : undefined;
 
   const pickModel = (nextAgent: string, nextModel: string, close: () => void) => {
@@ -53,7 +55,7 @@ export function RowModelSelect({
         <>
           {efforts.length > 0 && (
             <div className="flex w-36 flex-col overflow-y-auto border-r border-[var(--border)] bg-[var(--bg-secondary)]/40 p-1">
-              <div className={HEADER_CLASS}>Effort</div>
+              <div className={HEADER_CLASS}>{tr("workflow:effort")}</div>
               {efforts.map((e) => (
                 <RowMenuItem
                   key={e.value || "default"}
@@ -69,14 +71,14 @@ export function RowModelSelect({
           )}
           <div ref={revealActive} className="flex w-52 flex-col overflow-y-auto p-1">
             <RowMenuItem
-              label="Default"
+              label={tr("workflow:defaultAlt")}
               active={agent === "" && model === ""}
               onClick={() => pickModel("", "", close)}
             />
             {AI_CLI_OPTIONS.map((cli) => (
               <div key={cli.value}>
                 <div className={HEADER_CLASS}>{cli.label}</div>
-                {(cli.models ? aiModels(cli.value) : [{ value: "", label: "Default" }]).map((m) => (
+                {(cli.models ? aiModels(cli.value) : [{ value: "", label: tr("workflow:defaultAlt") }]).map((m) => (
                   <RowMenuItem
                     key={m.value || "default"}
                     label={m.label}

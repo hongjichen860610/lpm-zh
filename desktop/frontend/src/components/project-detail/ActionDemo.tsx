@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { RunMode } from "./actionInference";
 import { TrafficLights } from "../ui/TrafficLights";
@@ -200,6 +201,7 @@ export function RunModeDemo({
   onCancel: () => void;
   onFinished: () => void;
 }) {
+  const tr = useCoreText();
   const actionButton = (
     <button
       key={display}
@@ -224,7 +226,7 @@ export function RunModeDemo({
         <MockModalShell width={140}>
           <div className="space-y-1 px-2 py-1.5">
             <div className="text-[8px] font-medium text-[var(--text-primary)]">
-              Run {label}?
+              {tr("services:run")} {label}?
             </div>
             <div className="truncate font-mono text-[7px] text-[var(--text-muted)]">
               $ {cmd}
@@ -236,14 +238,14 @@ export function RunModeDemo({
               onClick={onCancel}
               className="rounded px-1.5 py-[1px] text-[7px] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"
             >
-              Cancel
+              {tr("services:cancel")}
             </button>
             <button
               type="button"
               onClick={onConfirm}
               className="rounded bg-[var(--text-primary)] px-1.5 py-[1px] text-[7px] font-medium text-[var(--bg-primary)]"
             >
-              Run
+              {tr("services:run")}
             </button>
           </div>
         </MockModalShell>

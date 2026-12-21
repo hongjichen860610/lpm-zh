@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { ClipboardIcon, CopyIcon, DetachIcon, DownloadIcon, HardDriveIcon, PencilIcon, TrashIcon, WorktreeIcon } from "./icons";
 import type { SidebarAgentRow } from "../sidebarAgents";
 import { ProjectArchiveMenuItems } from "./ProjectArchiveMenuItems";
@@ -100,6 +101,7 @@ interface ProjectContextMenuProps extends ProjectMoreSubmenuProps {
 }
 
 export function ProjectContextMenu(props: ProjectContextMenuProps) {
+  const tr = useCoreText();
   const {
     x,
     y,
@@ -167,7 +169,7 @@ export function ProjectContextMenu(props: ProjectContextMenuProps) {
       <ProjectArchiveMenuItems projectName={projectName} label={projectLabel} agents={agents} onClose={onClose} />
       {projectPath && openInTargets.length > 0 && (
         <ContextMenuSubmenu
-          label="Open with"
+          label={tr("projects:openWith")}
           icon={primaryTarget ? <img src={primaryTarget.icon} alt="" className="h-4 w-4 shrink-0" /> : undefined}
           onActivate={
             primaryTarget
@@ -197,8 +199,8 @@ export function ProjectContextMenu(props: ProjectContextMenuProps) {
         services={services}
         onClose={onClose}
       />
-      <ContextMenuItem label="Copy path" icon={<ClipboardIcon />} onClick={close(onCopyPath)} />
-      <ContextMenuItem label="Copy link" icon={<Link2 size={12} />} onClick={close(() => void copyLink(projectLink(projectName)))} />
+      <ContextMenuItem label={tr("projects:copy")} icon={<ClipboardIcon />} onClick={close(onCopyPath)} />
+      <ContextMenuItem label={tr("projects:link")} icon={<Link2 size={12} />} onClick={close(() => void copyLink(projectLink(projectName)))} />
       <ContextMenuSeparator />
       <ProjectGitSubmenu
         projectPath={projectPath}
@@ -231,14 +233,14 @@ export function ProjectContextMenu(props: ProjectContextMenuProps) {
       />
       <ContextMenuSeparator />
       <ContextMenuItem
-        label="Duplicate"
+        label={tr("projects:duplicate")}
         icon={<CopyIcon />}
         shortcut={duplicateShortcut}
         onClick={close(onBulkDuplicate)}
         disabled={duplicateDisabled}
       />
       <ContextMenuItem
-        label="New worktree"
+        label={tr("projects:worktree")}
         icon={<WorktreeIcon />}
         onClick={close(onWorktree)}
         disabled={duplicateDisabled}
@@ -262,24 +264,24 @@ export function ProjectContextMenu(props: ProjectContextMenuProps) {
           )}
           {following.paused ? (
             <ContextMenuItem
-              label="Resume Syncing"
+              label={tr("projects:resume")}
               icon={<DownloadIcon />}
               onClick={close(following.onResume)}
             />
           ) : (
             <ContextMenuItem
-              label="Pause Syncing"
+              label={tr("projects:pause")}
               icon={<DetachIcon />}
               onClick={close(following.onPause)}
             />
           )}
           <ContextMenuItem
-            label="Stop Syncing"
+            label={tr("projects:stop")}
             icon={<DetachIcon />}
             onClick={close(following.onStop)}
           />
           <ContextMenuItem
-            label="Remove Synced Copy…"
+            label={tr("projects:removeSync")}
             icon={<TrashIcon />}
             destructive
             onClick={close(following.onRemoveCopy)}
@@ -288,21 +290,21 @@ export function ProjectContextMenu(props: ProjectContextMenuProps) {
       )}
       <ContextMenuSeparator />
       <ContextMenuItem
-        label="Rename"
+        label={tr("projects:rename")}
         icon={<PencilIcon />}
         shortcut={renameShortcut}
         onClick={close(onRename)}
       />
-      <ContextMenuItem label="About…" icon={<Info size={14} />} onClick={close(onEditAbout)} />
-      {!sshRemote && <ContextMenuItem label="Gallery" icon={<Images size={14} />} onClick={close(onOpenGallery)} />}
+      <ContextMenuItem label={tr("projects:about")} icon={<Info size={14} />} onClick={close(onEditAbout)} />
+      {!sshRemote && <ContextMenuItem label={tr("projects:gallery")} icon={<Images size={14} />} onClick={close(onOpenGallery)} />}
       <ContextMenuItem
-        label={pinned ? "Unpin" : "Pin to top"}
+        label={pinned ? tr("projects:unpin") : tr("projects:pin")}
         icon={pinned ? <PinOff size={14} /> : <Pin size={14} />}
         shortcut={pinShortcut}
         onClick={close(() => onTogglePin(!pinned))}
       />
       {onArchive && (
-        <ContextMenuItem label="Archive project" icon={<Archive size={14} />} onClick={close(onArchive)} />
+        <ContextMenuItem label={tr("projects:archive")} icon={<Archive size={14} />} onClick={close(onArchive)} />
       )}
       {groups && (
         <MoveToFolderSubmenu
@@ -321,10 +323,10 @@ export function ProjectContextMenu(props: ProjectContextMenuProps) {
         destructive
         label={
           isWorktree
-            ? "Delete worktree"
+            ? tr("projects:deleteTree")
             : isDuplicate
-              ? "Delete duplicate"
-              : "Remove from lpm"
+              ? tr("projects:deleteCopy")
+              : tr("projects:removeLpm")
         }
         icon={<TrashIcon />}
         shortcut={deleteShortcut}

@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useEffect, useState } from "react";
 import { SearchX, Sparkles } from "lucide-react";
 import { GenerateProjectConfig, ReadConfig, SaveConfig } from "../../../bridge/commands";
@@ -30,6 +31,7 @@ interface NoServicesBarProps {
 // so, and offers to draft the config with an agent, add a service, or keep the
 // project for terminals only.
 export function NoServicesBar({ projectName, placeholder, onAddService, onEditDraft, onChanged }: NoServicesBarProps) {
+  const tr = useCoreText();
   const [agent, setAgent] = useState<AICLI | null | undefined>(undefined);
   const [drafting, setDrafting] = useState<{ current: string } | null>(null);
   const [removing, setRemoving] = useState(false);
@@ -59,10 +61,10 @@ export function NoServicesBar({ projectName, placeholder, onAddService, onEditDr
     }
     try {
       const newName = await queueWrite(projectLayer(projectName).queueKey, () => SaveConfig(projectName, yaml));
-      toast.success("Config saved");
+      toast.success(tr("projects:saved"));
       onChanged(typeof newName === "string" && newName ? newName : undefined);
     } catch (err) {
-      toast.error("Couldn't save the config", { description: String(err) });
+      toast.error(tr("projects:failed"), { description: String(err) });
     }
   };
 
@@ -72,7 +74,7 @@ export function NoServicesBar({ projectName, placeholder, onAddService, onEditDr
       await deleteService(projectName, placeholder);
       onChanged();
     } catch (err) {
-      toast.error("Couldn't remove the placeholder service", { description: String(err) });
+      toast.error(tr("projects:placeholderFailed"), { description: String(err) });
       setRemoving(false);
     }
   };
@@ -81,22 +83,21 @@ export function NoServicesBar({ projectName, placeholder, onAddService, onEditDr
     <div className="mt-1 flex items-center gap-2.5 rounded-lg border border-[var(--border)] bg-[var(--bg-secondary)]/40 px-3 py-1.5 text-[12px]">
       <SearchX size={13} className="shrink-0 text-[var(--text-muted)]" />
       <span className="min-w-0 flex-1 truncate text-[var(--text-secondary)]">
-        <span className="font-medium text-[var(--text-primary)]">No services found.</span> lpm looks for them in
-        package.json, Procfile, compose and other project files.
+        <span className="font-medium text-[var(--text-primary)]">{tr("projects:noServices")}</span> {tr("projects:noServicesHint")}
       </span>
       <BarButton
         disabled={removing}
-        title="Remove the placeholder service and use this project for terminals and agents"
+        title={tr("projects:terminalHintOnly")}
         onClick={() => void justTerminals()}
       >
-        Just terminals
+        {tr("projects:terminalOnly")}
       </BarButton>
       <BarButton strong={!agent} onClick={onAddService}>
-        Add a service
+        {tr("projects:addOne")}
       </BarButton>
       {agent && (
         <BarButton strong icon={<Sparkles size={12} strokeWidth={1.9} />} onClick={() => void draft()}>
-          Draft with {AGENT_NAMES[agent]}
+          {tr("projects:draft", { agent: AGENT_NAMES[agent] })}
         </BarButton>
       )}
       {drafting && (

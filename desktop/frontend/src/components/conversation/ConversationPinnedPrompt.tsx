@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { ArrowUp } from "lucide-react";
 import type { PromptItem } from "../../conversation/types";
 import { promptPreview } from "../../sendLater/preview";
@@ -24,13 +25,14 @@ export function ConversationPinnedPrompt({
   zoom: number;
   onShow: () => void;
 }) {
+  const tr = useCoreText();
   return (
     <div className="absolute inset-x-0 top-0 border-b border-[color-mix(in_srgb,var(--text-primary)_9%,transparent)] bg-[var(--terminal-bg)] shadow-[0_6px_14px_-10px_rgba(0,0,0,0.5)]">
       <div className={COLUMN} style={{ zoom }}>
         <button
           type="button"
           onClick={onShow}
-          title="Back to this prompt"
+          title={tr("terminal:backToThisPrompt")}
           className="group flex h-8 w-full min-w-0 items-center gap-2 text-left text-[12.5px] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
         >
           <ArrowUp size={13} aria-hidden="true" className="shrink-0 text-[var(--text-muted)] group-hover:text-[var(--text-primary)]" />

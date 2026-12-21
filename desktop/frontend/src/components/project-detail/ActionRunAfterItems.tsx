@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useRunAfterOptions } from "../../hooks/useRunAfterOptions";
 import { toast } from "../../notifications/toast";
 import { choicesText } from "../../runAfter/choices";
@@ -23,6 +24,7 @@ export function ActionRunAfterItems({
   action: ActionInfo;
   onClose: () => void;
 }) {
+  const tr = useCoreText();
   const wait = useRunAfterWait(projectName, action.name);
   const options = useRunAfterOptions(projectName, projectRoot, action.name);
 
@@ -42,7 +44,7 @@ export function ActionRunAfterItems({
   if (!wait) {
     return (
       <>
-        <ActionRunAfterSubmenu label="Run after" options={options} onPick={pick} />
+        <ActionRunAfterSubmenu label={tr("services:runAfter")} options={options} onPick={pick} />
         <ContextMenuSeparator />
       </>
     );
@@ -56,12 +58,12 @@ export function ActionRunAfterItems({
           <ClockIcon size={14} />
         </span>
         <span className="flex min-w-0 flex-col gap-0.5">
-          <span className="text-[11px] text-[var(--text-primary)]">Runs after {wait.label}</span>
+          <span className="text-[11px] text-[var(--text-primary)]">{tr("services:runsAfter")} {wait.label}</span>
           {detail && <span className="text-[10px] leading-snug text-[var(--text-muted)]">{detail}</span>}
         </span>
       </div>
       <ContextMenuItem
-        label="Run now"
+        label={tr("services:runNow")}
         icon={
           <span className="flex w-[14px] justify-center">
             <PlayIcon size={11} />
@@ -69,8 +71,8 @@ export function ActionRunAfterItems({
         }
         onClick={() => end(true)}
       />
-      <ActionRunAfterSubmenu label="Wait for something else" options={others} onPick={pick} />
-      <ContextMenuItem label="Don't run" icon={<XIcon />} onClick={() => end(false)} />
+      <ActionRunAfterSubmenu label={tr("services:waitForSomethingElse")} options={others} onPick={pick} />
+      <ContextMenuItem label={tr("services:donTRun")} icon={<XIcon />} onClick={() => end(false)} />
       <ContextMenuSeparator />
     </>
   );

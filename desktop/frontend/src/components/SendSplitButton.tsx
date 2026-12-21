@@ -1,10 +1,11 @@
+import { useCoreText } from "../i18n";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { AlarmClock, BookOpen, ListChecks, ListEnd } from "lucide-react";
 import { useAnchoredPanel } from "../hooks/useAnchoredPanel";
 import { useOverlay } from "../store/overlay";
 import { COMPOSER_TOOLTIP_DELAY_MS } from "../composerText";
-import { answerSendLabel, type AnswerKind } from "../answerKind";
+import type { AnswerKind } from "../answerKind";
 import { AnswerKindIcon } from "./AnswerKindIcon";
 import { ANSWER_ACCENT, SEND_SHELL_CLASS, sendAnswerFaceClass, sendFaceClass, sendGlow, sendShellTint } from "./composerSendStyles";
 import { MENU_PANEL_CLASS } from "./ui/ContextMenuShell";
@@ -62,6 +63,7 @@ const MAX_DUPES = 10;
 // menu is anchored above the button (the composer sits at the bottom of the
 // pane) and portaled so the composer's rounded, clipping ancestors can't cut it off.
 export function SendSplitButton({ disabled, busy, onSend, onSaveDraft, onSendInPlace, saveTodo, sendWhenDone, onSendLater, onSendElsewhere, onRunInDuplicates, answer = null, subjects, label }: SendSplitButtonProps) {
+  const tr = useCoreText();
   const [open, setOpen] = useState(false);
   // How many copies "Run in duplicates" spins up; adjusted inline in the menu
   // and carried over as the seeded Copies count when the dialog opens.
@@ -97,7 +99,7 @@ export function SendSplitButton({ disabled, busy, onSend, onSaveDraft, onSendInP
   }, [inert, open]);
 
   const divider = inert ? "bg-[var(--composer-border)]" : "bg-[var(--bg-primary)]/20";
-  const sendLabel = subjects ? VIDEO_SUBJECT_SEND_LABEL : answer ? answerSendLabel(answer) : (label ?? "Send");
+  const sendLabel = subjects ? VIDEO_SUBJECT_SEND_LABEL : answer ? tr("terminal:send_" + answer) : (label ?? tr("terminal:send"));
 
   return (
     <div
@@ -131,7 +133,7 @@ export function SendSplitButton({ disabled, busy, onSend, onSaveDraft, onSendInP
         type="button"
         onClick={() => setOpen((v) => !v)}
         disabled={inert}
-        aria-label="More send options"
+        aria-label={tr("terminal:moreSendOptions")}
         aria-haspopup="menu"
         aria-expanded={open}
         className={`flex h-7 items-center justify-center rounded-r-lg pl-1.5 pr-2 transition-colors [&>svg]:h-3 [&>svg]:w-3 ${
@@ -161,8 +163,8 @@ export function SendSplitButton({ disabled, busy, onSend, onSaveDraft, onSendInP
               <>
                 {onSendInPlace && (
                   <ContextMenuItem
-                    label="Send without scrolling"
-                    description="Stay where you're reading in the chat"
+                    label={tr("terminal:sendWithoutScrolling")}
+                    description={tr("terminal:stayWhereYouReReadingInThe")}
                     icon={<BookOpen size={13} strokeWidth={1.5} />}
                     shortcut={enterHint({ meta: true, shift: true })}
                     onClick={() => {
@@ -173,7 +175,7 @@ export function SendSplitButton({ disabled, busy, onSend, onSaveDraft, onSendInP
                 )}
                 {sendWhenDone && (
                   <ContextMenuItem
-                    label="Send when done"
+                    label={tr("terminal:sendWhenDone")}
                     description={sendWhenDone.hint}
                     icon={<ListEnd size={13} strokeWidth={1.5} />}
                     shortcut={enterHint({ alt: true, shift: true })}
@@ -185,8 +187,8 @@ export function SendSplitButton({ disabled, busy, onSend, onSaveDraft, onSendInP
                 )}
                 {onSendLater && (
                   <ContextMenuItem
-                    label="Send later"
-                    description="Pick a moment on a timeline, today or later"
+                    label={tr("terminal:sendLater")}
+                    description={tr("terminal:pickAMomentOnATimelineToday")}
                     icon={<AlarmClock size={13} strokeWidth={1.5} />}
                     shortcut={enterHint({ alt: true })}
                     onClick={() => {
@@ -196,8 +198,8 @@ export function SendSplitButton({ disabled, busy, onSend, onSaveDraft, onSendInP
                   />
                 )}
                 <ContextMenuItem
-                  label="Save as draft"
-                  description="Keep this prompt without sending it"
+                  label={tr("terminal:saveAsDraft")}
+                  description={tr("terminal:keepThisPromptWithoutSendingIt")}
                   icon={<SquarePenIcon size={13} />}
                   shortcut={enterHint({ meta: true })}
                   onClick={() => {
@@ -207,7 +209,7 @@ export function SendSplitButton({ disabled, busy, onSend, onSaveDraft, onSendInP
                 />
                 {saveTodo && (
                   <ContextMenuItem
-                    label="Save as to-do"
+                    label={tr("terminal:saveAsToDo")}
                     description={saveTodo.hint}
                     icon={<ListChecks size={13} strokeWidth={1.5} />}
                     onClick={() => {
@@ -218,8 +220,8 @@ export function SendSplitButton({ disabled, busy, onSend, onSaveDraft, onSendInP
                 )}
                 {onSendElsewhere && (
                   <ContextMenuItem
-                    label="Send to another tab"
-                    description="Pick a tab in this or another open project"
+                    label={tr("terminal:sendToAnotherTab")}
+                    description={tr("terminal:pickATabInThisOrAnother")}
                     icon={<ForwardIcon size={13} />}
                     onClick={() => {
                       setOpen(false);
@@ -241,16 +243,16 @@ export function SendSplitButton({ disabled, busy, onSend, onSaveDraft, onSendInP
                         <CopyIcon size={13} />
                       </span>
                       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                        <span className="truncate">Run in duplicates</span>
+                        <span className="truncate">{tr("terminal:runCopies")}</span>
                         <span className="text-[10px] leading-snug text-[var(--text-muted)]">
-                          Run in {dupes} copies at once, keep the best
+                          {tr("terminal:runSeveral", { amount: dupes })}
                         </span>
                       </span>
                     </button>
                     <div className="flex shrink-0 items-center gap-1.5 pt-px text-[var(--text-muted)]">
                       <button
                         type="button"
-                        aria-label="Fewer duplicates"
+                        aria-label={tr("terminal:fewerDuplicates")}
                         disabled={dupes <= MIN_DUPES}
                         onClick={() => setDupes((n) => Math.max(MIN_DUPES, n - 1))}
                         className="flex h-4 w-4 items-center justify-center text-[14px] leading-none transition-colors hover:text-[var(--text-primary)] disabled:opacity-30"
@@ -262,7 +264,7 @@ export function SendSplitButton({ disabled, busy, onSend, onSaveDraft, onSendInP
                       </span>
                       <button
                         type="button"
-                        aria-label="More duplicates"
+                        aria-label={tr("terminal:moreDuplicates")}
                         disabled={dupes >= MAX_DUPES}
                         onClick={() => setDupes((n) => Math.min(MAX_DUPES, n + 1))}
                         className="flex h-4 w-4 items-center justify-center text-[14px] leading-none transition-colors hover:text-[var(--text-primary)] disabled:opacity-30"

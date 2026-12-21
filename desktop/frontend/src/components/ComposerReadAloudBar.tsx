@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { AudioLines, LoaderCircle, LocateFixed, Pause, Play, RotateCcw, X } from "lucide-react";
 import { canHighlight } from "../conversation/findHighlights";
 import { useDockReadAloud } from "../store/readAloudDock";
@@ -16,6 +17,7 @@ const QUIET =
 // covers the input: the sentence being heard, the time, and the line under it
 // is how far along it is. Only the composer of the pane in front docks it.
 export function ComposerReadAloudBar({ docked }: { docked: boolean }) {
+  const tr = useCoreText();
   const status = useTTSStore((s) => s.status);
   const fromChat = useTTSStore((s) => s.source !== null);
   const sentence = useTTSStore((s) => (s.at === null ? "" : sentenceAt(s.text, s.at)));
@@ -34,7 +36,7 @@ export function ComposerReadAloudBar({ docked }: { docked: boolean }) {
   const elapsed = (Math.min(100, Math.max(0, progress)) / 100) * duration;
 
   return (
-    <div role="group" aria-label="Reading aloud" className="@container">
+    <div role="group" aria-label={tr("terminal:readingAloud")} className="@container">
       <div className="flex h-9 items-center gap-1.5 pl-1.5 pr-1 text-[var(--composer-fg-muted)]">
         <Tooltip content={toggleLabel}>
           <button
@@ -86,14 +88,14 @@ export function ComposerReadAloudBar({ docked }: { docked: boolean }) {
         )}
         <TTSSpeedMenu className="shrink-0 rounded-full bg-[color-mix(in_srgb,var(--composer-fg)_8%,transparent)] px-2 py-0.5 text-[11px] font-medium tabular-nums text-[var(--composer-fg)] transition-colors hover:bg-[color-mix(in_srgb,var(--composer-fg)_14%,transparent)] data-[open=true]:bg-[var(--composer-fg)] data-[open=true]:text-[var(--composer-surface)]" />
         {fromChat && canHighlight() && (
-          <Tooltip content="Show in chat" triggerClassName="hidden @md:inline-flex">
-            <button type="button" aria-label="Show in chat" onClick={showHeardWord} className={QUIET}>
+          <Tooltip content={tr("terminal:showInChat")} triggerClassName="hidden @md:inline-flex">
+            <button type="button" aria-label={tr("terminal:showInChat")} onClick={showHeardWord} className={QUIET}>
               <LocateFixed size={13} aria-hidden="true" />
             </button>
           </Tooltip>
         )}
-        <Tooltip content="Stop reading">
-          <button type="button" aria-label="Stop reading" onClick={stop} className={QUIET}>
+        <Tooltip content={tr("terminal:stopReading")}>
+          <button type="button" aria-label={tr("terminal:stopReading")} onClick={stop} className={QUIET}>
             <X size={13} aria-hidden="true" />
           </button>
         </Tooltip>

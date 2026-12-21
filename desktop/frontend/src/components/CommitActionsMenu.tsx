@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import type { PullRequestInfo } from "../types";
 import { forgeWords, useGitHost } from "../gitForge";
 import { DrillMenu } from "./DrillMenu";
@@ -41,6 +42,7 @@ export function CommitActionsMenu({
   onDiscardAll,
   onClose,
 }: CommitActionsMenuProps) {
+  const tr = useCoreText();
   const host = useGitHost(projectPath, Boolean(projectPath));
   const words = forgeWords(openPr?.host ?? host?.kind);
   return (
@@ -82,7 +84,7 @@ export function CommitActionsMenu({
               className="flex w-full items-center gap-2.5 px-4 py-2 text-left text-[13px] text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
             >
               <PRIcon />
-              {openPr ? `Open ${words.short} ${words.ref(openPr.number)}` : `Create ${words.short}`}
+              {openPr ? tr("git:openPR", { short: words.short, ref: words.ref(openPr.number) }) : tr("git:createPR", { short: words.short })}
             </button>
             <button
               onClick={onMerge}
@@ -90,14 +92,14 @@ export function CommitActionsMenu({
               className="flex w-full items-center gap-2.5 px-4 py-2 text-left text-[13px] text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] disabled:cursor-not-allowed disabled:opacity-40"
             >
               <MergeIcon />
-              Merge
+              {tr("git:merge")}
             </button>
             <button
               onClick={onHistory}
               className="flex w-full items-center gap-2.5 px-4 py-2 text-left text-[13px] text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] [&>svg]:h-3.5 [&>svg]:w-3.5"
             >
               <HistoryIcon />
-              History
+              {tr("git:history")}
             </button>
             {showAI && (
               <>
@@ -112,10 +114,10 @@ export function CommitActionsMenu({
                   </span>
                   <span className="flex flex-col">
                     <span className="text-[13px] text-[var(--text-secondary)] group-hover:text-[var(--text-primary)]">
-                      Auto Commit
+                      {tr("git:autoCommit")}
                     </span>
                     <span className="text-[11px] text-[var(--text-muted)]">
-                      AI writes the message, then commits
+                      {tr("git:autoCommitHelp")}
                     </span>
                   </span>
                 </button>
@@ -129,10 +131,10 @@ export function CommitActionsMenu({
                   </span>
                   <span className="flex flex-col">
                     <span className="text-[13px] text-[var(--text-secondary)] group-hover:text-[var(--text-primary)]">
-                      Auto Commit and Push
+                      {tr("git:autoPush")}
                     </span>
                     <span className="text-[11px] text-[var(--text-muted)]">
-                      AI writes the message, commits, and pushes
+                      {tr("git:autoPushHelp")}
                     </span>
                   </span>
                 </button>
@@ -147,10 +149,10 @@ export function CommitActionsMenu({
                     </span>
                     <span className="flex flex-col">
                       <span className="text-[13px] text-[var(--text-secondary)] group-hover:text-[var(--text-primary)]">
-                        Auto Create {words.short}
+                        {tr("git:autoCreate")} {words.short}
                       </span>
                       <span className="text-[11px] text-[var(--text-muted)]">
-                        AI names the branch, commits, pushes, and opens the {words.short}
+                        {tr("git:autoOpen")} {words.short}
                       </span>
                     </span>
                   </button>
@@ -164,7 +166,7 @@ export function CommitActionsMenu({
               className="flex w-full items-center gap-2.5 px-4 py-2 text-left text-[13px] text-[var(--accent-red)] transition-colors hover:bg-[var(--bg-hover)] disabled:cursor-not-allowed disabled:opacity-40"
             >
               <UndoIcon />
-              Discard all changes
+              {tr("git:discardAllTitle")}
             </button>
           </>
         ),

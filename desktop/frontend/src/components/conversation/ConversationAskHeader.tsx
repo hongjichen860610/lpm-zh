@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { SquareTerminal } from "lucide-react";
 import { ConversationAskWait } from "./ConversationAskWait";
 import { ASK_DOT } from "./conversationScope";
@@ -19,6 +20,7 @@ export function ConversationAskHeader({
   since: number | null;
   onShowTerminal: () => void;
 }) {
+  const tr = useCoreText();
   return (
     <div className="flex min-h-[26px] items-center gap-2 text-xs">
       <span aria-hidden="true" className={ASK_DOT} />
@@ -28,7 +30,7 @@ export function ConversationAskHeader({
       {since !== null && <ConversationAskWait since={since} />}
       <button type="button" onClick={onShowTerminal} className={BUTTON}>
         <SquareTerminal size={13} aria-hidden="true" />
-        Answer in terminal
+        {tr("terminal:answerInTerminal")}
       </button>
     </div>
   );

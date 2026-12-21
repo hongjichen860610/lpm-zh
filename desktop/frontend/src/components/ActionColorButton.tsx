@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import {
   useEffect,
   useLayoutEffect,
@@ -57,6 +58,7 @@ interface ActionColorButtonProps {
  * the body so the wizard's scroll/overflow containers can't clip it.
  */
 export function ActionColorButton({ value, onChange }: ActionColorButtonProps) {
+  const tr = useCoreText();
   const [open, setOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -104,7 +106,7 @@ export function ActionColorButton({ value, onChange }: ActionColorButtonProps) {
         type="button"
         onMouseDown={(e) => e.preventDefault()}
         onClick={() => setOpen((v) => !v)}
-        aria-label={value ? "Change color" : "Pick color"}
+        aria-label={value ? tr("services:changeColor") : tr("services:pickColor")}
         aria-pressed={open}
         className={`grid h-8 w-8 place-items-center rounded-lg transition-colors hover:bg-[var(--bg-hover)] ${
           open
@@ -138,7 +140,7 @@ export function ActionColorButton({ value, onChange }: ActionColorButtonProps) {
             />
             <div className="mt-3 flex items-center gap-1.5">
               <label
-                title="Custom color"
+                title={tr("services:customColor")}
                 className="relative grid h-6 w-6 shrink-0 cursor-pointer place-items-center rounded-full transition-transform duration-100 hover:scale-[1.15]"
               >
                 <span
@@ -177,8 +179,8 @@ export function ActionColorButton({ value, onChange }: ActionColorButtonProps) {
                 <button
                   type="button"
                   onClick={() => pick("")}
-                  aria-label="Clear color"
-                  title="Clear color"
+                  aria-label={tr("services:clearColor")}
+                  title={tr("services:clearColor")}
                   className="grid h-6 w-6 shrink-0 place-items-center rounded-md text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] [&>svg]:h-3.5 [&>svg]:w-3.5"
                 >
                   <XIcon />

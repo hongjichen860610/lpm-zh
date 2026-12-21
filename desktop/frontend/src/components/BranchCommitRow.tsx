@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import type { HistoryCommit } from "../gitHistory";
 import { relativeAgo } from "../relativeTime";
 import { CommitCiIcon } from "./CommitCiIcon";
@@ -13,12 +14,13 @@ interface BranchCommitRowProps {
 /** One commit in the branch's hover card, marked on the right if it isn't
  *  pushed yet. Clicking it opens the commit in History. */
 export function BranchCommitRow({ commit, latest, onOpen, onUndo }: BranchCommitRowProps) {
+  const tr = useCoreText();
   return (
     <span className="group/row relative flex min-w-0 items-center">
       <button
         type="button"
         onClick={() => onOpen(commit)}
-        title="Open in History"
+        title={tr("git:openHistory")}
         className="-mx-2 flex min-w-0 flex-1 items-center gap-3 rounded-md px-2 py-1 text-left transition-colors hover:bg-[var(--bg-hover)]"
       >
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -37,11 +39,11 @@ export function BranchCommitRow({ commit, latest, onOpen, onUndo }: BranchCommit
         <button
           type="button"
           onClick={() => onUndo(commit)}
-          title="Take this commit back. Its changes and message return to Commit."
+          title={tr("git:undoHelp")}
           className="ml-2 flex shrink-0 items-center gap-1 rounded-md border border-[var(--border)] px-2 py-0.5 text-[11px] font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] [&>svg]:h-3 [&>svg]:w-3"
         >
           <UndoIcon />
-          Undo commit
+          {tr("git:undoCommit")}
         </button>
       )}
     </span>

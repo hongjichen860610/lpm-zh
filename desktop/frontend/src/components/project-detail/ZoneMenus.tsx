@@ -1,3 +1,4 @@
+import { i18n, useCoreText } from "../../i18n";
 import { useEffect, useState } from "react";
 import { type ActionsLayout, type ZoneInfo, zoneDisplayOf } from "../../types";
 import { editZone, removeZone, setZoneCollapsed } from "../../zoneActions";
@@ -54,6 +55,7 @@ const NO_ZONE = { name: "", layers: [] };
 // away from every project, so that case asks first, and so does removing one
 // of its layers, here or by saving Edit zone… without them.
 export function ZoneMenus({ projectName, layout, menu, onClose }: ZoneMenusProps) {
+  const tr = useCoreText();
   const [sharedToRemove, setSharedToRemove] = useState<ZoneInfo | null>(null);
   const [layersToRemove, setLayersToRemove] = useState<SharedLayers | null>(null);
   const [editing, setEditing] = useState<ZoneInfo | null>(null);
@@ -125,15 +127,18 @@ export function ZoneMenus({ projectName, layout, menu, onClose }: ZoneMenusProps
       )}
       <ConfirmDialog
         open={sharedToRemove !== null}
-        title="Remove shared zone?"
-        body={
+        title={tr("services:removeSharedZone")}
+        body={i18n.language === "zh-CN" && sharedToRemove ? tr("services:zoneRemoval", {
+          name: sharedToRemove.label, file: sharedToRemove.source === "global" ? tr("services:globalConfig") : ".lpm.yml",
+          result: tr(zoneDisplayOf(sharedToRemove) === "footer" ? "services:backFooter" : "services:backHeader"),
+        }) :
           <>
             <span className="font-medium text-[var(--text-primary)]">{sharedToRemove?.label}</span> is declared in
             the {sharedToRemove && sharedFileOf(sharedToRemove)}. Removing it takes it away
             from every project that uses it; {sharedToRemove && buttonsAfterRemoval(sharedToRemove)}.
           </>
         }
-        confirmLabel="Remove"
+        confirmLabel={tr("services:remove")}
         variant="destructive"
         onCancel={() => setSharedToRemove(null)}
         onConfirm={() => {
@@ -144,8 +149,12 @@ export function ZoneMenus({ projectName, layout, menu, onClose }: ZoneMenusProps
       />
       <ConfirmDialog
         open={layersToRemove !== null}
-        title={several ? "Remove shared layers?" : "Remove shared layer?"}
-        body={
+        title={several ? tr("services:removeSharedLayers") : tr("services:removeSharedLayer")}
+        body={i18n.language === "zh-CN" && layersToRemove ? tr("services:layerRemoval", {
+          layers: layersToRemove.labels.join("、"), name: layersToRemove.zone.label,
+          file: layersToRemove.zone.source === "global" ? tr("services:globalConfig") : ".lpm.yml",
+          target: tr(several ? "services:remaining" : "services:adjacent"),
+        }) :
           <>
             <LayerNames labels={layersToRemove?.labels ?? []} /> {several ? "are layers of" : "is a layer of"}{" "}
             {layersToRemove?.zone.label}, declared in the {layersToRemove && sharedFileOf(layersToRemove.zone)}.
@@ -155,7 +164,7 @@ export function ZoneMenus({ projectName, layout, menu, onClose }: ZoneMenusProps
             and other projects show theirs in the first layer.
           </>
         }
-        confirmLabel="Remove"
+        confirmLabel={tr("services:remove")}
         variant="destructive"
         onCancel={() => setLayersToRemove(null)}
         onConfirm={() => {

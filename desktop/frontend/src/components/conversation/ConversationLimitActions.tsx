@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useState } from "react";
 import { useLimitSwitchOffer } from "../../hooks/useLimitSwitchOffer";
 import { ChevronDownIcon } from "../icons";
@@ -20,6 +21,7 @@ interface ConversationLimitActionsProps {
 // the account with the most room, or pick another. Trying again on the same
 // account only fails again, so it's offered only when no account has room.
 export function ConversationLimitActions({ accounts, instead, always }: ConversationLimitActionsProps) {
+  const tr = useCoreText();
   const { projectName, showTerminal } = useConversationScope();
   const offer = useLimitSwitchOffer(projectName, accounts.terminalId);
   const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
@@ -28,7 +30,7 @@ export function ConversationLimitActions({ accounts, instead, always }: Conversa
     <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1.5">
       {offer && (
         <button type="button" onClick={() => accounts.move(offer.account, offer.label)} className={PILL_BUTTON}>
-          Continue on {offer.label}
+          {tr("terminal:continueOn")} {offer.label}
         </button>
       )}
       {(!offer || always) && (
@@ -43,11 +45,11 @@ export function ConversationLimitActions({ accounts, instead, always }: Conversa
         onClick={(e) => setMenuAnchor(menuAnchor ? null : e.currentTarget)}
         className={QUIET_BUTTON}
       >
-        Other account
+        {tr("terminal:otherAccount")}
         <ChevronDownIcon />
       </button>
       <button type="button" onClick={showTerminal} className={LINK_BUTTON}>
-        Show terminal
+        {tr("terminal:showTerminal")}
       </button>
       {menuAnchor && (
         <ContextMenuShell anchor={menuAnchor} side="top" onClose={() => setMenuAnchor(null)}>

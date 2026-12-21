@@ -1,3 +1,4 @@
+import { i18n } from "./i18n";
 import type { PrCheck, PrCheckState, PullRequestInfo } from "./types";
 
 export type ChecksVerdict = "fail" | "pending" | "pass";
@@ -34,9 +35,9 @@ export function checksSummary(pr: PullRequestInfo): ChecksSummary | null {
 }
 
 export function checksLabel(summary: ChecksSummary): string {
-  if (summary.verdict === "fail") return `${summary.failed} failing`;
-  if (summary.verdict === "pending") return `${summary.pending} running`;
-  return "Checks passed";
+  if (summary.verdict === "fail") return i18n.t("git:failingChecks", { count: summary.failed });
+  if (summary.verdict === "pending") return i18n.t("git:runningChecks", { count: summary.pending });
+  return i18n.t("git:checksPassedLabel");
 }
 
 /** Failing first, then running, passed and skipped; by name within each. */

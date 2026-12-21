@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { MoreHorizontalIcon, SidebarIcon, UndoIcon } from "./icons";
 import { ContextMenuItem } from "./ui/ContextMenuItem";
 import { ContextMenuSeparator } from "./ui/ContextMenuSeparator";
@@ -24,10 +25,11 @@ export function SidebarNavRowMenu({
   onReset,
   onClose,
 }: SidebarNavRowMenuProps) {
+  const tr = useCoreText();
   return (
     <ContextMenuShell x={x} y={y} minWidth={180} onClose={onClose}>
       <ContextMenuItem
-        label={inSidebar ? "Move to the More menu" : "Move to the sidebar"}
+        label={inSidebar ? tr("navigation:toMenu") : tr("navigation:toSidebar")}
         icon={inSidebar ? <MoreHorizontalIcon /> : <SidebarIcon />}
         title={
           inSidebar
@@ -41,13 +43,13 @@ export function SidebarNavRowMenu({
       />
       <ContextMenuSeparator />
       <ContextMenuItem
-        label="Reset to default"
+        label={tr("navigation:reset")}
         icon={<UndoIcon />}
         disabled={isDefault}
         title={
           isDefault
-            ? "The footer is already laid out the way it ships"
-            : "Put every row back where it started"
+            ? tr("navigation:default")
+            : tr("navigation:restore")
         }
         onClick={() => {
           onClose();

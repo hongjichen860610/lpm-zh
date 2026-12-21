@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { Tooltip } from "./ui/Tooltip";
 
 interface CloseIssueToggleProps {
@@ -9,8 +10,9 @@ interface CloseIssueToggleProps {
 
 // On a new pull request whose branch was started from an issue.
 export function CloseIssueToggle({ issue, checked, disabled, onToggle }: CloseIssueToggleProps) {
+  const tr = useCoreText();
   return (
-    <Tooltip content={`Adds “Closes #${issue}” to the description`} side="top" align="start">
+    <Tooltip content={tr("git:closeHelp", { issue })} side="top" align="start">
       <label className="flex cursor-pointer items-center gap-1.5 text-[11px] text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]">
         <input
           type="checkbox"
@@ -19,7 +21,7 @@ export function CloseIssueToggle({ issue, checked, disabled, onToggle }: CloseIs
           disabled={disabled}
           className="h-3 w-3 accent-[var(--accent-blue)]"
         />
-        Close #{issue} on merge
+        {tr("git:closeIssue")}{issue} {tr("git:onMerge")}
       </label>
     </Tooltip>
   );

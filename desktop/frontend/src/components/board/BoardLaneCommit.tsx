@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useState } from "react";
 import { checkRowStats } from "../../hooks/useRowStatsPoller";
 import { useRowFetchLayout } from "../../hooks/useSidebarRowLayout";
@@ -15,6 +16,7 @@ interface BoardLaneCommitProps {
 /** A finished card's next step while its checkout holds changes: read them
  *  over the board, then commit them, without leaving it. */
 export function BoardLaneCommit({ project, projectLabel }: BoardLaneCommitProps) {
+  const tr = useCoreText();
   const changed = useRowStats((s) => (s.entries[project.root]?.files ?? 0) > 0);
   const sinceBranch = useRowFetchLayout().changesSince === "branch";
   const [open, setOpen] = useState<"review" | "commit" | null>(null);
@@ -31,16 +33,16 @@ export function BoardLaneCommit({ project, projectLabel }: BoardLaneCommitProps)
           setOpen("review");
         }}
       >
-        Review
+        {tr("workflow:review")}
       </button>
       <button type="button" className={choiceClass(true)} onClick={() => setOpen("commit")}>
-        Commit
+        {tr("workflow:commit")}
       </button>
       {open === "review" && (
         <TodoReviewModal
           projectName={project.name}
           projectRoot={project.root}
-          title={`Changes in ${projectLabel}`}
+          title={tr("workflow:changesInProject", { project: projectLabel })}
           onClose={() => {
             setOpen(null);
             recount();

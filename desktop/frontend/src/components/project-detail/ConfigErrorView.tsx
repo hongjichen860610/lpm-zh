@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useState } from "react";
 import { ConfigEditor } from "../ConfigEditor";
 import { AIButton } from "../ui/AIButton";
@@ -31,6 +32,7 @@ export function ConfigErrorView({
   onCloseConfigEditor,
   onRefresh,
 }: ConfigErrorViewProps) {
+  const tr = useCoreText();
   const [startWith, setStartWith] = useState<"line" | "fix">();
   const aiAvailable = useAIPicker(!showConfigEditor).anyAvailable;
   const problem = configProblems(error)[0];
@@ -64,10 +66,10 @@ export function ConfigErrorView({
             <div className="flex h-10 w-10 items-center justify-center rounded-full bg-red-500/10 text-red-500">
               <AlertCircleIcon />
             </div>
-            <p className="text-sm font-medium text-[var(--text-primary)]">This project's config doesn't load</p>
+            <p className="text-sm font-medium text-[var(--text-primary)]">{tr("services:thisProjectSConfigDoesnTLoad")}</p>
             <div className="flex w-full flex-col gap-1.5 rounded-lg bg-[var(--bg-sidebar)] p-4 text-left">
               {problem && (
-                <span className="text-[11px] font-medium text-[var(--text-muted)]">Line {problem.line}</span>
+                <span className="text-[11px] font-medium text-[var(--text-muted)]">{tr("services:line")} {problem.line}</span>
               )}
               <p className="whitespace-pre-wrap break-words text-xs leading-relaxed text-[var(--accent-red-text)]">
                 {problem?.message ?? error}
@@ -79,18 +81,18 @@ export function ConfigErrorView({
                 className="flex items-center gap-2 rounded-lg bg-[var(--text-primary)] px-4 py-2 text-xs font-medium text-[var(--bg-primary)] transition-all hover:opacity-85"
               >
                 <SettingsIcon />
-                {problem ? `Go to line ${problem.line}` : "Edit Config"}
+                {problem ? tr("services:lineNo", { line: problem.line }) : tr("services:editConfig")}
               </button>
               {aiAvailable && (
-                <AIButton onClick={() => openEditor("fix")} title="Open the config and have AI fix this problem">
-                  Fix with AI
+                <AIButton onClick={() => openEditor("fix")} title={tr("services:openTheConfigAndHaveAIFix")}>
+                  {tr("services:fixWithAI")}
                 </AIButton>
               )}
               <button
                 onClick={() => onRefresh()}
                 className="flex items-center gap-2 rounded-lg border border-[var(--border)] px-4 py-2 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
               >
-                Retry
+                {tr("services:retry")}
               </button>
             </div>
           </div>

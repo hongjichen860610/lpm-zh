@@ -1,3 +1,4 @@
+import { useCoreText } from "../../../i18n";
 import { useEffect, useRef, useState } from "react";
 import { JobHistory } from "../../../../bridge/commands";
 import type { ContentZoom } from "../../../hooks/useContentZoom";
@@ -34,6 +35,7 @@ interface JobLiveRunViewProps {
 // Watching it changes nothing; taking it over is the one way to step in. Once
 // it ends, the page becomes the conversation it landed in.
 export function JobLiveRunView({ project, job, zoom, onBack, onStop, onLanded }: JobLiveRunViewProps) {
+  const tr = useCoreText();
   const now = useNow(job.running === true);
   const [startedAt] = useState(job.runningSince ?? 0);
   // Kept current without restarting the landing lookup on every redraw.
@@ -63,8 +65,8 @@ export function JobLiveRunView({ project, job, zoom, onBack, onStop, onLanded }:
   }, [job.running, project, job.id, startedAt]);
 
   const meta = [
-    startedAt ? `Run started ${clockLabel(startedAt * 1000)}` : "",
-    job.running ? formatRunningFor(job.runningSince, now) : "Finished",
+    startedAt ? tr("workflow:runStartedTime", { time: clockLabel(startedAt * 1000) }) : "",
+    job.running ? formatRunningFor(job.runningSince, now) : tr("workflow:finished"),
   ]
     .filter(Boolean)
     .join(" · ");

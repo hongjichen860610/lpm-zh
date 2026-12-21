@@ -1,3 +1,4 @@
+import { useCoreText } from "../../../i18n";
 import { useEffect, useState } from "react";
 import { Modal } from "../../ui/Modal";
 import { CheckIcon } from "../../icons";
@@ -24,6 +25,7 @@ export function RunProjectsDialog({
   onCancel,
   onRun,
 }: RunProjectsDialogProps) {
+  const tr = useCoreText();
   const [selected, setSelected] = useState<string[]>(targets);
   useEffect(() => {
     if (open) setSelected(targets);
@@ -53,21 +55,21 @@ export function RunProjectsDialog({
               {jobLabel}
             </h2>
             <p className="text-[12px] text-[var(--text-muted)]">
-              Choose which projects to run in.
+              {tr("services:chooseWhichProjectsToRunIn")}
             </p>
           </div>
         </header>
 
         <div className="flex items-center justify-between px-5 pb-1.5">
           <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-[var(--text-muted)]">
-            Projects
+            {tr("services:projects")}
           </span>
           <button
             type="button"
             onClick={toggleAll}
             className="text-[12px] font-medium text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]"
           >
-            {allOn ? "Clear all" : "Select all"}
+            {allOn ? tr("services:clearAll") : tr("services:selectAll")}
           </button>
         </div>
 
@@ -106,7 +108,7 @@ export function RunProjectsDialog({
 
         <footer className="flex items-center justify-between gap-3 border-t border-[var(--border)] px-5 py-3">
           <span className="text-[12px] text-[var(--text-muted)]">
-            {selected.length} of {targets.length} selected
+            {selected.length} of {targets.length} {tr("workflow:selected")}
           </span>
           <div className="flex items-center gap-2">
             <button
@@ -114,7 +116,7 @@ export function RunProjectsDialog({
               onClick={onCancel}
               className="rounded-lg px-3.5 py-2 text-[13px] font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
             >
-              Cancel
+              {tr("services:cancel")}
             </button>
             <button
               type="button"
@@ -122,7 +124,7 @@ export function RunProjectsDialog({
               disabled={selected.length === 0}
               className="rounded-lg bg-[var(--text-primary)] px-3.5 py-2 text-[13px] font-medium text-[var(--bg-primary)] shadow-sm transition hover:opacity-90 disabled:opacity-40 disabled:shadow-none"
             >
-              {selected.length > 1 ? `Run in ${selected.length}` : "Run"}
+              {selected.length > 1 ? tr("services:runMany", { length: selected.length }) : tr("services:run")}
             </button>
           </div>
         </footer>

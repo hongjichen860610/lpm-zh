@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { Columns2, FolderSync, Globe, SlidersHorizontal } from "lucide-react";
 import {
   BrainIcon,
@@ -76,13 +77,14 @@ export function ProjectMoreSubmenu({
   onRemoveFromDisk,
   onClose,
 }: ProjectMoreSubmenuProps) {
+  const tr = useCoreText();
   const close = (fn: () => void) => () => {
     fn();
     onClose();
   };
 
   return (
-    <ContextMenuSubmenu label="More" icon={<MoreHorizontalIcon />}>
+    <ContextMenuSubmenu label={tr("projects:more")} icon={<MoreHorizontalIcon />}>
       {sideBySideItems.map((item) => (
         <ContextMenuItem
           key={item.label}
@@ -92,12 +94,12 @@ export function ProjectMoreSubmenu({
         />
       ))}
       <ContextMenuItem
-        label={isDetached ? "Attach to main window" : "Detach to new window"}
+        label={isDetached ? tr("projects:attach") : tr("projects:detach")}
         icon={<DetachIcon />}
         onClick={close(isDetached ? onAttach : onDetach)}
       />
       <ContextMenuItem
-        label="Customize Rows…"
+        label={tr("projects:custom")}
         icon={<SlidersHorizontal size={14} />}
         onClick={close(openRowLayoutDialog)}
       />
@@ -115,27 +117,27 @@ export function ProjectMoreSubmenu({
         />
       )}
       {onOpenSites && (
-        <ContextMenuItem label="Browser & Sign-ins" icon={<Globe size={14} />} trailing={<BetaBadge />} onClick={close(onOpenSites)} />
+        <ContextMenuItem label={tr("projects:browser")} icon={<Globe size={14} />} trailing={<BetaBadge />} onClick={close(onOpenSites)} />
       )}
-      <ContextMenuSubmenu label="Project files" icon={<FileIcon size={14} />}>
-        <ContextMenuItem label="Edit Config" icon={<SettingsIcon />} shortcut={chordLabel({ key: "e", meta: true })} onClick={close(onEditConfig)} />
-        <ContextMenuItem label="Notes" icon={<MessageIcon />} shortcut={chordLabel({ key: "n", meta: true, shift: true })} onClick={close(onOpenNotes)} />
-        <ContextMenuItem label="AI Instructions" icon={<SparkleIcon />} onClick={close(onOpenAI)} />
+      <ContextMenuSubmenu label={tr("projects:files")} icon={<FileIcon size={14} />}>
+        <ContextMenuItem label={tr("projects:edit")} icon={<SettingsIcon />} shortcut={chordLabel({ key: "e", meta: true })} onClick={close(onEditConfig)} />
+        <ContextMenuItem label={tr("projects:notes")} icon={<MessageIcon />} shortcut={chordLabel({ key: "n", meta: true, shift: true })} onClick={close(onOpenNotes)} />
+        <ContextMenuItem label={tr("services:aiInstructions")} icon={<SparkleIcon />} onClick={close(onOpenAI)} />
         {!sshRemote && (
-          <ContextMenuItem label="Memory" icon={<BrainIcon />} shortcut={chordLabel({ key: "m", meta: true, shift: true })} onClick={close(onOpenMemory)} />
+          <ContextMenuItem label={tr("projects:memory")} icon={<BrainIcon />} shortcut={chordLabel({ key: "m", meta: true, shift: true })} onClick={close(onOpenMemory)} />
         )}
       </ContextMenuSubmenu>
       {(onSyncIgnored || canSelect) && <ContextMenuSeparator />}
       {onSyncIgnored && (
-        <ContextMenuItem label="Sync Ignored Files…" icon={<FolderSync size={14} />} onClick={close(onSyncIgnored)} />
+        <ContextMenuItem label={tr("projects:sync")} icon={<FolderSync size={14} />} onClick={close(onSyncIgnored)} />
       )}
-      {canSelect && <ContextMenuItem label="Select" icon={<CheckSquareIcon />} onClick={close(onSelect)} />}
+      {canSelect && <ContextMenuItem label={tr("projects:select")} icon={<CheckSquareIcon />} onClick={close(onSelect)} />}
       {onRemoveFromDisk && (
         <>
           <ContextMenuSeparator />
           <ContextMenuItem
             destructive
-            label="Remove from disk"
+            label={tr("projects:removeDisk")}
             icon={<HardDriveIcon />}
             onClick={close(onRemoveFromDisk)}
             disabled={removeDisabled}

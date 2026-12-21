@@ -1,3 +1,5 @@
+import { i18n } from "./i18n";
+
 export interface ConflictFile {
   path: string;
   // <<<<<<< lines left in the working copy.
@@ -41,18 +43,18 @@ export function needsResolving(state: MergeState): boolean {
 export function progressLabel(state: MergeState): string {
   const total = state.files.length;
   const done = total - remainingFiles(state).length;
-  return `${done} of ${total} file${total === 1 ? "" : "s"} resolved`;
+  return i18n.t("git:mergeProgress", { count: total, done });
 }
 
 export function fileStateLabel(file: ConflictFile, side?: ConflictSide, legacy = false): string {
   if (legacy) return "";
-  if (file.resolved) return side ? `resolved · used ${side}` : "resolved";
-  if (file.conflicts === 0) return "no markers left";
-  return `${file.conflicts} conflict${file.conflicts === 1 ? "" : "s"}`;
+  if (file.resolved) return side ? i18n.t("git:mergeResolvedUsed", { side: i18n.t("git:mergeSide" + (side === "ours" ? "Ours" : "Theirs")) }) : i18n.t("git:mergeResolved");
+  if (file.conflicts === 0) return i18n.t("git:mergeNoMarkers");
+  return i18n.t("git:mergeConflictCount", { count: file.conflicts });
 }
 
 export function mergeTitle(state: MergeState, target: string): string {
-  if (state.source && target) return `Merging ${state.source} into ${target}`;
-  if (state.source) return `Merging ${state.source}`;
-  return "Merge conflicts";
+  if (state.source && target) return i18n.t("git:mergeTitleInto", { source: state.source, target });
+  if (state.source) return i18n.t("git:mergeTitleFrom", { source: state.source });
+  return i18n.t("git:mergeConflictsTitle");
 }

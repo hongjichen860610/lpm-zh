@@ -1,3 +1,4 @@
+import { i18n } from "./i18n";
 import { toast } from "./notifications/toast";
 import type { ToastId } from "./notifications/types";
 
@@ -31,6 +32,6 @@ export function toastPullError(err: unknown, { label, id, retry, retryWithAutost
   toast.error(pullErrorText(err, label), {
     id,
     retry: autostash ? undefined : retry,
-    action: autostash ? { label: "Pull with autostash", onClick: retryWithAutostash } : undefined,
+    action: autostash ? { label: i18n.t("git:pullStash"), onClick: retryWithAutostash } : undefined,
   });
 }

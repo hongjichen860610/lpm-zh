@@ -1,7 +1,6 @@
+import { i18n } from "./i18n";
 import { GitRestoreDiscarded } from "../bridge/commands";
 import { toast } from "./notifications/toast";
-
-export const DISCARD_KEPT_TEXT = "lpm keeps a copy for 7 days: Undo it from the toast or from Git › History.";
 
 const UNDO_TOAST_MS = 10_000;
 
@@ -15,10 +14,10 @@ export interface DiscardedCopy {
 export async function restoreDiscarded(cwd: string, id: string, onRestored?: () => void): Promise<boolean> {
   try {
     await GitRestoreDiscarded(cwd, id);
-    toast.success("Restored the discarded changes");
+    toast.success(i18n.t("git:restored"));
     return true;
   } catch (err: unknown) {
-    toast.error(`Couldn't restore: ${String(err)}`);
+    toast.error(i18n.t("git:restoreError", { error: String(err) }));
     return false;
   } finally {
     onRestored?.();
@@ -33,6 +32,6 @@ export function announceDiscard(cwd: string, id: unknown, title: string, onResto
   }
   toast.success(title, {
     duration: UNDO_TOAST_MS,
-    action: { label: "Undo", onClick: () => void restoreDiscarded(cwd, id, onRestored) },
+    action: { label: i18n.t("git:undo"), onClick: () => void restoreDiscarded(cwd, id, onRestored) },
   });
 }

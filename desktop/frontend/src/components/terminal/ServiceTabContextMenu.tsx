@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { RefreshIcon, StopIcon } from "../icons";
 import { ContextMenuItem } from "../ui/ContextMenuItem";
 import { ContextMenuShell } from "../ui/ContextMenuShell";
@@ -20,6 +21,7 @@ interface ServiceTabContextMenuProps {
 }
 
 export function ServiceTabContextMenu({ x, y, ports, projectName, service, paneId, onRestart, onStop, onClose }: ServiceTabContextMenuProps) {
+  const tr = useCoreText();
   return (
     <ContextMenuShell x={x} y={y} onClose={onClose}>
       <PortLinkMenuItems
@@ -30,7 +32,7 @@ export function ServiceTabContextMenu({ x, y, ports, projectName, service, paneI
         onClose={onClose}
       />
       <ContextMenuItem
-        label="Restart service"
+        label={tr("services:restartService")}
         icon={<RefreshIcon />}
         onClick={() => {
           onRestart();
@@ -38,7 +40,7 @@ export function ServiceTabContextMenu({ x, y, ports, projectName, service, paneI
         }}
       />
       <ContextMenuItem
-        label="Stop service"
+        label={tr("services:stopService")}
         icon={<StopIcon />}
         destructive
         onClick={() => {

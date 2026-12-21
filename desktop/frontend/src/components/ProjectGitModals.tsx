@@ -1,7 +1,8 @@
+import { useCoreText } from "../i18n";
 import { useState } from "react";
 import { toast } from "../notifications/toast";
 import { GitDiscardAll } from "../../bridge/commands";
-import { DISCARD_KEPT_TEXT, announceDiscard } from "../gitDiscardUndo";
+import { announceDiscard } from "../gitDiscardUndo";
 import { useGitStatus } from "../hooks/useGitStatus";
 import { CommitModal } from "./CommitModal";
 import { MergeBranchDialog } from "./MergeBranchDialog";
@@ -24,6 +25,7 @@ interface ProjectGitModalsProps {
 }
 
 export function ProjectGitModals({ target, onClose }: ProjectGitModalsProps) {
+  const tr = useCoreText();
   const path = target?.path ?? "";
   const name = target?.name ?? "";
   const gitState = useGitStatus(path);
@@ -35,11 +37,11 @@ export function ProjectGitModals({ target, onClose }: ProjectGitModalsProps) {
     setDiscarding(true);
     try {
       const kept = await GitDiscardAll(path);
-      announceDiscard(path, kept, "Discarded all changes", gitState.refresh);
+      announceDiscard(path, kept, tr("git:discardedAll"), gitState.refresh);
       gitState.refresh();
       onClose();
     } catch (err) {
-      toast.error(`Discard failed: ${err}`);
+      toast.error(tr("git:discardError", { error: err }));
     } finally {
       setDiscarding(false);
     }
@@ -85,14 +87,13 @@ export function ProjectGitModals({ target, onClose }: ProjectGitModalsProps) {
       />
       <ConfirmDialog
         open={target?.kind === "discard"}
-        title="Discard all changes"
+        title={tr("git:discardAllTitle")}
         variant="destructive"
-        confirmLabel="Discard all"
+        confirmLabel={tr("git:discardAll")}
         disabled={discarding}
         body={
           <>
-            Reset the working tree to HEAD, discarding every uncommitted change
-            (staged, unstaged, and untracked). {DISCARD_KEPT_TEXT}
+            {tr("git:resetWarning")} {tr("git:discardKept")}
           </>
         }
         onCancel={onClose}

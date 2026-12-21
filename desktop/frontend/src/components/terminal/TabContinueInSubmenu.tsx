@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { Forward } from "lucide-react";
 import type { AICLI } from "../../types";
 import { ContextMenuSubmenu } from "../ui/ContextMenuSubmenu";
@@ -12,8 +13,9 @@ interface TabContinueInSubmenuProps {
 /** "Continue in ▸" for an agent's tab: the other agents its
  *  conversation can move to, through session memory. */
 export function TabContinueInSubmenu({ targets, onPick, onClose }: TabContinueInSubmenuProps) {
+  const tr = useCoreText();
   return (
-    <ContextMenuSubmenu label="Continue in" icon={<Forward size={12} />}>
+    <ContextMenuSubmenu label={tr("terminal:continueIn")} icon={<Forward size={12} />}>
       <TabAgentList agents={targets} onPick={onPick} onClose={onClose} />
     </ContextMenuSubmenu>
   );

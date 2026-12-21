@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { ArrowRight, CircleCheck, Pencil, Square } from "lucide-react";
 import { count } from "../../count";
 import { filesTotal } from "../../conversation/rows";
@@ -24,10 +25,11 @@ export function ConversationStopRecap({
   next: boolean;
   onContinue: () => void;
 }) {
+  const tr = useCoreText();
   const rewind = useConversationState((state) => state.rewind);
   const { todos, files, prompt } = recap;
   const names = files?.slice(0, SHOWN_NAMES).map((file) => file.name).join(", ");
-  const more = files && files.length > SHOWN_NAMES ? ` and ${files.length - SHOWN_NAMES} more` : "";
+  const more = files && files.length > SHOWN_NAMES ? tr("terminal:andMore", { arg0: files.length - SHOWN_NAMES }) : "";
   const undo = next && rewind && prompt && files ? () => rewind(prompt) : undefined;
   const turnUndo = undo ? undefined : turnUndoOf(prompt);
   return (
@@ -40,13 +42,13 @@ export function ConversationStopRecap({
         {todos && (
           <li className="flex items-center gap-2">
             <CircleCheck size={13} aria-hidden="true" className="shrink-0 text-[var(--text-muted)]" />
-            {todos.done} of {count(todos.total, "to-do", "to-dos")} done
+            {tr("terminal:doneTodos", { done: todos.done, count: todos.total })}
           </li>
         )}
         {files && (
           <li className="flex min-w-0 items-center gap-2">
             <Pencil size={13} aria-hidden="true" className="shrink-0 text-[var(--text-muted)]" />
-            <span className="shrink-0">Edited {count(files.length, "file", "files")}</span>
+            <span className="shrink-0">{tr("terminal:editedFiles", { count: files.length })}</span>
             <LineCounts
               added={filesTotal(files, "added")}
               removed={filesTotal(files, "removed")}
@@ -61,7 +63,7 @@ export function ConversationStopRecap({
         {recap.next && (
           <li className="flex min-w-0 items-center gap-2">
             <ArrowRight size={13} aria-hidden="true" className="shrink-0 text-[var(--text-muted)]" />
-            <span className="shrink-0">Next was</span>
+            <span className="shrink-0">{tr("terminal:nextWas")}</span>
             <span className="min-w-0 truncate text-[var(--text-primary)]">{recap.next}</span>
           </li>
         )}
@@ -69,11 +71,11 @@ export function ConversationStopRecap({
       {next && (
         <div className="mt-1 flex items-center gap-3">
           <button type="button" onClick={onContinue} className={PILL_BUTTON}>
-            Continue
+            {tr("terminal:continue")}
           </button>
           {undo && (
             <button type="button" onClick={undo} className={LINK_BUTTON}>
-              Undo edits…
+              {tr("terminal:undoEdits")}
             </button>
           )}
           {turnUndo && <ConversationUndoTurn undo={turnUndo} />}

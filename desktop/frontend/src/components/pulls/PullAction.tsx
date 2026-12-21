@@ -1,8 +1,9 @@
+import { useCoreText } from "../../i18n";
 import { useRef, useState } from "react";
 import { ArrowRight, ChevronDown, LoaderCircle } from "lucide-react";
 import { chatAboutPull } from "../../pullChat";
 import type { ProjectPull } from "../../pulls";
-import { isCopyWay, PULL_WAY_LABELS, type PullWay } from "../../pullWays";
+import { isCopyWay, type PullWay } from "../../pullWays";
 import { useAppStore } from "../../store/app";
 import { usePulls } from "../../store/pulls";
 import { PullWaysMenu } from "./PullWaysMenu";
@@ -22,6 +23,7 @@ const SEGMENT =
 /** A pull request's split button: it does again what was last done with one, or
  *  opens the project that has its branch, and the arrow lists the other ways. */
 export function PullAction({ pull, projectName, canCheckOut, onRead }: PullActionProps) {
+  const tr = useCoreText();
   const checkout = usePulls((s) => s.projects[projectName]?.checkouts[pull.number]);
   const lastWay = usePulls((s) => s.way);
   const { setWay, setNote, checkOut } = usePulls.getState();
@@ -36,7 +38,7 @@ export function PullAction({ pull, projectName, canCheckOut, onRead }: PullActio
     return (
       <span role="status" className={`${FRAME} items-center gap-1.5 px-2.5 py-1 text-[var(--text-secondary)]!`}>
         <LoaderCircle size={12} className="animate-spin text-[var(--accent-amber)]" />
-        {checkout.way === "duplicate" ? "Duplicating…" : "Checking out…"}
+        {checkout.way === "duplicate" ? tr("git:duplicating") : tr("git:checkingOut")}
       </span>
     );
   }
@@ -54,11 +56,11 @@ export function PullAction({ pull, projectName, canCheckOut, onRead }: PullActio
     let did = "";
     if (picked === "read") {
       onRead(pull);
-      did = "Opened the changes";
+      did = tr("git:openedChanges");
     } else if (chatAboutPull(projectName, picked, pull)) {
-      did = picked === "ask" ? `Opened a chat about #${pull.number}` : `Reviewing #${pull.number}`;
+      did = picked === "ask" ? tr("git:openedChat", { number: pull.number }) : tr("git:reviewing", { number: pull.number });
     }
-    setNote(projectName, pull.number, did && `${did} in a new tab. Nothing was created.`);
+    setNote(projectName, pull.number, did && tr("git:inTab", { action: did }));
   };
   const openHolder = () => {
     setMenuOpen(false);
@@ -67,32 +69,32 @@ export function PullAction({ pull, projectName, canCheckOut, onRead }: PullActio
 
   return (
     <>
-      {here && <span className="shrink-0 whitespace-nowrap text-[12px] text-[var(--text-muted)]">You're on it</span>}
+      {here && <span className="shrink-0 whitespace-nowrap text-[12px] text-[var(--text-muted)]">{tr("git:alreadyHere")}</span>}
       <div ref={frameRef} className={FRAME}>
         {elsewhere ? (
           <button
             type="button"
             onClick={openHolder}
-            aria-label={`Open #${pull.number}`}
+            aria-label={tr("git:openNumber", { number: pull.number })}
             className={`${SEGMENT} gap-1.5 px-2.5 py-1 text-[var(--accent-blue-text)]`}
           >
-            Open
+            {tr("git:open")}
             <ArrowRight size={12} />
           </button>
         ) : (
           <button
             type="button"
             onClick={() => run(way)}
-            aria-label={`${failed ? "Try again: " : ""}${PULL_WAY_LABELS[way]} #${pull.number}`}
+            aria-label={tr("git:pullWay", { retry: failed ? tr("git:retryPrefix") : "", way: tr("git:pullWayLabel." + way), number: pull.number })}
             className={`${SEGMENT} px-2.5 py-1`}
           >
-            {failed ? "Try again" : PULL_WAY_LABELS[way]}
+            {failed ? tr("git:tryAgain") : tr("git:pullWayLabel." + way)}
           </button>
         )}
         <button
           type="button"
           onClick={() => setMenuOpen(!menuOpen)}
-          aria-label={`More ways to open #${pull.number}`}
+          aria-label={tr("git:moreWays", { number: pull.number })}
           aria-haspopup="menu"
           aria-expanded={menuOpen}
           className={`${SEGMENT} border-l border-[var(--border)] px-1.5 ${menuOpen ? "bg-[var(--bg-active)]" : ""}`}

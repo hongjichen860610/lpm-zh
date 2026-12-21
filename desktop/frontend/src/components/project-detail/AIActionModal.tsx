@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useEffect, useRef, useState } from "react";
 import { retryOnAccountOrToast } from "../../aiLimitToast";
 import { toast } from "../../notifications/toast";
@@ -31,6 +32,7 @@ export function AIActionModal({
   onClose,
   onGenerated,
 }: AIActionModalProps) {
+  const tr = useCoreText();
   const [prompt, setPrompt] = useState("");
   const gen = useAIGeneration(projectName);
   const generating = gen.generating;
@@ -96,10 +98,10 @@ export function AIActionModal({
     onClose();
   };
 
-  const title = isEditing ? "Edit action with AI" : "Generate action with AI";
+  const title = isEditing ? tr("services:editActionWithAI") : tr("services:generateActionWithAI");
   const subtitle = isEditing
-    ? "Describe what to change about this action."
-    : "Describe what the action should do, and AI will fill it in.";
+    ? tr("services:describeWhatToChangeAboutThisAction")
+    : tr("services:describeWhatTheActionShouldDoAnd");
 
   return (
     <Modal
@@ -123,7 +125,7 @@ export function AIActionModal({
           <button
             type="button"
             onClick={closeModal}
-            aria-label="Close"
+            aria-label={tr("services:close")}
             className="-mr-2 -mt-1 rounded-lg p-1.5 text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] disabled:opacity-40"
           >
             <XIcon />
@@ -171,7 +173,7 @@ export function AIActionModal({
         <footer className="flex items-center justify-between gap-3 px-7 pb-6 pt-3">
           <span className="text-[11px] text-[var(--text-muted)]">
             <kbd className="rounded border border-[var(--border)] bg-[var(--bg-secondary)] px-1 py-px font-mono text-[10px]">{enterHint({ meta: true })}</kbd>{" "}
-            to run
+            {tr("services:toRun")}
           </span>
           <div className="flex items-center gap-2">
             <button
@@ -179,7 +181,7 @@ export function AIActionModal({
               onClick={closeModal}
               className="rounded-lg px-3 py-1.5 text-[12.5px] font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] disabled:opacity-40"
             >
-              Cancel
+              {tr("services:cancel")}
             </button>
             {ai.anyAvailable ? (
               <AIPickerButton
@@ -188,7 +190,7 @@ export function AIActionModal({
                 generating={generating}
                 disabled={generating || !prompt.trim()}
                 title={`Generate with ${ai.cliLabel}`}
-                label={isEditing ? "Apply with AI" : "Generate"}
+                label={isEditing ? tr("services:applyWithAI") : tr("services:generate")}
                 generatingLabel={isEditing ? "Applying…" : "Generating…"}
                 aiCLIs={ai.aiCLIs}
                 selectedCLI={ai.selectedCLI}
@@ -201,7 +203,7 @@ export function AIActionModal({
                 menuPlacement="up"
               />
             ) : (
-              <span className="text-[11px] text-[var(--text-muted)]">No AI CLI detected</span>
+              <span className="text-[11px] text-[var(--text-muted)]">{tr("services:noAICLIDetected")}</span>
             )}
           </div>
         </footer>

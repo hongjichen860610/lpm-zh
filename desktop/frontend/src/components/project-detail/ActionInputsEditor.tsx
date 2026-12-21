@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { useOutsideClick } from "../../hooks/useOutsideClick";
 import { ChevronDownIcon, ChevronRightIcon, PlusIcon, TrashIcon } from "../icons";
@@ -82,6 +83,7 @@ export function ActionInputsEditor({
   commandRef: RefObject<HTMLTextAreaElement | null>;
   onChange: (next: { cmd?: string; inputs: InputDraft[] }) => void;
 }) {
+  const tr = useCoreText();
   const [openIds, setOpenIds] = useState<string[]>([]);
   const [focusId, setFocusId] = useState<string | null>(null);
 
@@ -154,12 +156,12 @@ export function ActionInputsEditor({
   return (
     <div className="space-y-2.5">
       <div className="text-[12px] font-medium text-[var(--text-secondary)]">
-        Before running, ask
+        {tr("services:beforeRunningAsk")}
       </div>
 
       {inputs.length === 0 ? (
         <p className="text-[12px] leading-relaxed text-[var(--text-muted)]">
-          Ask a question before running — like which environment to deploy to.
+          {tr("services:askAQuestionBeforeRunningLikeWhich")}
         </p>
       ) : (
         <div className="divide-y divide-[var(--border)]/60">
@@ -193,7 +195,7 @@ export function ActionInputsEditor({
         onClick={addInput}
         className="-mx-1 flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[12px] font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
       >
-        <PlusIcon /> Ask for a value
+        <PlusIcon /> {tr("services:askForAValue")}
       </button>
     </div>
   );
@@ -224,6 +226,7 @@ function QuestionRow({
   onRemove: () => void;
   onAddToCommand: () => void;
 }) {
+  const tr = useCoreText();
   const labelRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (!autoFocus) return;
@@ -240,7 +243,7 @@ function QuestionRow({
           type="button"
           onClick={onToggle}
           aria-expanded={open}
-          aria-label={open ? "Hide settings" : "Show settings"}
+          aria-label={open ? tr("services:hideSettings") : tr("services:showSettings")}
           className={`shrink-0 rounded p-1 text-[var(--text-muted)] transition-transform hover:text-[var(--text-primary)] ${open ? "rotate-90" : ""}`}
         >
           <ChevronRightIcon />
@@ -249,11 +252,11 @@ function QuestionRow({
           ref={labelRef}
           value={input.label}
           onChange={(e) => onLabel(e.target.value)}
-          placeholder="What to ask for"
+          placeholder={tr("services:whatToAskFor")}
           className="min-w-0 flex-1 bg-transparent py-1 text-[13px] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)]"
         />
         <code
-          title="Replaced with the answer when the command runs"
+          title={tr("services:replacedWithTheAnswerWhenTheCommand")}
           className="shrink-0 font-mono text-[11px] text-[var(--text-muted)]"
         >
           {`{{${input.key}}}`}
@@ -262,7 +265,7 @@ function QuestionRow({
         <button
           type="button"
           onClick={onRemove}
-          aria-label="Remove question"
+          aria-label={tr("services:removeQuestion")}
           className="shrink-0 rounded p-1 text-[var(--text-muted)] opacity-0 transition-opacity hover:text-[var(--text-primary)] focus-visible:opacity-100 group-hover:opacity-100"
         >
           <TrashIcon />
@@ -271,13 +274,13 @@ function QuestionRow({
 
       {unused && (
         <div className="flex items-center gap-2 pb-1.5 pl-7 text-[11px] text-[var(--accent-amber)]">
-          <span>Not in the command</span>
+          <span>{tr("services:notInTheCommand")}</span>
           <button
             type="button"
             onClick={onAddToCommand}
             className="font-medium underline underline-offset-2 hover:text-[var(--text-primary)]"
           >
-            Add it
+            {tr("services:addIt")}
           </button>
         </div>
       )}
@@ -304,6 +307,7 @@ function TypeMenu({
   value: InputType;
   onChange: (type: InputType) => void;
 }) {
+  const tr = useCoreText();
   const [open, setOpen] = useState(false);
   const ref = useOutsideClick<HTMLDivElement>(() => setOpen(false), open);
   const current = TYPE_OPTIONS.find((option) => option.value === value);
@@ -313,14 +317,14 @@ function TypeMenu({
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        aria-label="Answer type"
+        aria-label={tr("services:answerType")}
         className={`flex items-center gap-0.5 rounded px-1.5 py-1 text-[11px] transition-colors ${
           open
             ? "text-[var(--text-primary)]"
             : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
         }`}
       >
-        {current?.label}
+        {current && tr("services:type_" + current.value)}
         <ChevronDownIcon />
       </button>
       {open && (
@@ -338,10 +342,10 @@ function TypeMenu({
               <span
                 className={`text-[12px] ${option.value === value ? "text-[var(--text-primary)]" : "text-[var(--text-secondary)]"}`}
               >
-                {option.label}
+                {tr("services:type_" + option.value)}
               </span>
               <span className="text-[11px] text-[var(--text-muted)]">
-                {option.hint}
+                {tr("services:typeHint_" + option.value)}
               </span>
             </button>
           ))}

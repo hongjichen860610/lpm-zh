@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useCallback } from "react";
 import {
   ReadProjectInstructions,
@@ -9,12 +10,14 @@ import { DEFAULT_COMMIT_INSTRUCTIONS } from "../aiInstructions";
 export function ProjectCommitInstructionsEditor({
   projectName,
   onBack,
-  backTitle = "AI instructions",
+  backTitle: providedBacktitle,
 }: {
   projectName: string;
   onBack: () => void;
   backTitle?: string;
 }) {
+  const tr = useCoreText();
+  const backTitle = providedBacktitle ?? tr("git:aiInstructions");
   const load = useCallback(
     () => ReadProjectInstructions(projectName, "commit"),
     [projectName],
@@ -26,8 +29,8 @@ export function ProjectCommitInstructionsEditor({
 
   return (
     <InstructionsEditor
-      title="Commit instructions"
-      description="Custom instructions for this project's AI commit messages. Leave blank to use the global default."
+      title={tr("git:commitInstructions")}
+      description={tr("git:customCommit")}
       defaultText={DEFAULT_COMMIT_INSTRUCTIONS}
       resetClears
       load={load}

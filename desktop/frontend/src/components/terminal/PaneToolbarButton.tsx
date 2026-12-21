@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useState } from "react";
 import type { PaneActionId } from "../../paneActions";
 import { Tooltip } from "../ui/Tooltip";
@@ -24,6 +25,7 @@ export function PaneToolbarButton({
   onMove,
   onReset,
 }: PaneToolbarButtonProps) {
+  const tr = useCoreText();
   const meta = PANE_ACTION_META[id];
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
   return (
@@ -38,17 +40,17 @@ export function PaneToolbarButton({
         content={
           <span className="flex flex-col items-end gap-0.5">
             <span>
-              {meta.label}
+              {tr("terminal:pane_" + id)}
               {meta.shortcut && <span className="ml-1 opacity-70">{meta.shortcut}</span>}
             </span>
-            <span className="text-[10px] opacity-70">Right-click to move it back to the menu</span>
+            <span className="text-[10px] opacity-70">{tr("terminal:rightClickToMoveItBackTo")}</span>
           </span>
         }
         side="bottom"
         align="end"
         disabled={!!menu}
       >
-        <IconBtn onClick={onRun} ariaLabel={meta.label} active={active}>
+        <IconBtn onClick={onRun} ariaLabel={tr("terminal:pane_" + id)} active={active}>
           {meta.icon}
         </IconBtn>
       </Tooltip>
@@ -56,7 +58,7 @@ export function PaneToolbarButton({
         <PaneActionRowMenu
           x={menu.x}
           y={menu.y}
-          label={meta.label}
+          label={tr("terminal:pane_" + id)}
           onToolbar
           isDefault={isDefault}
           onMove={onMove}

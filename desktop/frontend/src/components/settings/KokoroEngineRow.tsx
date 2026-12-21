@@ -1,3 +1,4 @@
+import { i18n, useCoreText } from "../../i18n";
 import { useEffect } from "react";
 import { useConfirmFlash } from "../../hooks/useConfirmFlash";
 import { SettingsRow } from "../SettingsRow";
@@ -8,14 +9,15 @@ import { useSettingsTarget } from "./settingsTarget";
 import { Spinner } from "./Spinner";
 
 const KOKORO_DESCRIPTION: Record<KokoroStatus, string> = {
-  checking: "Checking...",
-  installed: "Installed",
-  "not-installed": "Not installed",
-  installing: "Installing...",
-  uninstalling: "Uninstalling...",
+  get checking() { return i18n.t("advanced:checkingAlt"); },
+  get installed() { return i18n.t("advanced:installed"); },
+  get "not-installed"() { return i18n.t("advanced:notInstalled"); },
+  get installing() { return i18n.t("advanced:installing"); },
+  get uninstalling() { return i18n.t("advanced:uninstalling"); },
 };
 
 export function KokoroEngineRow() {
+  const tr = useCoreText();
   const { commands } = useSettingsTarget();
   const status = useKokoroEngines((state) => state.status.get(commands)) ?? "checking";
   const [confirmed, flashConfirmed] = useConfirmFlash();
@@ -33,13 +35,13 @@ export function KokoroEngineRow() {
   };
 
   return (
-    <SettingsRow id="tts.kokoro" label="Kokoro Engine" description={KOKORO_DESCRIPTION[status]}>
+    <SettingsRow id="tts.kokoro" label={tr("advanced:kokoroEngine")} description={KOKORO_DESCRIPTION[status]}>
       {confirmed ? (
-        <ConfirmNote>{status === "installed" ? "Installed" : "Uninstalled"}</ConfirmNote>
+        <ConfirmNote>{status === "installed" ? tr("advanced:installed") : tr("advanced:uninstalled")}</ConfirmNote>
       ) : status === "installed" ? (
-        <button onClick={handleUninstall} className={BTN_SECONDARY}>Uninstall</button>
+        <button onClick={handleUninstall} className={BTN_SECONDARY}>{tr("advanced:uninstall")}</button>
       ) : status === "not-installed" ? (
-        <button onClick={handleInstall} className={BTN_SECONDARY}>Install</button>
+        <button onClick={handleInstall} className={BTN_SECONDARY}>{tr("advanced:installAlt")}</button>
       ) : (
         <Spinner />
       )}

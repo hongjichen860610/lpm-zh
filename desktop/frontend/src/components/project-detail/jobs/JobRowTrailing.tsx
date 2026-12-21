@@ -1,3 +1,4 @@
+import { useCoreText } from "../../../i18n";
 import { PencilIcon, RefreshIcon, StopIcon, TrashIcon } from "../../icons";
 import { PlayIcon } from "../icons";
 import { BTN_SECONDARY } from "../../ui/buttons";
@@ -48,6 +49,7 @@ export function JobRowTrailing({
   onRemove,
   onToggleEnabled,
 }: JobRowTrailingProps) {
+  const tr = useCoreText();
   return (
     <span className="flex shrink-0 items-center gap-3 self-center">
       {action !== null && (
@@ -57,7 +59,7 @@ export function JobRowTrailing({
           className={`${BTN_SECONDARY} flex items-center gap-1.5 whitespace-nowrap [&>svg]:h-3 [&>svg]:w-3`}
         >
           {action === "retry" && <RefreshIcon />}
-          {action === "answer" ? "Answer" : "Retry"}
+          {action === "answer" ? tr("workflow:answer") : tr("workflow:retry")}
         </button>
       )}
 
@@ -65,14 +67,14 @@ export function JobRowTrailing({
         <span className="whitespace-nowrap text-[12px] group-focus-within:hidden group-hover:hidden">
           {nextRun ? (
             <>
-              <span className="text-[var(--text-muted)]">Next run </span>
+              <span className="text-[var(--text-muted)]">{tr("workflow:nextRun")} </span>
               <span className="font-medium tabular-nums text-[var(--text-secondary)]">{nextRun}</span>
             </>
           ) : (
             valid &&
             !switchable && (
-              <span title="Runs only when you start it">
-                <StatusChip>Manual</StatusChip>
+              <span title={tr("workflow:runsOnlyWhenYouStartIt")}>
+                <StatusChip>{tr("workflow:manual")}</StatusChip>
               </span>
             )
           )}
@@ -80,15 +82,15 @@ export function JobRowTrailing({
         <span className="hidden items-center gap-1 group-focus-within:flex group-hover:flex">
           {valid &&
             (running ? (
-              <HoverActionButton label="Stop run" title="Stop" danger onClick={onStop}>
+              <HoverActionButton label={tr("workflow:stopRun")} title={tr("workflow:stop")} danger onClick={onStop}>
                 <StopIcon />
               </HoverActionButton>
             ) : (
               enabled &&
               action !== "retry" && (
                 <HoverActionButton
-                  label="Run now"
-                  title={held ? "Answer or skip its question first" : undefined}
+                  label={tr("workflow:runNow")}
+                  title={held ? tr("workflow:answerOrSkipItsQuestionFirst") : undefined}
                   disabled={held}
                   onClick={onRunNow}
                 >
@@ -96,11 +98,11 @@ export function JobRowTrailing({
                 </HoverActionButton>
               )
             ))}
-          <HoverActionButton label="Edit automation" title="Edit" onClick={onEdit}>
+          <HoverActionButton label={tr("workflow:editAutomation")} title={tr("workflow:edit")} onClick={onEdit}>
             <PencilIcon size={13} />
           </HoverActionButton>
           {removable && (
-            <HoverActionButton label="Remove automation" title="Remove" danger onClick={onRemove}>
+            <HoverActionButton label={tr("workflow:removeAutomation")} title={tr("workflow:remove")} danger onClick={onRemove}>
               <TrashIcon size={13} />
             </HoverActionButton>
           )}
@@ -114,7 +116,7 @@ export function JobRowTrailing({
             role="switch"
             aria-checked={enabled}
             aria-label={label}
-            title={enabled ? "Turn off" : "Turn on"}
+            title={enabled ? tr("workflow:turnOff") : tr("workflow:turnOn")}
             onClick={() => onToggleEnabled(!enabled)}
             className="-m-1 flex rounded-full p-1"
           >

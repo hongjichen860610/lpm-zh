@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { clampEffort } from "../../hooks/useAIPicker";
 import { rowProps } from "../../settings-registry";
 import {
@@ -21,6 +22,7 @@ import { useMachineWords } from "./useMachineWords";
 // Settings › Agents › AI writing: the agent, model and effort the Commit, PR and
 // branch windows open with, and prompt improvement uses.
 export function AIModelSettingsRow() {
+  const tr = useCoreText();
   const { settings, update } = useSettingsTarget();
   const { thisMachine } = useMachineWords();
   const { cli, model, available } = useAIModelPick();
@@ -47,15 +49,15 @@ export function AIModelSettingsRow() {
       below={
         noneInstalled ? (
           <p className="mt-1 text-[11px] text-[var(--text-secondary)]">
-            No agent CLI is installed on {thisMachine}
+            {tr("advanced:noAgentCliIsInstalledOn")} {thisMachine}
           </p>
         ) : undefined
       }
     >
       <div className="grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] items-end gap-2">
-        <LabeledControl label="Agent">
+        <LabeledControl label={tr("advanced:agent")}>
           <SettingsSelect
-            aria-label="Agent"
+            aria-label={tr("advanced:agent")}
             fullWidth
             value={cli}
             onChange={(e) => {
@@ -67,34 +69,34 @@ export function AIModelSettingsRow() {
               const missing = available?.[o.value] === false;
               return (
                 <option key={o.value} value={o.value} disabled={missing}>
-                  {missing ? `${o.label} (not installed)` : o.label}
+                  {missing ? tr("advanced:agentNotInstalled", { agent: o.label }) : o.label}
                 </option>
               );
             })}
           </SettingsSelect>
         </LabeledControl>
         {models.length > 0 && (
-          <LabeledControl label="Model">
-            <SettingsSelect aria-label="Model" fullWidth value={model} onChange={(e) => choose(cli, e.target.value)}>
+          <LabeledControl label={tr("advanced:model")}>
+            <SettingsSelect aria-label={tr("advanced:model")} fullWidth value={model} onChange={(e) => choose(cli, e.target.value)}>
               {models.map((m) => (
                 <option key={m.value || "default"} value={m.value}>
-                  {m.value ? m.label : "Default"}
+                  {m.value ? m.label : tr("advanced:default")}
                 </option>
               ))}
             </SettingsSelect>
           </LabeledControl>
         )}
         {efforts.length > 0 && (
-          <LabeledControl label="Effort">
+          <LabeledControl label={tr("advanced:effort")}>
             <SettingsSelect
-              aria-label="Effort"
+              aria-label={tr("advanced:effort")}
               fullWidth
               value={aiEffectiveEffort(cli, model, savedEffort)}
               onChange={(e) => chooseEffort(e.target.value)}
             >
               {efforts.map((e) => (
                 <option key={e.value || "default"} value={e.value}>
-                  {e.value ? e.label : "Default"}
+                  {e.value ? e.label : tr("advanced:default")}
                 </option>
               ))}
             </SettingsSelect>
@@ -102,7 +104,7 @@ export function AIModelSettingsRow() {
         )}
         {aiSupportsFast(cli, model) && (
           <div className="flex h-[30px] items-center">
-            <SettingsCheckbox label="Fast mode" checked={settings.aiFast ?? false} onChange={chooseFast} />
+            <SettingsCheckbox label={tr("advanced:fastMode")} checked={settings.aiFast ?? false} onChange={chooseFast} />
           </div>
         )}
       </div>

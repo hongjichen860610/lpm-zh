@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useState } from "react";
 import { agentBusy } from "../sidebarAgents";
 import { mergedOfferText, offeredCopies, removeCopiesLabel } from "../mergedCopies";
@@ -21,6 +22,7 @@ const SECONDARY =
 // Above the sidebar's footer once copies have landed: remove them together, or
 // stop being asked about them.
 export function SidebarMergedOffer({ projects, projectByName, removingNames, onRemove }: SidebarMergedOfferProps) {
+  const tr = useCoreText();
   const entries = useMergedCopies((s) => s.entries);
   const dismissed = useMergedCopies((s) => s.dismissed);
   const dismiss = useMergedCopies((s) => s.dismiss);
@@ -51,7 +53,7 @@ export function SidebarMergedOffer({ projects, projectByName, removingNames, onR
               className={SECONDARY}
               onClick={() => dismiss(offered.map((p) => ({ name: p.name, number: entries[p.root].number })))}
             >
-              Not now
+              {tr("git:notNow")}
             </button>
           </div>
         </div>

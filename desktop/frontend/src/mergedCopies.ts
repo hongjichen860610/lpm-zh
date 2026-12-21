@@ -1,5 +1,5 @@
 import { BranchPullRequest, GitChangedFiles } from "../bridge/commands";
-import { count } from "./count";
+import { i18n } from "./i18n";
 import { peerSlugOf } from "./peer/markers";
 import type { MergedCopy } from "./store/mergedCopies";
 import type { ProjectInfo, PullRequestInfo } from "./types";
@@ -36,9 +36,11 @@ export function offeredCopies(projects: ProjectInfo[], { entries, dismissed, ski
 }
 
 export function mergedOfferText(copies: ProjectInfo[], parentLabel: string | null): string {
-  const copiesLabel = count(copies.length, "copy", "copies");
-  const verb = copies.length === 1 ? "is" : "are";
-  return parentLabel ? `${copiesLabel} of ${parentLabel} ${verb} merged.` : `${copiesLabel} ${verb} merged.`;
+  const options = { count: copies.length, number: copies.length.toLocaleString() };
+  return parentLabel
+    ? i18n.t("git:mergedCopiesParent", { ...options, parent: parentLabel })
+    : i18n.t("git:mergedCopies", options);
 }
 
-export const removeCopiesLabel = (total: number) => `Remove ${count(total, "copy", "copies")}`;
+export const removeCopiesLabel = (total: number) =>
+  i18n.t("git:removeCopies", { count: total, number: total.toLocaleString() });

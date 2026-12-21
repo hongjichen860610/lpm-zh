@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useEffect, useState } from "react";
 import { AlertTriangle } from "lucide-react";
 import { DuplicateSpace } from "../../bridge/commands";
@@ -22,6 +23,7 @@ export function DuplicateSpaceLine({
   // "this Mac", or the paired computer's name.
   where: string;
 }) {
+  const tr = useCoreText();
   const [space, setSpace] = useState<DuplicateSpaceInfo | null>(null);
 
   useEffect(() => {
@@ -39,13 +41,13 @@ export function DuplicateSpaceLine({
   if (!space) return null;
   const need = (space.bytes ?? 0) * count;
   const low = isLow(space, need);
-  const free = `${low ? "only " : ""}${formatBytes(space.free)} free on ${where}`;
+  const free = tr("git:diskFree", { only: low ? tr("git:only") : "", size: formatBytes(space.free), where });
   const text =
     low && need > space.free
-      ? `Needs about ${formatBytes(need)}, but only ${formatBytes(space.free)} is free on ${where}`
+      ? tr("git:insufficient", { need: formatBytes(need), free: formatBytes(space.free), where })
       : space.bytes === null
-        ? `Shares unchanged files · ${free}`
-        : `About ${formatBytes(need)}${count > 1 ? ` for ${count} ${noun}` : ""} · ${free}`;
+        ? tr("git:shared", { free })
+        : tr("git:estimate", { size: formatBytes(need), copies: count > 1 ? tr("git:forCopies", { number: count, noun }) : "", free });
 
   return (
     <p
@@ -54,8 +56,8 @@ export function DuplicateSpaceLine({
       }`}
       title={
         space.bytes === null
-          ? "This disk clones files, so a copy takes room only as it changes."
-          : `${formatBytes(space.free)} of ${formatBytes(space.total)} is free.`
+          ? tr("git:cloneHelp")
+          : tr("git:freeTotal", { free: formatBytes(space.free), total: formatBytes(space.total) })
       }
     >
       {low ? <AlertTriangle size={13} className="shrink-0" /> : <HardDriveIcon size={13} />}

@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import type { ReactNode } from "react";
 import type { ProviderLimits } from "../hooks/useAgentLimits";
 import type { LimitRemindersState } from "../hooks/useLimitReminders";
@@ -45,17 +46,18 @@ export function UsageProviderCard({
   limitKey,
   reader,
 }: UsageProviderCardProps) {
+  const tr = useCoreText();
   const meta = providerMeta(data.provider);
   const stale = now - data.updatedAt > STALE_MS;
   const old = now - data.updatedAt > OLD_MS;
   const weekly = {
-    label: "Weekly",
+    label: tr("workflow:weekly"),
     id: "weekly" as ReminderWindow,
     win: data.weekly,
     windowMs: WEEKLY_MS,
   };
   const fiveHour = {
-    label: "5-hour",
+    label: tr("workflow:5Hour"),
     id: "fiveHour" as ReminderWindow,
     win: data.fiveHour,
     windowMs: FIVE_HOUR_MS,

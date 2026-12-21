@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useEffect, useState } from "react";
 import type { SessionRow } from "../../agentSessions";
 import { useLaunchpad, type LaunchpadProject, type LaunchpadTargets } from "../../hooks/useLaunchpad";
@@ -50,6 +51,7 @@ export function EmptyTerminalState({
   onNewTabHandled,
   ...targets
 }: EmptyTerminalStateProps) {
+  const tr = useCoreText();
   const project: LaunchpadProject = { name: projectName, label: projectLabel, root: projectRoot, actions };
   const launchpad = useLaunchpad(project, targets);
   const [focusRequest, setFocusRequest] = useState(0);
@@ -77,7 +79,7 @@ export function EmptyTerminalState({
           className="terminal-surface composer-terminal-surface grid min-h-0 flex-1 grid-rows-[1fr_auto_1fr] overflow-y-auto px-6"
         >
           <p className="self-end pb-5 pt-10 text-center text-[13px] text-[var(--text-muted)]">
-            Open a terminal or start an agent
+            {tr("agents:open")}
           </p>
           <div className="mx-auto w-full max-w-3xl">
             <LaunchpadPrompt
@@ -92,7 +94,7 @@ export function EmptyTerminalState({
             <LaunchpadLayouts projectName={projectName} onOpen={onOpenLayout} />
             {recent && recent.length > 0 && (
               <div className="flex flex-col gap-1">
-                <span className={`${LAUNCHPAD_CAPTION} px-2.5`}>Pick up where you left off</span>
+                <span className={`${LAUNCHPAD_CAPTION} px-2.5`}>{tr("agents:resume")}</span>
                 <div ref={listRef} className="flex flex-col gap-1">
                   {recent.slice(0, count).map((row) => (
                     <LaunchpadSessionRow key={row.key} row={row} onResume={onResumeRow} />
@@ -107,7 +109,7 @@ export function EmptyTerminalState({
                 onClick={onResumeSession}
                 className="mx-auto rounded-md px-2 py-1 text-[11px] text-[var(--text-muted)] transition-colors hover:text-[var(--text-secondary)]"
               >
-                All sessions
+                {tr("agents:allSessions")}
               </button>
             )}
           </div>

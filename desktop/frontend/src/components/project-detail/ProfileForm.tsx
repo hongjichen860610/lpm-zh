@@ -1,3 +1,5 @@
+import { formErrorText } from "../../i18n/formErrors";
+import { useCoreText } from "../../i18n";
 import { useEffect, useMemo, useState, type KeyboardEvent } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -54,6 +56,7 @@ export function ProfileForm({
   onPickService,
   onPickProfile,
 }: ProfileFormProps) {
+  const tr = useCoreText();
   const isEditing = Boolean(editing);
   const [saving, setSaving] = useState(false);
 
@@ -63,14 +66,14 @@ export function ProfileForm({
       .map((p) => p.name);
     return z.object({
       name: slugifiedNameSchema({
-        emptyMessage: "Name is required",
+        emptyMessage: tr("services:nameIsRequired"),
         entity: "profile",
         editingName: editing?.name ?? null,
         otherNames: otherKeys,
       }),
-      services: z.array(z.string()).min(1, "Pick at least one service"),
+      services: z.array(z.string()).min(1, tr("services:pickAtLeastOneService")),
     });
-  }, [profiles, editing]);
+  }, [profiles, editing, tr]);
 
   const {
     register,
@@ -173,17 +176,17 @@ export function ProfileForm({
       if (editing) {
         await renameProfile(projectName, editing.name, targetKey);
         await replaceProfile(projectName, targetKey, orderedServices);
-        toast.success("Profile updated");
+        toast.success(tr("services:profileUpdated"));
       } else {
         await appendProfile(projectName, targetKey, orderedServices);
-        toast.success("Profile created");
+        toast.success(tr("services:profileCreated"));
       }
       onSaved();
       onClose();
     } catch (err) {
       const fallback = editing
-        ? "Could not update profile"
-        : "Could not create profile";
+        ? tr("services:couldNotUpdateProfile")
+        : tr("services:couldNotCreateProfile");
       toast.error(err instanceof Error ? err.message : fallback);
     } finally {
       setSaving(false);
@@ -223,17 +226,16 @@ export function ProfileForm({
             <header className="flex items-start justify-between gap-4 px-8 pb-6 pt-7">
               <div className="min-w-0 flex-1">
                 <h2 className="text-[22px] font-semibold leading-tight tracking-tight text-[var(--text-primary)]">
-                  {isEditing ? "Edit profile" : "Add profile"}
+                  {isEditing ? tr("services:editProfile") : tr("services:addProfile")}
                 </h2>
                 <p className="mt-2 max-w-[520px] text-[13px] leading-5 text-[var(--text-secondary)]">
-                  A profile is a named bundle of services to start together — for example, a
-                  minimal "frontend-only" set for design work.
+                  {tr("services:aProfileIsANamedBundleOf")}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={requestClose}
-                aria-label="Close"
+                aria-label={tr("services:close")}
                 className="-mr-2 -mt-2 rounded-xl p-2 text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
               >
                 <XIcon />
@@ -245,7 +247,7 @@ export function ProfileForm({
                 <div className="space-y-5">
                   <label className="block">
                     <span className="mb-1.5 block text-[13px] font-medium text-[var(--text-primary)]">
-                      Name
+                      {tr("services:name")}
                     </span>
                     <input
                       placeholder="frontend-only"
@@ -253,7 +255,7 @@ export function ProfileForm({
                       {...register("name")}
                     />
                     <span className="mt-1.5 block text-[11px] text-[var(--text-muted)]">
-                      Click this name in the start menu to launch the bundle.
+                      {tr("services:clickThisNameInTheStartMenu")}
                     </span>
                   </label>
 
@@ -281,13 +283,13 @@ export function ProfileForm({
                   onClick={onDelete}
                   className="rounded-xl px-3 py-2 text-[13px] font-medium text-[var(--accent-red)] transition-colors hover:bg-[var(--accent-red)]/10"
                 >
-                  Delete profile
+                  {tr("services:deleteProfile")}
                 </button>
               )}
               <div className="ml-auto flex items-center gap-3">
                 {!canSave && errorHint && (
                   <span className="hidden text-[12px] text-[var(--text-muted)] sm:inline">
-                    {errorHint}
+                    {formErrorText(errorHint, tr)}
                   </span>
                 )}
                 <button
@@ -295,14 +297,14 @@ export function ProfileForm({
                   onClick={requestClose}
                   className="rounded-xl px-3 py-2 text-[13px] font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
                 >
-                  Cancel
+                  {tr("services:cancel")}
                 </button>
                 <button
                   type="submit"
                   disabled={!canSave}
                   className="rounded-xl bg-[var(--text-primary)] px-5 py-2.5 text-[13px] font-semibold text-[var(--bg-primary)] shadow-sm transition hover:opacity-90 disabled:opacity-40 disabled:shadow-none"
                 >
-                  {saving ? "Saving..." : isEditing ? "Save changes" : "Add profile"}
+                  {saving ? tr("services:saving") : isEditing ? tr("services:saveChanges") : tr("services:addProfile")}
                 </button>
               </div>
             </footer>
@@ -323,17 +325,18 @@ function ServiceChecklist({
   picked: Set<string>;
   onToggle: (name: string) => void;
 }) {
+  const tr = useCoreText();
   return (
     <div>
       <div className="mb-2 flex items-baseline justify-between">
-        <span className="text-[13px] font-medium text-[var(--text-primary)]">Services</span>
+        <span className="text-[13px] font-medium text-[var(--text-primary)]">{tr("services:services")}</span>
         <span className="text-[11px] text-[var(--text-muted)]">
-          {picked.size} of {services.length} selected
+          {tr("services:picked", { picked: picked.size, total: services.length })}
         </span>
       </div>
       {services.length === 0 ? (
         <div className="rounded-xl border border-dashed border-[var(--border)] px-4 py-3 text-[12px] text-[var(--text-muted)]">
-          No services in this project yet. Add one first, then come back.
+          {tr("services:noServicesInThisProjectYetAdd")}
         </div>
       ) : (
         <div className="space-y-1.5 rounded-xl border border-[var(--border)] bg-[var(--bg-secondary)] p-2">

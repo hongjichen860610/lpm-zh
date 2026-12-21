@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { FolderOpen } from "lucide-react";
 import { isRootedPath } from "../../path";
 import { PROJECT_SOUND_SETS, SOUND_SET_LABEL, isCustomSound, projectSoundLabel, soundSetSpec } from "../../projectNotify";
@@ -16,6 +17,7 @@ interface ProjectSoundPickerProps {
 // A project's own sound: Settings' (the default), one of lpm's sets, a system
 // sound, or an audio file chosen with the folder button.
 export function ProjectSoundPicker({ target, value, label }: ProjectSoundPickerProps) {
+  const tr = useCoreText();
   const sounds = useMachineList(LOCAL_COMMANDS.listSystemSounds);
   const unlisted = isCustomSound(value) && !sounds.includes(value) ? value : null;
 
@@ -28,7 +30,7 @@ export function ProjectSoundPicker({ target, value, label }: ProjectSoundPickerP
         className="max-w-[140px] truncate"
         onChange={(e) => setProjectSound(target, e.target.value || undefined)}
       >
-        <option value="">Default sound</option>
+        <option value="">{tr("advanced:defaultSound")}</option>
         {PROJECT_SOUND_SETS.map((set) => (
           <option key={set} value={soundSetSpec(set)}>
             {SOUND_SET_LABEL[set]}
@@ -41,7 +43,7 @@ export function ProjectSoundPicker({ target, value, label }: ProjectSoundPickerP
           </option>
         )}
         {sounds.length > 0 && (
-          <optgroup label="System">
+          <optgroup label={tr("advanced:system")}>
             {sounds.map((name) => (
               <option key={name} value={name}>
                 {name}
@@ -52,8 +54,8 @@ export function ProjectSoundPicker({ target, value, label }: ProjectSoundPickerP
       </SettingsSelect>
       <button
         type="button"
-        title="Choose audio file"
-        aria-label={`Choose an audio file for ${label}`}
+        title={tr("advanced:chooseAudioFile")}
+        aria-label={tr("advanced:chooseAnAudioFileForLabel", { label })}
         onClick={() => void pickProjectSoundFile(target)}
         className={ICON_ACTION}
       >

@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import type { ComponentProps } from "react";
 import { useSettingsStore } from "../../store/settings";
 import { PlusIcon } from "./icons";
@@ -12,11 +13,12 @@ interface TabStripPlusProps extends Omit<ComponentProps<"button">, "onClick"> {
 // The tab strip's +: a click opens a terminal, or the pick with "Pick agent and
 // model on +" on; right-click or ↓ opens the pick.
 export function TabStripPlus({ open = false, onAdd, onPick, ...rest }: TabStripPlusProps) {
+  const tr = useCoreText();
   const askOnPlus = useSettingsStore((s) => s.pickAgentOnNewTab ?? false);
   return (
     <button
       type="button"
-      aria-label="New terminal"
+      aria-label={tr("terminal:newTerminalMore")}
       onClick={() => (askOnPlus ? onPick() : onAdd())}
       onContextMenu={(e) => {
         e.preventDefault();

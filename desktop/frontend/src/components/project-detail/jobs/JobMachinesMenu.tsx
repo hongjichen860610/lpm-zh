@@ -1,3 +1,4 @@
+import { useCoreText } from "../../../i18n";
 import { RowMenu } from "./RowMenu";
 import { RowMenuItem } from "./RowMenuItem";
 import { LaptopIcon } from "../../connections/LaptopIcon";
@@ -34,6 +35,7 @@ export function JobMachinesMenu({
   myId: string;
   onChange: (next: string[]) => void;
 }) {
+  const tr = useCoreText();
   const nameOf = (id: string) =>
     id === myId
       ? MACHINE.ThisMachineTitle
@@ -55,12 +57,12 @@ export function JobMachinesMenu({
       variant="pill"
       icon={<LaptopIcon size={13} />}
       label={summary}
-      ariaLabel={`Runs on ${summary}`}
+      ariaLabel={tr("workflow:runsOnScope", { scope: summary })}
       menuClassName="w-max min-w-[240px] max-w-[min(360px,calc(100vw-32px))] overflow-y-auto p-1"
     >
       {() => (
         <>
-          <div className={HEADER_CLASS}>Runs on</div>
+          <div className={HEADER_CLASS}>{tr("workflow:runsOn")}</div>
           {rows.map((id) => (
             <RowMenuItem
               key={id}
@@ -71,7 +73,7 @@ export function JobMachinesMenu({
           ))}
           <div className="mx-1 my-1 border-t border-[var(--border)]" />
           <RowMenuItem
-            label={`Any available ${MACHINE.noun}`}
+            label={tr("workflow:anyAvailableMachine", { machine: MACHINE.noun })}
             active={runsOnAny(value)}
             onClick={() => onChange(toggleAnyMachine(value, myId))}
           />

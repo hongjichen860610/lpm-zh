@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { actOnAgentDialog, actOnMcpForm, answerAgentDialog, useAgentDialog, writeAgentDialog } from "../../agentDialogScreen";
 import { refuses, sameDialog, type AgentDialog, type AgentDialogOption } from "../../agentDialog";
@@ -83,6 +84,7 @@ export function ConversationAsk({
   onAsking?: (asking: boolean) => void;
   onShowTerminal: () => void;
 }) {
+  const tr = useCoreText();
   const dialog = useAgentDialog(terminalId);
   const card = useRef<HTMLElement>(null);
   const [sent, setSent] = useState(false);
@@ -126,7 +128,7 @@ export function ConversationAsk({
   }, [late, shown, onAsking]);
 
   if (late && !shown) return null;
-  if (sent) return <p className="text-xs text-[var(--text-muted)]">Sent</p>;
+  if (sent) return <p className="text-xs text-[var(--text-muted)]">{tr("terminal:sent")}</p>;
   const header = (
     <ConversationAskHeader agent={agent} asking={!!dialog} since={since} onShowTerminal={onShowTerminal} />
   );
@@ -229,7 +231,7 @@ export function ConversationAsk({
         {header}
         <ConversationAskMcpForm form={dialog.mcpForm} onAct={actOnForm} />
         {changed && (
-          <p className="text-xs text-[var(--accent-red-text)]">The form changed on screen. Look again.</p>
+          <p className="text-xs text-[var(--accent-red-text)]">{tr("terminal:theFormChangedOnScreenLookAgain")}</p>
         )}
       </section>
     );
@@ -295,7 +297,7 @@ export function ConversationAsk({
       )}
       {amends.length > 0 && <ConversationAskAmends boxes={amends} onPick={pick} />}
       {inBox && (
-        <p className="text-xs text-[var(--text-muted)]">Write it in the message box below.</p>
+        <p className="text-xs text-[var(--text-muted)]">{tr("terminal:writeItInTheMessageBoxBelow")}</p>
       )}
       {box && (
         <ConversationAskInput
@@ -331,7 +333,7 @@ export function ConversationAsk({
         <ConversationAskKeys dialog={dialog} onAct={act} onNote={() => setNoting(true)} />
       )}
       {changed && (
-        <p className="text-xs text-[var(--accent-red-text)]">The question changed on screen. Look again.</p>
+        <p className="text-xs text-[var(--accent-red-text)]">{tr("terminal:theQuestionChangedOnScreenLookAgain")}</p>
       )}
       {listed && !dialog.submit && <div aria-hidden="true" className={MORE_BELOW} />}
     </section>

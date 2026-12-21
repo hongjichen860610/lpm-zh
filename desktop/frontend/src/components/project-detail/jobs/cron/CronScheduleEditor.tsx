@@ -1,3 +1,4 @@
+import { useCoreText } from "../../../../i18n";
 import { useMemo, useRef, useState } from "react";
 import { ChevronRight } from "lucide-react";
 import {
@@ -48,6 +49,7 @@ export function CronScheduleEditor({
   onChange: (cron: string) => void;
   ai: CronAIContext;
 }) {
+  const tr = useCoreText();
   const [active, setActive] = useState<CronField>("hour");
   const [details, setDetails] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -94,13 +96,13 @@ export function CronScheduleEditor({
             .<span className="text-[var(--text-muted)]">”</span>
           </span>
         ) : (
-          <span className="text-[var(--text-muted)]">Fix the cron line to see when it runs</span>
+          <span className="text-[var(--text-muted)]">{tr("workflow:fixTheCronLineToSeeWhen")}</span>
         )}
       </p>
 
       <input
         ref={inputRef}
-        aria-label="Cron line"
+        aria-label={tr("workflow:cronLine")}
         value={value}
         onChange={(e) => {
           onChange(e.target.value);
@@ -131,11 +133,11 @@ export function CronScheduleEditor({
           className="flex items-center gap-1 px-1 text-[11px] font-medium uppercase tracking-[0.08em] text-[var(--text-muted)] transition-colors hover:text-[var(--text-secondary)]"
         >
           <ChevronRight size={12} className={`transition-transform ${details ? "rotate-90" : ""}`} />
-          Field guide and next runs
+          {tr("workflow:fieldGuideAndNextRuns")}
         </button>
         {details && (
           <div className="mt-2">
-            <div role="group" aria-label="Cron fields" className="flex flex-wrap justify-center gap-1">
+            <div role="group" aria-label={tr("workflow:cronFields")} className="flex flex-wrap justify-center gap-1">
               {CRON_FIELDS.map((field, i) => {
                 const bad = !parsed.ok && parsed.field === field;
                 const on = field === active;
@@ -160,7 +162,7 @@ export function CronScheduleEditor({
               })}
             </div>
             <p className="mt-1.5 px-2 text-center text-[12px] leading-snug text-[var(--text-muted)]">
-              minute · hour · day of month · month · day of week — click a field to see what it takes
+              {tr("workflow:minuteHourDayOfMonthMonthDay")}
             </p>
             <div className="mt-3 grid grid-cols-2 items-start gap-3">
               <CronFieldGuideCard
@@ -170,7 +172,7 @@ export function CronScheduleEditor({
               <CronNextRunsCard spec={spec} />
             </div>
             <p className="mt-2 px-1 text-[12px] leading-snug text-[var(--text-muted)]">
-              Runs on local time{zone && ` (${zone})`}.{spec && shortMonthNote(spec)}
+              {tr("workflow:runsOnLocalTime")}{zone && ` (${zone})`}.{spec && shortMonthNote(spec)}
             </p>
           </div>
         )}

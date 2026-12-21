@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useMemo } from "react";
 import type { DailyUsage, PreviousUsage, TokenUsage, UsageBreakdown } from "../../types";
 import { formatPercent, formatTokenCount, shortUsageDate } from "../../agentUsageFormat";
@@ -42,6 +43,7 @@ export function StatTiles({
   previous,
   changeLabel,
 }: StatTilesProps) {
+  const tr = useCoreText();
   const peak = mostActiveDay(daily);
   const cache = cacheShare(totals);
   const reasoning = reasoningShare(totals);
@@ -61,19 +63,19 @@ export function StatTiles({
   return (
     <div className="grid grid-cols-4 gap-4">
       <StatTile
-        label="Total tokens"
+        label={tr("workflow:totalTokens")}
         value={formatTokenCount(totals.totalTokens)}
         change={change(totals.totalTokens, previous?.totals.totalTokens)}
         aside={
           cost > 0 ? (
             <span
-              title="Estimated at current public list prices, per model — cached reads and writes priced separately. OpenAI/Codex pricing is approximate."
+              title={tr("workflow:estimatedAtCurrentPublicListPricesPer")}
               className="flex shrink-0 cursor-help flex-col items-end text-sm font-medium leading-tight tabular-nums text-[var(--text-secondary)]"
             >
               <span>
                 <span className="text-[var(--text-muted)]">≈</span> {formatUsd(cost)}
               </span>
-              <span className="text-[11px] font-normal text-[var(--text-muted)]">at API prices</span>
+              <span className="text-[11px] font-normal text-[var(--text-muted)]">{tr("workflow:atApiPrices")}</span>
             </span>
           ) : undefined
         }
@@ -82,29 +84,29 @@ export function StatTiles({
           singleDay
             ? singleDayCaption
             : peak
-              ? `Peak ${formatTokenCount(peak.totalTokens)} on ${shortUsageDate(peak.date)}`
-              : "No usage yet"
+              ? tr("workflow:peakTokensOnDate", { tokens: formatTokenCount(peak.totalTokens), date: shortUsageDate(peak.date) })
+              : tr("workflow:noUsageYet")
         }
       />
 
       <StatTile
-        label="Input"
+        label={tr("workflow:input")}
         value={formatTokenCount(totals.inputTokens)}
         change={change(totals.inputTokens, previous?.totals.inputTokens)}
         series={series((day) => sumModels(day, (tokens) => tokens.inputTokens))}
-        caption={cache > 0 ? `${formatPercent(cache)} read from cache` : "Nothing read from cache"}
+        caption={cache > 0 ? `${formatPercent(cache)} read from cache` : tr("workflow:nothingReadFromCache")}
       />
 
       <StatTile
-        label="Output"
+        label={tr("workflow:output")}
         value={formatTokenCount(totals.outputTokens)}
         change={change(totals.outputTokens, previous?.totals.outputTokens)}
         series={series((day) => sumModels(day, (tokens) => tokens.outputTokens))}
-        caption={reasoning > 0 ? `${formatPercent(reasoning)} spent reasoning` : "No reasoning tokens"}
+        caption={reasoning > 0 ? `${formatPercent(reasoning)} spent reasoning` : tr("workflow:noReasoningTokens")}
       />
 
       <StatTile
-        label="Sessions"
+        label={tr("workflow:sessions")}
         value={sessions.toLocaleString()}
         change={change(sessions, previous?.sessions)}
         series={

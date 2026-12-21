@@ -1,3 +1,4 @@
+import { useCoreText } from "../../../i18n";
 import { useMemo, useState } from "react";
 import { ChevronRight } from "lucide-react";
 import type { JobDraft } from "../../../jobsFormat";
@@ -11,6 +12,7 @@ const LOOKAHEAD_SECS = 400 * 86400;
 // The next few runs the draft would make, so a schedule can be checked against
 // a calendar before it's saved. Folded behind its label until asked for.
 export function NextRunsPreview({ draft }: { draft: JobDraft }) {
+  const tr = useCoreText();
   const [open, setOpen] = useState(false);
   const runs = useMemo(() => {
     const schedule = draftToSchedule(draft);
@@ -37,7 +39,7 @@ export function NextRunsPreview({ draft }: { draft: JobDraft }) {
           size={12}
           className={`transition-transform ${open ? "rotate-90" : ""}`}
         />
-        Next runs
+        {tr("workflow:nextRuns")}
       </button>
       {open && (
         <div className="mt-1.5 grid grid-cols-2 gap-1.5">

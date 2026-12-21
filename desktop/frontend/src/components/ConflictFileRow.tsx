@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { CircleAlert, CircleCheck } from "lucide-react";
 import { fileStateLabel, type ConflictFile, type ConflictSide } from "../mergeConflicts";
 
@@ -23,14 +24,15 @@ export function ConflictFileRow({
   onTakeSide,
   onMarkResolved,
 }: ConflictFileRowProps) {
+  const tr = useCoreText();
   const { resolved } = file;
   const label = fileStateLabel(file, side, legacy);
   return (
     <li className="flex items-center gap-2 px-4 py-1.5">
       {resolved ? (
-        <CircleCheck size={13} className="shrink-0 text-[var(--accent-green)]" aria-label="Resolved" />
+        <CircleCheck size={13} className="shrink-0 text-[var(--accent-green)]" aria-label={tr("git:resolved")} />
       ) : (
-        <CircleAlert size={13} className="shrink-0 text-[var(--accent-red)]" aria-label="Has conflicts" />
+        <CircleAlert size={13} className="shrink-0 text-[var(--accent-red)]" aria-label={tr("git:hasConflicts")} />
       )}
       <span
         className={`min-w-0 flex-1 truncate font-mono text-[12px] ${
@@ -42,7 +44,7 @@ export function ConflictFileRow({
       </span>
       {label && <span className="shrink-0 text-[11px] text-[var(--text-muted)]">{label}</span>}
       <button onClick={onOpen} className={ACTION}>
-        Open
+        {tr("git:open")}
       </button>
       {!resolved && !legacy && (
         <>
@@ -50,27 +52,27 @@ export function ConflictFileRow({
             <button
               onClick={onMarkResolved}
               disabled={disabled}
-              title="Stage the file as resolved"
+              title={tr("git:stageResolved")}
               className={ACTION}
             >
-              Mark resolved
+              {tr("git:markResolved")}
             </button>
           )}
           <button
             onClick={() => onTakeSide("ours")}
             disabled={disabled}
-            title="Keep this branch's version"
+            title={tr("git:keepCurrent")}
             className={ACTION}
           >
-            Use ours
+            {tr("git:ours")}
           </button>
           <button
             onClick={() => onTakeSide("theirs")}
             disabled={disabled}
-            title="Take the incoming branch's version"
+            title={tr("git:takeIncoming")}
             className={ACTION}
           >
-            Use theirs
+            {tr("git:theirs")}
           </button>
         </>
       )}

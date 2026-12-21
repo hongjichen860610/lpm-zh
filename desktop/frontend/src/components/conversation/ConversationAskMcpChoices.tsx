@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { Circle, CircleDot, Square, SquareCheck } from "lucide-react";
 import type { McpFormAction, McpFormField } from "../../agentDialogMcpForm";
 import { BUTTON, MORE, OTHER, PICKED, QUIET } from "./askFormStyle";
@@ -5,12 +6,13 @@ import { BUTTON, MORE, OTHER, PICKED, QUIET } from "./askFormStyle";
 // The choices of the list open on the highlighted field. The terminal shows as
 // many as fit, so a longer list turns a page at a time.
 export function ConversationAskMcpChoices({ field, onAct }: { field: McpFormField; onAct: (action: McpFormAction) => void }) {
+  const tr = useCoreText();
   const { choices = [], choicesAbove, choicesBelow } = field;
   return (
     <div className="flex flex-col gap-1.5">
       {!!choicesAbove && (
         <button type="button" className={MORE} onClick={() => onAct({ kind: "more", by: -1 })}>
-          {choicesAbove} more above
+          {choicesAbove} {tr("terminal:moreAbove")}
         </button>
       )}
       <div className="flex flex-wrap gap-1.5" role="group" aria-label={field.label}>
@@ -31,13 +33,13 @@ export function ConversationAskMcpChoices({ field, onAct }: { field: McpFormFiel
         })}
         {field.many && (
           <button type="button" className={QUIET} onClick={() => onAct({ kind: "close" })}>
-            Done
+            {tr("terminal:done")}
           </button>
         )}
       </div>
       {!!choicesBelow && (
         <button type="button" className={MORE} onClick={() => onAct({ kind: "more", by: 1 })}>
-          {choicesBelow} more below
+          {choicesBelow} {tr("terminal:moreBelow")}
         </button>
       )}
     </div>

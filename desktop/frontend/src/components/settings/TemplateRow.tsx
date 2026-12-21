@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useState } from "react";
 import { InlineNameEditor } from "../InlineNameEditor";
 import { SettingsIcon, TrashIcon } from "../icons";
@@ -13,6 +14,7 @@ export function TemplateRow({
   onRename: (oldName: string, newName: string) => Promise<void>;
   onDelete: () => void;
 }) {
+  const tr = useCoreText();
   const [renaming, setRenaming] = useState(false);
 
   return (
@@ -21,7 +23,7 @@ export function TemplateRow({
         <InlineNameEditor
           initial={name}
           mono
-          commitTitle="Save (Esc to cancel)"
+          commitTitle={tr("advanced:saveEscToCancel")}
           onCommit={(next) => {
             setRenaming(false);
             onRename(name, next).catch(() => {
@@ -35,7 +37,7 @@ export function TemplateRow({
           <button
             onClick={() => setRenaming(true)}
             className="flex-1 truncate text-left font-mono text-[12px] text-[var(--text-primary)] decoration-[var(--text-muted)] underline-offset-2 hover:underline"
-            title="Rename"
+            title={tr("advanced:rename")}
           >
             {name}
           </button>
@@ -43,14 +45,14 @@ export function TemplateRow({
             <button
               onClick={onEditConfig}
               className="flex h-6 w-6 items-center justify-center rounded text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
-              title="Edit config"
+              title={tr("advanced:editConfig")}
             >
               <SettingsIcon />
             </button>
             <button
               onClick={onDelete}
               className="flex h-6 w-6 items-center justify-center rounded text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--accent-red-text)]"
-              title="Delete"
+              title={tr("advanced:delete")}
             >
               <TrashIcon />
             </button>

@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useState } from "react";
 import { CircleCheck, ListChecks, X } from "lucide-react";
 import { FixStartItem } from "../../../bridge/commands";
@@ -26,6 +27,7 @@ interface StartCheckBarProps {
 // installed, an env file nobody copied. Each has what was found and, where lpm
 // can, a button that sorts it out; the project starts once the user says so.
 export function StartCheckBar({ projectName, projectLabel, projectRoot, running, visible, onStart }: StartCheckBarProps) {
+  const tr = useCoreText();
   const { held, recheck } = useHeldStart(projectName, visible && !running);
   const [busy, setBusy] = useState<string | null>(null);
   if (!held || running) return null;
@@ -75,14 +77,14 @@ export function StartCheckBar({ projectName, projectLabel, projectRoot, running,
         </span>
         {!ready && (
           <BarButton disabled={busy === "check"} onClick={() => void checkAgain()}>
-            Check again
+            {tr("projects:check")}
           </BarButton>
         )}
         <BarButton strong={ready} onClick={start}>
-          {ready ? "Start" : "Start anyway"}
+          {ready ? tr("projects:start") : tr("projects:anyway")}
         </BarButton>
         <BarButton
-          aria-label="Dismiss"
+          aria-label={tr("projects:dismiss")}
           icon={<X size={13} />}
           onClick={() => useStartCheck.getState().drop(projectName)}
         />

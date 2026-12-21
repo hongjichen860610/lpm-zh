@@ -1,12 +1,14 @@
+import { useCoreText } from "../../i18n";
 import { Check, Loader2 } from "lucide-react";
 import type { Todo } from "../../todos";
 
 // The box at a to-do's start: ticks it done (or back), and says at a glance
 // whether its agent is running or waits for your review.
 export function TodoMark({ todo, onToggle }: { todo: Todo; onToggle: () => void }) {
+  const tr = useCoreText();
   if (todo.status === "running") {
     return (
-      <span className="flex h-4 w-4 shrink-0 items-center justify-center" role="img" aria-label="Running">
+      <span className="flex h-4 w-4 shrink-0 items-center justify-center" role="img" aria-label={tr("workflow:runningAlt")}>
         <Loader2 size={15} className="animate-spin text-[var(--text-muted)]" />
       </span>
     );
@@ -17,8 +19,8 @@ export function TodoMark({ todo, onToggle }: { todo: Todo; onToggle: () => void 
     <button
       type="button"
       onClick={onToggle}
-      aria-label={done ? "Mark not done" : "Mark done"}
-      title={done ? "Mark not done" : "Mark done"}
+      aria-label={done ? tr("workflow:markNotDone") : tr("workflow:markDone")}
+      title={done ? tr("workflow:markNotDone") : tr("workflow:markDone")}
       className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-[4px] border-[1.5px] transition-colors ${
         done
           ? "border-[var(--text-muted)] bg-[var(--text-muted)] text-[var(--bg-primary)]"

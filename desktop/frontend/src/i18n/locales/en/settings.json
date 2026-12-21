@@ -1,0 +1,421 @@
+{
+  "title": "Settings",
+  "search": "Search settings",
+  "general": "General",
+  "intro": "How lpm looks, where new projects go, and how it stays up to date",
+  "appearance": "Look and feel",
+  "language": "Display language",
+  "languageHint": "Applies immediately on this device",
+  "system": "Follow system",
+  "theme": "Theme",
+  "themeHint": "System follows this computer's light or dark mode",
+  "light": "Light",
+  "dark": "Dark",
+  "auto": "System",
+  "size": "Interface size",
+  "sizeHint": "Sidebar, menus and dialogs. Terminal text has its own size",
+  "projects": "Projects",
+  "double": "Double-click to start/stop",
+  "customize": "Customize…",
+  "unset": "Not set",
+  "clear": "Clear",
+  "change": "Change…",
+  "chooseDir": "Choose…",
+  "choose": "Choose",
+  "defaultDir": "Default project directory",
+  "startup": "Startup",
+  "login": "Open at login",
+  "awake": "Keep awake",
+  "tail": "How long to stay awake after the last agent finishes",
+  "screen": "Keep the screen on too",
+  "battery": "Keep awake on battery",
+  "floor": "Battery level to stop at",
+  "privacy": "Privacy",
+  "noReports": "This build of lpm doesn't send crash reports",
+  "noPing": "This build of lpm doesn't send a daily ping",
+  "about": "About",
+  "notes": "Release notes",
+  "uninstall": "Uninstall",
+  "remove": "Remove",
+  "removeApp": "Remove lpm",
+  "deleteData": "Also delete settings and project configurations",
+  "deleteHint": "Removes every lpm setting, note, and project configuration.",
+  "updates": "Updates",
+  "check": "Check now",
+  "notAvailable": "Updates aren't available in development builds",
+  "cancel": "Cancel",
+  "updateNow": "Update now",
+  "whenDone": "When done",
+  "updateWhen": "When to update",
+  "checking": "Checking...",
+  "current": "Up to date",
+  "checkNew": "Check for new versions",
+  "appGroup": "App",
+  "projectsGroup": "Projects & data",
+  "devicesGroup": "Devices",
+  "learn": "Learn more",
+  "noMatches": "No matches for “{{query}}”.",
+  "try": "Try",
+  "matched": "Matched “{{query}}” in:",
+  "allow": "Allow lpm in System Settings › General › Login Items to finish",
+  "removeWarning": "The app, its command line tool, and its agent skills will be removed from {{machine}}. Your project folders won't be touched.",
+  "available": "{{version}} is available",
+  "changes": "What's new",
+  "lastCheck": "Up to date · checked {{when}}",
+  "stable": "Stable",
+  "beta": "Beta",
+  "stableHint": "Tested releases",
+  "betaHint": "New versions first. They may be less stable",
+  "tabs": {
+    "general": "General",
+    "notifications": "Notifications",
+    "mail": "Mail accounts",
+    "terminal": "Terminal",
+    "shortcuts": "Shortcuts",
+    "tts": "Text to Speech",
+    "agents": "Agents",
+    "accounts": "Accounts & usage",
+    "generate": "Images & speech",
+    "git": "Git",
+    "templates": "Templates",
+    "backup": "Backup & transfer",
+    "mobile": "Mobile devices",
+    "connections": "Connections",
+    "global-config": "Global config"
+  },
+  "rows": {
+    "openAtLogin": {
+      "label": "Open at login",
+      "hint": "Start lpm when you log in to this computer, so it's back after a restart"
+    },
+    "doubleClick": {
+      "label": "Double-click to start/stop",
+      "hint": "Double-click a project in the sidebar to start it, or stop it if it's running"
+    },
+    "sidebarRows": {
+      "label": "Project rows",
+      "hint": "Choose what each project in the sidebar shows: branch, changes, pull request, checks, review and more"
+    },
+    "defaultDir": {
+      "label": "Default project directory",
+      "hint": "Where Add project and Clone look first, and where global terminals open"
+    },
+    "keepAwakeTail": {
+      "label": "After agents finish, stay awake",
+      "hint": "How long Keep awake while agents work holds this computer after the last one finishes"
+    },
+    "keepAwakeScreen": {
+      "label": "Keep the screen on too",
+      "hint": "Otherwise the display sleeps as usual while this computer stays awake"
+    },
+    "keepAwakeBattery": {
+      "label": "Keep awake on battery",
+      "hint": "Otherwise Keep awake holds only while this computer is plugged in"
+    },
+    "keepAwakeFloor": {
+      "label": "Stop at battery level",
+      "hint": "Let it sleep once the battery drops this low"
+    },
+    "version": {
+      "label": "Version",
+      "hint": "The lpm running here, and what changed in it"
+    },
+    "updates": {
+      "label": "Updates",
+      "hint": "Check for and install new versions"
+    },
+    "updateChannel": {
+      "label": "Update channel",
+      "hint": "Beta gets new versions first. They may be less stable"
+    },
+    "idleUpdates": {
+      "label": "Install automatically",
+      "hint": "When you've been away 10 minutes and no agent is working"
+    },
+    "crashReports": {
+      "label": "Send crash reports",
+      "hint": "Tell lpm's developers when the app breaks, so it can be fixed"
+    },
+    "dailyPing": {
+      "label": "Send daily usage ping",
+      "hint": "Lets lpm's developers count how many computers use it. Nothing in it identifies you"
+    },
+    "servicesBuild": {
+      "label": "Restart services",
+      "hint": "Services still running on the version from before an update"
+    },
+    "removeApp": {
+      "label": "Remove app",
+      "hint": "Uninstall lpm and everything it installed on this Mac"
+    },
+    "gitPullStrategy": {
+      "label": "When pulling",
+      "hint": "What happens when your branch and the remote have both changed. The Pull menu uses this too"
+    },
+    "gitPullAutostash": {
+      "label": "Stash my changes before pulling",
+      "hint": "Pull with uncommitted changes, then put them back"
+    },
+    "gitPushMode": {
+      "label": "When pushing",
+      "hint": "Force with lease rewrites the remote branch only if nobody pushed to it since your last fetch. The Push menu uses this too"
+    },
+    "gitPushTags": {
+      "label": "Push tags too",
+      "hint": "Send local tags with each push"
+    },
+    "gitSkipHooks": {
+      "label": "Skip Git hooks",
+      "hint": "Push or pull without running hooks such as pre-push"
+    },
+    "gitFetchOptions": {
+      "label": "When fetching",
+      "hint": "Which remotes to fetch, and whether to drop branches and tags deleted there"
+    },
+    "gitAiModel": {
+      "label": "AI model",
+      "hint": "Writes commit messages, PR descriptions and branch names, and improves your prompts"
+    },
+    "gitAutoCommitMessage": {
+      "label": "Write commit messages on open",
+      "hint": "The Commit window opens with a message ready"
+    },
+    "gitAutoPrDescription": {
+      "label": "Write PR descriptions on open",
+      "hint": "The pull request window opens with a title and description ready"
+    },
+    "aiCommitInstructions": {
+      "label": "Commit message instructions",
+      "hint": "What AI follows when it writes a commit message. Projects can set their own"
+    },
+    "aiPrInstructions": {
+      "label": "Pull request instructions",
+      "hint": "What AI follows when it writes a PR title and description. Projects can set their own"
+    },
+    "aiBranchInstructions": {
+      "label": "Branch name instructions",
+      "hint": "What AI follows when it names a new branch. Projects can set their own"
+    },
+    "shortcutTabSwitchNext": {
+      "label": "Next tab",
+      "hint": "Move to the next terminal or service in the pane"
+    },
+    "shortcutTabSwitchPrev": {
+      "label": "Previous tab",
+      "hint": "Move to the previous terminal or service in the pane"
+    },
+    "shortcutPaneFocusNext": {
+      "label": "Next pane",
+      "hint": "Move the focus to the next pane"
+    },
+    "shortcutPaneFocusPrev": {
+      "label": "Previous pane",
+      "hint": "Move the focus to the previous pane"
+    },
+    "shortcutRenameProject": {
+      "label": "Rename project",
+      "hint": "Rename the project or duplicate selected in the sidebar"
+    },
+    "shortcutDuplicateProject": {
+      "label": "Duplicate project",
+      "hint": "Open the Duplicate dialog for the project selected in the sidebar"
+    },
+    "shortcutPinProject": {
+      "label": "Pin project",
+      "hint": "Keep the project selected in the sidebar at its top. Press again to unpin"
+    },
+    "shortcutDeleteProject": {
+      "label": "Delete project",
+      "hint": "Remove the project or duplicate selected in the sidebar, after a confirmation"
+    },
+    "shortcutWorkStatusMenu": {
+      "label": "Status menu",
+      "hint": "Open the Status menu for the project selected in the sidebar"
+    },
+    "shortcutDictate": {
+      "label": "Dictate",
+      "hint": "Speak into the focused input or terminal with VoiceToText. Press again to insert"
+    },
+    "shortcutShortcuts": {
+      "label": "Show the shortcuts",
+      "hint": "Opens this page. Press again to go back"
+    },
+    "shortcutPalette": {
+      "label": "Find anything",
+      "hint": "Projects, tabs, services, actions, skills, to-dos, settings and chats"
+    },
+    "shortcutJumpProject": {
+      "label": "Jump to a project",
+      "hint": "The first nine in the sidebar, in order"
+    },
+    "shortcutSidebar": {
+      "label": "Show or hide the sidebar",
+      "hint": "Gives the terminals the whole window"
+    },
+    "shortcutBoard": {
+      "label": "Show or hide the board",
+      "hint": "Every agent at work as a card. Esc goes back too"
+    },
+    "shortcutConfig": {
+      "label": "Edit the project's config",
+      "hint": "Press again to go back to its terminals"
+    },
+    "shortcutNotes": {
+      "label": "Project notes",
+      "hint": "Press again to go back to its terminals"
+    },
+    "shortcutPorts": {
+      "label": "Every listening port",
+      "hint": "Press again to go back to your projects"
+    },
+    "shortcutNewTab": {
+      "label": "New terminal tab",
+      "hint": "Opens in the focused pane"
+    },
+    "shortcutCloseTab": {
+      "label": "Close tab",
+      "hint": "Asks first while its agent works. A pinned tab stays open"
+    },
+    "shortcutArchiveAgent": {
+      "label": "Archive the agent on screen",
+      "hint": "Takes its sidebar row away, the tab stays open"
+    },
+    "shortcutAgentView": {
+      "label": "Terminal or chat",
+      "hint": "Shows a Claude Code, Codex or OpenCode tab as a chat, or back as its terminal"
+    },
+    "shortcutCollapseChat": {
+      "label": "Collapse the chat",
+      "hint": "Shuts every step, agent and file you opened in the chat"
+    },
+    "shortcutMiniView": {
+      "label": "Keep the tab in a mini view",
+      "hint": "It shows in the corner while you work elsewhere. Press again to take it out"
+    },
+    "shortcutSplitRight": {
+      "label": "Split sideways",
+      "hint": "A new pane to the right"
+    },
+    "shortcutSplitDown": {
+      "label": "Split stacked",
+      "hint": "A new pane below"
+    },
+    "shortcutSearch": {
+      "label": "Search the output",
+      "hint": "Enter for the next match, Shift+Enter for the previous"
+    },
+    "shortcutZoom": {
+      "label": "Bigger or smaller text",
+      "hint": "In the terminal or the chat"
+    },
+    "shortcutSkills": {
+      "label": "Agent setup",
+      "hint": "Opens or closes the tab"
+    },
+    "shortcutMemory": {
+      "label": "Memory",
+      "hint": "Opens or closes the tab"
+    },
+    "shortcutAutomations": {
+      "label": "Automations",
+      "hint": "Opens or closes the tab"
+    },
+    "shortcutCommands": {
+      "label": "Skills",
+      "hint": "Opens or closes the tab"
+    },
+    "shortcutReview": {
+      "label": "Review every change",
+      "hint": "All uncommitted changes as one diff"
+    },
+    "shortcutFiles": {
+      "label": "Browse project files",
+      "hint": "Opens or closes the Files tab"
+    },
+    "shortcutGoToFile": {
+      "label": "Jump to a file by name",
+      "hint": "Opens the Files tab with its filter ready"
+    },
+    "shortcutSearchFiles": {
+      "label": "Search in files",
+      "hint": "Every occurrence in the project, in the Files tab"
+    },
+    "shortcutSave": {
+      "label": "Save the file",
+      "hint": "In the Files tab"
+    },
+    "shortcutPreview": {
+      "label": "Markdown preview or source",
+      "hint": "In the Files tab"
+    },
+    "shortcutStepFiles": {
+      "label": "Next or previous file",
+      "hint": "In the Files and review tabs"
+    },
+    "shortcutReveal": {
+      "label": "Reveal in file manager",
+      "hint": "The open file"
+    },
+    "shortcutCopyPath": {
+      "label": "Copy the file's path",
+      "hint": "Add ⇧ for the path inside the project"
+    },
+    "shortcutToggleInput": {
+      "label": "Show or hide the input",
+      "hint": "Under the focused terminal"
+    },
+    "shortcutNewline": {
+      "label": "New line",
+      "hint": "Without sending"
+    },
+    "shortcutSendInPlace": {
+      "label": "Send without scrolling",
+      "hint": "The chat stays where you're reading"
+    },
+    "shortcutSendLater": {
+      "label": "Send later",
+      "hint": "Pick a time to send the message"
+    },
+    "shortcutSendWhenDone": {
+      "label": "Send when done",
+      "hint": "Sends once the agent finishes its turn"
+    },
+    "shortcutAgentMode": {
+      "label": "Switch the agent's mode",
+      "hint": "Plan, accept edits and the rest, as in the terminal"
+    },
+    "shortcutRecall": {
+      "label": "Recall past messages",
+      "hint": "At the start of the input"
+    },
+    "shortcutBackToTerminal": {
+      "label": "Back to the terminal",
+      "hint": "The input stays open"
+    },
+    "shortcutRead": {
+      "label": "Read the selection",
+      "hint": "Selected terminal text"
+    },
+    "shortcutPause": {
+      "label": "Pause or resume",
+      "hint": "While reading"
+    },
+    "shortcutStop": {
+      "label": "Stop reading",
+      "hint": "While reading"
+    }
+  },
+  "back": {
+    "projects": "Projects",
+    "board": "Board",
+    "terminals": "Terminals",
+    "stats": "Stats",
+    "ports": "Ports",
+    "archive": "Archive",
+    "lessons": "Lessons",
+    "gallery": "Gallery",
+    "todos": "To-dos",
+    "scheduled": "Automations",
+    "shared": "Shared tab"
+  }
+}

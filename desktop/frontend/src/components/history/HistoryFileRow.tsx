@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import type { CommitFile } from "../../gitHistory";
 import { DEFAULT_STATUS, STATUS_DISPLAY } from "../ChangedFilesTree";
 import { LineCounts } from "../LineCounts";
@@ -11,6 +12,7 @@ export function HistoryFileRow({
   selected: boolean;
   onSelect: () => void;
 }) {
+  const tr = useCoreText();
   const status = STATUS_DISPLAY[file.status] ?? DEFAULT_STATUS;
   const slash = file.path.lastIndexOf("/");
   const dir = slash >= 0 ? file.path.slice(0, slash + 1) : "";
@@ -33,7 +35,7 @@ export function HistoryFileRow({
         {name}
       </span>
       {file.added === null ? (
-        <span className="shrink-0 text-[11px] text-[var(--text-muted)]">binary</span>
+        <span className="shrink-0 text-[11px] text-[var(--text-muted)]">{tr("git:binary")}</span>
       ) : (
         <LineCounts added={file.added} removed={file.removed ?? 0} className="shrink-0 text-[11px]" />
       )}

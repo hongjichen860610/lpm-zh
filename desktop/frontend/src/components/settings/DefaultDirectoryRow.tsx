@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useState } from "react";
 import { BrowseFolder } from "../../../bridge/commands";
 import { rowProps } from "../../settings-registry";
@@ -9,6 +10,7 @@ import { useSettingsTarget } from "./settingsTarget";
 // Where new projects go on the machine being configured: picked with this
 // machine's own folder dialog, or by browsing a connected one's folders.
 export function DefaultDirectoryRow() {
+  const tr = useCoreText();
   const { machine, settings, update } = useSettingsTarget();
   const [browsing, setBrowsing] = useState(false);
   const directory = settings.defaultProjectDirectory;
@@ -36,7 +38,7 @@ export function DefaultDirectoryRow() {
               directory ? "text-[var(--text-secondary)]" : "text-[var(--text-muted)]"
             }`}
           >
-            {directory || "Not set"}
+            {directory || tr("settings:unset")}
           </p>
         }
       >
@@ -46,11 +48,11 @@ export function DefaultDirectoryRow() {
               onClick={() => void update({ defaultProjectDirectory: undefined })}
               className={BTN_SECONDARY}
             >
-              Clear
+              {tr("settings:clear")}
             </button>
           )}
           <button onClick={() => void choose()} className={BTN_SECONDARY}>
-            {directory ? "Change…" : "Choose…"}
+            {directory ? tr("settings:change") : tr("settings:chooseDir")}
           </button>
         </div>
       </SettingsRow>
@@ -59,8 +61,8 @@ export function DefaultDirectoryRow() {
           open={browsing}
           slug={machine.slug}
           alias={machine.name}
-          title="Default project directory"
-          confirmLabel="Choose"
+          title={tr("settings:defaultDir")}
+          confirmLabel={tr("settings:choose")}
           onChoose={(path) => {
             setBrowsing(false);
             void update({ defaultProjectDirectory: path });

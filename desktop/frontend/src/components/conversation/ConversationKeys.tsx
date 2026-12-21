@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import type { ReactNode } from "react";
 import type { AgentSessionProvider } from "../../agentSession";
 import { stopKeys } from "../../agentStop";
@@ -32,15 +33,16 @@ const shortcuts = () => [
 // A conversation with nothing said yet: the keys the message box and this view
 // answer to, in place of an empty pane, under what it can start from.
 export function ConversationKeys({ agent, children }: { agent: AgentSessionProvider; children?: ReactNode }) {
+  const tr = useCoreText();
   return (
     <div className={`mx-auto flex w-full ${CARD_WIDTH} flex-col gap-5 px-8 py-10`}>
       <div className="flex flex-col gap-1.5">
         <p className="flex items-center gap-2.5 text-[15px] font-semibold text-[var(--text-primary)]">
           <AgentGlyph agent={agent} size={18} />
-          Ready when you are
+          {tr("terminal:readyWhenYouAre")}
         </p>
         <p className="text-[12.5px] text-[var(--text-muted)]">
-          What you ask and what {providerMeta(agent).short} answers shows up here.
+          {tr("terminal:whatYouAskAndWhat")} {providerMeta(agent).short} {tr("terminal:answersShowsUpHere")}
         </p>
       </div>
       {children}

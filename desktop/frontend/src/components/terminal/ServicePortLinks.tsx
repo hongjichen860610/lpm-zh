@@ -1,4 +1,6 @@
-import { PORT_LINK_HINT, openPortLink, portTabLabel } from "../../portLinks";
+import { useCoreText } from "../../i18n";
+import { isMac } from "../../platform";
+import { BROWSER_IN_APP, openPortLink, portTabLabel } from "../../portLinks";
 import { protocolForPort, protocolUrl } from "../../portProtocols";
 import { Tooltip } from "../ui/Tooltip";
 
@@ -15,9 +17,11 @@ interface ServicePortLinksProps {
   className?: string;
 }
 
-function linkHint(port: number): string {
+function linkHint(port: number, tr: ReturnType<typeof useCoreText>): string {
   const protocol = protocolForPort(port);
-  return protocol ? `Copy ${protocolUrl(protocol, port)}` : PORT_LINK_HINT;
+  return protocol ? tr("services:copyProtocol", { arg0: protocolUrl(protocol, port) }) : BROWSER_IN_APP
+    ? tr("services:portShortcut", { key: isMac ? tr("services:macClick") : tr("services:otherClick") })
+    : tr("services:openDefault");
 }
 
 export function ServicePortLinks({
@@ -28,6 +32,7 @@ export function ServicePortLinks({
   configuredPort,
   className = "font-mono text-[10px] font-normal",
 }: ServicePortLinksProps) {
+  const tr = useCoreText();
   const moved = configuredPort !== undefined;
   return (
     <span className={`flex shrink-0 items-center gap-1 tabular-nums ${className}`}>
@@ -35,7 +40,7 @@ export function ServicePortLinks({
         <Tooltip
           key={port}
           content={
-            moved ? `Listening on :${port}, not :${configuredPort} as lpm expects. ${linkHint(port)}` : linkHint(port)
+            moved ? tr("services:movedPort", { port, expected: configuredPort, hint: linkHint(port, tr) }) : linkHint(port, tr)
           }
           side="bottom"
           wide={moved}

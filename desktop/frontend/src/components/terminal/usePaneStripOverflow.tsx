@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import type { DependencyList, ReactNode, RefObject } from "react";
 import { Columns2 } from "lucide-react";
 import { ZapIcon } from "../icons";
@@ -42,10 +43,11 @@ export function usePaneStripOverflow({
   scrollIntoView,
   deps,
 }: PaneStripOverflowOptions) {
+  const tr = useCoreText();
   const hidden = useHiddenTabs(scrollRef, edges, STRIP_EDGE_ZONE, deps);
 
   const entry = (key: string): StripEntry | null => {
-    if (key === ALL_STRIP_KEY) return { key, label: "All", icon: <Columns2 size={14} /> };
+    if (key === ALL_STRIP_KEY) return { key, label: tr("terminal:all"), icon: <Columns2 size={14} /> };
     const svc = services.find((s) => serviceStripKey(s.name) === key);
     if (svc) {
       const ports = svc.ports ?? [];

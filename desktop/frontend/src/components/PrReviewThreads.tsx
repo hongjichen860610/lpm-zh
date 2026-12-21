@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { MessageSquare } from "lucide-react";
 import type { PrReviewThreadsState } from "../hooks/usePrReviewThreads";
 import { PrReviewThreadItem } from "./PrReviewThreadItem";
@@ -16,13 +17,14 @@ export function PrReviewThreads({
   site: string;
   onClose: () => void;
 }) {
+  const tr = useCoreText();
   const threads = review.open?.threads ?? [];
   if (threads.length === 0) return null;
   return (
     <section className="mt-3">
       <h3 className="mb-1.5 flex items-center gap-1.5 text-[11px] font-medium text-[var(--text-secondary)]">
         <MessageSquare size={12} className="text-[var(--text-muted)]" />
-        {threads.length === 1 ? "1 comment to answer" : `${threads.length} comments to answer`}
+        {threads.length === 1 ? tr("git:oneComment") : tr("git:replyCount", { number: threads.length })}
       </h3>
       <ul className="-mr-1 flex max-h-64 flex-col gap-1.5 overflow-y-auto pr-1">
         {threads.map((thread) => (

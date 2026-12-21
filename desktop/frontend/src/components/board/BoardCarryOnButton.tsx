@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useEffect, useState } from "react";
 import { heldFromAgent } from "../../conversation/heldFromAgent";
 import { CARRY_ON } from "../../conversation/notices";
@@ -10,6 +11,7 @@ const SETTLE_MS = 4000;
 
 /** Tells a stopped agent to pick up where it left off. */
 export function BoardCarryOnButton({ project, target }: { project: string; target: TerminalTargetInfo }) {
+  const tr = useCoreText();
   const [sent, setSent] = useState(false);
 
   useEffect(() => {
@@ -22,17 +24,17 @@ export function BoardCarryOnButton({ project, target }: { project: string; targe
     const provider = target.agent ?? "";
     if (heldFromAgent({ projectName: project, terminalId: target.id, provider, launchCmd: undefined })) return;
     if (sendToTerminal(project, target.id, CARRY_ON)) setSent(true);
-    else toast.error("Couldn't send it. Open its chat to try there.");
+    else toast.error(tr("workflow:couldnTSendItOpenItsChat"));
   };
   return (
     <button
       type="button"
       onClick={carryOn}
       disabled={sent}
-      title={`Tells the agent to ${CARRY_ON}`}
+      title={tr("workflow:tellsTheAgentToPrompt", { prompt: CARRY_ON })}
       className={choiceClass(true)}
     >
-      Try again
+      {tr("workflow:tryAgain")}
     </button>
   );
 }

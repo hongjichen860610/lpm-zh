@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { Settings2 } from "lucide-react";
 import type { ReactNode } from "react";
 import { agentSettingsLine } from "../agentSettingsLine";
@@ -70,6 +71,7 @@ export function SidebarAgentSettingsPanel({
   onOpenAll,
   onClose,
 }: SidebarAgentSettingsPanelProps) {
+  const tr = useCoreText();
   const now = useNow(agent.seenAt !== undefined);
   const target = state.status === "ready" ? state.target : null;
   const keep = target?.settings.keepFinishedAgents ?? DEFAULT_KEEP_FINISHED_AGENTS;
@@ -79,7 +81,7 @@ export function SidebarAgentSettingsPanel({
 
   return (
     <ContextMenuShell anchor={anchor} trigger={trigger} side="right" minWidth={WIDTH} onClose={onClose}>
-      <div role="dialog" aria-label={`Agent settings for ${agent.title}`} style={{ width: WIDTH }}>
+      <div role="dialog" aria-label={tr("terminal:agentSettingsFor", { title: agent.title })} style={{ width: WIDTH }}>
         <div className="border-b border-[var(--border)] px-3 pb-2 pt-1.5">
           <div className="truncate text-[12.5px] font-medium text-[var(--text-primary)]">{agent.title}</div>
           {target && (
@@ -89,15 +91,15 @@ export function SidebarAgentSettingsPanel({
           )}
         </div>
         <div className="flex items-baseline justify-between gap-3 px-3 pb-2 pt-2.5 text-[10.5px] text-[var(--text-muted)]">
-          <span className="font-semibold uppercase tracking-wide">Agent settings</span>
-          <span className="truncate">{machineName ? `On ${machineName}` : "All projects"}</span>
+          <span className="font-semibold uppercase tracking-wide">{tr("terminal:agentSettings")}</span>
+          <span className="truncate">{machineName ? tr("terminal:onMachine", { machineName }) : tr("terminal:allProjects")}</span>
         </div>
         {target ? (
           <div className="flex flex-col gap-3 px-3 pb-3">
             {settingRow(
               "general.keepFinishedAgents",
               <Toggle
-                aria-label="Keep finished agents until archived"
+                aria-label={tr("terminal:keepFinishedAgentsUntilArchived")}
                 enabled={keep}
                 onChange={(v) => void target.update({ keepFinishedAgents: v })}
               />,
@@ -116,7 +118,7 @@ export function SidebarAgentSettingsPanel({
                 "general.seenAgentsShown",
                 <StepperControl
                   value={String(shown)}
-                  label="seen agents per project"
+                  label={tr("terminal:seenAgentsPerProject")}
                   canDecrease={shown > SEEN_SHOWN_MIN}
                   canIncrease={shown < SEEN_SHOWN_MAX}
                   onDecrease={() => void target.update({ seenAgentsShown: shown - 1 })}
@@ -127,7 +129,7 @@ export function SidebarAgentSettingsPanel({
             {settingRow(
               "general.showPinnedAgentTabs",
               <Toggle
-                aria-label="Keep pinned tabs in the sidebar"
+                aria-label={tr("terminal:keepPinnedTabsInTheSidebar")}
                 enabled={keepPinned}
                 onChange={(v) => void target.update({ showPinnedAgentTabs: v })}
               />,
@@ -142,14 +144,14 @@ export function SidebarAgentSettingsPanel({
                 onClick={state.retry}
                 className="ml-1 font-medium text-[var(--text-secondary)] underline underline-offset-2 hover:text-[var(--text-primary)]"
               >
-                Try again
+                {tr("terminal:tryAgain")}
               </button>
             )}
           </div>
         )}
         <ContextMenuSeparator />
         <ContextMenuItem
-          label="All agent settings…"
+          label={tr("terminal:allAgentSettings")}
           icon={<Settings2 size={12} />}
           onClick={() => {
             onClose();

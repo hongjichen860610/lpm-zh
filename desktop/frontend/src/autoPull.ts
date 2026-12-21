@@ -1,3 +1,4 @@
+import { i18n } from "./i18n";
 import type { OriginStatus } from "./originStatus";
 import { isPeerRoot } from "./peer/markers";
 import type { ProjectInfo } from "./types";
@@ -44,7 +45,9 @@ export function followLabel(
 ): string {
   const follow = autoPullState({ ...project, autoPull: undefined }, projects, mode);
   const state = follow.on ? "On" : "Off";
-  return project.parentName && parentLabel ? `Same as ${parentLabel} (${state})` : `Default (${state})`;
+  return project.parentName && parentLabel
+    ? i18n.t("git:followParent", { parent: parentLabel, state: i18n.t("git:" + state.toLowerCase()) })
+    : i18n.t("git:followDefault", { state: i18n.t("git:" + state.toLowerCase()) });
 }
 
 // The project auto pull would act on at `root`: one of this Mac's own, not a
@@ -88,5 +91,5 @@ export function autoPullExceptions(
 }
 
 export function commitsText(count: number): string {
-  return `${count} commit${count === 1 ? "" : "s"}`;
+  return i18n.t("git:commitCountText", { count });
 }

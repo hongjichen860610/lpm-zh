@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { HelpCircleIcon, StopIcon, ZapIcon } from "../icons";
 import { ModeButton } from "./ModeButton";
 
@@ -24,19 +25,19 @@ export function PortConflictPicker({
   onChange,
   verb = "run",
 }: PortConflictPickerProps) {
+  const tr = useCoreText();
   const current = value || "ask";
-  const gerund = verb === "start" ? "starting" : "running";
   const hint =
     current === "free"
-      ? `Frees the port automatically before ${gerund}.`
+      ? tr("services:free" + verb)
       : current === "fail"
-        ? `Won’t ${verb} while the port is in use.`
-        : "Asks before freeing the port.";
+        ? tr("services:fail" + verb)
+        : tr("services:asksBeforeFreeingThePort");
   return (
     <div>
       <div className="mb-3 flex items-center justify-between gap-3">
         <span className="text-[13px] font-medium text-[var(--text-primary)]">
-          When the port is busy?
+          {tr("services:whenThePortIsBusy")}
         </span>
         <span className="text-[12px] text-[var(--text-muted)]">{hint}</span>
       </div>
@@ -44,19 +45,19 @@ export function PortConflictPicker({
         <ModeButton
           active={current === "ask"}
           icon={<HelpCircleIcon />}
-          title="Ask"
+          title={tr("services:ask")}
           onClick={() => onChange("")}
         />
         <ModeButton
           active={current === "free"}
           icon={<ZapIcon />}
-          title="Free it"
+          title={tr("services:freeIt")}
           onClick={() => onChange("free")}
         />
         <ModeButton
           active={current === "fail"}
           icon={<StopIcon />}
-          title={verb === "start" ? "Don’t start" : "Don’t run"}
+          title={verb === "start" ? tr("services:donTStart") : tr("services:donTRunMore")}
           onClick={() => onChange("fail")}
         />
       </div>

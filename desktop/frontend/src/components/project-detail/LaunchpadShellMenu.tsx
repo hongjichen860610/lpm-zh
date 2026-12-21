@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { Check, ChevronDown, SquareTerminal } from "lucide-react";
 import { useShellList } from "../../hooks/useShellList";
 import { shellName } from "../../shells";
@@ -17,6 +18,7 @@ export function LaunchpadShellMenu({
   picked: string | null;
   onPick: (id: string) => void;
 }) {
+  const tr = useCoreText();
   const { shells, defaultId } = useShellList(projectName);
   if (shells.length < 2) return null;
   const currentId = picked ?? defaultId;
@@ -27,7 +29,7 @@ export function LaunchpadShellMenu({
       width={PANEL_WIDTH}
       label="Shell"
       triggerLabel={`Shell: ${current.label}`}
-      title="The shell this terminal opens in"
+      title={tr("agents:shellHint")}
       triggerClassName="min-w-0 shrink"
       panelClassName="flex max-h-[360px] flex-col overflow-hidden"
       trigger={
@@ -41,7 +43,7 @@ export function LaunchpadShellMenu({
       {(close) => (
         <>
           <p className="px-3 pb-1 pt-2.5 text-[10.5px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-            Open in
+            {tr("agents:openIn")}
           </p>
           <div role="menu" className="min-h-0 overflow-y-auto pb-1">
             {shells.map((shell) => {
@@ -64,7 +66,7 @@ export function LaunchpadShellMenu({
                   </span>
                   <span className="min-w-0 flex-1 truncate">{shellName(shell, shells)}</span>
                   {shell.id === defaultId && (
-                    <span className="shrink-0 text-[11px] text-[var(--text-muted)]">default</span>
+                    <span className="shrink-0 text-[11px] text-[var(--text-muted)]">{tr("services:defaultMore")}</span>
                   )}
                 </button>
               );

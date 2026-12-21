@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useState } from "react";
 import { MessageMarkdown } from "../MessageMarkdown";
 
@@ -6,8 +7,9 @@ const LONG_CHARS = 480;
 
 // The agent's last answer, its first lines until asked for whole.
 export function TodoResultAnswer({ answer }: { answer: string | null | undefined }) {
+  const tr = useCoreText();
   const [whole, setWhole] = useState(false);
-  if (answer === undefined) return <p className="text-[12px] text-[var(--text-muted)]">Reading its answer…</p>;
+  if (answer === undefined) return <p className="text-[12px] text-[var(--text-muted)]">{tr("workflow:readingItsAnswer")}</p>;
   if (answer === null) return null;
   const long = answer.split("\n").length > LONG_LINES || answer.length > LONG_CHARS;
   const folded = long && !whole;
@@ -22,7 +24,7 @@ export function TodoResultAnswer({ answer }: { answer: string | null | undefined
           onClick={() => setWhole((on) => !on)}
           className="self-start text-[12px] font-medium text-[var(--accent-blue)] hover:underline"
         >
-          {whole ? "Show less" : "Show all"}
+          {whole ? tr("workflow:showLess") : tr("workflow:showAll")}
         </button>
       )}
     </div>

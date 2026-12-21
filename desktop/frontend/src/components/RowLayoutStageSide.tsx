@@ -1,7 +1,8 @@
+import { useCoreText } from "../i18n";
 import { useDroppable } from "@dnd-kit/core";
 import { Plus } from "lucide-react";
 import { Fragment, type ReactNode } from "react";
-import { detailInfo, type LayoutDetail } from "../layoutDetail";
+import { type LayoutDetail } from "../layoutDetail";
 import { zoneId, type LayoutStageProps } from "../rowLayoutDnd";
 import type { RowSide } from "../sidebarRowLayout";
 import { RowLayoutStageItem } from "./RowLayoutStageItem";
@@ -36,6 +37,7 @@ export function RowLayoutStageSide<D extends LayoutDetail>({
   contentOf,
   valueOf,
 }: RowLayoutStageSideProps<D>) {
+  const tr = useCoreText();
   const id = zoneId(line, side);
   const { setNodeRef } = useDroppable({ id });
   const { picked, onPick, onHide } = stage;
@@ -78,8 +80,8 @@ export function RowLayoutStageSide<D extends LayoutDetail>({
     <button
       type="button"
       onClick={() => stage.onPutHere(id, right ? details.length : 0)}
-      aria-label={`Put ${detailInfo(picked).label} here: line ${line + 1}, ${side} side`}
-      title="Put it here"
+      aria-label={tr("navigation:putField", { field: tr("navigation:field_" + picked), line: line + 1, side: tr("navigation:side_" + side) })}
+      title={tr("navigation:put")}
       className="flex h-[13px] w-[13px] shrink-0 items-center justify-center rounded-full border border-[var(--accent-cyan)] bg-[var(--accent-cyan)]/15 text-[var(--accent-cyan-text)] outline-none hover:bg-[var(--accent-cyan)]/30 focus-visible:ring-1 focus-visible:ring-[var(--accent-cyan)]"
     >
       <Plus size={8} strokeWidth={3} />
@@ -91,7 +93,7 @@ export function RowLayoutStageSide<D extends LayoutDetail>({
       ref={setNodeRef}
       data-row-side={id}
       role="group"
-      aria-label={`Line ${line + 1}, ${side} side`}
+      aria-label={tr("navigation:lineSide", { line: line + 1, side: tr("navigation:side_" + side) })}
       // The left side gives way as the sidebar's does, cut across only, so the
       // × above a detail and the outline around the side still show.
       className={`flex items-center self-stretch ${

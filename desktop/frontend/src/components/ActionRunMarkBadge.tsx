@@ -1,9 +1,11 @@
+import { useCoreText } from "../i18n";
 import { Check, X } from "lucide-react";
 import { useActionRunMarks } from "../store/actionRunMarks";
 
 // The corner mark a quick action's button carries after a run: green when it
 // passed, red when it failed. A failed run's mark brings its output back.
 export function ActionRunMarkBadge({ runKey }: { runKey: string }) {
+  const tr = useCoreText();
   const mark = useActionRunMarks((s) => s.marks[runKey]);
   if (!mark) return null;
   const reopen = mark.reopen;
@@ -12,7 +14,7 @@ export function ActionRunMarkBadge({ runKey }: { runKey: string }) {
   const shape = `absolute -right-1 -top-1 flex h-3.5 w-3.5 items-center justify-center rounded-full text-white shadow-[0_0_0_2px_var(--bg-primary)] ${tone}`;
   if (!reopen) {
     return (
-      <span role="img" aria-label={mark.ok ? "Last run passed" : "Last run failed"} className={`pointer-events-none ${shape}`}>
+      <span role="img" aria-label={mark.ok ? tr("services:lastRunPassed") : tr("services:lastRunFailed")} className={`pointer-events-none ${shape}`}>
         {glyph}
       </span>
     );
@@ -20,8 +22,8 @@ export function ActionRunMarkBadge({ runKey }: { runKey: string }) {
   return (
     <span
       role="button"
-      aria-label="Last run failed. Show its output"
-      title="Last run failed · show its output"
+      aria-label={tr("services:lastRunFailedShowItsOutput")}
+      title={tr("services:lastRunFailedShowItsOutputMore")}
       onPointerDown={(e) => e.stopPropagation()}
       onClick={(e) => {
         e.stopPropagation();

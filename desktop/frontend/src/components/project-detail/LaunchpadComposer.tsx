@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useEffect, useState, type ReactNode } from "react";
 import type { AgentTab } from "../../agentMentions";
 import { providerMeta } from "../../agentStatus";
@@ -31,6 +32,7 @@ export function LaunchpadComposer({
   fontSize: number;
   onStart: (text: string, images: Record<string, string>) => boolean;
 }) {
+  const tr = useCoreText();
   const id = launchpadInputId(project.name);
   // Its slash commands, "@" mentions, memory sessions and prompt history load
   // once it first has the keyboard, so a + popup only hovered loads none, and
@@ -65,8 +67,8 @@ export function LaunchpadComposer({
         onDetachMemory={noop}
         launch={{
           header,
-          placeholder: `Task for ${option.label} (optional)`,
-          label: `Start ${option.label}`,
+          placeholder: tr("agents:task", { agent: option.label }),
+          label: tr("agents:start", { agent: option.label }),
           controls,
           start: onStart,
         }}

@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useActionsDragActive } from "./ActionsDnd";
 
 interface EmptyDropHintProps {
@@ -5,6 +6,7 @@ interface EmptyDropHintProps {
 }
 
 export function EmptyDropHint({ compact }: EmptyDropHintProps) {
+  const tr = useCoreText();
   const dragging = useActionsDragActive();
   if (!dragging) return null;
   return (
@@ -13,7 +15,7 @@ export function EmptyDropHint({ compact }: EmptyDropHintProps) {
         compact ? "h-6 rounded-md text-[var(--composer-fg-secondary)]" : "h-7 rounded-lg text-[var(--text-secondary)]"
       }`}
     >
-      Drop here
+      {tr("advanced:drop")}
     </div>
   );
 }

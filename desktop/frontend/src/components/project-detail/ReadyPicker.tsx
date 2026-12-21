@@ -1,3 +1,5 @@
+import { formErrorText } from "../../i18n/formErrors";
+import { i18n, useCoreText } from "../../i18n";
 import { listPhrase } from "../../cronDescribe";
 import { readyDraftError, type ReadyDraft, type ReadyKind } from "../../serviceReady";
 import { GlobeIcon, PortForwardIcon, TerminalIcon, XIcon } from "../icons";
@@ -27,29 +29,30 @@ function waitersText(dependents: string[]): string {
 }
 
 export function ReadyPicker({ value, onChange, servicePort, dependents }: ReadyPickerProps) {
+  const tr = useCoreText();
   const pick = (kind: ReadyKind) =>
     onChange({ kind, value: kind === value.kind ? value.value : "", timeout: value.timeout });
   const error = readyDraftError(value, servicePort);
-  const portPlaceholder = servicePort > 0 ? `${servicePort} (this service's port)` : "Port to check";
+  const portPlaceholder = servicePort > 0 ? tr("services:ownPort", { servicePort }) : tr("services:portCheck");
 
   return (
     <div>
       <div className="mb-3 flex items-center justify-between gap-3">
-        <span className="text-[13px] font-medium text-[var(--text-primary)]">Ready when</span>
+        <span className="text-[13px] font-medium text-[var(--text-primary)]">{tr("services:when")}</span>
         <span className="text-right text-[12px] text-[var(--text-muted)]">
-          {value.kind === "" ? "Counts as ready as soon as it starts." : waitersText(dependents)}
+          {value.kind === "" ? tr("services:onStart") : i18n.language === "en" ? waitersText(dependents) : dependents.length ? tr("services:waitForReady", { list: dependents.join("、") }) : tr("services:pending")}
         </span>
       </div>
       <div className="grid grid-cols-4 gap-1 rounded-lg bg-[var(--bg-secondary)] p-1">
-        <ModeButton active={value.kind === ""} icon={<XIcon />} title="Started" onClick={() => pick("")} />
-        <ModeButton active={value.kind === "port"} icon={<PortForwardIcon />} title="Port open" onClick={() => pick("port")} />
-        <ModeButton active={value.kind === "url"} icon={<GlobeIcon />} title="URL answers" onClick={() => pick("url")} />
-        <ModeButton active={value.kind === "log"} icon={<TerminalIcon />} title="Log line" onClick={() => pick("log")} />
+        <ModeButton active={value.kind === ""} icon={<XIcon />} title={tr("services:started")} onClick={() => pick("")} />
+        <ModeButton active={value.kind === "port"} icon={<PortForwardIcon />} title={tr("services:listen")} onClick={() => pick("port")} />
+        <ModeButton active={value.kind === "url"} icon={<GlobeIcon />} title={tr("services:url")} onClick={() => pick("url")} />
+        <ModeButton active={value.kind === "log"} icon={<TerminalIcon />} title={tr("services:log")} onClick={() => pick("log")} />
       </div>
       {value.kind !== "" && (
         <div className="mt-3 flex items-center gap-2">
           <input
-            aria-label={value.kind === "port" ? "Port to check" : value.kind === "url" ? "URL" : "Text to wait for"}
+            aria-label={value.kind === "port" ? tr("services:portCheck") : value.kind === "url" ? "URL" : tr("services:textCheck")}
             value={value.value}
             onChange={(e) => onChange({ ...value, value: e.target.value })}
             placeholder={value.kind === "port" ? portPlaceholder : PLACEHOLDER[value.kind]}
@@ -60,7 +63,7 @@ export function ReadyPicker({ value, onChange, servicePort, dependents }: ReadyP
           />
           <label className="flex shrink-0 items-center gap-1.5 text-[12px] text-[var(--text-muted)]">
             <input
-              aria-label="Timeout in seconds"
+              aria-label={tr("services:ttl")}
               value={value.timeout}
               onChange={(e) => onChange({ ...value, timeout: e.target.value })}
               placeholder="30"
@@ -74,11 +77,11 @@ export function ReadyPicker({ value, onChange, servicePort, dependents }: ReadyP
       <span
         className={`mt-1.5 block text-[11px] ${error ? "text-[var(--accent-red)]" : "text-[var(--text-muted)]"}`}
       >
-        {error ??
+        {error ? formErrorText(error, tr) :
           (value.kind === "log"
-            ? "Waits for a line of its output that contains this text."
+            ? tr("services:waitLog")
             : value.kind !== ""
-              ? "After the timeout its tab says it isn't ready, and what waits for it starts anyway."
+              ? tr("services:timeout")
               : "")}
       </span>
     </div>

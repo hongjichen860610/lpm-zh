@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { rowProps } from "../../settings-registry";
 import type { View } from "../../store/app";
 import { SettingsRow } from "../SettingsRow";
@@ -9,16 +10,17 @@ import { AILimitRows } from "./AILimitRows";
 import { useRowReach, useSettingsTarget } from "./settingsTarget";
 
 export function GitAISection({ onNavigate }: { onNavigate: (view: View) => void }) {
+  const tr = useCoreText();
   const { settings, update } = useSettingsTarget();
   const shows = useRowReach();
 
   return (
-    <SettingsSection title="Written by AI">
+    <SettingsSection title={tr("git:writtenAI")}>
       {shows("git.aiModel") && <AIModelSummaryRow />}
       {shows("git.autoCommitMessage") && (
         <SettingsRow {...rowProps("git.autoCommitMessage")}>
           <Toggle
-            aria-label="Write commit messages on open"
+            aria-label={tr("git:writeMessage")}
             enabled={settings.autoGenerateCommitMessage ?? false}
             onChange={(v) => void update({ autoGenerateCommitMessage: v })}
           />
@@ -27,7 +29,7 @@ export function GitAISection({ onNavigate }: { onNavigate: (view: View) => void 
       {shows("git.autoPrDescription") && (
         <SettingsRow {...rowProps("git.autoPrDescription")}>
           <Toggle
-            aria-label="Write PR descriptions on open"
+            aria-label={tr("git:writePR")}
             enabled={settings.autoGeneratePRDescription ?? false}
             onChange={(v) => void update({ autoGeneratePRDescription: v })}
           />
@@ -37,21 +39,21 @@ export function GitAISection({ onNavigate }: { onNavigate: (view: View) => void 
       {shows("ai.commitInstructions") && (
         <SettingsRow {...rowProps("ai.commitInstructions")}>
           <button onClick={() => onNavigate("commit-instructions")} className={BTN_SECONDARY}>
-            Edit
+            {tr("git:edit")}
           </button>
         </SettingsRow>
       )}
       {shows("ai.prInstructions") && (
         <SettingsRow {...rowProps("ai.prInstructions")}>
           <button onClick={() => onNavigate("pr-instructions")} className={BTN_SECONDARY}>
-            Edit
+            {tr("git:edit")}
           </button>
         </SettingsRow>
       )}
       {shows("ai.branchInstructions") && (
         <SettingsRow {...rowProps("ai.branchInstructions")}>
           <button onClick={() => onNavigate("branch-instructions")} className={BTN_SECONDARY}>
-            Edit
+            {tr("git:edit")}
           </button>
         </SettingsRow>
       )}

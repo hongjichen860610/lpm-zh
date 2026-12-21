@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { Check, CircleAlert, CircleArrowUp, Clock, LoaderCircle, RotateCw } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { UPDATES_INSTALL_IN_APP } from "../releasePage";
@@ -20,6 +21,7 @@ const GREEN = "text-[var(--accent-green-text)]";
 // The More menu's update check answers in its own row, so the menu stays open;
 // a release it finds, or the background check found, is offered right there.
 export function SidebarUpdateCheckRow({ divider, onUpdate }: SidebarUpdateCheckRowProps) {
+  const tr = useCoreText();
   const version = useAppVersion();
   const info = useUpdateCheck((s) => s.info);
   const installing = useUpdateInstallState((s) => s.active);
@@ -47,7 +49,7 @@ export function SidebarUpdateCheckRow({ divider, onUpdate }: SidebarUpdateCheckR
 
   const latest = info?.updateAvail ? info.latestVersion : "";
   let icon: ReactNode = <RotateCw {...ICON} />;
-  let label = "Check for updates";
+  let label = tr("navigation:checkUpdate");
   let trailing: ReactNode = null;
   let onClick: (() => void) | undefined = () => void check();
   let title: string | undefined;
@@ -55,35 +57,35 @@ export function SidebarUpdateCheckRow({ divider, onUpdate }: SidebarUpdateCheckR
   // A development build reads as 0.0.0, so a check would find every release
   // newer and have the sidebar offer to install one over it.
   if (version === "dev") {
-    trailing = <span className="text-[var(--text-muted)]">dev</span>;
-    title = "Updates aren't available in development builds";
+    trailing = <span className="text-[var(--text-muted)]">{tr("navigation:devBuild")}</span>;
+    title = tr("navigation:devHint");
     onClick = undefined;
   } else if (installing) {
     icon = <LoaderCircle {...ICON} className="shrink-0 animate-spin" />;
-    label = "Updating…";
+    label = tr("navigation:updating");
     onClick = undefined;
   } else if (scheduled) {
     icon = <Clock {...ICON} />;
-    label = "Waiting for agents";
-    title = `${scheduled.version} installs once agents finish`;
+    label = tr("navigation:waitingAgents");
+    title = tr("navigation:scheduled", { version: scheduled.version });
     onClick = undefined;
   } else if (phase === "checking") {
     icon = <LoaderCircle {...ICON} className="shrink-0 animate-spin" />;
-    label = "Checking…";
+    label = tr("navigation:checking");
     onClick = undefined;
   } else if (phase === "failed") {
     icon = <CircleAlert {...ICON} className="shrink-0 text-[var(--accent-red-text)]" />;
-    label = "Couldn't check";
-    trailing = <span className={GREEN}>Retry</span>;
+    label = tr("navigation:checkFailed");
+    trailing = <span className={GREEN}>{tr("navigation:retry")}</span>;
     title = error;
   } else if (latest) {
     icon = <CircleArrowUp {...ICON} className={`shrink-0 ${GREEN}`} />;
-    label = `${latest} is out`;
-    trailing = <span className={GREEN}>{UPDATES_INSTALL_IN_APP ? "Update" : "Download"}</span>;
+    label = tr("navigation:newRelease", { version: latest });
+    trailing = <span className={GREEN}>{UPDATES_INSTALL_IN_APP ? tr("navigation:update") : tr("navigation:download")}</span>;
     onClick = onUpdate;
   } else if (phase === "current") {
     icon = <Check {...ICON} className={`shrink-0 ${GREEN}`} />;
-    label = "Up to date";
+    label = tr("navigation:currentVersion");
     const current = info?.currentVersion || version;
     trailing = current ? <span className="tabular-nums text-[var(--text-muted)]">{current}</span> : null;
   }

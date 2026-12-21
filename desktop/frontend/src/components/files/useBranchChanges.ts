@@ -1,3 +1,4 @@
+import { i18n } from "../../i18n";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { GitBranchBase, GitChangedFilesRef } from "../../../bridge/commands";
 import { useGitChanged } from "../../hooks/useGitChanged";
@@ -19,13 +20,13 @@ export type BranchChanges =
 
 // What "N commits since main" says about the branch.
 export function branchCaption(base: BranchBase): string {
-  const commits = `${base.commits} commit${base.commits === 1 ? "" : "s"}`;
-  return base.range === "since" ? `${commits} since ${base.name}` : `${commits} not on ${base.name}`;
+  const commits = i18n.t("git:commitCount", { count: base.commits });
+  return base.range === "since" ? i18n.t("git:sinceBase", { commits, base: base.name }) : i18n.t("git:outsideBase", { commits, base: base.name });
 }
 
 // The stack's name in the header.
 export function branchStackLabel(base: BranchBase): string {
-  return base.range === "since" ? `Branch since ${base.name}` : `Not yet on ${base.name}`;
+  return base.range === "since" ? i18n.t("git:fromBase", { base: base.name }) : i18n.t("git:notOn", { base: base.name });
 }
 
 function sameBranchChanges(a: BranchChanges, b: BranchChanges): boolean {

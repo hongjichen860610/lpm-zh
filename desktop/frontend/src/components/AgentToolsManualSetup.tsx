@@ -1,8 +1,10 @@
+import { useCoreText } from "../i18n";
 import { useState } from "react";
 import { CheckIcon, CopyIcon } from "./icons";
 import { isMac } from "../platform";
 
 function CopyChip({ value }: { value: string }) {
+  const tr = useCoreText();
   const [copied, setCopied] = useState(false);
   const copy = () => {
     void navigator.clipboard.writeText(value);
@@ -13,7 +15,7 @@ function CopyChip({ value }: { value: string }) {
     <button
       type="button"
       onClick={copy}
-      title="Copy"
+      title={tr("terminal:copy")}
       className="group flex w-full items-center justify-between gap-2 rounded-md border border-[var(--border)] bg-[var(--bg-hover)] px-2 py-1.5 text-left font-mono text-[11px] text-[var(--text-secondary)] transition-colors hover:border-[var(--text-muted)]"
     >
       <span className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap">{value}</span>
@@ -35,17 +37,18 @@ function Entry({ label, sentence, command }: { label: string; sentence: string; 
 }
 
 export function AgentToolsManualSetup() {
+  const tr = useCoreText();
   return (
     <div className="mt-2 space-y-2.5 border-t border-[var(--border)] pt-2.5">
-      <p className="text-[10px] font-medium uppercase tracking-wider text-[var(--text-muted)]">Manual setup</p>
+      <p className="text-[10px] font-medium uppercase tracking-wider text-[var(--text-muted)]">{tr("terminal:manualSetup")}</p>
       <Entry
-        label="Skills"
+        label={tr("terminal:skills")}
         sentence="Written to ~/.claude and ~/.agents. Re-run Install to update, or remove them with:"
         command="rm -rf ~/.claude/skills/lpm-{config,cli} ~/.agents/skills/lpm-{config,cli}"
       />
       {isMac && (
         <Entry
-          label="Command line"
+          label={tr("terminal:commandLine")}
           sentence="Link the lpm command yourself; app updates follow the symlink automatically:"
           command="ln -sf /Applications/lpm.app/Contents/MacOS/lpm-cli /usr/local/bin/lpm"
         />

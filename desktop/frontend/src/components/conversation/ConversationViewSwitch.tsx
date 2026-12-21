@@ -1,24 +1,26 @@
-import { CHAT_VIEWS, CHAT_VIEW_LABEL, CHAT_VIEW_SHOWS, showChatView, useChatView } from "../../conversation/chatView";
+import { useCoreText } from "../../i18n";
+import { CHAT_VIEWS, showChatView, useChatView } from "../../conversation/chatView";
 import { FLOATING_SURFACE } from "./conversationScope";
 
 // How much of the agent's work the chat shows. Picking one shows the chat.
 export function ConversationViewSwitch() {
+  const tr = useCoreText();
   const view = useChatView();
   return (
     <div
       role="group"
-      aria-label="Chat view"
+      aria-label={tr("terminal:chatView")}
       className={`flex items-center gap-0.5 rounded-[9px] border p-[3px] shadow-lg ${FLOATING_SURFACE}`}
     >
       {CHAT_VIEWS.map((option) => {
         const on = option === view;
-        const label = CHAT_VIEW_LABEL[option];
+        const label = tr("terminal:view_" + option);
         return (
           <button
             key={option}
             type="button"
             aria-pressed={on}
-            title={CHAT_VIEW_SHOWS[option]}
+            title={tr("terminal:viewHint_" + option)}
             onClick={() => showChatView(option)}
             className={`grid h-6 place-items-center rounded-md px-2 text-[12.5px] transition-colors ${
               on

@@ -1,3 +1,4 @@
+import { i18n } from "./i18n";
 import { firstLine } from "./autoPR";
 import { toast } from "./notifications/toast";
 import { GitPushRebasing } from "../bridge/commands";
@@ -31,15 +32,15 @@ interface AutoCommitOptions {
 export async function runAutoCommit(opts: AutoCommitOptions): Promise<void> {
   const { projectName, projectPath, paths, andPush, generate } = opts;
   const shown = displayNameForProjectName(projectName, useAppStore.getState().projects);
-  const title = `${andPush ? "Committing and pushing" : "Committing"} ${shown}`;
+  const title = i18n.t("git:autoProgress", { verb: andPush ? i18n.t("git:autoPushing") : i18n.t("git:autoCommitting"), project: shown });
   const steps = andPush ? 3 : 2;
   const by = opts.retry && `${opts.retry.account ? "on" : "with"} ${opts.retry.by}`;
-  const writing = by ? `Writing the commit message ${by}` : "Writing the commit message";
+  const writing = by ? i18n.t("git:writingWith", { by }) : i18n.t("git:writing");
   const id = toast.loading(title, { id: opts.id, description: writing, progress: { step: 0, steps } });
   try {
     const msg = (await generate(opts.retry))?.trim();
     if (!msg) throw new Error("empty commit message");
-    toast.loading(title, { id, description: "Committing", progress: { step: 1, steps } });
+    toast.loading(title, { id, description: i18n.t("git:autoCommitting"), progress: { step: 1, steps } });
     const failure = await commitChecked({ cwd: projectPath, message: msg, files: paths, skipHooks: opts.skipHooks });
     if (failure) {
       showCommitHookToast(id, { projectName, message: msg, paths, failure }, (skipHooks) =>
@@ -48,16 +49,16 @@ export async function runAutoCommit(opts: AutoCommitOptions): Promise<void> {
       return;
     }
     if (!andPush) {
-      toast.success(`${shown}: committed`, { id, description: firstLine(msg) });
+      toast.success(i18n.t("git:projectCommitted", { project: shown }), { id, description: firstLine(msg) });
       return;
     }
-    toast.loading(title, { id, description: "Pushing", progress: { step: 2, steps } });
+    toast.loading(title, { id, description: i18n.t("git:pushBusy"), progress: { step: 2, steps } });
     const cfg = getSettings().gitPush ?? DEFAULT_PUSH_CONFIG;
     const rebased = (await GitPushRebasing(projectPath, pushFlags(cfg))) as boolean;
     toast.success(
       rebased
-        ? `${shown}: committed, rebased onto new remote commits, and pushed`
-        : `${shown}: committed and pushed`,
+        ? i18n.t("git:rebased", { project: shown })
+        : i18n.t("git:projectPushed", { project: shown }),
       { id, description: firstLine(msg) },
     );
   } catch (err) {
@@ -68,7 +69,7 @@ export async function runAutoCommit(opts: AutoCommitOptions): Promise<void> {
       again(auto);
       return;
     }
-    toastAIError(err, `Couldn't ${andPush ? "commit and push" : "commit"} ${shown}: ${err}`, {
+    toastAIError(err, i18n.t("git:autoError", { action: andPush ? i18n.t("git:commitAndPush") : i18n.t("git:commitVerb"), project: shown, error: err }), {
       id,
       installed: opts.installed,
       retry: again,

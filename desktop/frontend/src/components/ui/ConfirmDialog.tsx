@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useEffect, useState, type ReactNode } from "react";
 import { Modal } from "./Modal";
 
@@ -32,8 +33,8 @@ export function ConfirmDialog({
   open,
   title,
   body,
-  cancelLabel = "Cancel",
-  confirmLabel = "Confirm",
+  cancelLabel,
+  confirmLabel,
   variant = "default",
   disabled = false,
   confirmDisabled = false,
@@ -45,6 +46,7 @@ export function ConfirmDialog({
   onCancel,
   onConfirm,
 }: ConfirmDialogProps) {
+  const tr = useCoreText();
   const required =
     confirmText == null ? [] : Array.isArray(confirmText) ? confirmText : [confirmText];
   const [typed, setTyped] = useState<string[]>([]);
@@ -80,11 +82,11 @@ export function ConfirmDialog({
       {required.map((req, i) => (
         <div className="mt-4" key={`${req}-${i}`}>
           <label className="block text-[11px] text-[var(--text-muted)]">
-            Type{" "}
+            {tr("common:type")}{" "}
             <span className="select-all font-medium text-[var(--text-secondary)]">
               {req}
             </span>{" "}
-            to confirm
+            {tr("common:confirmEnd")}
           </label>
           <input
             autoFocus={i === 0}
@@ -116,7 +118,7 @@ export function ConfirmDialog({
           onClick={onCancel}
           className={`rounded-lg border border-[var(--border)] ${title ? "px-4 py-2 text-sm" : "px-3 py-1.5 text-xs"} font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)]`}
         >
-          {cancelLabel}
+          {cancelLabel ?? tr("common:cancel")}
         </button>
         {secondaryLabel && onSecondary && (
           <button
@@ -138,7 +140,7 @@ export function ConfirmDialog({
                 : "rounded-lg bg-[var(--text-primary)] px-3 py-1.5 text-xs font-medium text-[var(--bg-primary)] hover:opacity-90 disabled:opacity-40"
           }
         >
-          {confirmLabel}
+          {confirmLabel ?? tr("common:confirm")}
         </button>
       </div>
     </Modal>

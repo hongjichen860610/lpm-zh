@@ -1,9 +1,11 @@
+import { useCoreText } from "../../../i18n";
 import { useState } from "react";
 import { ImageOff } from "lucide-react";
 
 // A picture filling the box it's given: a soft shimmer while it loads, and a
 // quiet note once the file is gone.
 export function MediaPicture({ src, small }: { src: string | null; small?: boolean }) {
+  const tr = useCoreText();
   const [state, setState] = useState<"loading" | "shown" | "gone">("loading");
   return (
     <>
@@ -16,7 +18,7 @@ export function MediaPicture({ src, small }: { src: string | null; small?: boole
           {state === "gone" && (
             <>
               <ImageOff size={small ? 15 : 18} />
-              {!small && <span className="text-[12px]">Moved or deleted</span>}
+              {!small && <span className="text-[12px]">{tr("terminal:movedOrDeleted")}</span>}
             </>
           )}
         </span>

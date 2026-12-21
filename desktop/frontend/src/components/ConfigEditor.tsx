@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useRef, useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "../notifications/toast";
 import {
@@ -90,6 +91,7 @@ export function ConfigEditor({
   draft,
   onDraftTaken,
 }: ConfigEditorProps) {
+  const tr = useCoreText();
   const onSavedRef = useRef(onSaved);
   onSavedRef.current = onSaved;
   // Each layer is the machine's the project is on, a paired one's too. An SSH
@@ -179,7 +181,7 @@ export function ConfigEditor({
   const fixWithAI = async (editor: typeof active, error: string) => {
     const fixed = await fixer.fix(editor.content, error);
     if (fixed === null) return;
-    if (fixed.trim() === editor.content.trim()) toast("AI found nothing to change");
+    if (fixed.trim() === editor.content.trim()) toast(tr("services:aiFoundNothingToChange"));
     else editor.setContent(fixed);
   };
   const autoFixed = useRef(false);
@@ -220,11 +222,11 @@ export function ConfigEditor({
       <button
         type="button"
         onClick={() => setAiOpen(true)}
-        title="Generate config with AI"
+        title={tr("services:generateConfigWithAI")}
         className={`flex h-8 items-center gap-1.5 ${BTN_SECONDARY}`}
       >
         <Sparkles size={13} strokeWidth={1.9} className="text-[var(--text-secondary)]" />
-        Generate with AI
+        {tr("services:generateWithAI")}
       </button>
     </span>
   );
@@ -233,31 +235,31 @@ export function ConfigEditor({
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
       {targets.length > 1 && (
         <span className="flex items-center gap-2">
-          <span className="text-[12px] text-[var(--text-secondary)]">Editing</span>
-          <SegmentedControl value={target} onChange={changeTarget} options={targets} ariaLabel="Config file to edit" />
+          <span className="text-[12px] text-[var(--text-secondary)]">{tr("services:editing")}</span>
+          <SegmentedControl value={target} onChange={changeTarget} options={targets.map(({ value }) => ({ value, label: tr("services:scope_" + value), tooltip: tr("services:hint_" + value) }))} ariaLabel={tr("services:configFileToEdit")} />
         </span>
       )}
       {target === "user" && (
         <span className="ml-auto">
-          <SegmentedControl value={mode} onChange={changeMode} options={MODE_OPTIONS} ariaLabel="Editor view" />
+          <SegmentedControl value={mode} onChange={changeMode} options={MODE_OPTIONS.map((item) => item.value === "form" ? { ...item, label: tr("services:form") } : item)} ariaLabel={tr("services:editorView")} />
         </span>
       )}
       {targets.length > 1 && (
         <p className="w-full text-[12px] text-[var(--text-muted)]">
-          Edits <span className="font-mono text-[var(--text-secondary)]">{file.path}</span>: {file.note}.
+          {tr("services:edits")} <span className="font-mono text-[var(--text-secondary)]">{file.path}</span>: {tr("services:note_" + target)}
         </p>
       )}
     </div>
   );
   const description = (
     <>
-      Services, actions and profiles lpm runs for this project.{" "}
+      {tr("services:servicesActionsAndProfilesLpmRunsFor")}{" "}
       <button
         type="button"
         onClick={() => BrowserOpenURL("https://lpm.cx/docs")}
         className="inline-flex items-center gap-0.5 text-[var(--text-secondary)] underline decoration-[var(--border)] underline-offset-2 transition-colors hover:text-[var(--text-primary)] hover:decoration-current"
       >
-        Config reference
+        {tr("services:configReference")}
         <ArrowUpRight size={11} strokeWidth={2} />
       </button>
     </>
@@ -298,7 +300,7 @@ export function ConfigEditor({
     <div className="relative flex min-h-0 flex-1 flex-col" onKeyDown={active.handleSaveKey}>
       <ProjectSubpage
         back={back}
-        title="Config"
+        title={tr("services:config")}
         icon={Settings}
         description={description}
         actions={headerActions}

@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { CollapseIcon, ExpandIcon, PencilIcon, PlusIcon, TrashIcon } from "../icons";
 import { ContextMenuItem } from "../ui/ContextMenuItem";
 import { ContextMenuSeparator } from "../ui/ContextMenuSeparator";
@@ -31,16 +32,17 @@ export function ZoneContextMenu({
   onRemove,
   onClose,
 }: ZoneContextMenuProps) {
+  const tr = useCoreText();
   const close = (fn: () => void) => () => {
     fn();
     onClose();
   };
   return (
     <ContextMenuShell x={x} y={y} onClose={onClose}>
-      <ContextMenuItem label="New layer" icon={<PlusIcon />} onClick={close(onNewLayer)} />
-      <ContextMenuItem label="Edit zone…" icon={<PencilIcon />} onClick={close(onEdit)} />
+      <ContextMenuItem label={tr("services:newLayer")} icon={<PlusIcon />} onClick={close(onNewLayer)} />
+      <ContextMenuItem label={tr("services:editZone")} icon={<PencilIcon />} onClick={close(onEdit)} />
       <ContextMenuItem
-        label={collapsed ? "Expand zone" : "Collapse zone"}
+        label={collapsed ? tr("services:expandZone") : tr("services:collapseZone")}
         icon={collapsed ? <ExpandIcon /> : <CollapseIcon />}
         onClick={close(onToggleCollapsed)}
       />
@@ -48,14 +50,14 @@ export function ZoneContextMenu({
       {canRemoveLayer && (
         <ContextMenuItem
           destructive
-          label={layerLabel ? `Remove layer “${layerLabel}”` : "Remove layer"}
+          label={layerLabel ? tr("services:removeLayerNamed", { layerLabel }) : tr("services:removeLayer")}
           icon={<TrashIcon />}
             onClick={close(onRemoveLayer)}
         />
       )}
       <ContextMenuItem
         destructive
-        label="Remove zone"
+        label={tr("services:removeZone")}
         icon={<TrashIcon />}
         onClick={close(onRemove)}
       />

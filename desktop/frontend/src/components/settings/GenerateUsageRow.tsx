@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useEffect, useState } from "react";
 import { count, money, type GenerateUsage } from "../../generate";
 import { rowProps } from "../../settings-registry";
@@ -6,6 +7,7 @@ import { useSettingsTarget } from "./settingsTarget";
 
 // What agents made through lpm this month, and what it cost.
 export function GenerateUsageRow() {
+  const tr = useCoreText();
   const { commands } = useSettingsTarget();
   const [usage, setUsage] = useState<GenerateUsage | null>(null);
 
@@ -19,7 +21,7 @@ export function GenerateUsageRow() {
   const row = rowProps("generate.usage");
   const made = usage
     ? usage.images + usage.clips === 0
-      ? "Nothing yet"
+      ? tr("advanced:nothingYet")
       : [
           usage.images > 0 ? count(usage.images, "image", "images") : "",
           usage.clips > 0 ? count(usage.clips, "clip", "clips") : "",

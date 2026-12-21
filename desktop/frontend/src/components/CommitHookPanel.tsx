@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { hookHeadline, retryLabel, type HookFailure } from "../commitHook";
 import type { LaunchpadOption } from "../launchpadAgentActions";
 import { CommitHookOutput } from "./CommitHookOutput";
@@ -29,6 +30,7 @@ export function CommitHookPanel({
   onSkipHooks,
   onDismiss,
 }: CommitHookPanelProps) {
+  const tr = useCoreText();
   const changed = failure.changed.length;
   return (
     <div
@@ -44,7 +46,7 @@ export function CommitHookPanel({
           <button
             type="button"
             onClick={onDismiss}
-            aria-label="Back to the commit"
+            aria-label={tr("git:backCommit")}
             className="ml-auto rounded p-0.5 text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] [&>svg]:h-3 [&>svg]:w-3"
           >
             <XIcon />
@@ -57,18 +59,18 @@ export function CommitHookPanel({
       <CommitHookOutput output={failure.output} />
       {changed > 0 && (
         <p className="text-[11.5px] text-[var(--text-muted)]">
-          It rewrote{" "}
+          {tr("git:rewrote")}{" "}
           <span className="font-mono text-[var(--text-secondary)]">
-            {changed === 1 ? failure.changed[0] : `${changed} files`}
+            {changed === 1 ? failure.changed[0] : tr("git:files", { number: changed })}
           </span>{" "}
-          and left {changed === 1 ? "the change" : "the changes"} out of the commit.
+          {tr("git:left")} {changed === 1 ? tr("git:change") : tr("git:changesPlural")} {tr("git:excluded")}
         </p>
       )}
       <div className="flex flex-wrap items-center gap-1.5">
         {fix && (
           <button type="button" disabled={busy} onClick={onFix} className={BUTTON}>
             <LaunchpadMark agent={fix.agent} emoji={fix.emoji} size={12} />
-            Fix with {fix.label}
+            {tr("git:fixWith")} {fix.label}
           </button>
         )}
         <button type="button" disabled={busy} onClick={onRetry} className={BUTTON}>
@@ -78,10 +80,10 @@ export function CommitHookPanel({
           type="button"
           disabled={busy}
           onClick={onSkipHooks}
-          title="Commit with --no-verify: the hooks don't run"
+          title={tr("git:bypassHooks")}
           className="ml-auto rounded-md px-2 py-1 text-[12px] font-medium text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] disabled:opacity-40"
         >
-          Commit without hooks
+          {tr("git:skipHooks")}
         </button>
       </div>
     </div>

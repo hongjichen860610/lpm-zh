@@ -1,7 +1,7 @@
+import { i18n } from "../i18n";
 import { useState } from "react";
 import { GenerateCommitSplit, GitCommit, GitMergeState, GitPush } from "../../bridge/commands";
 import { commitGroups, type CommitGroup } from "../commitSplit";
-import { count } from "../count";
 import { DEFAULT_PUSH_CONFIG, pushFlags } from "../gitOptions";
 import { pullAndPush, toastPushError } from "../gitPushErrors";
 import { toast } from "../notifications/toast";
@@ -34,7 +34,7 @@ export function useCommitSplit(
   const plan: CommitSplit["plan"] = async (files, task, onSingle, retry) => {
     const merge = await GitMergeState(projectPath).catch(() => null);
     if (merge?.merging) {
-      toast.error("Finish the merge first. A merge commit can't be split.");
+      toast.error(i18n.t("git:finishMerge"));
       return;
     }
     const pick = aiRunPick(ai, retry);
@@ -45,7 +45,7 @@ export function useCommitSplit(
       )) ?? []) as CommitGroup[];
       if (planned.length === 1) {
         onSingle(planned[0].message);
-        toast("These changes read as one commit, so the message is filled in.");
+        toast(i18n.t("git:oneGroup"));
       } else if (planned.length > 1) {
         setGroups(planned);
       }
@@ -55,7 +55,7 @@ export function useCommitSplit(
       const stop = aiLimitStop(err);
       const auto = stop && !retry ? aiLimitAutoRetry(stop, ai.aiCLIs) : null;
       if (auto) again(auto);
-      else toastAIError(err, `Couldn't split the changes: ${String(err)}`, { installed: ai.aiCLIs, retry: again });
+      else toastAIError(err, i18n.t("git:splitError", { error: String(err) }), { installed: ai.aiCLIs, retry: again });
     }
   };
 
@@ -69,21 +69,21 @@ export function useCommitSplit(
         setGroups(groups.slice(result.done));
         toast.error(
           result.done > 0
-            ? `Committed ${result.done} of ${total}. The next commit failed: ${result.error}`
-            : `Commit failed: ${result.error}`,
+            ? i18n.t("git:partial", { done: result.done, total, error: result.error })
+            : i18n.t("git:commitError", { error: result.error }),
         );
         return false;
       }
       if (!andPush) {
-        toast.success(`Committed ${count(total, "commit", "commits")}`);
+        toast.success(i18n.t("git:splitDone", { commits: i18n.t("git:commitCount", { count: total }) }));
         return true;
       }
       setBusy("push");
       try {
         await GitPush(projectPath, pushFlags(getSettings().gitPush ?? DEFAULT_PUSH_CONFIG));
-        toast.success(`Committed ${count(total, "commit", "commits")} and pushed`);
+        toast.success(i18n.t("git:splitPushed", { commits: i18n.t("git:commitCount", { count: total }) }));
       } catch (err) {
-        toastPushError(err, `Committed ${count(total, "commit", "commits")}, but the push failed: ${String(err)}`, {
+        toastPushError(err, i18n.t("git:splitPushError", { commits: i18n.t("git:commitCount", { count: total }), error: String(err) }), {
           pullAndPush: () => void pullAndPush(projectPath),
         });
       }

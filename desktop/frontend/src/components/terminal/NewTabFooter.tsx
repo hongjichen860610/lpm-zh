@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useSettingsStore } from "../../store/settings";
 import { SegmentedControl } from "../ui/SegmentedControl";
 
@@ -9,6 +10,7 @@ const PLUS_OPENS = [
 // Under the + popup's box: past sessions to resume, and what a click on +
 // opens: a terminal, or this popup (which ⌘T then opens too).
 export function NewTabFooter({ onResumeSession }: { onResumeSession?: () => void }) {
+  const tr = useCoreText();
   const askOnPlus = useSettingsStore((s) => s.pickAgentOnNewTab ?? false);
   const updateSettings = useSettingsStore((s) => s.update);
 
@@ -20,15 +22,15 @@ export function NewTabFooter({ onResumeSession }: { onResumeSession?: () => void
           onClick={onResumeSession}
           className="flex h-6 shrink-0 items-center rounded-md px-1.5 text-[11.5px] text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
         >
-          Resume a past session…
+          {tr("agents:resumePast")}
         </button>
       )}
       <span className="min-w-0 flex-1" />
-      <span className="shrink-0 text-[11px] text-[var(--text-muted)]">+ opens</span>
+      <span className="shrink-0 text-[11px] text-[var(--text-muted)]">{tr("agents:plus")}</span>
       <SegmentedControl
-        ariaLabel="Clicking + opens"
+        ariaLabel={tr("agents:plusHint")}
         value={askOnPlus ? "menu" : "terminal"}
-        options={PLUS_OPENS}
+        options={PLUS_OPENS.map((item) => ({ ...item, label: tr(`agents:${item.value}`) }))}
         onChange={(value) => void updateSettings({ pickAgentOnNewTab: value === "menu" })}
       />
     </div>

@@ -1,3 +1,4 @@
+import { i18n, useCoreText } from "../i18n";
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject, type SyntheticEvent } from "react";
 import { createPortal } from "react-dom";
 import { toast } from "../notifications/toast";
@@ -21,15 +22,15 @@ const SECONDARY =
 function waitText(wait: AutoPullWait, name: string, changes: number): string {
   switch (wait) {
     case "changes":
-      return `Auto pull is on. It waits while ${changes === 1 ? "1 file has" : `${changes} files have`} uncommitted changes.`;
+      return i18n.t("git:waitChanges", { count: changes });
     case "agent":
-      return "Auto pull is on. It waits for the agent working here to finish.";
+      return i18n.t("git:pullAgent");
     case "failed":
-      return "Auto pull is on, but git stopped the last try. Pull by hand to see why.";
+      return i18n.t("git:pullStopped");
     case "undone":
-      return "Auto pull is on. You undid this pull, so it waits for newer commits.";
+      return i18n.t("git:pullUndone");
     case "next":
-      return `Auto pull is on. It pulls ${name} on the next check.`;
+      return i18n.t("git:pullNext", { name });
   }
 }
 
@@ -51,6 +52,7 @@ export function SidebarAutoPullCard({
   onPointerLeave: () => void;
   onClose: () => void;
 }) {
+  const tr = useCoreText();
   const projects = useAppStore((s) => s.projects);
   const mode = useSettingsStore((s) => normalizeAutoPullMode(s.autoPull));
   const update = useSettingsStore((s) => s.update);
@@ -79,16 +81,16 @@ export function SidebarAutoPullCard({
 
   const done = (text: string) => {
     onClose();
-    toast.success(text, { description: "Change it any time in Settings › Git › Auto pull." });
+    toast.success(text, { description: tr("git:changePull") });
   };
   const turnOnAll = () => {
     void update({ autoPull: "all" });
     autoPullSoon();
-    done("Auto pull is on for all projects");
+    done(tr("git:allAuto"));
   };
   const turnOnHere = async () => {
     if (mode === "off") await update({ autoPull: "chosen" });
-    if (await setProjectAutoPull(project.name, true)) done(`Auto pull is on for ${name}`);
+    if (await setProjectAutoPull(project.name, true)) done(tr("git:projectAuto", { name }));
   };
   const openSettings = () => {
     onClose();
@@ -97,9 +99,9 @@ export function SidebarAutoPullCard({
 
   const why =
     state.source === "project"
-      ? `It’s turned off for ${name} in its Git menu.`
+      ? tr("git:projectOff", { name })
       : state.source === "parent"
-        ? `${name} follows ${parentName}, which has it off.`
+        ? tr("git:parentOff", { name, parent: parentName })
         : "";
 
   // The card is portaled, but React still bubbles its events to the row it
@@ -110,7 +112,7 @@ export function SidebarAutoPullCard({
     <div
       ref={ref}
       role="dialog"
-      aria-label="Auto pull"
+      aria-label={tr("git:autoPull")}
       onPointerEnter={onPointerEnter}
       onPointerLeave={onPointerLeave}
       onClick={stop}
@@ -131,27 +133,27 @@ export function SidebarAutoPullCard({
       ) : (
         <>
           <p className="text-[11px] leading-snug text-[var(--text-secondary)]">
-            Turn on auto pull and lpm pulls {name} by itself whenever it has no uncommitted changes and nothing to push.
+            {tr("git:enableAuto")} {name} {tr("git:whenClean")}
             {why && ` ${why}`}
           </p>
           <div className="flex flex-wrap gap-1.5">
             {mode === "off" ? (
               <>
                 <button type="button" className={PRIMARY} onClick={turnOnAll}>
-                  Turn on for all projects
+                  {tr("git:enableAll")}
                 </button>
                 <button type="button" className={`${SECONDARY} max-w-full truncate`} onClick={() => void turnOnHere()}>
-                  Only {name}
+                  {tr("git:onlyProject")} {name}
                 </button>
               </>
             ) : (
               <>
                 <button type="button" className={`${PRIMARY} max-w-full truncate`} onClick={() => void turnOnHere()}>
-                  Turn on for {name}
+                  {tr("git:enableFor")} {name}
                 </button>
                 {mode === "chosen" && (
                   <button type="button" className={SECONDARY} onClick={turnOnAll}>
-                    All projects
+                    {tr("git:allProjects")}
                   </button>
                 )}
               </>
@@ -160,15 +162,15 @@ export function SidebarAutoPullCard({
         </>
       )}
       <p className="border-t border-[var(--border)] pt-2 text-[10.5px] leading-snug text-[var(--text-muted)]">
-        Change it in{" "}
+        {tr("git:changeIn")}{" "}
         <button
           type="button"
           onClick={openSettings}
           className="text-[var(--accent-sky-text)] hover:underline focus-visible:underline focus-visible:outline-none"
         >
-          Settings › Git › Auto pull
+          {tr("git:pullSettings")}
         </button>
-        , or for one project in its Git menu.
+        {tr("git:perProject")}
       </p>
     </div>,
     document.body,

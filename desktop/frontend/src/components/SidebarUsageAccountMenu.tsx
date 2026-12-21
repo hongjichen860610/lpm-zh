@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { MAIN_LOGIN } from "../claudePoolText";
 import { projectPinned } from "../claudeProjectPool";
 import type { AgentLimitsMap } from "../hooks/useAgentLimits";
@@ -43,6 +44,7 @@ export function SidebarUsageAccountMenu({
   onOpenUsage,
   onClose,
 }: SidebarUsageAccountMenuProps) {
+  const tr = useCoreText();
   const selected = useAppStore((s) => s.selected);
   const projects = useAppStore((s) => s.projects);
   const now = useNow(true, 60_000);
@@ -64,12 +66,12 @@ export function SidebarUsageAccountMenu({
     <ContextMenuShell x={x} y={y} onClose={onClose} minWidth={200}>
       <div className="flex flex-col gap-0.5 px-3 pb-1.5 pt-1">
         <span className="truncate text-[11px] font-medium text-[var(--text-primary)]">{label}</span>
-        {used && <span className="text-[10px] tabular-nums text-[var(--text-muted)]">{used} used</span>}
+        {used && <span className="text-[10px] tabular-nums text-[var(--text-muted)]">{used} {tr("workflow:used")}</span>}
       </div>
       <ContextMenuSeparator />
       <ContextMenuItem
-        label={`Switch to ${label}`}
-        description={where ? `New sessions in ${where}` : "Select a local project first"}
+        label={tr("workflow:switchToLabel", { label })}
+        description={where ? tr("workflow:newSessionsInWhere", { where }) : tr("workflow:selectALocalProjectFirst")}
         icon={<UserIcon />}
         trailing={<MenuCheck on={usedHere} />}
         disabled={!project || pinnedHere}
@@ -79,8 +81,8 @@ export function SidebarUsageAccountMenu({
         })}
       />
       <ContextMenuSeparator />
-      <ContextMenuItem label="Open usage" icon={<StatsIcon />} onClick={then(onOpenUsage)} />
-      <ContextMenuItem label="Claude accounts…" icon={<SettingsIcon />} onClick={then(() => openClaudeAccountSettings(host))} />
+      <ContextMenuItem label={tr("workflow:openUsage")} icon={<StatsIcon />} onClick={then(onOpenUsage)} />
+      <ContextMenuItem label={tr("workflow:claudeAccounts")} icon={<SettingsIcon />} onClick={then(() => openClaudeAccountSettings(host))} />
     </ContextMenuShell>
   );
 }

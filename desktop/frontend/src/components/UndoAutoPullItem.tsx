@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useEffect, useState } from "react";
 import { GitAutoPullLast } from "../../bridge/commands";
 import { commitsText } from "../autoPull";
@@ -19,6 +20,7 @@ export function UndoAutoPullItem({
   projectName: string;
   onClose: () => void;
 }) {
+  const tr = useCoreText();
   const projects = useAppStore((s) => s.projects);
   const [last, setLast] = useState<AutoPulled | null>(null);
 
@@ -38,8 +40,8 @@ export function UndoAutoPullItem({
   const ago = relativeTime(Math.floor(last.at / 1000));
   return (
     <ContextMenuItem
-      label="Undo auto pull"
-      description={`${commitsText(last.count)} on ${last.branch}${ago ? ` · ${ago === "now" ? "just now" : `${ago} ago`}` : ""}`}
+      label={tr("git:undoPull")}
+      description={`${commitsText(last.count)} on ${last.branch}${ago ? ` · ${ago === "now" ? tr("git:justNow") : tr("git:ago", { time: ago })}` : ""}`}
       icon={<UndoIcon />}
       onClick={() => {
         onClose();

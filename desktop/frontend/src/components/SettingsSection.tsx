@@ -79,9 +79,9 @@ export function SettingsSection({
           <ChevronRight size={14} className="rotate-90 transition-transform group-hover:translate-y-0.5" />
         </button>
       ) : actions ? (
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           {title && <h2 className={LABEL}>{title}</h2>}
-          <div className="ml-auto flex shrink-0 items-center gap-2">{actions}</div>
+          <div className="ml-auto flex max-w-full flex-wrap items-center gap-2">{actions}</div>
         </div>
       ) : (
         title && <h2 className={LABEL}>{title}</h2>

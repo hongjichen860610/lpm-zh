@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useMemo, useState } from "react";
 import { FreeCopySpace } from "../../bridge/commands";
 import { freeableBytes } from "../diskSpace";
@@ -16,6 +17,7 @@ import { useCopySpaces } from "./useCopySpaces";
 /** A project's copies with what each takes of its own, and a way to free the
  *  dependencies and build caches of the ones nothing is using. */
 export function CopySpaceDialog() {
+  const tr = useCoreText();
   const original = useCopySpaceStore((s) => s.original);
   const close = useCopySpaceStore((s) => s.close);
   const projects = useAppStore((s) => s.projects);
@@ -52,12 +54,12 @@ export function CopySpaceDialog() {
     setFreeing(false);
     remeasure();
     if (freed > 0) {
-      toast.success(`Freed ${formatBytes(freed)}`, {
-        description: "Each copy installs its dependencies again on its next Start.",
+      toast.success(tr("git:freed", { size: formatBytes(freed) }), {
+        description: tr("git:reinstallNext"),
       });
     }
     if (failed.length > 0) {
-      toast.error("Couldn't free some space", { description: failed.join("\n") });
+      toast.error(tr("git:freeError"), { description: failed.join("\n") });
     }
   };
 
@@ -74,14 +76,13 @@ export function CopySpaceDialog() {
         </div>
         <div className="min-w-0">
           <h3 className="text-[15px] font-semibold leading-tight text-[var(--text-primary)]">
-            Free space in {title} copies
+            {tr("git:freeSpace")} {title} {tr("git:copySpace")}
             {!measuring && total > 0 && (
               <span className="font-normal text-[var(--text-muted)]"> · {formatBytes(total)}</span>
             )}
           </h3>
           <p className="mt-1 text-[12px] leading-snug text-[var(--text-muted)]">
-            What each copy takes of its own. Dependencies and build caches come back by themselves: a
-            copy installs its dependencies again on its next Start. Code, changes and .env files stay.
+            {tr("git:spaceHelp")}
           </p>
         </div>
       </div>
@@ -100,7 +101,7 @@ export function CopySpaceDialog() {
       <div className="flex shrink-0 items-center justify-end gap-2 px-6 pb-6 pt-4">
         {leftAlone && (
           <p className="mr-auto text-[11.5px] leading-snug text-[var(--text-muted)]">
-            Copies that are running or have an agent at work are left alone.
+            {tr("git:leaveRunning")}
           </p>
         )}
         <button
@@ -108,7 +109,7 @@ export function CopySpaceDialog() {
           onClick={close}
           className="rounded-lg px-4 py-2 text-[13px] font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)]"
         >
-          Close
+          {tr("git:close")}
         </button>
         <button
           type="button"
@@ -117,10 +118,10 @@ export function CopySpaceDialog() {
           className="shrink-0 rounded-lg bg-[var(--text-primary)] px-4 py-2 text-[13px] font-medium text-[var(--bg-primary)] shadow-sm transition-opacity hover:opacity-90 disabled:opacity-40"
         >
           {freeing
-            ? "Freeing…"
+            ? tr("git:freeing")
             : idle.length === 0
-              ? "Nothing to free"
-              : `Free ${formatBytes(toFree)} in ${idle.length} ${idle.length === 1 ? "copy" : "copies"}`}
+              ? tr("git:nothingFree")
+              : tr("git:freeCopies", { size: formatBytes(toFree), count: idle.length })}
         </button>
       </div>
     </Modal>

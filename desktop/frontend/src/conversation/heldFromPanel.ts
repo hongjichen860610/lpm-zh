@@ -1,3 +1,4 @@
+import { i18n } from "../i18n";
 import { readAgentDialog } from "../agentDialogScreen";
 import { toast } from "../notifications/toast";
 import { sendTerminalInput } from "../terminal-io";
@@ -31,13 +32,13 @@ export function heldFromPanel(terminalId: string): boolean {
   const close = () => {
     if (panelEsc(screenRows(terminalId)) === "close") void sendTerminalInput(terminalId, ESC).catch(() => {});
   };
-  toast.error("Claude has something open in the terminal", {
-    description: "Nothing was sent. Close it, then send again.",
+  toast.error(i18n.t("terminal:panelBusy"), {
+    description: i18n.t("terminal:panelBlocked"),
     duration: TOAST_MS,
     action:
       esc === "close"
-        ? { label: "Close it", onClick: close }
-        : { label: "Show terminal", onClick: () => setAgentTabView("terminal") },
+        ? { label: i18n.t("terminal:closePanel"), onClick: close }
+        : { label: i18n.t("terminal:showTerminal"), onClick: () => setAgentTabView("terminal") },
   });
   return true;
 }

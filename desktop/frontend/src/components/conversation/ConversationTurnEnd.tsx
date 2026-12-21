@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { Clock } from "lucide-react";
 import { formatDuration } from "../../jobsFormat";
 import type { TurnEnd } from "../../conversation/rows";
@@ -7,12 +8,13 @@ import { ConversationUndoTurn } from "./ConversationUndoTurn";
 // Under a finished turn with no reply to say it: how long the agent worked,
 // the files it changed, and undoing it.
 export function ConversationTurnEnd({ id, end }: { id: string; end: TurnEnd }) {
+  const tr = useCoreText();
   return (
     <div className="flex flex-col gap-2">
       {end.worked !== undefined && (
         <p className="flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
           <Clock size={13} aria-hidden="true" />
-          Worked {formatDuration(end.worked)}
+          {tr("terminal:worked")} {formatDuration(end.worked)}
         </p>
       )}
       {end.files && end.files.length > 0 && <ConversationChangedFiles id={id} files={end.files} />}

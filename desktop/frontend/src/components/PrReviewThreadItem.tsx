@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useState, type KeyboardEvent } from "react";
 import { LoaderCircle } from "lucide-react";
 import { ReplyToReviewThread, ResolveReviewThread } from "../../bridge/commands";
@@ -31,6 +32,7 @@ export function PrReviewThreadItem({
   onReplied: () => void;
   onClose: () => void;
 }) {
+  const tr = useCoreText();
   const [replying, setReplying] = useState(false);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState<"reply" | "resolve" | null>(null);
@@ -56,7 +58,7 @@ export function PrReviewThreadItem({
         setReplying(false);
         onReplied();
       })
-      .catch((err: unknown) => toast.error(`Couldn't reply on ${site}`, { description: String(err) }))
+      .catch((err: unknown) => toast.error(tr("git:replyError", { site }), { description: String(err) }))
       .finally(() => setBusy(null));
   };
 
@@ -66,7 +68,7 @@ export function PrReviewThreadItem({
       .then(() => onResolved(thread.id))
       .catch((err: unknown) => {
         setBusy(null);
-        toast.error(`Couldn't resolve it on ${site}`, { description: String(err) });
+        toast.error(tr("git:resolutionError", { site }), { description: String(err) });
       });
   };
 
@@ -88,14 +90,14 @@ export function PrReviewThreadItem({
           <button
             type="button"
             onClick={openFile}
-            title={`Open ${place}`}
+            title={tr("git:openPlace", { place })}
             className="ml-auto min-w-0 truncate font-mono text-[10.5px] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:underline"
           >
             {place}
           </button>
         )}
       </div>
-      {thread.outdated && <div className="mt-0.5 text-[10.5px] text-[var(--text-muted)]">On lines that have changed since</div>}
+      {thread.outdated && <div className="mt-0.5 text-[10.5px] text-[var(--text-muted)]">{tr("git:outdated")}</div>}
       <p className="mt-1 line-clamp-4 whitespace-pre-wrap break-words text-[11.5px] leading-snug text-[var(--text-secondary)]">
         {first.body}
       </p>
@@ -117,14 +119,14 @@ export function PrReviewThreadItem({
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={onKeyDown}
             rows={2}
-            placeholder={`Reply to ${first.author}`}
-            aria-label={`Reply to ${first.author}`}
+            placeholder={tr("git:replyTo", { author: first.author })}
+            aria-label={tr("git:replyTo", { author: first.author })}
             className="w-full resize-y rounded border border-[var(--border)] bg-[var(--bg-primary)] px-2 py-1 text-[11.5px] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] focus:border-[var(--accent-blue)]"
           />
           <div className="mt-1 flex items-center gap-1">
-            <span className="text-[10px] text-[var(--text-muted)]">{SEND_KEY} to send</span>
+            <span className="text-[10px] text-[var(--text-muted)]">{SEND_KEY} {tr("git:sendKey")}</span>
             <button type="button" onClick={() => setReplying(false)} className={`${ACTION} ml-auto`}>
-              Cancel
+              {tr("git:cancel")}
             </button>
             <button
               type="button"
@@ -133,18 +135,18 @@ export function PrReviewThreadItem({
               className="flex items-center gap-1 rounded bg-[var(--accent-blue)] px-2 py-0.5 text-[11px] font-medium text-white transition-opacity hover:opacity-90 disabled:opacity-40"
             >
               {busy === "reply" && <LoaderCircle size={11} className="animate-spin" />}
-              Reply
+              {tr("git:reply")}
             </button>
           </div>
         </div>
       ) : (
         <div className="-ml-1.5 mt-1.5 flex items-center gap-0.5">
           <button type="button" onClick={() => setReplying(true)} disabled={busy !== null} className={ACTION}>
-            Reply
+            {tr("git:reply")}
           </button>
           <button type="button" onClick={resolve} disabled={busy !== null} className={`${ACTION} flex items-center gap-1`}>
             {busy === "resolve" && <LoaderCircle size={11} className="animate-spin" />}
-            Resolve
+            {tr("git:resolve")}
           </button>
         </div>
       )}

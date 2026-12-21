@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useEffect, useRef, useState } from "react";
 import { Sparkles } from "lucide-react";
 import { Modal } from "./ui/Modal";
@@ -37,10 +38,11 @@ export function ComposerActionsModal({
   title,
   defaultActions = DEFAULT_COMPOSER_ACTIONS,
 }: ComposerActionsModalProps) {
+  const tr = useCoreText();
   const storeActions = useComposerActions();
   const actions = propActions ?? storeActions;
   const save = onSave ?? saveComposerActions;
-  const heading = title ?? "Composer actions";
+  const heading = title ?? tr("terminal:composerActions");
   const ai = useAIPicker(open);
   // null = list view; otherwise the action draft being added/edited.
   const [draft, setDraft] = useState<ComposerAction | null>(null);
@@ -133,14 +135,13 @@ export function ComposerActionsModal({
       </Modal>
       <ConfirmDialog
         open={confirmReset}
-        title={`Reset ${heading.toLowerCase()}`}
-        confirmLabel="Reset"
+        title={tr("terminal:resetHeading", { arg0: heading.toLowerCase() })}
+        confirmLabel={tr("terminal:reset")}
         variant="destructive"
         zIndexClassName="z-[80]"
         body={
           <>
-            This replaces your current actions with the built-in defaults. Any custom actions you
-            added will be removed. This can't be undone.
+            {tr("terminal:thisReplacesYourCurrentActionsWithThe")}
           </>
         }
         onCancel={() => setConfirmReset(false)}
@@ -163,6 +164,7 @@ interface ActionListProps {
 }
 
 function ActionList({ actions, ai, title, onToggle, onEdit, onRemove, onNew, onReset, onClose }: ActionListProps) {
+  const tr = useCoreText();
   return (
     <>
       <header className="flex items-start justify-between gap-4 px-6 pb-3 pt-5">
@@ -171,13 +173,13 @@ function ActionList({ actions, ai, title, onToggle, onEdit, onRemove, onNew, onR
             {title}
           </h2>
           <p className="mt-1 text-[12.5px] leading-5 text-[var(--text-muted)]">
-            One-tap AI rewrites for your input. Enable the ones you want.
+            {tr("terminal:oneTapAIRewritesForYourInput")}
           </p>
         </div>
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close"
+          aria-label={tr("terminal:close")}
           className="-mr-1.5 -mt-1 rounded-lg p-1.5 text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
         >
           <XIcon />
@@ -187,7 +189,7 @@ function ActionList({ actions, ai, title, onToggle, onEdit, onRemove, onNew, onR
       <div className="min-h-0 flex-1 overflow-y-auto px-6 py-1">
         {actions.length === 0 ? (
           <div className="py-10 text-center text-[12.5px] text-[var(--text-muted)]">
-            No actions yet. Create one to get started.
+            {tr("terminal:noActionsYetCreateOneToGet")}
           </div>
         ) : (
           <ul className="flex flex-col gap-1.5 pb-1">
@@ -215,8 +217,8 @@ function ActionList({ actions, ai, title, onToggle, onEdit, onRemove, onNew, onR
                     <button
                       type="button"
                       onClick={() => onEdit(action)}
-                      aria-label="Edit action"
-                      title="Edit"
+                      aria-label={tr("terminal:editAction")}
+                      title={tr("terminal:edit")}
                       className="rounded-md p-1.5 text-[var(--text-muted)] opacity-0 transition-all hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] group-hover:opacity-100 [&>svg]:h-3.5 [&>svg]:w-3.5"
                     >
                       <PencilIcon />
@@ -224,8 +226,8 @@ function ActionList({ actions, ai, title, onToggle, onEdit, onRemove, onNew, onR
                     <button
                       type="button"
                       onClick={() => onRemove(action.id)}
-                      aria-label="Delete action"
-                      title="Delete"
+                      aria-label={tr("terminal:deleteAction")}
+                      title={tr("terminal:delete")}
                       className="rounded-md p-1.5 text-[var(--text-muted)] opacity-0 transition-all hover:bg-[var(--bg-hover)] hover:text-[var(--accent-red)] group-hover:opacity-100 [&>svg]:h-3.5 [&>svg]:w-3.5"
                     >
                       <TrashIcon />
@@ -234,7 +236,7 @@ function ActionList({ actions, ai, title, onToggle, onEdit, onRemove, onNew, onR
                       type="button"
                       role="switch"
                       aria-checked={action.enabled}
-                      aria-label={action.enabled ? "Disable action" : "Enable action"}
+                      aria-label={action.enabled ? tr("terminal:disableAction") : tr("terminal:enableAction")}
                       onClick={() => onToggle(action.id)}
                       className="ml-1 flex items-center rounded-full outline-none"
                     >
@@ -254,7 +256,7 @@ function ActionList({ actions, ai, title, onToggle, onEdit, onRemove, onNew, onR
           onClick={onReset}
           className="rounded-md px-2 py-1 text-[12px] font-medium text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]"
         >
-          Reset to defaults
+          {tr("terminal:resetToDefaults")}
         </button>
         <div className="flex items-center gap-2">
           {ai.anyAvailable && <CliPicker ai={ai} />}
@@ -264,7 +266,7 @@ function ActionList({ actions, ai, title, onToggle, onEdit, onRemove, onNew, onR
             className="flex items-center gap-1.5 rounded-lg bg-[var(--text-primary)] px-3 py-1.5 text-[12.5px] font-medium text-[var(--bg-primary)] transition-opacity hover:opacity-90 [&>svg]:h-3.5 [&>svg]:w-3.5"
           >
             <PlusIcon />
-            New action
+            {tr("terminal:newAction")}
           </button>
         </div>
       </footer>
@@ -276,6 +278,7 @@ function ActionList({ actions, ai, title, onToggle, onEdit, onRemove, onNew, onR
 // by commit/PR generation, surfaced here so it's visible and changeable where
 // actions are configured.
 function CliPicker({ ai }: { ai: AIPicker }) {
+  const tr = useCoreText();
   const [open, setOpen] = useState(false);
   const ref = useOutsideClick<HTMLDivElement>(() => setOpen(false), open);
   return (
@@ -283,7 +286,7 @@ function CliPicker({ ai }: { ai: AIPicker }) {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        title="AI used to run actions"
+        title={tr("terminal:aiUsedToRunActions")}
         className="flex items-center gap-1.5 rounded-lg border border-[var(--border)] px-2.5 py-1.5 text-[12px] font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] [&>svg]:h-3 [&>svg]:w-3"
       >
         <Sparkles size={13} strokeWidth={1.75} />
@@ -320,17 +323,18 @@ interface ActionEditorProps {
 }
 
 function ActionEditor({ draft, isNew, labelRef, onChange, onCancel, onSave }: ActionEditorProps) {
+  const tr = useCoreText();
   const canSave = draft.instruction.trim().length > 0;
   return (
     <>
       <header className="flex items-center justify-between gap-4 px-6 pb-4 pt-5">
         <h2 className="text-[16px] font-semibold tracking-tight text-[var(--text-primary)]">
-          {isNew ? "New action" : "Edit action"}
+          {isNew ? tr("terminal:newAction") : tr("terminal:editAction")}
         </h2>
         <button
           type="button"
           onClick={onCancel}
-          aria-label="Close"
+          aria-label={tr("terminal:close")}
           className="-mr-1.5 -mt-0.5 rounded-lg p-1.5 text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
         >
           <XIcon />
@@ -339,7 +343,7 @@ function ActionEditor({ draft, isNew, labelRef, onChange, onCancel, onSave }: Ac
 
       <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-6 pb-2">
         <div className="flex flex-col gap-1.5">
-          <span className="text-[12px] font-medium text-[var(--text-secondary)]">Icon</span>
+          <span className="text-[12px] font-medium text-[var(--text-secondary)]">{tr("terminal:icon")}</span>
           <div className="flex flex-wrap gap-1.5">
             {COMPOSER_ACTION_ICONS.map(({ name, Icon }) => {
               const selected = draft.icon === name;
@@ -364,20 +368,20 @@ function ActionEditor({ draft, isNew, labelRef, onChange, onCancel, onSave }: Ac
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <span className="text-[12px] font-medium text-[var(--text-secondary)]">Name</span>
+          <span className="text-[12px] font-medium text-[var(--text-secondary)]">{tr("terminal:name")}</span>
           <input
             ref={labelRef}
             value={draft.label}
             onChange={(e) => onChange({ ...draft, label: e.target.value })}
-            placeholder="e.g. Improve prompt"
+            placeholder={tr("terminal:eGImprovePrompt")}
             spellCheck={false}
             className={`${FIELD_CLASS} px-3 py-2`}
           />
-          <p className="text-[11.5px] text-[var(--text-muted)]">Shown as the tooltip in the composer.</p>
+          <p className="text-[11.5px] text-[var(--text-muted)]">{tr("terminal:shownAsTheTooltipInTheComposer")}</p>
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <span className="text-[12px] font-medium text-[var(--text-secondary)]">AI instruction</span>
+          <span className="text-[12px] font-medium text-[var(--text-secondary)]">{tr("terminal:aiInstruction")}</span>
           <textarea
             value={draft.instruction}
             onChange={(e) => onChange({ ...draft, instruction: e.target.value })}
@@ -387,13 +391,13 @@ function ActionEditor({ draft, isNew, labelRef, onChange, onCancel, onSave }: Ac
                 onSave();
               }
             }}
-            placeholder="Describe how to transform the text, e.g. “Rewrite this to be clearer and more concise.”"
+            placeholder={tr("terminal:describeHowToTransformTheTextE")}
             rows={5}
             spellCheck={false}
             className={`${FIELD_CLASS} resize-none px-3 py-2 leading-relaxed`}
           />
           <p className="text-[11.5px] text-[var(--text-muted)]">
-            The composer's current text is appended to this instruction.
+            {tr("terminal:theComposerSCurrentTextIsAppended")}
           </p>
         </div>
       </div>
@@ -404,7 +408,7 @@ function ActionEditor({ draft, isNew, labelRef, onChange, onCancel, onSave }: Ac
           onClick={onCancel}
           className="rounded-lg px-3 py-1.5 text-[12.5px] font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
         >
-          Cancel
+          {tr("terminal:cancel")}
         </button>
         <button
           type="button"
@@ -412,7 +416,7 @@ function ActionEditor({ draft, isNew, labelRef, onChange, onCancel, onSave }: Ac
           disabled={!canSave}
           className="rounded-lg bg-[var(--text-primary)] px-4 py-1.5 text-[12.5px] font-medium text-[var(--bg-primary)] transition-all hover:opacity-90 disabled:opacity-30"
         >
-          {isNew ? "Add action" : "Save"}
+          {isNew ? tr("terminal:addAction") : tr("terminal:save")}
         </button>
       </footer>
     </>

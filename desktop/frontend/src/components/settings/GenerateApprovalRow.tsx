@@ -1,3 +1,4 @@
+import { i18n, useCoreText } from "../../i18n";
 import { useEffect, useState } from "react";
 import type { GenerateApprovalMode } from "../../generate";
 import { isPeerName, prefixName } from "../../peer/markers";
@@ -12,23 +13,24 @@ import { useSettingsTarget } from "./settingsTarget";
 const MODES: { mode: GenerateApprovalMode; label: string; hint: string }[] = [
   {
     mode: "each",
-    label: "Ask each time",
-    hint: "lpm shows the prompt, model and cost before every image or clip.",
+    get label() { return i18n.t("advanced:askEachTime"); },
+    get hint() { return i18n.t("advanced:lpmShowsThePromptModelAndCost"); },
   },
   {
     mode: "project",
-    label: "Ask once per project",
-    hint: "The first request in a project asks. After you allow it, that project runs straight away.",
+    get label() { return i18n.t("advanced:askOncePerProject"); },
+    get hint() { return i18n.t("advanced:theFirstRequestInAProjectAsks"); },
   },
   {
     mode: "always",
-    label: "Always allow",
-    hint: "Agents make files without asking, up to the daily limit.",
+    get label() { return i18n.t("advanced:alwaysAllow"); },
+    get hint() { return i18n.t("advanced:agentsMakeFilesWithoutAskingUpTo"); },
   },
 ];
 
 // How lpm answers an agent's `lpm generate`, and the projects already allowed.
 export function GenerateApprovalRow() {
+  const tr = useCoreText();
   const { machine, settings, update, commands } = useSettingsTarget();
   const mode = settings.generateApproval ?? "project";
   const current = MODES.find((m) => m.mode === mode) ?? MODES[1];
@@ -53,10 +55,10 @@ export function GenerateApprovalRow() {
     commands.generate
       .forgetProjects()
       .then(() => setAllowed([]))
-      .catch((err) => toast.error("Couldn't forget the projects", { description: String(err) }));
+      .catch((err) => toast.error(tr("advanced:couldnTForgetTheProjects"), { description: String(err) }));
 
   const hint = unattended && mode !== "always"
-    ? `Nobody sits at ${machine.name} to answer, so its agents can generate only with Always allow.`
+    ? tr("advanced:nobodySitsAtMachineToAnswerSo", { machine: machine.name })
     : current.hint;
 
   return (
@@ -67,13 +69,13 @@ export function GenerateApprovalRow() {
       below={
         mode === "project" && allowed.length > 0 ? (
           <p className="mt-1 text-[11px] text-[var(--text-muted)]">
-            Allowed: {allowed.map(nameOf).join(", ")}.{" "}
+            {tr("advanced:allowed")} {allowed.map(nameOf).join(", ")}.{" "}
             <button
               type="button"
               onClick={() => void forget()}
               className="text-[var(--text-secondary)] underline underline-offset-2 hover:text-[var(--text-primary)]"
             >
-              Ask again everywhere
+              {tr("advanced:askAgainEverywhere")}
             </button>
           </p>
         ) : undefined

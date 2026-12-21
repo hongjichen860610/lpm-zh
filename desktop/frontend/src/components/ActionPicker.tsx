@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import {
   useCallback,
   useEffect,
@@ -38,6 +39,7 @@ function runnablePrimary(menu: ActionInfo, scope: string): ActionInfo | null {
 }
 
 export function ActionPicker({ actions, value, onChange, scope = "global" }: ActionPickerProps) {
+  const tr = useCoreText();
   const [open, setOpen] = useState(false);
   // The chain of parents drilled into; the last one's children are shown.
   const [stack, setStack] = useState<ActionInfo[]>([]);
@@ -136,7 +138,7 @@ export function ActionPicker({ actions, value, onChange, scope = "global" }: Act
             </span>
           )}
           <span className="truncate text-[var(--text-primary)]">
-            {selected ? selected.label || selected.name : "Select an action"}
+            {selected ? selected.label || selected.name : tr("git:pickAction")}
           </span>
         </span>
         <Chevron open={open} />
@@ -204,7 +206,7 @@ export function ActionPicker({ actions, value, onChange, scope = "global" }: Act
                     <button
                       type="button"
                       onClick={() => setStack((s) => [...s, a])}
-                      aria-label={`Open ${a.label || a.name}`}
+                      aria-label={tr("git:openAction", { name: a.label || a.name })}
                       className="flex shrink-0 items-center self-stretch border-l border-[var(--border)] px-2 text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]"
                     >
                       <ChevronRightIcon />
@@ -248,7 +250,7 @@ export function ActionPicker({ actions, value, onChange, scope = "global" }: Act
 
             {items.length === 0 && (
               <div className="px-3 py-2 text-sm text-[var(--text-muted)]">
-                No actions
+                {tr("git:noActions")}
               </div>
             )}
           </div>,

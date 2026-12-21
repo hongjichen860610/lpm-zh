@@ -7,6 +7,7 @@ import { reviewLabel, shownReview } from "./prReview";
 import { plural } from "./projectArchive";
 import { relativeTime } from "./relativeTime";
 import { visibleLines } from "./layoutLines";
+import { i18n } from "./i18n";
 import type { RowDetail, RowLine, SidebarRowLayout } from "./sidebarRowLayout";
 import type { BranchPrEntry } from "./store/branchPr";
 import type { OriginEntry } from "./store/originStatus";
@@ -203,7 +204,8 @@ export function detailText(
       return `↑${unpushed(data.origin)}`;
     case "pr": {
       const pr = rowPr(data);
-      return pr ? `${prWords(pr).ref(pr.number)} ${prLook(pr).label}` : "";
+      const state = pr && prLook(pr).label.toLowerCase();
+      return pr && state ? `${prWords(pr).ref(pr.number)} ${i18n.t("git:prStateLabel." + state)}` : "";
     }
     case "checks": {
       const summary = rowChecks(data);
@@ -216,7 +218,7 @@ export function detailText(
     case "origin": {
       const mark = originMark(data.origin?.status);
       if (!mark) return data.origin?.done ?? "";
-      if (mark.kind === "conflict") return "Conflict";
+      if (mark.kind === "conflict") return i18n.t("git:conflict");
       if (mark.kind === "diverged") return `↑${mark.ahead} ↓${mark.behind}`;
       return mark.kind === "base" && !mark.onBase ? `${mark.base} +${mark.behind}` : `↓${mark.behind}`;
     }

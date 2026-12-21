@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useEffect, useState } from "react";
 import { VoiceToTextAvailable } from "../../../bridge/commands";
 import { useDictateShortcut } from "../../hooks/useDictateShortcut";
@@ -13,6 +14,7 @@ import { HotkeyEditor } from "./HotkeyEditor";
 /** Settings › Agents › Dictation: whether VoiceToText is there, the shortcut,
  *  and a field to try it in. */
 export function DictationSettingsRow() {
+  const tr = useCoreText();
   const [installed, setInstalled] = useState<boolean | null>(null);
   const [tryRun, setTryRun] = useState(0);
   const { toggle, active, installOpen, setInstallOpen } = useVoiceDictation();
@@ -44,7 +46,7 @@ export function DictationSettingsRow() {
             {installed !== null && (
               <span className={installed ? "text-[var(--accent-green-text)]" : "text-[var(--text-secondary)]"}>
                 {" · "}
-                {installed ? "Installed" : "Not installed"}
+                {installed ? tr("advanced:installed") : tr("advanced:notInstalled")}
               </span>
             )}
           </>
@@ -70,10 +72,10 @@ export function DictationSettingsRow() {
         }
       >
         <button type="button" onClick={tryIt} disabled={active} className={BTN_SECONDARY}>
-          {installed === false ? "Install…" : "Try it"}
+          {installed === false ? tr("advanced:install") : tr("advanced:tryIt")}
         </button>
       </SettingsRow>
-      <SettingsRow nested label="Shortcut" description="In any input, or in a terminal to speak into its input">
+      <SettingsRow nested label={tr("advanced:shortcut")} description={tr("advanced:inAnyInputOrInATerminal")}>
         <div className={`transition-opacity ${installed === false ? "opacity-50" : ""}`}>
           <HotkeyEditor id="dictate" />
         </div>

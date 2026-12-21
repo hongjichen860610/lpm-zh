@@ -1,11 +1,12 @@
+import { useCoreText } from "../i18n";
 import { Columns2, Rows2 } from "lucide-react";
 import { SwitchRow } from "./SwitchRow";
 import { SegmentedControl } from "./ui/SegmentedControl";
 import { MAX_SIDE_BY_SIDE, type SideBySideLayout } from "../sideBySide";
 
 const LAYOUTS = [
-  { value: "columns", label: "Columns" },
-  { value: "rows", label: "Rows" },
+  { value: "columns", label: "git:columns" },
+  { value: "rows", label: "git:rows" },
 ] as const;
 
 interface SideBySideOptionProps {
@@ -21,6 +22,7 @@ export function SideBySideOption({
   layout,
   onLayoutChange,
 }: SideBySideOptionProps) {
+  const tr = useCoreText();
   const rows = layout === "rows";
   return (
     <>
@@ -28,17 +30,17 @@ export function SideBySideOption({
         checked={enabled}
         onChange={onEnabledChange}
         icon={rows ? <Rows2 size={18} /> : <Columns2 size={18} />}
-        title="Open side by side"
-        description={`Show the runs ${rows ? "one above the other" : "next to each other"} as the copies are created (up to ${MAX_SIDE_BY_SIDE}).`}
+        title={tr("git:sideBySide")}
+        description={tr("git:layoutHelp", { direction: rows ? tr("git:vertical") : tr("git:horizontal"), max: MAX_SIDE_BY_SIDE })}
       />
       {enabled && (
         <div className="flex items-center justify-between gap-3 pb-3 pl-[60px] pr-4">
-          <span className="text-[12px] text-[var(--text-muted)]">Split into</span>
+          <span className="text-[12px] text-[var(--text-muted)]">{tr("git:splitInto")}</span>
           <SegmentedControl
             value={layout}
-            options={LAYOUTS}
+            options={LAYOUTS.map((o) => ({ ...o, label: tr(o.label) }))}
             onChange={onLayoutChange}
-            ariaLabel="Side by side layout"
+            ariaLabel={tr("git:sideLayout")}
           />
         </div>
       )}

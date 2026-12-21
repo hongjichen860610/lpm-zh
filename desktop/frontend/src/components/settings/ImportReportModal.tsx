@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import type { main } from "../../../bridge/models";
 import { MACHINE } from "../../machineWords";
 import { Modal } from "../ui/Modal";
@@ -11,6 +12,7 @@ export function ImportReportModal({
   report: main.ImportReport | null;
   onClose: () => void;
 }) {
+  const tr = useCoreText();
   if (!report) return null;
 
   const { imported, skipped, missingRoots, missingTools } = report;
@@ -24,25 +26,25 @@ export function ImportReportModal({
       zIndexClassName="z-[60]"
       contentClassName="w-[30rem] max-h-[80vh] overflow-y-auto rounded-xl border border-[var(--border)] bg-[var(--bg-primary)] p-6 shadow-xl"
     >
-      <h3 className="text-base font-semibold text-[var(--text-primary)]">Import complete</h3>
+      <h3 className="text-base font-semibold text-[var(--text-primary)]">{tr("advanced:importComplete")}</h3>
 
       {nothingHappened && (
         <p className="mt-3 text-sm text-[var(--text-secondary)]">
-          The archive was read, but no projects were imported.
+          {tr("advanced:theArchiveWasReadButNoProjects")}
         </p>
       )}
 
       {imported.length > 0 && (
-        <ImportReportSection title={`Imported (${imported.length})`} tone="good">
+        <ImportReportSection title={tr("advanced:importedTotal", { total: imported.length })} tone="good">
           <ImportReportList items={imported} />
         </ImportReportSection>
       )}
 
       {skipped.length > 0 && (
         <ImportReportSection
-          title={`Skipped (${skipped.length})`}
+          title={tr("advanced:skippedTotal", { total: skipped.length })}
           tone="warn"
-          note="Already existed locally. Re-run with overwrite to replace them."
+          note={tr("advanced:alreadyExistedLocallyReRunWithOverwrite")}
         >
           <ImportReportList items={skipped} />
         </ImportReportSection>
@@ -50,9 +52,9 @@ export function ImportReportModal({
 
       {unportable.length > 0 && (
         <ImportReportSection
-          title={`Not imported (${unportable.length})`}
+          title={tr("advanced:notImportedTotal", { total: unportable.length })}
           tone="warn"
-          note={`Their names use characters ${MACHINE.thisMachine} can't have in a file name. Rename them where they came from, then export again.`}
+          note={tr("advanced:theirNamesUseCharactersMachineCanT", { machine: MACHINE.thisMachine })}
         >
           <ImportReportList items={unportable} mono />
         </ImportReportSection>
@@ -60,9 +62,9 @@ export function ImportReportModal({
 
       {missingRoots.length > 0 && (
         <ImportReportSection
-          title={`Missing project folders (${missingRoots.length})`}
+          title={tr("advanced:missingProjectFoldersTotal", { total: missingRoots.length })}
           tone="warn"
-          note={`These projects reference folders that don't exist on ${MACHINE.thisMachine}. Clone or create them, then reopen the project.`}
+          note={tr("advanced:theseProjectsReferenceFoldersThatDonT", { machine: MACHINE.thisMachine })}
         >
           <ul className="flex flex-col gap-1 text-xs font-mono">
             {missingRoots.map((mr: any) => (
@@ -77,9 +79,9 @@ export function ImportReportModal({
 
       {missingTools.length > 0 && (
         <ImportReportSection
-          title={`Missing tools (${missingTools.length})`}
+          title={tr("advanced:missingToolsTotal", { total: missingTools.length })}
           tone="warn"
-          note="Referenced by project commands but not found in PATH. Install them to run the affected services/actions."
+          note={tr("advanced:referencedByProjectCommandsButNotFound")}
         >
           <ImportReportList items={missingTools} mono />
         </ImportReportSection>
@@ -87,7 +89,7 @@ export function ImportReportModal({
 
       {report.backupPath && (
         <div className="mt-5 rounded-lg border border-[var(--border)] bg-[var(--bg-active)] px-3 py-2 text-xs text-[var(--text-muted)]">
-          Previous config backed up to
+          {tr("advanced:previousConfigBackedUpTo")}
           <div className="mt-0.5 break-all font-mono text-[var(--text-secondary)]">
             {report.backupPath}
           </div>
@@ -99,7 +101,7 @@ export function ImportReportModal({
           onClick={onClose}
           className="rounded-lg bg-[var(--text-primary)] px-4 py-2 text-sm font-medium text-[var(--bg-primary)] transition-opacity hover:opacity-90"
         >
-          Done
+          {tr("advanced:done")}
         </button>
       </div>
     </Modal>

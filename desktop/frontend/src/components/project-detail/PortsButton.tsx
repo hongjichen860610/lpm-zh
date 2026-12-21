@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useEffect, useState } from "react";
 import { toast } from "../../notifications/toast";
 import {
@@ -15,6 +16,7 @@ interface PortsButtonProps {
 }
 
 export function PortsButton({ projectName }: PortsButtonProps) {
+  const tr = useCoreText();
   const [showPopover, setShowPopover] = useState(false);
   const [forwards, setForwards] = useState<main.PortForward[]>([]);
   const [suggestions, setSuggestions] = useState<number[]>([]);
@@ -42,15 +44,15 @@ export function PortsButton({ projectName }: PortsButtonProps) {
       cancelled = true;
       off();
     };
-  }, [projectName]);
+  }, [projectName, tr]);
 
   useEffect(() => {
     const offForwarded = EventsOn(
       "port-auto-forwarded",
       (data: { project: string; remotePort: number; localPort: number }) => {
         if (data.project !== projectName) return;
-        toast.success(`Auto-forwarded :${data.remotePort} → http://localhost:${data.localPort}`, {
-          action: { label: "Open", onClick: () => openPortInLpm(projectName, data.localPort) },
+        toast.success(tr("services:autoPort", { remotePort: data.remotePort, localPort: data.localPort }), {
+          action: { label: tr("services:open"), onClick: () => openPortInLpm(projectName, data.localPort) },
         });
       },
     );
@@ -58,14 +60,14 @@ export function PortsButton({ projectName }: PortsButtonProps) {
       "port-forward-failed",
       (data: { project: string; remotePort: number; error: string }) => {
         if (data.project !== projectName) return;
-        toast.error(`Auto-forward :${data.remotePort} failed: ${data.error}`);
+        toast.error(tr("services:autoFail", { remotePort: data.remotePort, error: data.error }));
       },
     );
     return () => {
       offForwarded();
       offFailed();
     };
-  }, [projectName]);
+  }, [projectName, tr]);
 
   const forwardCount = forwards.length;
   const suggestionCount = suggestions.length;
@@ -75,7 +77,7 @@ export function PortsButton({ projectName }: PortsButtonProps) {
     <div className="relative" style={{ "--app-draggable": "no-drag" } as React.CSSProperties}>
       <button
         onClick={() => setShowPopover((v) => !v)}
-        aria-label="Forwarded ports"
+        aria-label={tr("services:forwardedPorts")}
         className={`flex h-8 items-center gap-1.5 rounded-lg border px-2 text-xs font-medium transition-colors ${
           active
             ? "border-transparent bg-[var(--bg-active)] text-[var(--text-primary)]"
@@ -83,7 +85,7 @@ export function PortsButton({ projectName }: PortsButtonProps) {
         }`}
       >
         <PortForwardIcon />
-        Ports
+        {tr("services:ports")}
         {forwardCount > 0 && (
           <span className="ml-0.5 rounded-full bg-[var(--accent-green)]/20 px-1.5 py-0 text-[10px] text-[var(--accent-green)]">
             {forwardCount}
@@ -91,7 +93,7 @@ export function PortsButton({ projectName }: PortsButtonProps) {
         )}
         {suggestionCount > 0 && forwardCount === 0 && (
           <span className="ml-0.5 rounded-full bg-[var(--accent-blue)]/20 px-1.5 py-0 text-[10px] text-[var(--accent-blue)]">
-            {suggestionCount} new
+            {suggestionCount} {tr("services:new")}
           </span>
         )}
       </button>

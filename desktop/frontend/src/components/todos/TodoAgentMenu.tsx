@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import type { ReactNode, RefObject } from "react";
 import { createPortal } from "react-dom";
 import { useAnchoredPanel } from "../../hooks/useAnchoredPanel";
@@ -24,6 +25,7 @@ const WIDTH = 230;
 
 // The agents a to-do can run with, under the button that opens it.
 export function TodoAgentMenu({ open, onClose, current, onPick, children, anchor }: TodoAgentMenuProps) {
+  const tr = useCoreText();
   const { triggerRef, panelRef, style } = useAnchoredPanel<HTMLDivElement, HTMLDivElement>({
     open,
     onClose,
@@ -41,7 +43,7 @@ export function TodoAgentMenu({ open, onClose, current, onPick, children, anchor
         createPortal(
           <div ref={panelRef} role="menu" style={style} className={`z-[80] ${MENU_PANEL_CLASS}`}>
             <div className="px-3 pb-1 pt-1.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-              Run with
+              {tr("workflow:runWith")}
             </div>
             {AI_CLI_OPTIONS.map((o) => (
               <ContextMenuItem
@@ -50,7 +52,7 @@ export function TodoAgentMenu({ open, onClose, current, onPick, children, anchor
                 icon={<AgentGlyph agent={o.value} size={13} />}
                 checked={o.value === current}
                 trailing={
-                  o.value === current ? <span className="text-[10px] text-[var(--text-muted)]">last used</span> : undefined
+                  o.value === current ? <span className="text-[10px] text-[var(--text-muted)]">{tr("workflow:lastUsed")}</span> : undefined
                 }
                 onClick={() => onPick(o.value)}
               />

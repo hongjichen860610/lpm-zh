@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useState } from "react";
 import { offeredCopies } from "../../mergedCopies";
 import { agentBusy } from "../../sidebarAgents";
@@ -12,6 +13,7 @@ const NOT_DISMISSED: Record<string, number> = {};
 /** A merged copy's last step: removing it, by the sidebar's own merged offer's
  *  rule, once nothing in it would be lost and no agent in it is at work. */
 export function BoardLaneCleanUp({ project }: { project: ProjectInfo }) {
+  const tr = useCoreText();
   const removing = useAppStore((s) => s.removingNames.has(project.name));
   const offered = useMergedCopies(
     (s) =>
@@ -31,7 +33,7 @@ export function BoardLaneCleanUp({ project }: { project: ProjectInfo }) {
           setParents(new Map(useAppStore.getState().projects.filter((p) => p.name === project.parentName).map((p) => [p.name, p])))
         }
       >
-        Clean up copy
+        {tr("workflow:cleanUpCopy")}
       </button>
       {parents && (
         <BatchDeleteDialog

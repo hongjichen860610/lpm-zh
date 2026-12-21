@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { memo } from "react";
 import { useStore } from "zustand";
 import { STATUS_DISPLAY, DEFAULT_STATUS } from "../ChangedFilesTree";
@@ -36,6 +37,7 @@ function DiffPoolRowInner({
   onSave,
   onResolve,
 }: DiffPoolRowProps) {
+  const tr = useCoreText();
   const row = useStore(store, (s) => s.rows[path]) ?? EMPTY_ROW;
   const { dirty, binary, tooLarge, theirs, height } = row;
   const editable = isPathEditable(mode, status, binary || tooLarge);
@@ -59,7 +61,7 @@ function DiffPoolRowInner({
         </span>
         {excluded && (
           <span className="shrink-0 text-[10px] font-normal text-[var(--text-muted)]">
-            (excluded)
+            {tr("git:excludedFile")}
           </span>
         )}
         {dirty && <DirtyDot />}
@@ -69,7 +71,7 @@ function DiffPoolRowInner({
             onClick={() => onSave(path)}
             className="shrink-0 rounded-md bg-[var(--text-primary)] px-2.5 py-1 text-[10px] font-medium text-[var(--bg-primary)] transition-opacity hover:opacity-90"
           >
-            Save
+            {tr("git:save")}
           </button>
         )}
       </div>
@@ -85,7 +87,7 @@ function DiffPoolRowInner({
         <div className="py-6">
           <BinaryFilePlaceholder
             path={path}
-            message={tooLarge ? "File too large to diff" : undefined}
+            message={tooLarge ? tr("git:tooLarge") : undefined}
           />
         </div>
       ) : (

@@ -1,3 +1,4 @@
+import { i18n } from "../i18n";
 import { DEFAULT_USAGE_WINDOW, USAGE_TOOLS, type UsageWindowChoice } from "../sidebarUsage";
 import type { Settings } from "../store/settings";
 
@@ -13,9 +14,9 @@ export function usageSidebarWindow(s: Settings): UsageWindowChoice {
 }
 
 export const USAGE_WINDOW_OPTIONS: readonly { value: UsageWindowChoice; label: string }[] = [
-  { value: "fiveHour", label: "5-hour" },
-  { value: "weekly", label: "Weekly" },
-  { value: "higher", label: "Whichever is higher" },
+  { value: "fiveHour", get label() { return i18n.t("advanced:window_fiveHour"); } },
+  { value: "weekly", get label() { return i18n.t("advanced:window_weekly"); } },
+  { value: "higher", get label() { return i18n.t("advanced:window_higher"); } },
 ];
 
 // The meter's tools with `provider` switched, kept in USAGE_TOOLS order.

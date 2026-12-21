@@ -1,3 +1,4 @@
+import { i18n } from "../i18n";
 import { providerMeta } from "./stats/limitsFormat";
 import { UsageEmptyPanel } from "./UsageEmptyPanel";
 
@@ -10,19 +11,19 @@ interface UsageAccountWaitingProps {
 function projectList(projects: string[]): string {
   const [first, second] = projects;
   if (projects.length === 1) return first;
-  if (projects.length === 2) return `${first} or ${second}`;
+  if (projects.length === 2) return i18n.t("workflow:firstOrSecond", { first, second });
   const rest = projects.length - 2;
   return `${first}, ${second}, or ${rest} other project${rest === 1 ? "" : "s"}`;
 }
 
 function waitingText({ signedIn, projects }: UsageAccountWaitingProps): string {
   if (!signedIn) {
-    return "This account isn't signed in yet. Sign in under Settings → Accounts & usage, and its usage appears here once Claude replies in a project that uses it.";
+    return i18n.t("workflow:thisAccountIsnTSignedInYet");
   }
   if (projects.length === 0) {
-    return "No project uses this account yet. Choose it as the Claude account in a project's settings, and its usage appears here once Claude replies there.";
+    return i18n.t("workflow:noProjectUsesThisAccountYetChoose");
   }
-  return `Waiting for a Claude reply on this account. Its usage appears here as soon as Claude answers in ${projectList(projects)}.`;
+  return i18n.t("workflow:waitingForAClaudeReplyOnThis", { projects: projectList(projects) });
 }
 
 export function UsageAccountWaiting(props: UsageAccountWaitingProps) {

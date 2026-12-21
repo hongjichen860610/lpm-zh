@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { Monitor } from "lucide-react";
 import { MACHINE } from "../../machineWords";
 import { usePeerState } from "../../peer/usePeerState";
@@ -18,6 +19,7 @@ interface TabContinueOnSubmenuProps {
  *  computers its session can move to, or this one for a tab that runs on a
  *  paired computer. Absent when no computer is paired. */
 export function TabContinueOnSubmenu({ projectName, byMemory = false, onPick, onClose }: TabContinueOnSubmenuProps) {
+  const tr = useCoreText();
   const { state, loaded } = usePeerState();
   const projects = useAppStore((s) => s.projects);
   const project = projects.find((p) => p.name === projectName);
@@ -43,7 +45,7 @@ export function TabContinueOnSubmenu({ projectName, byMemory = false, onPick, on
   const targets = handoffTargets(project, projects, state.peers, byMemory);
   if (targets.length === 0) return null;
   return (
-    <ContextMenuSubmenu label="Continue on" icon={<Monitor size={12} />}>
+    <ContextMenuSubmenu label={tr("terminal:continueOn")} icon={<Monitor size={12} />}>
       <div className="min-w-48">{targets.map((target) => row(target, target.label))}</div>
     </ContextMenuSubmenu>
   );

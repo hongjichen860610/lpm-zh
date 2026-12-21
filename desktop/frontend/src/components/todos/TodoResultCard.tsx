@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useState } from "react";
 import { FileDiff, RotateCw, SquareTerminal } from "lucide-react";
 import { agentName } from "../../agentHandoff";
@@ -20,6 +21,7 @@ interface TodoResultCardProps {
 // A to-do waiting for review: what its agent said last, what it left changed
 // and how the last action run went, with the next step beside them.
 export function TodoResultCard({ todo, projectLabel }: TodoResultCardProps) {
+  const tr = useCoreText();
   const { place, answer, files, reloadFiles } = useTodoResult(todo);
   const [reviewing, setReviewing] = useState(false);
   useForgetClosedReview(place && reviewing ? place.root : null);
@@ -35,12 +37,12 @@ export function TodoResultCard({ todo, projectLabel }: TodoResultCardProps) {
   return (
     <div className={`${TODO_CARD} gap-2.5`}>
       <div className="flex min-w-0 items-center gap-2">
-        <p className="shrink-0 text-[13px] font-medium text-[var(--text-primary)]">{agentName(todo.agent)} finished</p>
+        <p className="shrink-0 text-[13px] font-medium text-[var(--text-primary)]">{agentName(todo.agent)} {tr("workflow:finishedAlt")}</p>
         <span className="flex-1" />
         {place && <TodoRunOutcome project={place.name} since={todo.runAt} />}
       </div>
       {elsewhere && (
-        <p className="-mt-1.5 truncate text-[11.5px] text-[var(--text-muted)]">Ran in {projectLabel(place.name)}</p>
+        <p className="-mt-1.5 truncate text-[11.5px] text-[var(--text-muted)]">{tr("workflow:ranIn")} {projectLabel(place.name)}</p>
       )}
       <TodoResultAnswer answer={answer} />
       {place && files && <TodoResultFiles files={files} root={place.root} />}
@@ -49,13 +51,13 @@ export function TodoResultCard({ todo, projectLabel }: TodoResultCardProps) {
         {place && changed && (
           <button type="button" onClick={review} className={TODO_SMALL}>
             <FileDiff size={12} aria-hidden />
-            Review changes
+            {tr("workflow:reviewChanges")}
           </button>
         )}
         {todoHasTab(todo) && (
           <button type="button" onClick={() => openTodoTab(todo)} className={TODO_SMALL}>
             <SquareTerminal size={12} aria-hidden />
-            Open tab
+            {tr("workflow:openTab")}
           </button>
         )}
         {place && (
@@ -65,14 +67,14 @@ export function TodoResultCard({ todo, projectLabel }: TodoResultCardProps) {
 
       <div className="flex flex-wrap gap-2 border-t border-[var(--accent-blue)]/25 pt-2.5">
         <button type="button" onClick={() => void setTodoStatus(todo, "done")} className={TODO_RUN}>
-          Mark done
+          {tr("workflow:markDone")}
         </button>
         <button type="button" onClick={runAgain} className={TODO_SMALL}>
           <RotateCw size={12} aria-hidden />
-          Run again
+          {tr("workflow:runAgain")}
         </button>
         <button type="button" onClick={() => void setTodoStatus(todo, "todo")} className={TODO_SMALL}>
-          Back to To do
+          {tr("workflow:backToToDo")}
         </button>
       </div>
 
@@ -80,7 +82,7 @@ export function TodoResultCard({ todo, projectLabel }: TodoResultCardProps) {
         <TodoReviewModal
           projectName={place.name}
           projectRoot={place.root}
-          title={`Changes in ${projectLabel(place.name)}`}
+          title={tr("workflow:changesInProject", { project: projectLabel(place.name) })}
           onClose={() => {
             setReviewing(false);
             reloadFiles();

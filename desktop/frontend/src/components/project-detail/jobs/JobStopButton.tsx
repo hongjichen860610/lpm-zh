@@ -1,6 +1,8 @@
+import { useCoreText } from "../../../i18n";
 import { StopIcon } from "../../icons";
 
 export function JobStopButton({ onStop }: { onStop: () => void }) {
+  const tr = useCoreText();
   return (
     <button
       type="button"
@@ -8,7 +10,7 @@ export function JobStopButton({ onStop }: { onStop: () => void }) {
       className="flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[12px] font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--accent-red)]"
     >
       <StopIcon />
-      Stop
+      {tr("workflow:stop")}
     </button>
   );
 }

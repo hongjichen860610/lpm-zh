@@ -1,4 +1,5 @@
-import { composerPlaceholder } from "../composerText";
+import { useCoreText } from "../i18n";
+import { inputHint } from "../i18n/composer";
 import { useComposerStore } from "../store/composer";
 import { MessageIcon } from "./icons";
 import { AgentStatusChip } from "./AgentStatusChip";
@@ -25,13 +26,14 @@ interface ComposerReopenBarProps {
 // no project footer (quick terminal, shared tab): a slim, inert stand-in for the
 // field that reopens it on click (same as ⌘I).
 export function ComposerReopenBar({ targetLabel, agent, agentStarted, fontSize, agentStatus }: ComposerReopenBarProps) {
+  const tr = useCoreText();
   return (
     <div className="border-t border-[var(--border)] bg-[var(--terminal-bg)] px-3 py-1.5">
       <button
         type="button"
         onClick={() => useComposerStore.getState().setOpen(true)}
-        title={`Show input (${TOGGLE_INPUT})`}
-        aria-label={`Show message input for ${targetLabel}`}
+        title={tr("terminal:showInput", { TOGGLE_INPUT })}
+        aria-label={tr("terminal:showFor", { targetLabel })}
         className="flex w-full cursor-pointer items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--bg-secondary)] px-3 py-1.5 text-left text-[var(--text-muted)] transition-colors hover:border-[var(--text-muted)] hover:text-[var(--text-primary)]"
       >
         <span className="flex shrink-0 items-center">
@@ -41,7 +43,7 @@ export function ComposerReopenBar({ targetLabel, agent, agentStarted, fontSize, 
           style={{ fontSize, lineHeight: 1.5 }}
           className="min-w-0 flex-1 truncate"
         >
-          {composerPlaceholder({ label: targetLabel, agent, started: agentStarted })}
+          {inputHint({ label: targetLabel, agent, started: agentStarted }, tr)}
         </span>
         {/* The collapsed bar is full width and its placeholder truncates first,
             so there is room for the state word the button row has to drop. */}

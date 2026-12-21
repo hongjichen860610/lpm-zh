@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { ArrowDown, ArrowUp } from "lucide-react";
 import { formatPercent } from "../../agentUsageFormat";
 import { StatusChip } from "../ui/StatusChip";
@@ -11,11 +12,12 @@ interface ChangeValueProps {
 // More or fewer tokens is neither good nor bad, so both directions read in the
 // same quiet grey and only the arrow says which way.
 export function ChangeValue({ change, title }: ChangeValueProps) {
+  const tr = useCoreText();
   if (change === null) return <span className="text-[var(--text-muted)]">—</span>;
   if (change === "new") {
     return (
       <span title={title}>
-        <StatusChip>new</StatusChip>
+        <StatusChip>{tr("workflow:new")}</StatusChip>
       </span>
     );
   }

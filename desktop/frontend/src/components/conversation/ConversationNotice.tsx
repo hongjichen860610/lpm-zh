@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { FoldVertical } from "lucide-react";
 import { providerMeta } from "../../agentStatus";
 import { formatDuration } from "../../jobsFormat";
@@ -16,6 +17,7 @@ import { ConversationStopRecap } from "./ConversationStopRecap";
 // edits; after a compaction the agent no longer sees what's above, which a band
 // says. Under the last entry, with the agent idle, each offers the next step.
 export function ConversationNotice({ item, recap }: { item: NoticeItem; recap?: StopRecap }) {
+  const tr = useCoreText();
   const { session, send } = useConversationScope();
   const next = useConversationState((state) => !state.live && state.newest === item.id);
   const after = useConversationState((state) => state.stopped.get(item.id));
@@ -28,13 +30,12 @@ export function ConversationNotice({ item, recap }: { item: NoticeItem; recap?: 
       <p className="flex items-start gap-2.5 rounded-[10px] bg-[color-mix(in_srgb,var(--accent-blue)_9%,transparent)] px-3 py-2 text-[12.5px] leading-[1.45] text-[var(--text-secondary)]">
         <FoldVertical size={14} aria-hidden="true" className="mt-px shrink-0 text-[var(--accent-blue)]" />
         <span className="min-w-0 flex-1">
-          <span className="font-semibold text-[var(--text-primary)]">Context compacted.</span> The agent now works from
-          a summary of everything above.
+          <span className="font-semibold text-[var(--text-primary)]">{tr("terminal:contextCompacted")}</span> {tr("terminal:theAgentNowWorksFromASummary")}
         </span>
         {meter && (
           <Tooltip content={<ConversationContextCard read={meter} />} wide flush side="top" align="end" delay={150}>
             <span tabIndex={0} className={`shrink-0 cursor-default ${LINK_BUTTON}`}>
-              {meter.usage.left}% left now
+              {meter.usage.left}{tr("terminal:leftNow")}
             </span>
           </Tooltip>
         )}
@@ -50,7 +51,7 @@ export function ConversationNotice({ item, recap }: { item: NoticeItem; recap?: 
         <span>{said}</span>
         {next && (
           <button type="button" onClick={carryOn} className={LINK_BUTTON}>
-            Continue
+            {tr("terminal:continue")}
           </button>
         )}
       </p>

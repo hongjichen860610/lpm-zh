@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 interface DependsOnPickerProps {
   options: string[];
   value: string[];
@@ -5,6 +6,7 @@ interface DependsOnPickerProps {
 }
 
 export function DependsOnPicker({ options, value, onChange }: DependsOnPickerProps) {
+  const tr = useCoreText();
   const selected = new Set(value);
   const toggle = (name: string) => {
     if (selected.has(name)) {
@@ -17,7 +19,7 @@ export function DependsOnPicker({ options, value, onChange }: DependsOnPickerPro
   if (options.length === 0) {
     return (
       <div className="rounded-xl border border-dashed border-[var(--border)] px-4 py-3 text-[12px] text-[var(--text-muted)]">
-        Add another service first to depend on it.
+        {tr("services:needService")}
       </div>
     );
   }

@@ -1,3 +1,4 @@
+import { useSettingsText } from "../../i18n";
 import { INTERFACE_SIZES, interfaceSizeLabel, interfaceSizeOf } from "../../interfaceSize";
 import { rowProps } from "../../settings-registry";
 import { SettingsRow } from "../SettingsRow";
@@ -7,9 +8,10 @@ import { useSettingsTarget } from "./settingsTarget";
 /** How big lpm draws its own pages on this computer, applied at once. */
 export function InterfaceSizeRow() {
   const { settings, update } = useSettingsTarget();
+  const t = useSettingsText();
   const size = interfaceSizeOf(settings.interfaceSize);
   return (
-    <SettingsRow {...rowProps("general.interfaceSize")}>
+    <SettingsRow {...rowProps("general.interfaceSize")} label={t("size")} description={t("sizeHint")}>
       <div className="flex rounded-lg border border-[var(--border)] bg-[var(--bg-primary)] p-0.5">
         {INTERFACE_SIZES.map((option) => (
           <SegmentButton

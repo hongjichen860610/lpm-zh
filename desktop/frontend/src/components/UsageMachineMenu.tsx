@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useState } from "react";
 import { Check, ChevronDown } from "lucide-react";
 import type { UsageMachineOption } from "../hooks/useUsageMachine";
@@ -15,6 +16,7 @@ interface UsageMachineMenuProps {
 
 /** The Usage window's pick of which computer's plan usage to show. */
 export function UsageMachineMenu({ host, name, others, onPick }: UsageMachineMenuProps) {
+  const tr = useCoreText();
   const [at, setAt] = useState<{ x: number; y: number } | null>(null);
 
   const pick = (slug: string | null) => () => {
@@ -33,7 +35,7 @@ export function UsageMachineMenu({ host, name, others, onPick }: UsageMachineMen
         type="button"
         aria-haspopup="menu"
         aria-expanded={at !== null}
-        aria-label={`Usage on ${current}`}
+        aria-label={tr("workflow:usageOnMachine", { machine: current })}
         onMouseDown={(e) => {
           if (at) e.stopPropagation();
         }}

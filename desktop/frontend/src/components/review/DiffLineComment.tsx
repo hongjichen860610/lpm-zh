@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { Pencil, Trash2 } from "lucide-react";
 import { commentLines } from "../../reviewComments";
 import { useReviewComments } from "../../store/reviewComments";
@@ -8,6 +9,7 @@ const ICON_BUTTON =
 
 // A comment under the lines it's about: saved, or open for typing.
 export function DiffLineComment({ project, id }: { project: string; id: string }) {
+  const tr = useCoreText();
   const comment = useReviewComments((s) => s.byProject[project]?.find((c) => c.id === id));
   const draft = useReviewComments((s) => s.drafts[id]);
   if (!comment) return null;
@@ -19,15 +21,15 @@ export function DiffLineComment({ project, id }: { project: string; id: string }
       ) : (
         <div className="flex gap-2 py-1.5 pl-2.5 pr-1">
           <div className="min-w-0 flex-1">
-            <div className="text-[11px] font-medium text-[var(--text-muted)]">You · {label}</div>
+            <div className="text-[11px] font-medium text-[var(--text-muted)]">{tr("git:you")} {label}</div>
             <p className="m-0 select-text whitespace-pre-wrap break-words leading-[1.45] text-[var(--text-primary)]">
               {comment.body}
             </p>
           </div>
           <button
             type="button"
-            aria-label="Edit comment"
-            title="Edit"
+            aria-label={tr("git:editComment")}
+            title={tr("git:edit")}
             onClick={() => useReviewComments.getState().edit(project, id)}
             className={ICON_BUTTON}
           >
@@ -35,8 +37,8 @@ export function DiffLineComment({ project, id }: { project: string; id: string }
           </button>
           <button
             type="button"
-            aria-label="Delete comment"
-            title="Delete"
+            aria-label={tr("git:deleteComment")}
+            title={tr("git:delete")}
             onClick={() => useReviewComments.getState().remove(project, id)}
             className={ICON_BUTTON}
           >

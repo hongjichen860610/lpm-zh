@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useState } from "react";
 import { Columns2 } from "lucide-react";
 import { MAX_SIDE_BY_SIDE } from "../sideBySide";
@@ -47,19 +48,20 @@ export function SidebarSelectionBar({
   };
   const none = count === 0 || busy;
 
+  const tr = useCoreText();
   return (
     <div className="px-2 pb-2" style={{ minWidth: width }}>
       <div className="flex flex-col gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--bg-primary)] p-2 shadow-lg">
         <div className="flex items-center justify-between px-0.5 text-[11px] text-[var(--text-secondary)]">
           <span>
-            <span className="font-semibold text-[var(--text-primary)]">{count}</span> selected
+            <span className="font-semibold text-[var(--text-primary)]">{count}</span> {tr("navigation:selected")}
           </span>
           <button
             type="button"
             onClick={onDone}
             className="flex items-center gap-1.5 rounded px-1 font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-hover)]"
           >
-            Done <Kbd>esc</Kbd>
+            {tr("navigation:done")} <Kbd>esc</Kbd>
           </button>
         </div>
         <div className="grid grid-cols-2 gap-1.5">
@@ -67,11 +69,11 @@ export function SidebarSelectionBar({
             type="button"
             onClick={onSideBySide}
             disabled={!onSideBySide}
-            title={onSideBySide ? undefined : `Pick 2 to ${MAX_SIDE_BY_SIDE} projects`}
+            title={onSideBySide ? undefined : tr("navigation:pick", { max: MAX_SIDE_BY_SIDE })}
             className={`${BUTTON} text-[var(--text-primary)]`}
           >
             <Columns2 />
-            <span className="truncate">Side by side</span>
+            <span className="truncate">{tr("navigation:side")}</span>
           </button>
           <button
             type="button"
@@ -85,7 +87,7 @@ export function SidebarSelectionBar({
             className={`${BUTTON} text-[var(--text-primary)]`}
           >
             <FolderIcon />
-            <span className="truncate">To folder</span>
+            <span className="truncate">{tr("navigation:toFolder")}</span>
           </button>
         </div>
         <button
@@ -95,7 +97,7 @@ export function SidebarSelectionBar({
           className={`${BUTTON} text-[var(--accent-red-text)]`}
         >
           <TrashIcon />
-          Remove {count}…
+          {tr("navigation:removeCount", { amount: count })}
         </button>
       </div>
       {folderMenu && folders && (

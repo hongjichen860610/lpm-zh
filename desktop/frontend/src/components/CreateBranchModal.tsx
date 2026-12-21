@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -53,6 +54,7 @@ export function CreateBranchModal({
   onCreate,
   onSwitch,
 }: CreateBranchModalProps) {
+  const tr = useCoreText();
   const gen = useAIGeneration(projectName);
   const generating = gen.generating;
   const ai = useAIPicker(open, projectName);
@@ -119,7 +121,7 @@ export function CreateBranchModal({
       }
     } catch (err) {
       if (!openRef.current || isCanceledError(err) || limit.fail(err, (r) => void generate(r))) return;
-      toast.error(`Branch name generation failed: ${err}`);
+      toast.error(tr("git:branchError", { error: err }));
     }
   };
 
@@ -159,17 +161,17 @@ export function CreateBranchModal({
           </div>
           <div className="min-w-0 flex-1">
             <h3 className="text-[15px] font-semibold leading-tight text-[var(--text-primary)]">
-              Create and checkout branch
+              {tr("git:createCheckout")}
             </h3>
             <p className="mt-1 text-[12px] leading-snug text-[var(--text-muted)]">
-              Start a new branch and switch to it.
+              {tr("git:checkoutHelp")}
             </p>
           </div>
           <button
             type="button"
             onClick={closeModal}
             disabled={busy}
-            aria-label="Close"
+            aria-label={tr("git:close")}
             className="-mr-1 -mt-1 shrink-0 rounded p-1 text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] disabled:opacity-40"
           >
             <XIcon />
@@ -177,7 +179,7 @@ export function CreateBranchModal({
         </div>
 
         <div className="mt-5 flex min-w-0 items-center gap-2">
-          <span className="text-xs font-medium text-[var(--text-secondary)]">From</span>
+          <span className="text-xs font-medium text-[var(--text-secondary)]">{tr("git:scriptFrom")}</span>
           <BranchPicker
             projectPath={projectPath}
             label={from ? branchKey(from) : current}
@@ -194,7 +196,7 @@ export function CreateBranchModal({
 
         <div className="mt-4">
           <label className="mb-2 block text-xs font-medium text-[var(--text-secondary)]">
-            Branch name
+            {tr("git:branchName")}
           </label>
           <div
             className={`relative rounded-lg transition-all ${
@@ -223,8 +225,8 @@ export function CreateBranchModal({
                     onCancel={gen.cancel}
                     generating={generating}
                     disabled={generating || busy || !projectPath}
-                    title={`Generate with ${ai.cliLabel}`}
-                    label="Generate with AI"
+                    title={tr("git:generateWith", { cli: ai.cliLabel })}
+                    label={tr("git:generateAI")}
                     aiCLIs={ai.aiCLIs}
                     selectedCLI={ai.selectedCLI}
                     selectedModel={ai.selectedModel}
@@ -250,7 +252,7 @@ export function CreateBranchModal({
             <AILimitStrip
               stop={limit.stop}
               projectName={projectName}
-              verb="Name it"
+              verb={tr("git:nameIt")}
               installed={ai.aiCLIs}
               compact
               disabled={generating || busy}
@@ -269,7 +271,7 @@ export function CreateBranchModal({
 
         <div className="mt-5 flex items-center justify-between">
           {ai.anyAvailable ? (
-            <InstructionsChip projectName={projectName} target="branch" backTitle="New branch" />
+            <InstructionsChip projectName={projectName} target="branch" backTitle={tr("git:newBranch")} />
           ) : (
             <span />
           )}
@@ -280,14 +282,14 @@ export function CreateBranchModal({
               disabled={busy}
               className="rounded-lg px-4 py-2 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] disabled:opacity-40"
             >
-              Cancel
+              {tr("git:cancel")}
             </button>
             <button
               type="submit"
               disabled={!canCreate}
               className="rounded-lg bg-[var(--text-primary)] px-4 py-2 text-sm font-medium text-[var(--bg-primary)] transition-all hover:opacity-90 disabled:opacity-40"
             >
-              {busy ? "Creating…" : "Create and checkout"}
+              {busy ? tr("git:creating") : tr("git:checkout")}
             </button>
           </div>
         </div>

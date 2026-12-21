@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { toast } from "../notifications/toast";
@@ -46,7 +47,7 @@ import { CommitSplitView } from "./CommitSplitView";
 import { useCommitSplit } from "../hooks/useCommitSplit";
 import { useSecretCheck } from "../hooks/useSecretCheck";
 import { SecretFindingsPanel } from "./SecretFindingsPanel";
-import { DISCARD_KEPT_TEXT, announceDiscard } from "../gitDiscardUndo";
+import { announceDiscard } from "../gitDiscardUndo";
 import type { HistoryCommit } from "../gitHistory";
 import { clearCommitDraft, commitDraft, saveCommitDraft } from "../store/commitDrafts";
 import { useCommitAmend } from "../hooks/useCommitAmend";
@@ -79,6 +80,7 @@ export function CommitModal({
   onCommitted,
   lastCommit = null,
 }: CommitModalProps) {
+  const tr = useCoreText();
   const [files, setFiles] = useState<ChangedFile[]>([]);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [message, setMessage] = useState("");
@@ -243,7 +245,7 @@ export function CommitModal({
       const diff = await GitDiff(projectPath, [path]);
       setDiffContent(diff);
     } catch {
-      setDiffContent("Failed to load diff");
+      setDiffContent(tr("git:loadDiffFailed"));
     } finally {
       setDiffLoading(false);
     }
@@ -263,7 +265,7 @@ export function CommitModal({
   };
 
   const refreshFiles = () => {
-    reloadFiles().catch((err) => toast.error(`Couldn't reload the changes: ${err}`));
+    reloadFiles().catch((err) => toast.error(tr("git:reloadFailed", { error: err })));
   };
 
   const runDiscard = async (op: () => Promise<unknown>, successMsg: string) => {
@@ -278,19 +280,19 @@ export function CommitModal({
         onCommitted();
       });
     } catch (err) {
-      toast.error(`Discard failed: ${err}`);
+      toast.error(tr("git:discardError", { error: err }));
     } finally {
       setBusy(false);
     }
   };
 
   const discardPath = (path: string) =>
-    runDiscard(() => GitDiscardFiles(projectPath, [path]), `Discarded ${path}`);
+    runDiscard(() => GitDiscardFiles(projectPath, [path]), tr("git:discarded", { path }));
 
   const discardFolder = (name: string, paths: string[]) =>
     runDiscard(
       () => GitDiscardFiles(projectPath, paths),
-      `Discarded ${paths.length} file${paths.length !== 1 ? "s" : ""} in ${name}`,
+      tr("git:discardedFiles", { count: paths.length, name }),
     );
 
   // `retry` is a run after a limit: on another account, or with another agent
@@ -320,7 +322,7 @@ export function CommitModal({
       limit.done();
     } catch (err) {
       if (isCanceledError(err) || limit.fail(err, (r) => void generateMessage(r))) return;
-      toast.error(`AI generate failed: ${err}`);
+      toast.error(tr("git:aiError", { error: err }));
     } finally {
       if (genPromise.current === p) genPromise.current = null;
     }
@@ -372,7 +374,7 @@ export function CommitModal({
     if (!checked && !(await secrets.guard(paths, () => latest.current.submit(andPush, true)))) return;
     setBusy("commit");
     hook.clear();
-    const verb = amend.on ? "Amended" : "Committed";
+    const verb = amend.on ? tr("git:amended") : tr("git:committed");
     try {
       const amending = amend.on && amend.commit ? amend.commit.hash : null;
       const trimmed = message.trim();
@@ -387,21 +389,21 @@ export function CommitModal({
         const pushCfg = getSettings().gitPush ?? DEFAULT_PUSH_CONFIG;
         try {
           await GitPush(projectPath, pushFlags(pushCfg));
-          toast.success(`${verb} and pushed`);
+          toast.success(tr("git:andPushed", { verb }));
         } catch (err) {
-          toastPushError(err, `${verb}, but not pushed`, {
+          toastPushError(err, tr("git:notPushedYet", { verb }), {
             description: String(err),
             pullAndPush: () => void pullAndPush(projectPath),
           });
         }
       } else {
-        toast.success(amend.on ? "Amended the last commit" : "Committed successfully");
+        toast.success(amend.on ? tr("git:amendedLast") : tr("git:success"));
       }
       onCommitted();
       onClose();
     } catch (err) {
-      const what = amend.on ? "Amend" : "Commit";
-      toast.error(`${andPush ? `${what} & push` : what} failed: ${err}`);
+      const what = amend.on ? tr("git:amend") : tr("git:commit");
+      toast.error(tr("git:operationFailed", { action: andPush ? tr("git:withPush", { action: what }) : what, error: err }));
     } finally {
       setBusy(false);
     }
@@ -474,12 +476,12 @@ export function CommitModal({
             className="-mx-5 -mt-5 flex items-center justify-between px-5 pb-1 pt-5"
           >
             <h3 className="text-base font-semibold text-[var(--text-primary)]">
-              {amend.on ? "Amend last commit" : "Commit"}
+              {amend.on ? tr("git:amendLast") : tr("git:commit")}
             </h3>
             <button
               onClick={closeModal}
               disabled={!!busy}
-              aria-label="Close"
+              aria-label={tr("git:close")}
               className="rounded-md p-0.5 text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] disabled:opacity-40"
             >
               <XIcon />
@@ -501,7 +503,7 @@ export function CommitModal({
                 onKeyDown={(e) => {
                   if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) submit();
                 }}
-                placeholder="Describe your changes..."
+                placeholder={tr("git:messagePlaceholder")}
                 disabled={!!busy}
                 rows={3}
                 style={MSG_MAX_HEIGHT}
@@ -522,8 +524,8 @@ export function CommitModal({
                       if (e.key === "Enter" && (e.metaKey || e.ctrlKey))
                         submit();
                     }}
-                    placeholder="Describe the task to guide the message…"
-                    aria-label="Task description"
+                    placeholder={tr("git:taskHint")}
+                    aria-label={tr("git:task")}
                     disabled={!!busy}
                     rows={1}
                     style={TASK_MAX_HEIGHT}
@@ -540,7 +542,7 @@ export function CommitModal({
                         contextRef.current?.focus();
                       }}
                       disabled={!!busy}
-                      aria-label="Clear task description"
+                      aria-label={tr("git:clearTask")}
                       className="mt-0.5 shrink-0 rounded p-0.5 text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] disabled:opacity-40 [&>svg]:h-3 [&>svg]:w-3"
                     >
                       <XIcon />
@@ -584,7 +586,7 @@ export function CommitModal({
                     >
                       <ChevronRightIcon />
                     </span>
-                    Task description
+                    {tr("git:task")}
                     {!showContext && taskDescription.trim().length > 0 && (
                       <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent-blue)]" />
                     )}
@@ -594,8 +596,8 @@ export function CommitModal({
                     onCancel={gen.cancel}
                     generating={generating}
                     disabled={generating || !!busy || selected.size === 0}
-                    title={`Generate with ${ai.cliLabel}`}
-                    label="Generate with AI"
+                    title={tr("git:generateWith", { cli: ai.cliLabel })}
+                    label={tr("git:generateAI")}
                     aiCLIs={ai.aiCLIs}
                     selectedCLI={ai.selectedCLI}
                     selectedModel={ai.selectedModel}
@@ -635,11 +637,11 @@ export function CommitModal({
                       )
                     }
                     disabled={!!busy}
-                    ariaLabel="Select all changes"
+                    ariaLabel={tr("git:selectAll")}
                   />
                 )}
                 <span className="text-xs font-medium text-[var(--text-muted)]">
-                  Changes
+                  {tr("git:changes")}
                   <span className="ml-1 text-[var(--text-muted)]">
                     {selected.size}/{files.length}
                   </span>
@@ -657,7 +659,7 @@ export function CommitModal({
                   className="flex items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--bg-secondary)] px-2 py-1 text-[11px] font-medium text-[var(--text-secondary)] transition-all hover:border-[var(--text-muted)]/40 hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] disabled:cursor-not-allowed disabled:opacity-40 [&>svg]:h-3 [&>svg]:w-3"
                 >
                   <LayersIcon />
-                  Review Changes
+                  {tr("git:reviewChanges")}
                 </button>
               )}
             </div>
@@ -670,12 +672,12 @@ export function CommitModal({
             >
               {loading && (
                 <div className="py-5 text-center text-xs text-[var(--text-muted)]">
-                  Loading...
+                  {tr("git:loadingDots")}
                 </div>
               )}
               {!loading && files.length === 0 && (
                 <div className="py-5 text-center text-xs text-[var(--text-muted)]">
-                  No changes
+                  {tr("git:noChanges")}
                 </div>
               )}
               {!loading && files.length > 0 && (
@@ -736,7 +738,7 @@ export function CommitModal({
             )}
             {ai.anyAvailable && (
               <Tooltip
-                content="Auto-generate commit message on open"
+                content={tr("git:autoMessage")}
                 side="top"
                 align="start"
               >
@@ -747,7 +749,7 @@ export function CommitModal({
                     onChange={toggleAutoGenerate}
                     className="accent-[var(--accent-blue)] h-3 w-3"
                   />
-                  Auto-generate
+                  {tr("git:generateAuto")}
                 </label>
               </Tooltip>
             )}
@@ -759,7 +761,7 @@ export function CommitModal({
                 onToggle={amend.toggle}
               />
             )}
-            <InstructionsChip projectName={projectName} target="commit" backTitle="Commit" />
+            <InstructionsChip projectName={projectName} target="commit" backTitle={tr("git:commit")} />
           </span>
           <div className="flex gap-2">
             <button
@@ -767,7 +769,7 @@ export function CommitModal({
               disabled={!!busy}
               className="rounded-lg px-3.5 py-1.5 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] disabled:opacity-40"
             >
-              Cancel
+              {tr("git:cancel")}
             </button>
             <div ref={commitMenuRef} className="relative flex">
               <button
@@ -776,16 +778,16 @@ export function CommitModal({
                 className="rounded-l-lg bg-[var(--text-primary)] px-4 py-1.5 text-sm font-medium text-[var(--bg-primary)] transition-all hover:opacity-90 disabled:opacity-30"
               >
                 {busy === "push"
-                  ? "Pushing..."
+                  ? tr("git:pushingDots")
                   : busy === "commit"
                     ? amend.on
-                      ? "Amending..."
-                      : "Committing..."
+                      ? tr("git:amending")
+                      : tr("git:committing")
                     : secrets.checking
-                      ? "Checking..."
+                      ? tr("git:checkingDots")
                       : amend.on
-                        ? "Amend"
-                        : "Commit"}
+                        ? tr("git:amend")
+                        : tr("git:commit")}
               </button>
               <button
                 onClick={() => setCommitMenuOpen(!commitMenuOpen)}
@@ -798,8 +800,8 @@ export function CommitModal({
                 <div className="absolute bottom-full right-0 z-10 mb-1 w-48 rounded-lg border border-[var(--border)] bg-[var(--bg-primary)] py-1 shadow-lg">
                   {(
                     [
-                      { label: amend.on ? "Amend" : "Commit", push: false },
-                      { label: amend.on ? "Amend and Push" : "Commit and Push", push: true },
+                      { label: amend.on ? tr("git:amend") : tr("git:commit"), push: false },
+                      { label: amend.on ? tr("git:amendPush") : tr("git:commitPush"), push: true },
                     ] as const
                   ).map((opt) => (
                     <button
@@ -820,10 +822,10 @@ export function CommitModal({
                       <button
                         onClick={() => void splitIntoCommits()}
                         disabled={!canSplit}
-                        title="Group the selected changes into a few commits by topic"
+                        title={tr("git:splitHelp")}
                         className="flex w-full items-center px-3 py-1.5 text-left text-xs text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] disabled:opacity-40 disabled:cursor-not-allowed"
                       >
-                        Split into Commits…
+                        {tr("git:split")}
                       </button>
                     </>
                   )}
@@ -832,8 +834,8 @@ export function CommitModal({
                       <div className="my-1 border-t border-[var(--border)]" />
                       {(
                         [
-                          { label: "Auto Commit", push: false },
-                          { label: "Auto Commit and Push", push: true },
+                          { label: tr("git:autoCommit"), push: false },
+                          { label: tr("git:autoPush"), push: true },
                         ] as const
                       ).map((opt) => (
                         <button
@@ -880,17 +882,13 @@ export function CommitModal({
       )}
       <ConfirmDialog
         open={confirmDiscardPath !== null}
-        title="Discard changes"
+        title={tr("git:discardTitle")}
         variant="destructive"
-        confirmLabel="Discard"
+        confirmLabel={tr("git:discard")}
         disabled={busy === "discard"}
         body={
           <>
-            Discard changes to{" "}
-            <span className="font-medium text-[var(--text-primary)]">
-              {confirmDiscardPath}
-            </span>
-            ? {DISCARD_KEPT_TEXT}
+            {tr("git:discardPath", { path: confirmDiscardPath })} {tr("git:discardKept")}
           </>
         }
         onCancel={() => setConfirmDiscardPath(null)}
@@ -902,22 +900,13 @@ export function CommitModal({
       />
       <ConfirmDialog
         open={confirmDiscardFolder !== null}
-        title="Discard changes"
+        title={tr("git:discardTitle")}
         variant="destructive"
-        confirmLabel="Discard"
+        confirmLabel={tr("git:discard")}
         disabled={busy === "discard"}
         body={
           <>
-            Discard changes to{" "}
-            <span className="font-medium text-[var(--text-primary)]">
-              {confirmDiscardFolder?.paths.length} file
-              {confirmDiscardFolder?.paths.length !== 1 ? "s" : ""}
-            </span>{" "}
-            in{" "}
-            <span className="font-medium text-[var(--text-primary)]">
-              {confirmDiscardFolder?.name}
-            </span>
-            ? {DISCARD_KEPT_TEXT}
+            {tr("git:discardDir", { count: confirmDiscardFolder?.paths.length ?? 0, name: confirmDiscardFolder?.name })} {tr("git:discardKept")}
           </>
         }
         onCancel={() => setConfirmDiscardFolder(null)}

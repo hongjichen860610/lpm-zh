@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useFirstRunFolderDrop } from "../hooks/useFirstRunFolderDrop";
 import { useRecentFolders } from "../hooks/useRecentFolders";
 import { useAppStore } from "../store/app";
@@ -7,14 +8,15 @@ import { ClipboardCloneCard } from "./ClipboardCloneCard";
 import { FirstRunSuggestions } from "./FirstRunSuggestions";
 
 export function EmptyState() {
+  const tr = useCoreText();
   return (
     <div className="flex h-full items-center justify-center">
       <div className="text-center">
         <p className="text-lg font-semibold text-[var(--text-primary)]">
-          Select a project
+          {tr("home:select")}
         </p>
         <p className="mt-1 text-sm text-[var(--text-muted)]">
-          Choose a project from the sidebar
+          {tr("home:choose")}
         </p>
       </div>
     </div>
@@ -28,6 +30,7 @@ const WAY_IN_LINK =
   "inline-flex items-center gap-2 rounded-md px-2.5 py-1.5 text-[13px] font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]";
 
 export function EmptyStateNoProjects() {
+  const tr = useCoreText();
   const pick = useAppStore((s) => s.pickAddProjectKind);
   const connectComputer = useAppStore((s) => s.connectComputer);
   const addProject = useAppStore((s) => s.addProject);
@@ -42,7 +45,7 @@ export function EmptyStateNoProjects() {
           className="pointer-events-none absolute inset-3 z-10 flex items-end justify-center rounded-2xl border-2 border-dashed border-[var(--accent-green)] bg-[color-mix(in_srgb,var(--accent-green)_6%,transparent)] pb-8"
         >
           <span className="rounded-full bg-[var(--accent-green)] px-3 py-1 text-[12px] font-medium text-[var(--bg-primary)] shadow-sm">
-            Drop to add it as a project
+            {tr("home:drop")}
           </span>
         </div>
       )}
@@ -56,10 +59,10 @@ export function EmptyStateNoProjects() {
             </svg>
           </div>
           <h2 className="text-xl font-semibold tracking-tight text-[var(--text-primary)]">
-            Start a project in lpm
+            {tr("home:welcome")}
           </h2>
           <p className="mt-2 max-w-md text-balance text-sm leading-relaxed text-[var(--text-secondary)]">
-            Run, stop and switch between your local dev projects, with their terminals and agents, all in one place.
+            {tr("home:intro")}
           </p>
           <ClipboardCloneCard className={`mt-6 w-full ${suggesting ? "max-w-[500px]" : "max-w-md"}`} />
           {suggesting && (
@@ -70,7 +73,7 @@ export function EmptyStateNoProjects() {
                 scanning={recent.status === "scanning"}
               />
               <div className="mt-5 flex w-full max-w-[500px] items-center gap-3 text-[11.5px] text-[var(--text-muted)] before:h-px before:flex-1 before:bg-[var(--border)] before:content-[''] after:h-px after:flex-1 after:bg-[var(--border)] after:content-['']">
-                or
+                {tr("services:or")}
               </div>
             </>
           )}
@@ -86,25 +89,25 @@ export function EmptyStateNoProjects() {
               <span className={suggesting ? "flex text-[#facc15]" : "flex"}>
                 <FolderIcon size={15} />
               </span>
-              Open a folder
+              {tr("home:open")}
             </button>
             <button
               onClick={() => void pick("clone")}
               className={`${WAY_IN} border border-[var(--border)] bg-[var(--bg-secondary)] text-[var(--text-primary)] hover:bg-[var(--bg-hover)]`}
             >
               <CloudBranchIcon size={15} />
-              Clone a repository
+              {tr("home:clone")}
             </button>
           </div>
-          <p className="mt-3 text-[12px] text-[var(--text-muted)]">or drop a project folder anywhere in this window</p>
+          <p className="mt-3 text-[12px] text-[var(--text-muted)]">{tr("home:drag")}</p>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-2 border-t border-[var(--border)] pt-4">
             <button onClick={connectComputer} className={WAY_IN_LINK}>
               <LaptopIcon size={14} />
-              Connect another computer
+              {tr("home:connect")}
             </button>
             <button onClick={addProject} className={WAY_IN_LINK}>
               <ServerIcon />
-              Servers and other ways to add a project
+              {tr("home:more")}
             </button>
           </div>
         </div>

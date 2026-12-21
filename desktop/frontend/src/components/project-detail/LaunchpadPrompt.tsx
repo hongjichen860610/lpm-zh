@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useRef, useState } from "react";
 import type { Launchpad, LaunchpadProject } from "../../hooks/useLaunchpad";
 import { InputComposer } from "../InputComposer";
@@ -28,6 +29,7 @@ export function LaunchpadPrompt({
   onSelect: (id: string) => void;
   onStarted?: () => void;
 }) {
+  const tr = useCoreText();
   const { tabs, option, command, pick } = launchpad;
   const boxRef = useRef<HTMLDivElement>(null);
   // Picking between the terminal and an agent swaps the field, so one that had
@@ -72,7 +74,7 @@ export function LaunchpadPrompt({
           onChange={launchpad.setValue}
           onSubmit={startTerminal}
           focusRequest={focusRequest + handoff}
-          placeholder="Command to run (optional)"
+          placeholder={tr("agents:command")}
           header={header}
           history={{ terminalId: project.name, projectName: project.name, terminalLabel: project.label }}
           aiCwd={project.root}
@@ -86,7 +88,7 @@ export function LaunchpadPrompt({
                 disabled={launchpad.value.pending}
                 className="flex h-7 shrink-0 items-center gap-1.5 rounded-lg bg-[var(--text-primary)] px-3 text-[12px] font-medium text-[var(--bg-primary)] transition-opacity hover:opacity-85 disabled:opacity-50"
               >
-                {command ? "Run" : "Open Terminal"}
+                {command ? tr("agents:run") : tr("agents:openTerminal")}
                 <kbd className="font-sans text-[11px] opacity-85">↵</kbd>
               </button>
             </>

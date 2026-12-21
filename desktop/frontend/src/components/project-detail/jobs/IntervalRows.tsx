@@ -1,3 +1,4 @@
+import { useCoreText } from "../../../i18n";
 import { RowSelect } from "./RowSelect";
 import { WeekdayPicker } from "./WeekdayPicker";
 import { Row, RowNumber, TIME_INPUT_CLASS } from "./JobFormRows";
@@ -14,11 +15,12 @@ export function IntervalRows({
   draft: JobDraft;
   patch: (values: Partial<JobDraft>) => void;
 }) {
+  const tr = useCoreText();
   const someDays = draft.intervalDays.length > 0;
 
   return (
     <>
-      <Row label="Gap">
+      <Row label={tr("workflow:gap")}>
         <RowSelect
           value={draft.varyInterval ? "vary" : "fixed"}
           onChange={(v) =>
@@ -28,12 +30,12 @@ export function IntervalRows({
             })
           }
           options={[
-            { value: "fixed", label: "Always the same" },
-            { value: "vary", label: "Varies within a range" },
+            { value: "fixed", label: tr("workflow:alwaysTheSame") },
+            { value: "vary", label: tr("workflow:variesWithinARange") },
           ]}
         />
       </Row>
-      <Row label={draft.varyInterval ? "Between" : "Every"}>
+      <Row label={draft.varyInterval ? tr("workflow:between") : tr("workflow:every")}>
         <span className="flex items-center gap-2">
           <RowNumber
             value={draft.intervalValue}
@@ -47,7 +49,7 @@ export function IntervalRows({
           />
           {draft.varyInterval && (
             <>
-              <span className="text-[13px] text-[var(--text-muted)]">and</span>
+              <span className="text-[13px] text-[var(--text-muted)]">{tr("workflow:andAlt")}</span>
               <RowNumber
                 value={draft.intervalMaxValue}
                 min={draft.intervalValue}
@@ -66,30 +68,30 @@ export function IntervalRows({
           />
         </span>
       </Row>
-      <Row label="Hours">
+      <Row label={tr("workflow:hours")}>
         <RowSelect
           value={draft.intervalWindow ? "window" : "any"}
           onChange={(v) => patch({ intervalWindow: v === "window" })}
           options={[
-            { value: "any", label: "Any time" },
-            { value: "window", label: "Only between" },
+            { value: "any", label: tr("workflow:anyTime") },
+            { value: "window", label: tr("workflow:onlyBetween") },
           ]}
         />
       </Row>
       {draft.intervalWindow && (
-        <Row label="Between">
+        <Row label={tr("workflow:between")}>
           <span className="flex items-center gap-2">
             <input
               type="time"
-              aria-label="From"
+              aria-label={tr("workflow:from")}
               value={draft.intervalFrom}
               onChange={(e) => patch({ intervalFrom: e.target.value })}
               className={TIME_INPUT_CLASS}
             />
-            <span className="text-[13px] text-[var(--text-muted)]">and</span>
+            <span className="text-[13px] text-[var(--text-muted)]">{tr("workflow:andAlt")}</span>
             <input
               type="time"
-              aria-label="Until"
+              aria-label={tr("workflow:until")}
               value={draft.intervalUntil}
               onChange={(e) => patch({ intervalUntil: e.target.value })}
               className={TIME_INPUT_CLASS}
@@ -97,18 +99,18 @@ export function IntervalRows({
           </span>
         </Row>
       )}
-      <Row label="Days">
+      <Row label={tr("workflow:days")}>
         <RowSelect
           value={someDays ? "some" : "all"}
           onChange={(v) => patch({ intervalDays: v === "some" ? WORKDAYS : [] })}
           options={[
-            { value: "all", label: "Every day" },
-            { value: "some", label: "Certain days" },
+            { value: "all", label: tr("workflow:everyDay") },
+            { value: "some", label: tr("workflow:certainDays") },
           ]}
         />
       </Row>
       {someDays && (
-        <Row label="On" alignTop>
+        <Row label={tr("workflow:on")} alignTop>
           <WeekdayPicker
             value={draft.intervalDays}
             onChange={(intervalDays) => patch({ intervalDays })}

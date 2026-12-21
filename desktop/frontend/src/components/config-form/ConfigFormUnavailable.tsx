@@ -1,7 +1,9 @@
+import { useCoreText } from "../../i18n";
 import { AlertCircleIcon, CodeIcon } from "../icons";
 import { BTN_PRIMARY } from "../ui/buttons";
 
 export function ConfigFormUnavailable({ error, onEditYaml }: { error: string; onEditYaml: () => void }) {
+  const tr = useCoreText();
   return (
     <div
       role="alert"
@@ -11,9 +13,9 @@ export function ConfigFormUnavailable({ error, onEditYaml }: { error: string; on
         <AlertCircleIcon />
       </div>
       <div>
-        <p className="text-sm font-medium text-[var(--text-primary)]">Form view is unavailable</p>
+        <p className="text-sm font-medium text-[var(--text-primary)]">{tr("services:formViewIsUnavailable")}</p>
         <p className="mt-1 text-xs text-[var(--text-secondary)]">
-          Fix the invalid YAML in source view, then return to the form.
+          {tr("services:fixTheInvalidYAMLInSourceView")}
         </p>
       </div>
       <pre className="max-h-40 w-full overflow-auto whitespace-pre-wrap break-words rounded-lg bg-[var(--bg-primary)] p-3 text-left text-[12px] leading-relaxed text-[var(--accent-red-text)]">
@@ -25,7 +27,7 @@ export function ConfigFormUnavailable({ error, onEditYaml }: { error: string; on
         className={`${BTN_PRIMARY} flex items-center gap-2`}
       >
         <CodeIcon />
-        Edit YAML source
+        {tr("services:editYAMLSource")}
       </button>
     </div>
   );

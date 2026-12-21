@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useState } from "react";
 import { rowProps, type SettingsRowId } from "../../settings-registry";
 import { USAGE_TOOLS } from "../../sidebarUsage";
@@ -29,6 +30,7 @@ const ROW_IDS: SettingsRowId[] = [
 // the sidebar meter (mirroring the Usage window's own controls), and the Usage
 // window itself.
 export function UsageLimitsSection() {
+  const tr = useCoreText();
   const shows = useRowReach();
   const { settings, update } = useSettingsTarget();
   const setReadings = useClaudeReadings();
@@ -49,11 +51,11 @@ export function UsageLimitsSection() {
   };
 
   return (
-    <SettingsSection title="Usage limits">
+    <SettingsSection title={tr("advanced:usageLimits")}>
       {shows("accounts.readClaudeUsage") && (
         <SettingsRow {...rowProps("accounts.readClaudeUsage")}>
           <Toggle
-            aria-label="Read Claude usage"
+            aria-label={tr("advanced:readClaudeUsage")}
             enabled={settings.claudeLimitsEnabled ?? false}
             disabled={savingReadings}
             onChange={(v) => void toggleReadings(v)}
@@ -63,7 +65,7 @@ export function UsageLimitsSection() {
       {shows("accounts.sidebarUsage") && (
         <SettingsRow {...rowProps("accounts.sidebarUsage")}>
           <Toggle
-            aria-label="Show usage in the sidebar"
+            aria-label={tr("advanced:showUsageInTheSidebar")}
             enabled={meter}
             onChange={(v) => void update({ usageInSidebar: v })}
           />
@@ -71,7 +73,7 @@ export function UsageLimitsSection() {
       )}
       {meter && shows("accounts.sidebarUsageTools") && (
         <SettingsRow {...rowProps("accounts.sidebarUsageTools")} nested>
-          <div role="group" aria-label="Tools in the meter" className="flex gap-2">
+          <div role="group" aria-label={tr("advanced:toolsInTheMeter")} className="flex gap-2">
             {USAGE_TOOLS.map((provider) => (
               <UsageToolChip
                 key={provider}
@@ -88,7 +90,7 @@ export function UsageLimitsSection() {
           <SegmentedControl
             value={usageSidebarWindow(settings)}
             options={USAGE_WINDOW_OPTIONS}
-            ariaLabel="Limit in the meter"
+            ariaLabel={tr("advanced:limitInTheMeter")}
             onChange={(value) => void update({ usageSidebarWindow: value })}
           />
         </SettingsRow>
@@ -96,7 +98,7 @@ export function UsageLimitsSection() {
       {shows("usage") && (
         <SettingsRow {...rowProps("usage")}>
           <button onClick={() => setUsageOpen(true)} className={BTN_SECONDARY}>
-            Open
+            {tr("advanced:open")}
           </button>
         </SettingsRow>
       )}

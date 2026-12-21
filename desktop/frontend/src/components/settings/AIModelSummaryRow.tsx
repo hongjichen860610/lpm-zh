@@ -1,4 +1,5 @@
-import { ROWS, TAB_TITLES } from "../../settings-registry";
+import { useCoreText } from "../../i18n";
+import { ROWS } from "../../settings-registry";
 import { AI_CLI_OPTIONS, aiEffectiveEffort, aiEfforts, aiModelLabel, aiSupportsFast } from "../../types";
 import { SettingsRow } from "../SettingsRow";
 import { useAppStore } from "../../store/app";
@@ -10,6 +11,7 @@ import { useAIModelPick } from "./useAIModelPick";
 // Settings › Git › Written by AI: which agent and model write here. They're
 // chosen in Settings › Agents, since prompt improvement uses them too.
 export function AIModelSummaryRow() {
+  const tr = useCoreText();
   const { settings } = useSettingsTarget();
   const { cli, model } = useAIModelPick();
   const setSettingsTab = useAppStore((s) => s.setSettingsTab);
@@ -18,9 +20,9 @@ export function AIModelSummaryRow() {
   const effort = efforts.find((e) => e.value === aiEffectiveEffort(cli, model, settings.aiEffort ?? ""));
 
   const parts = [option?.label ?? cli];
-  if (option?.models) parts.push(model ? aiModelLabel(cli, model) : "Default model");
-  if (efforts.length > 0) parts.push(effort?.value ? `${effort.label} effort` : "Default effort");
-  if (aiSupportsFast(cli, model) && settings.aiFast) parts.push("Fast mode");
+  if (option?.models) parts.push(model ? aiModelLabel(cli, model) : tr("advanced:defaultModel"));
+  if (efforts.length > 0) parts.push(effort?.value ? tr("advanced:effortEffort", { effort: effort.label }) : tr("advanced:defaultEffort"));
+  if (aiSupportsFast(cli, model) && settings.aiFast) parts.push(tr("advanced:fastMode"));
 
   return (
     <SettingsRow label={ROWS["git.aiModel"].label} description={parts.join(" · ")}>
@@ -32,7 +34,7 @@ export function AIModelSummaryRow() {
         }}
         className={BTN_SECONDARY}
       >
-        Change in {TAB_TITLES.agents}
+        {tr("advanced:changeIn")} {tr("settings:tabs.agents")}
       </button>
     </SettingsRow>
   );

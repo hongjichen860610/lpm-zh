@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { ChevronRight, FileText } from "lucide-react";
 import type { ChangedFile } from "../../conversation/rows";
 import { LineCounts } from "../LineCounts";
@@ -13,6 +14,7 @@ const ICON_BUTTON =
 // what the turn's edits did to it right under it, read only then; the file
 // itself is the icon at its end.
 export function ConversationChangedFile({ id, file }: { id: string; file: ChangedFile }) {
+  const tr = useCoreText();
   const { openFile, openDiff, relative } = useConversationScope();
   const [open, setOpen] = useKept(`${id}:${file.path}`);
   const path = relative(file.path);
@@ -47,7 +49,7 @@ export function ConversationChangedFile({ id, file }: { id: string; file: Change
           </span>
           {file.created && (
             <span className="shrink-0 rounded px-1.5 py-px text-[10.5px] font-semibold text-[var(--accent-green-text)] bg-[color-mix(in_srgb,var(--accent-green)_14%,transparent)]">
-              New
+              {tr("terminal:new")}
             </span>
           )}
           <LineCounts
@@ -56,7 +58,7 @@ export function ConversationChangedFile({ id, file }: { id: string; file: Change
             className="shrink-0 font-mono text-xs font-semibold"
           />
         </button>
-        <button type="button" title="Open file" aria-label={`Open ${path}`} onClick={() => openFile(file.path)} className={ICON_BUTTON}>
+        <button type="button" title={tr("terminal:openFile")} aria-label={`Open ${path}`} onClick={() => openFile(file.path)} className={ICON_BUTTON}>
           <FileText size={13} aria-hidden="true" />
         </button>
       </div>
@@ -66,7 +68,7 @@ export function ConversationChangedFile({ id, file }: { id: string; file: Change
             <ConversationChangedFileEdit key={edit} id={edit} path={file.path} />
           ))}
           <button type="button" onClick={() => openDiff(file.path)} className={`self-start ${LINK_BUTTON}`}>
-            Open diff
+            {tr("terminal:openDiff")}
           </button>
         </div>
       )}

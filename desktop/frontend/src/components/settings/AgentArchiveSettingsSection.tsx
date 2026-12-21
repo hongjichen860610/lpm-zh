@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { rowProps } from "../../settings-registry";
 import {
   DEFAULT_KEEP_FINISHED_AGENTS,
@@ -21,6 +22,7 @@ const ROW_IDS = [
 ] as const;
 
 export function AgentArchiveSettingsSection() {
+  const tr = useCoreText();
   const { settings, update } = useSettingsTarget();
   const shows = useRowReach();
   const keep = settings.keepFinishedAgents ?? DEFAULT_KEEP_FINISHED_AGENTS;
@@ -30,25 +32,23 @@ export function AgentArchiveSettingsSection() {
   if (!ROW_IDS.some(shows)) return null;
 
   return (
-    <SettingsSection title="In the sidebar">
+    <SettingsSection title={tr("advanced:inTheSidebar")}>
       {shows("general.keepFinishedAgents") && (
         <SettingsRow
           {...rowProps("general.keepFinishedAgents")}
           details={
             <>
               <p>
-                On: a finished agent stays in the sidebar, muted once you've opened it, until you
-                archive it or close its tab.
+                {tr("advanced:onAFinishedAgentStaysInThe")}
               </p>
               <p>
-                Off: opening a finished agent removes its row, as before. Archive stays in the row's
-                menu either way.
+                {tr("advanced:offOpeningAFinishedAgentRemovesIts")}
               </p>
             </>
           }
         >
           <Toggle
-            aria-label="Keep finished agents until archived"
+            aria-label={tr("advanced:keepFinishedAgentsUntilArchived")}
             enabled={keep}
             onChange={(v) => void update({ keepFinishedAgents: v })}
           />
@@ -66,7 +66,7 @@ export function AgentArchiveSettingsSection() {
         <SettingsRow {...rowProps("general.seenAgentsShown")} nested>
           <StepperControl
             value={String(shown)}
-            label="seen agents per project"
+            label={tr("advanced:seenAgentsPerProject")}
             canDecrease={shown > SEEN_SHOWN_MIN}
             canIncrease={shown < SEEN_SHOWN_MAX}
             onDecrease={() => void update({ seenAgentsShown: shown - 1 })}
@@ -80,16 +80,14 @@ export function AgentArchiveSettingsSection() {
           details={
             <>
               <p>
-                On: a pinned tab running an agent always has a row under its project, with a pin
-                where the time would be once it has nothing to report. Folding the project hides
-                only its other tasks.
+                {tr("advanced:onAPinnedTabRunningAnAgent")}
               </p>
-              <p>Off: a pinned tab shows only while its agent has something to report, as before.</p>
+              <p>{tr("advanced:offAPinnedTabShowsOnlyWhile")}</p>
             </>
           }
         >
           <Toggle
-            aria-label="Keep pinned tabs in the sidebar"
+            aria-label={tr("advanced:keepPinnedTabsInTheSidebar")}
             enabled={keepPinned}
             onChange={(v) => void update({ showPinnedAgentTabs: v })}
           />

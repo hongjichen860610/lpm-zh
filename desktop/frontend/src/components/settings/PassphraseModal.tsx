@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useEffect, useState } from "react";
 import { modalInputClass } from "../../forms/styles";
 import { Modal } from "../ui/Modal";
@@ -21,6 +22,7 @@ export function PassphraseModal({
   onCancel: () => void;
   onSubmit: (passphrase: string) => void;
 }) {
+  const tr = useCoreText();
   const [pass, setPass] = useState("");
   const [confirmPass, setConfirmPass] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -35,11 +37,11 @@ export function PassphraseModal({
 
   const submit = () => {
     if (pass.length < 8) {
-      setError("Passphrase must be at least 8 characters.");
+      setError(tr("advanced:passphraseMustBeAtLeast8Characters"));
       return;
     }
     if (confirm && pass !== confirmPass) {
-      setError("Passphrases don't match.");
+      setError(tr("advanced:passphrasesDonTMatch"));
       return;
     }
     onSubmit(pass);
@@ -57,7 +59,7 @@ export function PassphraseModal({
 
       <div className="mt-4 flex flex-col gap-3">
         <label className="flex flex-col gap-1 text-xs">
-          <span className="text-[var(--text-secondary)]">Passphrase</span>
+          <span className="text-[var(--text-secondary)]">{tr("advanced:passphrase")}</span>
           <input
             type="password"
             value={pass}
@@ -67,7 +69,7 @@ export function PassphraseModal({
             }}
             autoFocus
             className={modalInputClass}
-            placeholder="At least 8 characters"
+            placeholder={tr("advanced:atLeast8Characters")}
             onKeyDown={(e) => {
               if (e.key === "Enter" && !confirm) submit();
             }}
@@ -75,7 +77,7 @@ export function PassphraseModal({
         </label>
         {confirm && (
           <label className="flex flex-col gap-1 text-xs">
-            <span className="text-[var(--text-secondary)]">Confirm passphrase</span>
+            <span className="text-[var(--text-secondary)]">{tr("advanced:confirmPassphrase")}</span>
             <input
               type="password"
               value={confirmPass}
@@ -100,7 +102,7 @@ export function PassphraseModal({
           onClick={onCancel}
           className="rounded-md border border-[var(--border)] px-3 py-1.5 text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"
         >
-          Cancel
+          {tr("advanced:cancel")}
         </button>
         <button
           onClick={submit}

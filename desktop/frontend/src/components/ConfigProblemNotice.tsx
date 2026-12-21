@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { AIButton } from "./ui/AIButton";
 
 interface ConfigProblemNoticeProps {
@@ -11,6 +12,7 @@ interface ConfigProblemNoticeProps {
 // What's wrong with the config being edited, with a way to the line and an AI
 // fix of it.
 export function ConfigProblemNotice({ message, goTo, fix }: ConfigProblemNoticeProps) {
+  const tr = useCoreText();
   return (
     <div
       role="alert"
@@ -25,12 +27,12 @@ export function ConfigProblemNotice({ message, goTo, fix }: ConfigProblemNoticeP
               onClick={goTo.onClick}
               className="rounded-md border border-[var(--border)] px-2.5 py-1 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-hover)]"
             >
-              Go to line {goTo.line}
+              {tr("services:goToLine")} {goTo.line}
             </button>
           )}
           {fix && (
-            <AIButton onClick={fix.onFix} onCancel={fix.onCancel} loading={fix.fixing} title="Fix this problem with AI">
-              {fix.fixing ? "Fixing…" : "Fix with AI"}
+            <AIButton onClick={fix.onFix} onCancel={fix.onCancel} loading={fix.fixing} title={tr("services:fixThisProblemWithAI")}>
+              {fix.fixing ? tr("services:fixing") : tr("services:fixWithAI")}
             </AIButton>
           )}
         </div>

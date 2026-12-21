@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { ChevronDown } from "lucide-react";
 import { useState } from "react";
 import { createPortal } from "react-dom";
@@ -10,6 +11,7 @@ const HALF = "bg-[var(--accent-green)] text-xs font-medium text-white transition
 // Update now, or once nothing the restart would stop is running — the choice
 // `lpm update` makes.
 export function UpdateSplitButton({ onNow, onWait }: { onNow: () => void; onWait: () => void }) {
+  const tr = useCoreText();
   const [open, setOpen] = useState(false);
   const impact = useUpdateImpact(open);
   const close = () => setOpen(false);
@@ -19,20 +21,20 @@ export function UpdateSplitButton({ onNow, onWait }: { onNow: () => void; onWait
     width: 248,
   });
   const items = [
-    { label: "Update now", hint: impact ? nowHint(impact) : "", run: onNow },
-    { label: "When done", hint: impact ? waitHint(impact) : "", run: onWait },
+    { label: tr("settings:updateNow"), hint: impact ? nowHint(impact) : "", run: onNow },
+    { label: tr("settings:whenDone"), hint: impact ? waitHint(impact) : "", run: onWait },
   ];
 
   return (
     <>
       <div className="inline-flex">
         <button type="button" onClick={onNow} className={`rounded-l-md px-3 py-1.5 ${HALF}`}>
-          Update
+          {tr("services:update")}
         </button>
         <button
           ref={triggerRef}
           type="button"
-          aria-label="When to update"
+          aria-label={tr("settings:updateWhen")}
           aria-haspopup="menu"
           aria-expanded={open}
           onClick={() => setOpen((v) => !v)}
@@ -48,7 +50,7 @@ export function UpdateSplitButton({ onNow, onWait }: { onNow: () => void; onWait
             ref={panelRef}
             style={style}
             role="menu"
-            aria-label="When to update"
+            aria-label={tr("settings:updateWhen")}
             onKeyDown={(e) => {
               if (e.key === "Escape") {
                 e.stopPropagation();

@@ -1,3 +1,4 @@
+import { useSettingsText } from "../../i18n";
 import { useEffect, useState, type ReactNode } from "react";
 import { rowProps, type SettingsRowId } from "../../settings-registry";
 import type { Settings } from "../../store/settings";
@@ -39,7 +40,10 @@ export function ConsentRow({
     };
   }, [check]);
 
-  const row = rowProps(id, available ? undefined : { description: unavailable });
+  const t = useSettingsText();
+  const row = rowProps(id);
+  row.label = t(`rows.${setting}.label`);
+  row.description = available ? t(`rows.${setting}.hint`) : unavailable;
   return (
     <SettingsRow {...row} details={details}>
       <Toggle

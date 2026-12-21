@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useMemo } from "react";
 import type { ConversationList } from "../../conversation/list";
 import type { ConversationItem } from "../../conversation/types";
@@ -18,6 +19,7 @@ interface BoardChatLinesProps {
 
 /** The end of a chat, newest at the bottom, as tall as the board's previews. */
 export function BoardChatLines({ list, live, without, fallbackTerminalId }: BoardChatLinesProps) {
+  const tr = useCoreText();
   const rows = useBoard((s) => s.rows);
   // No entry takes less than a line, so no more than these can show.
   const shown = useMemo(
@@ -26,7 +28,7 @@ export function BoardChatLines({ list, live, without, fallbackTerminalId }: Boar
   );
   const height = previewHeight(rows);
   if (shown.length === 0) {
-    const empty = list.error ? "Couldn't read its chat" : list.loaded ? "Nothing in its chat yet" : "Loading chat…";
+    const empty = list.error ? tr("workflow:couldnTReadItsChat") : list.loaded ? tr("workflow:nothingInItsChatYet") : tr("workflow:loadingChat");
     if (fallbackTerminalId && list.error && !list.loaded) {
       return <BoardCardPreview terminalId={fallbackTerminalId} empty={empty} />;
     }

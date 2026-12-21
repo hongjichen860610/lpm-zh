@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { memo, useRef } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { PAUSED_TONE } from "../../agentPause";
@@ -54,6 +55,7 @@ interface BoardCardProps {
  *  layout gives it, its chat or its terminal's last lines and a way to answer
  *  it. A click opens its chat over the board. */
 export const BoardCard = memo(function BoardCard({ card, projectLabel, view, scroller, lane }: BoardCardProps) {
+  const tr = useCoreText();
   const { agent, group } = card;
   const ref = useRef<HTMLDivElement>(null);
   const visible = useNearView(ref, scroller);
@@ -102,8 +104,8 @@ export const BoardCard = memo(function BoardCard({ card, projectLabel, view, scr
           }}
           className={EYE_BUTTON}
           aria-pressed={shown}
-          aria-label={shown ? `Hide the preview of ${title}` : `Show the preview of ${title}`}
-          title={shown ? "Hide this preview" : "Show this preview"}
+          aria-label={shown ? tr("workflow:hideThePreviewOfTitle", { title }) : tr("workflow:showThePreviewOfTitle", { title })}
+          title={shown ? tr("workflow:hideThisPreview") : tr("workflow:showThisPreview")}
         >
           {shown ? <Eye size={13} /> : <EyeOff size={13} />}
         </button>
@@ -146,7 +148,7 @@ export const BoardCard = memo(function BoardCard({ card, projectLabel, view, scr
           <BoardCardPreview terminalId={agent.terminalId} />
         ) : (
           <div style={{ height: previewHeight(rows) }} className={PREVIEW_NOTE}>
-            Its tab is closed
+            {tr("workflow:itsTabIsClosed")}
           </div>
         ))}
       {agent.state === "needs-you" && agent.terminalId && (

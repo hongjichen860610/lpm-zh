@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useEffect, useMemo, useState, type KeyboardEvent, type MouseEvent } from "react";
 import { createPortal } from "react-dom";
 import { Plus } from "lucide-react";
@@ -64,6 +65,7 @@ export function ComposerMemoryButton({
   variant = "button",
   onOpenChange,
 }: ComposerMemoryButtonProps & ComposerToolPresentation) {
+  const tr = useCoreText();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
@@ -175,14 +177,14 @@ export function ComposerMemoryButton({
   const attachedText = !attached
     ? null
     : attached.session
-      ? `Continuing ${infoById.get(attached.session)?.title || attached.session}`
-      : "Recording a new session";
+      ? tr("terminal:memContinue", { session: infoById.get(attached.session)?.title || attached.session })
+      : tr("terminal:recording");
 
   return (
     <div ref={triggerRef} className={variant === "row" ? "min-w-0 flex-1" : undefined}>
       {variant === "row" ? (
         <ContextMenuItem
-          label="Memory"
+          label={tr("terminal:memory")}
           description={attachedText ?? undefined}
           icon={
             <span className={attached ? "text-[var(--accent-purple)]" : undefined}>
@@ -195,14 +197,14 @@ export function ComposerMemoryButton({
         />
       ) : (
       <Tooltip
-        content={attachedText ? `Memory  ·  ${attachedText}` : "Memory"}
+        content={attachedText ? tr("terminal:memoryInfo", { attachedText }) : tr("terminal:memory")}
         delay={COMPOSER_TOOLTIP_DELAY_MS}
       >
         <button
           type="button"
           onMouseDown={keepEditorFocus}
           onClick={toggle}
-          aria-label={attachedText ?? "Memory"}
+          aria-label={attachedText ?? tr("terminal:memory")}
           aria-expanded={open}
           className={`flex h-7 w-7 items-center justify-center rounded-lg transition-colors ${
             // A terminal working under a session reads as on through the outline
@@ -245,7 +247,7 @@ export function ComposerMemoryButton({
                   }}
                   className="shrink-0 rounded-md px-1.5 py-0.5 text-[11px] text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
                 >
-                  Detach
+                  {tr("terminal:detach")}
                 </button>
               </div>
             )}
@@ -260,11 +262,10 @@ export function ComposerMemoryButton({
               </span>
               <span className="min-w-0">
                 <span className="block text-[12.5px] font-medium text-[var(--text-secondary)] group-hover:text-[var(--text-primary)]">
-                  Remember this conversation
+                  {tr("terminal:rememberThisConversation")}
                 </span>
                 <span className="mt-1 block text-[11px] leading-[15px] text-[var(--text-muted)]">
-                  The agent writes down the goal, decisions, and next steps — and keeps it updated
-                  as you work. Any agent can continue from it later.
+                  {tr("terminal:theAgentWritesDownTheGoalDecisions")}
                 </span>
               </span>
             </button>
@@ -272,7 +273,7 @@ export function ComposerMemoryButton({
             <div className="border-t border-[var(--border)]">
               {sessions.length === 0 ? (
                 <p className="px-3 py-3 text-center text-[11px] leading-[15px] text-[var(--text-muted)]">
-                  Nothing saved yet. Sessions you save show up here.
+                  {tr("terminal:nothingSavedYetSessionsYouSaveShow")}
                 </p>
               ) : (
                 <>
@@ -283,22 +284,22 @@ export function ComposerMemoryButton({
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}
                         onKeyDown={onSearchKey}
-                        placeholder="Search sessions"
+                        placeholder={tr("terminal:searchSessions")}
                         spellCheck={false}
                         autoFocus
                         data-text-scope=""
-                        aria-label="Search sessions"
+                        aria-label={tr("terminal:searchSessions")}
                         className="w-full bg-transparent text-[12.5px] leading-[17px] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)]"
                       />
                     </div>
                   ) : (
                     <p className="px-3 pb-1 pt-2.5 text-[10px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
-                      Continue a session
+                      {tr("terminal:continueASession")}
                     </p>
                   )}
                   {visible.length === 0 && (
                     <p className="px-3 pb-3 pt-1 text-center text-[11px] leading-[15px] text-[var(--text-muted)]">
-                      No session matches “{query.trim()}”.
+                      {tr("terminal:noSessionMatches")}{query.trim()}”.
                     </p>
                   )}
                   <ul className="max-h-60 min-h-0 overflow-y-auto pb-1.5">
@@ -335,17 +336,17 @@ export function ComposerMemoryButton({
 
       <ConfirmDialog
         open={pendingDelete !== null}
-        title="Delete session?"
+        title={tr("terminal:deleteSession")}
         body={
           <>
             <span className="font-medium text-[var(--text-primary)]">
               {(pendingDelete && infoById.get(pendingDelete.insert)?.title) ||
                 pendingDelete?.label}
             </span>{" "}
-            will be gone for good — agents won't be able to pick this work up again.
+            {tr("terminal:willBeGoneForGoodAgentsWon")}
           </>
         }
-        confirmLabel="Delete"
+        confirmLabel={tr("terminal:delete")}
         variant="destructive"
         zIndexClassName="z-[90]"
         onCancel={() => setPendingDelete(null)}

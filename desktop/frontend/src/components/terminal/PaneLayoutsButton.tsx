@@ -1,3 +1,4 @@
+import { i18n, useCoreText } from "../../i18n";
 import { useRef, useState } from "react";
 import { count } from "../../count";
 import { countLayoutPanes, countLayoutTabs, type SavedLayout, type SavedLayoutNode } from "../../savedLayouts";
@@ -35,6 +36,7 @@ function summary(root: SavedLayoutNode): string {
 /** The pane header's layouts menu: open a saved arrangement of panes and
  *  tabs, save the one on screen, and pick which opens by itself. */
 export function PaneLayoutsButton({ projectName, capture, onOpen }: PaneLayoutsButtonProps) {
+  const tr = useCoreText();
   const ref = useRef<HTMLSpanElement>(null);
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
   const [naming, setNaming] = useState<Naming | null>(null);
@@ -54,8 +56,8 @@ export function PaneLayoutsButton({ projectName, capture, onOpen }: PaneLayoutsB
 
   return (
     <span ref={ref} className="inline-flex" onMouseDown={(e) => e.stopPropagation()}>
-      <Tooltip content="Layouts" side="bottom" align="end" disabled={!!menu}>
-        <IconBtn onClick={toggle} ariaLabel="Layouts" active={!!menu}>
+      <Tooltip content={tr("terminal:layouts")} side="bottom" align="end" disabled={!!menu}>
+        <IconBtn onClick={toggle} ariaLabel={tr("terminal:layouts")} active={!!menu}>
           <LayoutsIcon />
         </IconBtn>
       </Tooltip>
@@ -63,8 +65,8 @@ export function PaneLayoutsButton({ projectName, capture, onOpen }: PaneLayoutsB
         <ContextMenuShell x={menu.x} y={menu.y} align="end" minWidth={220} onClose={() => setMenu(null)}>
           {layouts.length === 0 && (
             <ContextMenuItem
-              label="No saved layouts"
-              description="Save how these panes are arranged to open them again in one click."
+              label={tr("terminal:noSavedLayouts")}
+              description={tr("terminal:saveHowThesePanesAreArrangedTo")}
               disabled
               onClick={() => {}}
             />
@@ -77,38 +79,38 @@ export function PaneLayoutsButton({ projectName, capture, onOpen }: PaneLayoutsB
                 label={
                   <span className="flex min-w-0 items-baseline gap-2">
                     <span className="truncate">{layout.name}</span>
-                    {isDefault && <span className="shrink-0 text-[11px] text-[var(--text-muted)]">Default</span>}
+                    {isDefault && <span className="shrink-0 text-[11px] text-[var(--text-muted)]">{tr("terminal:default")}</span>}
                   </span>
                 }
                 icon={<LayoutThumb node={layout.root} />}
                 onActivate={pick(() => onOpen(layout.root))}
               >
                 <ContextMenuItem
-                  label="Open"
-                  description={summary(layout.root)}
+                  label={tr("terminal:open")}
+                  description={i18n.language === "en" ? summary(layout.root) : tr("terminal:layoutCount", { panes: countLayoutPanes(layout.root), tabs: countLayoutTabs(layout.root) })}
                   icon={<LayoutThumb node={layout.root} />}
                   onClick={pick(() => onOpen(layout.root))}
                 />
                 <ContextMenuItem
-                  label="Open by default"
-                  description="When the project has no terminals open"
+                  label={tr("terminal:openByDefault")}
+                  description={tr("terminal:whenTheProjectHasNoTerminalsOpen")}
                   icon={isDefault ? <CheckIcon /> : <span className="w-[14px]" />}
                   onClick={pick(() => setDefaultLayout(projectName, isDefault ? undefined : layout.id))}
                 />
                 <ContextMenuSeparator />
                 <ContextMenuItem
-                  label="Replace with current panes"
+                  label={tr("terminal:replaceWithCurrentPanes")}
                   icon={<RefreshIcon />}
                   disabled={!canSave}
                   onClick={pick(() => current && replaceLayout(projectName, { ...layout, root: current }))}
                 />
                 <ContextMenuItem
-                  label="Rename…"
+                  label={tr("terminal:rename")}
                   icon={<PencilIcon />}
                   onClick={pick(() => setNaming({ kind: "rename", layout }))}
                 />
                 <ContextMenuItem
-                  label="Delete"
+                  label={tr("terminal:delete")}
                   icon={<TrashIcon />}
                   destructive
                   onClick={pick(() => deleteLayout(projectName, layout.id))}
@@ -118,25 +120,25 @@ export function PaneLayoutsButton({ projectName, capture, onOpen }: PaneLayoutsB
           })}
           <ContextMenuSeparator />
           <ContextMenuItem
-            label="Save current layout…"
+            label={tr("terminal:saveCurrentLayout")}
             icon={<PlusIcon />}
             disabled={!canSave}
-            title={canSave ? undefined : "Open a terminal first"}
+            title={canSave ? undefined : tr("terminal:needTerminal")}
             onClick={pick(() => setNaming({ kind: "save" }))}
           />
         </ContextMenuShell>
       )}
       <RenameModal
         open={naming !== null}
-        title={naming?.kind === "rename" ? "Rename layout" : "Save layout"}
+        title={naming?.kind === "rename" ? tr("terminal:renameLayout") : tr("terminal:saveLayout")}
         description={
           naming?.kind === "rename"
             ? undefined
-            : "Saves these panes and what runs in each. Opening it starts them fresh: actions run again and agents start new conversations."
+            : tr("terminal:layoutNote")
         }
         initialValue={naming?.kind === "rename" ? naming.layout.name : ""}
-        placeholder="Agents and server"
-        submitLabel={() => (naming?.kind === "rename" ? "Rename" : "Save")}
+        placeholder={tr("terminal:agentsAndServer")}
+        submitLabel={() => (naming?.kind === "rename" ? tr("terminal:renameMore") : tr("terminal:save"))}
         onClose={() => setNaming(null)}
         onSubmit={(value) => {
           const name = value.trim();

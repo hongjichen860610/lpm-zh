@@ -1,3 +1,4 @@
+import { i18n } from "../../i18n";
 import { Component, type ErrorInfo, type ReactNode } from "react";
 import { reportError } from "../../diagnostics";
 
@@ -65,13 +66,13 @@ export class ErrorBoundary extends Component<
       return (
         <div className="flex h-full w-full flex-col items-center justify-center gap-3 text-center">
           <p className="text-xs font-medium text-[var(--text-secondary)]">
-            Something went wrong
+            {i18n.t("advanced:error")}
           </p>
           <button
             onClick={this.reset}
             className="rounded-md bg-[var(--text-primary)] px-3 py-1 text-[11px] font-medium text-[var(--bg-primary)] transition-opacity hover:opacity-90"
           >
-            Reload
+            {i18n.t("advanced:reload")}
           </button>
         </div>
       );

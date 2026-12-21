@@ -1,3 +1,4 @@
+import { i18n, useCoreText } from "../../i18n";
 import { useState } from "react";
 import { shipStep } from "../../boardLanes";
 import { pullAndPush, pushBranch } from "../../gitPushErrors";
@@ -14,7 +15,7 @@ const commits = (n: number) => `${n} commit${n === 1 ? "" : "s"}`;
 function shipNote(status: OriginStatus | undefined): string | null {
   if (!status?.branch) return null;
   if (!status.hasUpstream) return status.base ? `${status.branch} isn't on origin yet` : null;
-  if (status.ahead <= 0) return `Everything is pushed to ${status.branch}`;
+  if (status.ahead <= 0) return i18n.t("workflow:everythingIsPushedToBranch", { branch: status.branch });
   if (status.behind > 0) return `${commits(status.ahead)} to push, ${status.behind} new on origin first`;
   return `${commits(status.ahead)} to push`;
 }
@@ -29,6 +30,7 @@ interface BoardLaneShipProps {
  *  after a pull when another copy pushed first, then the user's word that the
  *  task is done, since pushing alone doesn't say so. */
 export function BoardLaneShip({ cardKey, project, projectLabel }: BoardLaneShipProps) {
+  const tr = useCoreText();
   const status = useOriginStatus((s) => s.entries[project.root]?.status);
   const inPr = useBranchPr((s) => s.entries[project.root]?.pr?.state === "OPEN");
   const [busy, setBusy] = useState(false);
@@ -39,7 +41,7 @@ export function BoardLaneShip({ cardKey, project, projectLabel }: BoardLaneShipP
   const done = () => {
     useBoardDone.getState().markDone(cardKey);
     toast.success(`${projectLabel} is done`, {
-      action: { label: "Undo", onClick: () => useBoardDone.getState().unmarkDone(cardKey) },
+      action: { label: tr("workflow:undo"), onClick: () => useBoardDone.getState().unmarkDone(cardKey) },
     });
   };
   const ship = async () => {
@@ -58,11 +60,11 @@ export function BoardLaneShip({ cardKey, project, projectLabel }: BoardLaneShipP
       {note && <span className="min-w-0 basis-full truncate text-[11px] text-[var(--text-muted)]">{note}</span>}
       {step === "done" ? (
         <button type="button" className={choiceClass(true)} onClick={done}>
-          Done
+          {tr("workflow:done")}
         </button>
       ) : (
         <button type="button" className={choiceClass(true)} disabled={busy} onClick={() => void ship()}>
-          {step === "push" ? "Push" : "Pull and push"}
+          {step === "push" ? tr("workflow:push") : tr("workflow:pullAndPush")}
         </button>
       )}
     </>

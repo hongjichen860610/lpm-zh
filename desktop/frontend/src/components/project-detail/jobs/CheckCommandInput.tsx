@@ -1,3 +1,4 @@
+import { useCoreText } from "../../../i18n";
 import { useEffect, useId, useRef, useState } from "react";
 import { Loader2, Play } from "lucide-react";
 import { TestJobCheck } from "../../../../bridge/commands";
@@ -27,6 +28,7 @@ export function CheckCommandInput({
   onChange: (value: string) => void;
   onSubmit?: () => void;
 }) {
+  const tr = useCoreText();
   const id = useId();
   const [test, setTest] = useState<TestState>({ kind: "idle" });
   // Bumped whenever the command or project changes, so a try still in flight
@@ -58,7 +60,7 @@ export function CheckCommandInput({
         kind: "error",
         // Tauri rejects with a plain string, so `err instanceof Error` is false
         // and would swallow the message the backend wrote.
-        message: String(err) || "The check couldn't run.",
+        message: String(err) || tr("workflow:theCheckCouldnTRun"),
       });
     }
   };
@@ -72,7 +74,7 @@ export function CheckCommandInput({
           htmlFor={id}
           className="shrink-0 text-[12px] font-medium text-[var(--text-secondary)]"
         >
-          Only if
+          {tr("workflow:onlyIf")}
         </label>
         <span aria-hidden className="h-4 w-px shrink-0 bg-[var(--border)]" />
         <input
@@ -97,7 +99,7 @@ export function CheckCommandInput({
           type="button"
           onClick={() => void runTest()}
           disabled={!value.trim() || !project || running || disabled}
-          title={project ? undefined : "Pick a project to test the check."}
+          title={project ? undefined : tr("workflow:pickAProjectToTestTheCheck")}
           className="flex shrink-0 items-center gap-1.5 rounded-lg border border-[var(--border)] px-2.5 py-1 text-[12px] font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] disabled:opacity-40"
         >
           {running ? (
@@ -105,7 +107,7 @@ export function CheckCommandInput({
           ) : (
             <Play size={10} fill="currentColor" />
           )}
-          {running ? "Testing…" : "Test"}
+          {running ? tr("workflow:testing") : tr("workflow:test")}
         </button>
       </div>
       {(test.kind === "work" || test.kind === "nowork") && (
@@ -117,8 +119,8 @@ export function CheckCommandInput({
               className={`h-1.5 w-1.5 shrink-0 rounded-full ${test.kind === "work" ? "bg-[var(--accent-cyan)]" : "border border-[var(--text-muted)]"}`}
             />
             {test.kind === "work"
-              ? "Would run — there's work to do."
-              : "Nothing to do right now — this run would be skipped."}
+              ? tr("workflow:wouldRunThereSWorkToDo")
+              : tr("workflow:nothingToDoRightNowThisRun")}
           </p>
           {test.output && (
             <pre className="ml-3.5 mt-1.5 max-h-24 overflow-auto whitespace-pre-wrap break-words font-mono text-[11px] leading-snug text-[var(--text-muted)]">

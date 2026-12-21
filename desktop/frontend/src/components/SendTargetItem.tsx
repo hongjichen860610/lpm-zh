@@ -1,6 +1,7 @@
+import { useCoreText } from "../i18n";
 import { PlusIcon, TerminalIcon } from "./icons";
 import { EmojiMark } from "./EmojiMark";
-import { AGENT_STATE_LABEL, AGENT_STATE_TONE, type AgentState } from "../agentStatus";
+import { AGENT_STATE_TONE, type AgentState } from "../agentStatus";
 import type { SendTargetRow } from "../sendTargets";
 
 interface SendTargetItemProps {
@@ -16,7 +17,7 @@ interface SendTargetItemProps {
   onHover: () => void;
 }
 
-const OTHER_LABEL = { send: "Move", move: "Send anyway" } as const;
+
 
 // One tab in the send picker: its name, what its agent is doing, and the second
 // verb. A tab whose agent has a permission prompt open leads with Move — the
@@ -32,6 +33,7 @@ export function SendTargetItem({
   onPick,
   onHover,
 }: SendTargetItemProps) {
+  const tr = useCoreText();
   const other = primary === "send" ? "move" : "send";
   return (
     <div
@@ -60,7 +62,7 @@ export function SendTargetItem({
         ) : (
           state && (
             <span className={`shrink-0 text-[11px] ${AGENT_STATE_TONE[state]}`}>
-              {AGENT_STATE_LABEL[state]}
+              {tr("terminal:state_" + state)}
             </span>
           )
         )}
@@ -75,7 +77,7 @@ export function SendTargetItem({
             primary === "move" || active ? "" : "opacity-0 group-hover:opacity-100"
           }`}
         >
-          {OTHER_LABEL[primary]}
+          {primary === "send" ? tr("terminal:moveTarget") : tr("terminal:forceSend")}
         </button>
       )}
     </div>

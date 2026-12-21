@@ -1,3 +1,4 @@
+import { i18n, useCoreText } from "../../i18n";
 import { serviceCrashed, serviceExitText } from "../../serviceExit";
 import type { ServiceReadiness, ServiceRestarting } from "../../types";
 import { StateGlyph } from "../StateGlyph";
@@ -15,17 +16,21 @@ export function ServiceStateDot({
   readiness?: ServiceReadiness;
   restarting?: ServiceRestarting;
 }) {
-  if (readiness === "waiting") return <StateGlyph state="stopped" size="sm" title="Waiting to start" />;
+  const tr = useCoreText();
+  const exitLabel = i18n.language === "en" ? serviceExitText({ exitCode })
+    : exitCode == null ? tr("services:stopped")
+    : exitCode === 0 ? tr("services:exited") : tr("services:exitStatus", { code: exitCode });
+  if (readiness === "waiting") return <StateGlyph state="stopped" size="sm" title={tr("services:waitingToStart")} />;
   if (!exited) return <StateGlyph state="running" size="sm" />;
   if (restarting) {
-    return <StateGlyph state="starting" size="sm" title={`Crashed: ${serviceExitText({ exitCode })}. Starting again`} />;
+    return <StateGlyph state="starting" size="sm" title={tr("services:crashRetry", { exitLabel })} />;
   }
   const crashed = serviceCrashed({ exited: true, exitCode });
   return (
     <StateGlyph
       state={crashed ? "crashed" : "stopped"}
       size="sm"
-      title={`${crashed ? "Crashed" : "Stopped"}: ${serviceExitText({ exitCode })}`}
+      title={`${crashed ? tr("services:crashed") : tr("services:stopped")}: ${exitLabel}`}
     />
   );
 }

@@ -1,3 +1,4 @@
+import { i18n, useCoreText } from "../../i18n";
 import { useMemo, useState } from "react";
 import type { DailyUsage } from "../../types";
 import { providerMeta } from "./statsDerive";
@@ -11,19 +12,19 @@ import { ChartSegments } from "./ChartSegments";
 const PROVIDER_KEYS = ["claude", "codex"] as const;
 
 const VIEWS = [
-  { value: "bars", label: "Bars" },
-  { value: "calendar", label: "Calendar" },
+  { value: "bars", get label() { return i18n.t("workflow:bars"); } },
+  { value: "calendar", get label() { return i18n.t("workflow:calendar"); } },
 ] as const;
 
 const GRAINS = [
-  { value: "day", label: "Day" },
-  { value: "week", label: "Week" },
-  { value: "month", label: "Month" },
+  { value: "day", get label() { return i18n.t("workflow:day"); } },
+  { value: "week", get label() { return i18n.t("workflow:week"); } },
+  { value: "month", get label() { return i18n.t("workflow:month"); } },
 ] as const;
 
 const MODES = [
-  { value: "volume", label: "Volume" },
-  { value: "share", label: "Share" },
+  { value: "volume", get label() { return i18n.t("workflow:volume"); } },
+  { value: "share", get label() { return i18n.t("workflow:share"); } },
 ] as const;
 
 // Under four weeks a calendar is a sliver of squares.
@@ -37,6 +38,7 @@ interface TokenActivityChartProps {
 }
 
 export function TokenActivityChart({ daily, pinned, onPin }: TokenActivityChartProps) {
+  const tr = useCoreText();
   const [filter, setFilter] = useState<ProviderFilter>({ claude: true, codex: true });
   const [mode, setMode] = useState<ChartMode>("volume");
   const [grain, setGrain] = useState<Grain | null>(null);
@@ -64,7 +66,7 @@ export function TokenActivityChart({ daily, pinned, onPin }: TokenActivityChartP
       </style>
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <div className="flex items-center gap-3">
-          <h2 className="text-sm font-semibold">Token activity</h2>
+          <h2 className="text-sm font-semibold">{tr("workflow:tokenActivity")}</h2>
           <div className="flex items-center gap-2">
             {PROVIDER_KEYS.map((key) => {
               const meta = providerMeta(key);
@@ -93,18 +95,18 @@ export function TokenActivityChart({ daily, pinned, onPin }: TokenActivityChartP
         </div>
         <div className="flex items-center divide-x divide-[var(--border)] rounded-lg border border-[var(--border)] bg-[var(--bg-primary)]/60 py-0.5">
           {calendarOffered && (
-            <ChartSegments label="Chart view" options={VIEWS} value={view} onChange={setView} />
+            <ChartSegments label={tr("workflow:chartView")} options={VIEWS} value={view} onChange={setView} />
           )}
           {!calendar && grains.length > 1 && (
             <ChartSegments
-              label="Group by"
+              label={tr("workflow:groupBy")}
               options={GRAINS}
               value={activeGrain}
               onChange={setGrain}
             />
           )}
           {!calendar && (
-            <ChartSegments label="Show as" options={MODES} value={mode} onChange={setMode} />
+            <ChartSegments label={tr("workflow:showAs")} options={MODES} value={mode} onChange={setMode} />
           )}
         </div>
       </div>

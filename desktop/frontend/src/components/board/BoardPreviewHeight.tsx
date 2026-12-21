@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useState } from "react";
 import { PREVIEW_ROWS_MAX, PREVIEW_ROWS_MIN } from "../../boardModel";
 import { useBoard } from "../../store/board";
@@ -8,6 +9,7 @@ const OPTIONS = ["5", "8", "15"].map((rows) => ({ value: rows, label: rows }));
 /** How many lines a preview shows: one of the usual heights, or any number
  *  typed in, which the cards behind the menu take as it's typed. */
 export function BoardPreviewHeight() {
+  const tr = useCoreText();
   const rows = useBoard((s) => s.rows);
   const setRows = useBoard((s) => s.setRows);
   // What's in the field while it isn't a height yet: "1" on the way to "12".
@@ -34,9 +36,9 @@ export function BoardPreviewHeight() {
           setDraft(null);
           setRows(Number(value));
         }}
-        ariaLabel="Preview height in lines"
+        ariaLabel={tr("workflow:previewHeightInLines")}
       />
-      or
+      {tr("workflow:or")}
       <input
         type="number"
         min={PREVIEW_ROWS_MIN}
@@ -47,11 +49,11 @@ export function BoardPreviewHeight() {
         onFocus={(e) => e.target.select()}
         onBlur={settle}
         onKeyDown={(e) => e.key === "Enter" && settle()}
-        aria-label="Custom preview height in lines"
-        title={`Any height from ${PREVIEW_ROWS_MIN} to ${PREVIEW_ROWS_MAX} lines`}
+        aria-label={tr("workflow:customPreviewHeightInLines")}
+        title={tr("workflow:anyHeightFromMinToMaxLines", { min: PREVIEW_ROWS_MIN, max: PREVIEW_ROWS_MAX })}
         className="h-7 w-12 shrink-0 rounded-md border border-[var(--border)] bg-[var(--bg-primary)] px-2 text-[11px] tabular-nums text-[var(--text-primary)] outline-none focus:border-[var(--text-muted)]"
       />
-      lines
+      {tr("workflow:lines")}
     </div>
   );
 }

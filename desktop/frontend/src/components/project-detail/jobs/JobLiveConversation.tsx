@@ -1,3 +1,4 @@
+import { useCoreText } from "../../../i18n";
 import { useMemo } from "react";
 import { MessageMarkdown } from "../../MessageMarkdown";
 import { liveParts, stepsLabel } from "../../../jobLive";
@@ -16,13 +17,14 @@ export function JobLiveConversation({
   running: boolean;
   onGrow?: () => void;
 }) {
+  const tr = useCoreText();
   const { text, waiting } = useJobLiveText(project, jobId, running, onGrow);
   const parts = useMemo(() => liveParts(text), [text]);
 
   if (!running) return null;
   if (parts.length === 0) {
     return waiting ? (
-      <p className="text-[12.5px] text-[var(--text-muted)]">Nothing said yet — it's starting.</p>
+      <p className="text-[12.5px] text-[var(--text-muted)]">{tr("workflow:nothingSaidYetItSStarting")}</p>
     ) : null;
   }
 
@@ -38,7 +40,7 @@ export function JobLiveConversation({
             className="w-fit rounded-md border border-[var(--border)] px-2 py-0.5 font-mono text-[11px] text-[var(--text-muted)]"
           >
             → {stepsLabel(part.names)}
-            {part.names.length > 1 && ` · ${part.names.length} steps`}
+            {part.names.length > 1 && tr("workflow:totalSteps", { total: part.names.length })}
           </span>
         ),
       )}

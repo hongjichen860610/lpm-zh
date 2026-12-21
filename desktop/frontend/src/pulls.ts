@@ -1,4 +1,5 @@
 // A project's open pull requests, as pull_request_list.rs reads them.
+import { i18n } from "./i18n";
 import { MACHINE } from "./machineWords";
 import { isPeerName } from "./peer/markers";
 import type { ChecksSummary } from "./prChecks";
@@ -59,9 +60,9 @@ export interface PullGroup {
 /** Each pull request once, the ones waiting on the user first. */
 export function groupPulls(pulls: ProjectPull[]): PullGroup[] {
   const groups: PullGroup[] = [
-    { id: "review", label: "Waiting for your review", pulls: pulls.filter((p) => p.reviewRequested) },
-    { id: "mine", label: "Yours", pulls: pulls.filter((p) => p.mine && !p.reviewRequested) },
-    { id: "others", label: "Everyone else's", pulls: pulls.filter((p) => !p.mine && !p.reviewRequested) },
+    { id: "review", label: i18n.t("git:pullGroupReview"), pulls: pulls.filter((p) => p.reviewRequested) },
+    { id: "mine", label: i18n.t("git:pullGroupMine"), pulls: pulls.filter((p) => p.mine && !p.reviewRequested) },
+    { id: "others", label: i18n.t("git:pullGroupOthers"), pulls: pulls.filter((p) => !p.mine && !p.reviewRequested) },
   ];
   return groups.filter((g) => g.pulls.length > 0);
 }
@@ -78,5 +79,5 @@ export function pullChecks({ checks }: ProjectPull): ChecksSummary | null {
 }
 
 export function openCommentsLabel(count: number): string {
-  return `${count} open comment${count === 1 ? "" : "s"}`;
+  return i18n.t("git:openComments", { count });
 }

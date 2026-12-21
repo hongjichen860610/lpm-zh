@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useEffect, useState } from "react";
 import { forgeWords, useGitHost } from "../gitForge";
 import { toast } from "../notifications/toast";
@@ -64,6 +65,7 @@ interface GitSubmenuItemsProps extends ProjectGitSubmenuProps {
 }
 
 export function ProjectGitSubmenu(props: ProjectGitSubmenuProps) {
+  const tr = useCoreText();
   const { projectPath } = props;
   const autoPullMode = useAutoPullMode(props.projectName);
   const [status, setStatus] = useState<main.GitStatus | null>(null);
@@ -114,7 +116,7 @@ export function ProjectGitSubmenu(props: ProjectGitSubmenuProps) {
             ) : (
               <span
                 className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent-blue)]"
-                title={`${uncommitted} uncommitted file${uncommitted === 1 ? "" : "s"}`}
+                title={tr("git:uncommittedCount", { count: uncommitted })}
               />
             ))}
         </span>
@@ -141,12 +143,13 @@ function GitSubmenuItems({
   status,
   loading,
 }: GitSubmenuItemsProps) {
+  const tr = useCoreText();
   const words = forgeWords(useGitHost(projectPath ?? "", Boolean(projectPath))?.kind);
   if (loading) {
-    return <Hint>Loading…</Hint>;
+    return <Hint>{tr("git:loading")}</Hint>;
   }
   if (!projectPath || !status?.isGitRepo) {
-    return <Hint>Not a Git repository</Hint>;
+    return <Hint>{tr("git:notRepo")}</Hint>;
   }
 
   const close = (fn: () => void) => () => {
@@ -174,12 +177,12 @@ function GitSubmenuItems({
 
   const pull = (cfg: GitPullConfig) => {
     const name = label();
-    const id = toast.loading(`Pulling ${name}`, { description: `${status.branch} from origin` });
+    const id = toast.loading(tr("git:pulling", { project: name }), { description: tr("git:fromOrigin", { branch: status.branch }) });
     PullBranch(projectPath, cfg.strategy, pullFlags(cfg)).then(
       () => toast.success(pulledText(status.behind, status.branch), { id, description: name }),
       (err) =>
         toastPullError(err, {
-          label: `Couldn't pull ${name}`,
+          label: tr("git:cannotPull", { project: name }),
           id,
           retry: () => pull(cfg),
           retryWithAutostash: () => pull({ ...cfg, autostash: true }),
@@ -193,9 +196,9 @@ function GitSubmenuItems({
     onClose();
     try {
       await SetClipboardText(status.branch);
-      toast.success("Copied branch name");
+      toast.success(tr("git:copiedName"));
     } catch {
-      toast.error("Copy failed");
+      toast.error(tr("git:copyFailed"));
     }
   };
 
@@ -204,7 +207,7 @@ function GitSubmenuItems({
   return (
     <>
       <ContextMenuItem
-        label="Pull"
+        label={tr("git:pull")}
         icon={<DownloadIcon />}
         onClick={() => {
           onClose();
@@ -212,7 +215,7 @@ function GitSubmenuItems({
         }}
       />
       <ContextMenuItem
-        label="Push"
+        label={tr("git:push")}
         icon={<UploadIcon />}
         onClick={() => {
           onClose();
@@ -220,10 +223,10 @@ function GitSubmenuItems({
         }}
       />
       <ContextMenuItem
-        label="Fetch"
+        label={tr("git:fetch")}
         icon={<RefreshIcon />}
         onClick={() =>
-          runOp("Fetching", "Couldn't fetch", "Fetched", () => {
+          runOp(tr("git:fetching"), tr("git:cannotFetch"), tr("git:fetched"), () => {
             const cfg = getSettings().gitFetch ?? DEFAULT_FETCH_CONFIG;
             return GitFetchAll(projectPath, fetchFlags(cfg));
           })
@@ -237,20 +240,20 @@ function GitSubmenuItems({
         </>
       )}
       <ContextMenuSeparator />
-      <ContextMenuItem label="Switch branch…" icon={<BranchIcon size={14} />} onClick={close(onSwitchBranch)} />
+      <ContextMenuItem label={tr("git:switchMenu")} icon={<BranchIcon size={14} />} onClick={close(onSwitchBranch)} />
       <ContextMenuItem
-        label="Commit…"
+        label={tr("git:commitMenu")}
         icon={<GitCommitIcon />}
         onClick={close(onCommit)}
         disabled={noChanges}
-        title={noChanges ? "No changes to commit" : undefined}
+        title={noChanges ? tr("git:noCommit") : undefined}
       />
-      <ContextMenuItem label={`Create ${words.short}…`} icon={<PRIcon />} onClick={close(onCreatePR)} />
-      <ContextMenuItem label="History" icon={<HistoryIcon />} onClick={close(onHistory)} />
+      <ContextMenuItem label={tr("git:requestMenu", { short: words.short })} icon={<PRIcon />} onClick={close(onCreatePR)} />
+      <ContextMenuItem label={tr("git:history")} icon={<HistoryIcon />} onClick={close(onHistory)} />
       <ContextMenuSeparator />
-      <Tooltip content={status.branch || "Detached HEAD"} align="start" triggerClassName="flex w-full">
+      <Tooltip content={status.branch || tr("git:detached")} align="start" triggerClassName="flex w-full">
         <ContextMenuItem
-          label="Copy branch name"
+          label={tr("git:copyBranch")}
           icon={<CopyIcon />}
           onClick={copyBranch}
           disabled={!status.branch}
@@ -258,11 +261,11 @@ function GitSubmenuItems({
       </Tooltip>
       <ContextMenuItem
         destructive
-        label="Discard all changes…"
+        label={tr("git:discardMenu")}
         icon={<UndoIcon />}
         onClick={close(onDiscardAll)}
         disabled={noChanges}
-        title={noChanges ? "No changes to discard" : undefined}
+        title={noChanges ? tr("git:nothingDiscard") : undefined}
       />
     </>
   );

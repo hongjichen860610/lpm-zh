@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useEffect, useState } from "react";
 import { toast } from "../../notifications/toast";
 import {
@@ -29,6 +30,7 @@ type EditTarget =
   | { kind: "suggestion"; remotePort: number };
 
 export function PortsPopover({ projectName, forwards, suggestions, onClose }: PortsPopoverProps) {
+  const tr = useCoreText();
   const ref = useOutsideClick<HTMLDivElement>(onClose);
   const [remoteInput, setRemoteInput] = useState("");
   const [localInput, setLocalInput] = useState("");
@@ -61,12 +63,12 @@ export function PortsPopover({ projectName, forwards, suggestions, onClose }: Po
     e.preventDefault();
     const remote = parseInt(remoteInput, 10);
     if (!isValidPort(remote)) {
-      toast.error("Remote port must be between 1 and 65535");
+      toast.error(tr("services:remotePortMustBeBetween1And"));
       return;
     }
     const local = localInput.trim() === "" ? 0 : parseInt(localInput, 10);
     if (local !== 0 && !isValidPort(local)) {
-      toast.error("Local port must be between 1 and 65535");
+      toast.error(tr("services:localPortMustBeBetween1And"));
       return;
     }
     setAdding(true);
@@ -74,9 +76,9 @@ export function PortsPopover({ projectName, forwards, suggestions, onClose }: Po
       const pf = await AddPortForward(projectName, remote, local);
       setRemoteInput("");
       setLocalInput("");
-      toast.success(`Forwarded :${pf.remotePort} → localhost:${pf.localPort}`);
+      toast.success(tr("services:forwarded", { remotePort: pf.remotePort, localPort: pf.localPort }));
     } catch (err) {
-      toast.error(`Forward :${remote}: ${err}`);
+      toast.error(tr("services:forwardFail", { remote, err }));
     } finally {
       setAdding(false);
     }
@@ -85,14 +87,14 @@ export function PortsPopover({ projectName, forwards, suggestions, onClose }: Po
   const stop = async (localPort: number, remotePort: number) => {
     try {
       await RemovePortForward(projectName, localPort);
-      toast.success(`Stopped forward :${remotePort}`);
+      toast.success(tr("services:stopForward", { remotePort }));
     } catch (err) {
-      toast.error(`Stop :${remotePort}: ${err}`);
+      toast.error(tr("services:stopFail", { remotePort, err }));
     }
   };
 
   const dismiss = (request: Promise<unknown>) => {
-    request.catch((err) => toast.error(`Couldn't dismiss the suggestion: ${err}`));
+    request.catch((err) => toast.error(tr("services:dismissFail", { err })));
   };
 
   const acceptSuggestion = (remotePort: number, localStr: string) => {
@@ -108,9 +110,9 @@ export function PortsPopover({ projectName, forwards, suggestions, onClose }: Po
     try {
       await RemovePortForward(projectName, oldLocalPort);
       const pf = await AddPortForward(projectName, remotePort, newLocal);
-      toast.success(`Remapped :${remotePort} → localhost:${pf.localPort}`);
+      toast.success(tr("services:remap", { remotePort, localPort: pf.localPort }));
     } catch (err) {
-      toast.error(`Remap :${remotePort}: ${err}`);
+      toast.error(tr("services:remapFail", { remotePort, err }));
     }
   };
 
@@ -143,11 +145,11 @@ export function PortsPopover({ projectName, forwards, suggestions, onClose }: Po
       style={{ "--app-draggable": "no-drag" } as React.CSSProperties}
     >
       <div className="flex items-center justify-between border-b border-[var(--border)] px-3 py-2">
-        <span className="text-xs font-medium text-[var(--text-primary)]">Forwarded ports</span>
+        <span className="text-xs font-medium text-[var(--text-primary)]">{tr("services:forwardedPorts")}</span>
         <button
           onClick={onClose}
           className="flex h-5 w-5 items-center justify-center rounded text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
-          aria-label="Close"
+          aria-label={tr("services:close")}
         >
           <XIcon />
         </button>
@@ -157,13 +159,13 @@ export function PortsPopover({ projectName, forwards, suggestions, onClose }: Po
         <div className="border-b border-[var(--border)] py-1">
           <div className="flex items-center justify-between px-3 pt-1 pb-1">
             <span className="text-[10px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
-              Detected on remote
+              {tr("services:detectedOnRemote")}
             </span>
             <button
               onClick={() => dismiss(ClearPortSuggestions(projectName))}
               className="text-[10px] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
             >
-              Clear all
+              {tr("services:clearAll")}
             </button>
           </div>
           <ul>
@@ -175,7 +177,7 @@ export function PortsPopover({ projectName, forwards, suggestions, onClose }: Po
                   key={port}
                   className="group flex items-center gap-2 px-3 py-1.5 text-xs hover:bg-[var(--bg-hover)]"
                 >
-                  <span className="font-mono text-[var(--text-muted)]">remote :{port}</span>
+                  <span className="font-mono text-[var(--text-muted)]">{tr("services:remote")}{port}</span>
                   <span className="text-[var(--text-muted)]">→</span>
                   <LocalPortField
                     editing={isEditing}
@@ -190,9 +192,9 @@ export function PortsPopover({ projectName, forwards, suggestions, onClose }: Po
                   <button
                     onClick={() => dismiss(DismissPortSuggestion(projectName, port))}
                     className="rounded px-1.5 py-0.5 text-[var(--text-muted)] opacity-0 transition-opacity hover:bg-[var(--bg-active)] hover:text-[var(--text-primary)] group-hover:opacity-100"
-                    aria-label={`Dismiss ${port}`}
+                    aria-label={tr("services:ignorePort", { port })}
                   >
-                    Dismiss
+                    {tr("services:dismiss")}
                   </button>
                 </li>
               );
@@ -203,7 +205,7 @@ export function PortsPopover({ projectName, forwards, suggestions, onClose }: Po
 
       {showEmptyState && (
         <div className="px-3 py-3 text-xs text-[var(--text-muted)]">
-          No active forwards. Add a remote port below to expose it on localhost.
+          {tr("services:noActiveForwardsAddARemotePort")}
         </div>
       )}
 
@@ -218,7 +220,7 @@ export function PortsPopover({ projectName, forwards, suggestions, onClose }: Po
                 key={f.localPort}
                 className="group flex items-center gap-2 px-3 py-1.5 text-xs hover:bg-[var(--bg-hover)]"
               >
-                <span className="font-mono text-[var(--text-muted)]">remote :{f.remotePort}</span>
+                <span className="font-mono text-[var(--text-muted)]">{tr("services:remote")}{f.remotePort}</span>
                 <span className="text-[var(--text-muted)]">→</span>
                 <LocalPortField
                   editing={isEditing}
@@ -238,9 +240,9 @@ export function PortsPopover({ projectName, forwards, suggestions, onClose }: Po
                 <button
                   onClick={() => stop(f.localPort, f.remotePort)}
                   className="rounded px-1.5 py-0.5 text-[var(--text-muted)] opacity-0 transition-opacity hover:bg-[var(--bg-active)] hover:text-[var(--text-primary)] group-hover:opacity-100"
-                  aria-label={`Stop forward ${f.remotePort}`}
+                  aria-label={tr("services:stopFwd", { remotePort: f.remotePort })}
                 >
-                  Stop
+                  {tr("services:stop")}
                 </button>
               </li>
             );
@@ -256,7 +258,7 @@ export function PortsPopover({ projectName, forwards, suggestions, onClose }: Po
           max={65535}
           value={remoteInput}
           onChange={(e) => setRemoteInput(e.target.value)}
-          placeholder="Remote"
+          placeholder={tr("services:remoteMore")}
           className="min-w-0 flex-1 rounded-md border border-[var(--border)] bg-[var(--bg-sidebar)] px-2 py-1 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--text-primary)] focus:outline-none"
           disabled={adding}
         />
@@ -268,7 +270,7 @@ export function PortsPopover({ projectName, forwards, suggestions, onClose }: Po
           max={65535}
           value={localInput}
           onChange={(e) => setLocalInput(e.target.value)}
-          placeholder="Local (auto)"
+          placeholder={tr("services:localAuto")}
           className="min-w-0 flex-1 rounded-md border border-[var(--border)] bg-[var(--bg-sidebar)] px-2 py-1 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--text-primary)] focus:outline-none"
           disabled={adding}
         />
@@ -278,7 +280,7 @@ export function PortsPopover({ projectName, forwards, suggestions, onClose }: Po
           className="flex items-center gap-1 rounded-md bg-[var(--text-primary)] px-2 py-1 text-xs font-medium text-[var(--bg-primary)] transition-opacity disabled:opacity-40 hover:opacity-85"
         >
           <PlusIcon />
-          Forward
+          {tr("services:forward")}
         </button>
       </form>
       <button
@@ -288,7 +290,7 @@ export function PortsPopover({ projectName, forwards, suggestions, onClose }: Po
         }}
         className="flex w-full items-center justify-between border-t border-[var(--border)] px-3 py-2 text-xs text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
       >
-        All ports
+        {tr("services:allPorts")}
         <span aria-hidden>→</span>
       </button>
     </div>

@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useRef, useState, type ReactNode } from "react";
 import { ChevronRight, CircleCheck, CircleMinus, CircleX, ExternalLink, LoaderCircle, RotateCcw } from "lucide-react";
 import { CancelCiFixLoop, RerunFailedChecks, StartCiFixLoop } from "../../bridge/commands";
@@ -68,6 +69,7 @@ export function ChecksButton({
   className,
   children,
 }: ChecksButtonProps) {
+  const tr = useCoreText();
   const [open, setOpen] = useState(false);
   const [keepFixing, setKeepFixing] = useState(false);
   const [openLog, setOpenLog] = useState<string | null>(null);
@@ -89,7 +91,7 @@ export function ChecksButton({
     StartCiFixLoop(projectName, option.label, fixPrompt)
       .then((prompt) => startFix(projectName, option, prompt || fixPrompt))
       .catch((err: unknown) =>
-        toast.error("Couldn't keep fixing until green", { description: String(err) }),
+        toast.error(tr("git:fixError"), { description: String(err) }),
       );
   };
 
@@ -98,10 +100,10 @@ export function ChecksButton({
     RerunFailedChecks(projectPath, runIds)
       .then(() => {
         onRerun(runIds);
-        toast.success("Running the failed jobs again");
+        toast.success(tr("git:rerunning"));
       })
       .catch((err: unknown) =>
-        toast.error("Couldn't run the failed jobs again", {
+        toast.error(tr("git:rerunError"), {
           description: String(err),
         }),
       );
@@ -142,7 +144,7 @@ export function ChecksButton({
                 const key = `${check.workflow}/${check.name}`;
                 const readable = hasReadableLog(check);
                 const showing = readable && openLog === key;
-                const where = [check.workflow, check.commit && `on ${check.commit}`].filter(Boolean).join(" · ");
+                const where = [check.workflow, check.commit && tr("git:onCommit", { hash: check.commit })].filter(Boolean).join(" · ");
                 return (
                   <div key={key}>
                     <ContextMenuItem
@@ -162,7 +164,7 @@ export function ChecksButton({
                         ) : undefined
                       }
                       disabled={!check.url}
-                      title={readable ? (showing ? "Hide the log" : "Show why it failed") : check.url ? `Open ${check.name}` : undefined}
+                      title={readable ? (showing ? tr("git:hideLog") : tr("git:whyFailed")) : check.url ? tr("git:openCheck", { name: check.name }) : undefined}
                       onClick={() => {
                         if (readable) {
                           setOpenLog(showing ? null : key);
@@ -192,19 +194,19 @@ export function ChecksButton({
                     onFix={fix}
                     description={
                       keepFixing
-                        ? "Opens a new tab with the failing checks, then sends each new failure until CI is green"
-                        : "Opens a new tab with the failing checks"
+                        ? tr("git:openAndFix")
+                        : tr("git:openFailed")
                     }
                   />
                 </>
               )
             )}
             {runIds.length > 0 && (
-              <ContextMenuItem icon={<RotateCcw size={12} />} label="Re-run failed jobs" onClick={rerun} />
+              <ContextMenuItem icon={<RotateCcw size={12} />} label={tr("git:rerunFailedJobs")} onClick={rerun} />
             )}
             <ContextMenuItem
               icon={<ExternalLink size={12} />}
-              label={`Open checks on ${site}`}
+              label={tr("git:openChecks", { site })}
               onClick={() => {
                 setOpen(false);
                 BrowserOpenURL(githubUrl);

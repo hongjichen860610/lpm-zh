@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { enterHint } from "../../shortcutHints";
 import { Kbd } from "../ui/Kbd";
 import { HIDE_SESSION_LABEL } from "./resumeSessionKeys";
@@ -22,24 +23,25 @@ export function ResumeSessionFooter({
   onRestoreHidden,
   onClose,
 }: ResumeSessionFooterProps) {
+  const tr = useCoreText();
   return (
     <div className="flex items-center justify-between gap-3 border-t border-[var(--border)] px-5 py-3">
       <span className="text-[11px] text-[var(--text-muted)]">
-        <Kbd>↑</Kbd> <Kbd>↓</Kbd> to browse · <Kbd>{enterHint()}</Kbd>{" "}
+        <Kbd>↑</Kbd> <Kbd>↓</Kbd> {tr("terminal:toBrowse")} <Kbd>{enterHint()}</Kbd>{" "}
         {picksOpenTab ? "to go to its tab" : "to resume"}
         {canHide && (
           <>
             {" · "}
-            <Kbd>{HIDE_SESSION_LABEL}</Kbd> to hide
+            <Kbd>{HIDE_SESSION_LABEL}</Kbd> {tr("terminal:toHide")}
           </>
         )}
         {" · "}
-        <Kbd>esc</Kbd> to close
+        <Kbd>esc</Kbd> {tr("terminal:toClose")}
       </span>
       <div className="flex shrink-0 items-center gap-2">
         {hiddenCount > 0 && (
           <button type="button" onClick={onRestoreHidden} className={BUTTON}>
-            Restore {hiddenCount} hidden
+            {tr("terminal:restore")} {hiddenCount} {tr("terminal:hidden")}
           </button>
         )}
         <button
@@ -47,7 +49,7 @@ export function ResumeSessionFooter({
           onClick={onClose}
           className={`border border-[var(--border)] ${BUTTON}`}
         >
-          Close
+          {tr("terminal:close")}
         </button>
       </div>
     </div>

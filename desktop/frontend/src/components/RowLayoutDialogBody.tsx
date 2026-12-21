@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useRowDataOf } from "../hooks/useRowDataOf";
 import { useRowFetchLayout, useSidebarRowLayout } from "../hooks/useSidebarRowLayout";
 import { ROW_DETAIL_GROUPS, detailText } from "../sidebarRowDetails";
@@ -34,6 +35,7 @@ const PRESETS = (Object.keys(ROW_PRESET_LABELS) as RowPresetId[]).map((id) => ({
 
 /** The Row builder's window, beside the sidebar. */
 export function RowLayoutDialogBody() {
+  const tr = useCoreText();
   const layout = useSidebarRowLayout();
   const sidebarWidth = useSettingsStore((s) => s.sidebarWidth) || 260;
   const selected = useAppStore((s) => s.selected);
@@ -42,7 +44,7 @@ export function RowLayoutDialogBody() {
   const project = projects.find((p) => p.name === selected) ?? projects.find((p) => !p.isRemote) ?? projects[0];
   const sample: RowSample = {
     project,
-    name: project ? displayNameForProjectName(project.name, projects) : "project",
+    name: project ? displayNameForProjectName(project.name, projects) : tr("navigation:sample"),
     data: project ? rowDataOf(project) : {},
     builtIns: rowSampleBuiltIns(project),
   };
@@ -51,23 +53,22 @@ export function RowLayoutDialogBody() {
 
   return (
     <RowLayoutDialogShell
-      title="Project rows"
+      title={tr("navigation:rowTitle")}
       intro={
         <>
-          Drag details onto <span className="font-medium text-[var(--text-secondary)]">{sample.name}</span>'s row,
-          drawn as the sidebar draws it. Every project follows.
+          {tr("navigation:rowIntro", { name: sample.name })}
         </>
       }
-      aside={<VideoLink url={ROW_LAYOUT_VIDEO_URL} label="Video guide" length={ROW_LAYOUT_VIDEO_LENGTH} />}
+      aside={<VideoLink url={ROW_LAYOUT_VIDEO_URL} label={tr("navigation:guide")} length={ROW_LAYOUT_VIDEO_LENGTH} />}
       left={sidebarWidth + DIALOG_GAP}
       onClose={closeRowLayoutDialog}
-      presets={PRESETS}
+      presets={PRESETS.map(({ value }) => ({ value, label: tr("navigation:preset_" + value) }))}
       preset={presetOf(layout.lines)}
       onPreset={(id) => save({ lines: presetLines(id) })}
       canReset={JSON.stringify(layout) !== JSON.stringify(DEFAULT_ROW_LAYOUT)}
       onReset={() => void saveSettings({ sidebarRowLayout: undefined })}
       options={<RowLayoutOptions options={layout} onChange={save} />}
-      note="Always on the row: the running dot, the name, and the agent arrow and ⋮ at the end of line 1. A line with nothing to say for a project stays hidden for it. On a narrow sidebar the right side keeps its details whole and the left side gives way first."
+      note={tr("navigation:rowNote")}
     >
       <RowLayoutEditor
         lines={layout.lines}

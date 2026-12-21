@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useState } from "react";
 import { agentName, otherAgents } from "../../agentHandoff";
 import { limitStopDetail, limitStopHeadline, limitStopHolds, limitStopReset } from "../../claudeLimitStop";
@@ -35,6 +36,7 @@ const PRIMARY =
 // account to offer, another agent can continue it. The move happens only on a
 // click.
 export function LimitStopBar({ projectName, terminalId, onContinue, onContinueIn, inConversation }: LimitStopBarProps) {
+  const tr = useCoreText();
   const { stop, dismiss } = useLimitStop(projectName, terminalId);
   const now = useNow(!!stop, 60000);
   const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
@@ -74,7 +76,7 @@ export function LimitStopBar({ projectName, terminalId, onContinue, onContinueIn
               onClick={() => onContinue(offer.account, offer.label)}
               className={PRIMARY}
             >
-              Continue on {offer.label}
+              {tr("terminal:continueOn")} {offer.label}
             </button>
             <button
               type="button"
@@ -82,7 +84,7 @@ export function LimitStopBar({ projectName, terminalId, onContinue, onContinueIn
               onClick={(e) => setMenuAnchor(menuAnchor ? null : e.currentTarget)}
               className={BUTTON}
             >
-              Other account
+              {tr("terminal:otherAccount")}
               <ChevronDownIcon />
             </button>
           </>
@@ -91,11 +93,11 @@ export function LimitStopBar({ projectName, terminalId, onContinue, onContinueIn
           <>
             <button
               type="button"
-              title="Saves this conversation to memory, then opens the agent with it"
+              title={tr("terminal:savesThisConversationToMemoryThenOpens")}
               onClick={() => onContinueIn(firstAgent)}
               className={PRIMARY}
             >
-              Continue in {agentName(firstAgent)}
+              {tr("terminal:continueIn")} {agentName(firstAgent)}
             </button>
             {moreAgents.length > 0 && (
               <button
@@ -104,7 +106,7 @@ export function LimitStopBar({ projectName, terminalId, onContinue, onContinueIn
                 onClick={(e) => setAgentAnchor(agentAnchor ? null : e.currentTarget)}
                 className={BUTTON}
               >
-                Other agent
+                {tr("terminal:otherAgent")}
                 <ChevronDownIcon />
               </button>
             )}
@@ -112,12 +114,12 @@ export function LimitStopBar({ projectName, terminalId, onContinue, onContinueIn
         )}
         {stop.kind === "hold" && (
           <button type="button" onClick={() => openClaudeAccountSettings(machine)} className={BUTTON}>
-            Open settings
+            {tr("terminal:openSettings")}
           </button>
         )}
         <button
           type="button"
-          aria-label="Dismiss"
+          aria-label={tr("terminal:dismiss")}
           onClick={dismiss}
           className="flex shrink-0 items-center rounded-md px-1 py-0.5 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
         >

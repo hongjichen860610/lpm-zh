@@ -1,3 +1,4 @@
+import { i18n } from "./i18n";
 import { GitPush, PullBranch } from "../bridge/commands";
 import { DEFAULT_PULL_CONFIG, DEFAULT_PUSH_CONFIG, pullFlags, pushFlags } from "./gitOptions";
 import { toastPullError } from "./gitPullErrors";
@@ -23,7 +24,7 @@ export function toastPushError(err: unknown, message: string, { retry, pullAndPu
   toast.error(message, {
     ...options,
     retry: behind ? undefined : retry,
-    action: behind ? { label: "Pull and push", onClick: pullAndPush } : options.action,
+    action: behind ? { label: i18n.t("git:pullPush"), onClick: pullAndPush } : options.action,
   });
 }
 
@@ -32,17 +33,17 @@ export async function pullAndPush(projectPath: string, branch = "", autostash = 
   const again = (withAutostash = autostash) => () => void pullAndPush(projectPath, branch, withAutostash);
   const configured = getSettings().gitPull ?? DEFAULT_PULL_CONFIG;
   const pull = autostash ? { ...configured, autostash: true } : configured;
-  const id = toast.loading("Pulling, then pushing", { description: branch || undefined });
+  const id = toast.loading(i18n.t("git:pullingPushing"), { description: branch || undefined });
   try {
     await PullBranch(projectPath, pull.strategy, pullFlags(pull));
   } catch (err) {
-    toastPullError(err, { label: "Couldn't pull", id, retry: again(), retryWithAutostash: again(true) });
+    toastPullError(err, { label: i18n.t("git:pullFailed"), id, retry: again(), retryWithAutostash: again(true) });
     return;
   }
   try {
     await GitPush(projectPath, pushFlags(getSettings().gitPush ?? DEFAULT_PUSH_CONFIG));
   } catch (err) {
-    toastPushError(err, `Pulled, but couldn't push: ${err}`, { id, retry: again(), pullAndPush: again() });
+    toastPushError(err, i18n.t("git:pushAfterPull", { error: err }), { id, retry: again(), pullAndPush: again() });
     return;
   }
   toast.success(pulledAndPushedText(branch), { id });
@@ -50,11 +51,11 @@ export async function pullAndPush(projectPath: string, branch = "", autostash = 
 
 /** Push the branch with the push settings, saying how it went. */
 export async function pushBranch(projectPath: string, name: string, branch: string, ahead: number): Promise<void> {
-  const id = toast.loading(`Pushing ${name}`, { description: branch });
+  const id = toast.loading(i18n.t("git:pushingProject", { name }), { description: branch });
   try {
     await GitPush(projectPath, pushFlags(getSettings().gitPush ?? DEFAULT_PUSH_CONFIG));
   } catch (err) {
-    toastPushError(err, `Couldn't push ${name}: ${err}`, {
+    toastPushError(err, i18n.t("git:pushError", { name, error: err }), {
       id,
       retry: () => void pushBranch(projectPath, name, branch, ahead),
       pullAndPush: () => void pullAndPush(projectPath, branch),

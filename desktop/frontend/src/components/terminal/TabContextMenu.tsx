@@ -1,6 +1,6 @@
+import { useCoreText } from "../../i18n";
 import type { ReactNode } from "react";
 import { CircleCheck, CircleDot, Copy, GitFork, Link2, PictureInPicture2, Pin, PinOff, Sparkles, TimerOff, Users } from "lucide-react";
-import { FINISH_PAUSED_LABEL } from "../../agentPause";
 import { PencilIcon, XIcon } from "../icons";
 import { ContextMenuItem } from "../ui/ContextMenuItem";
 import { ContextMenuSeparator } from "../ui/ContextMenuSeparator";
@@ -88,6 +88,7 @@ export function TabContextMenu({
   onCloseOthers,
   onClose,
 }: TabContextMenuProps) {
+  const tr = useCoreText();
   const close = (fn: () => void) => () => {
     fn();
     onClose();
@@ -101,46 +102,46 @@ export function TabContextMenu({
         </>
       )}
       <ContextMenuItem
-        label="Rename"
+        label={tr("terminal:renameMore")}
         icon={<PencilIcon />}
         onClick={close(onRename)}
       />
       {canRestoreSessionTitle && (
         <ContextMenuItem
-          label="Use conversation title"
+          label={tr("terminal:useConversationTitle")}
           icon={<Sparkles size={12} />}
           onClick={close(onRestoreSessionTitle)}
         />
       )}
       <ContextMenuItem
-        label={pinned ? "Unpin" : "Pin"}
+        label={pinned ? tr("terminal:unpin") : tr("terminal:pin")}
         icon={pinned ? <PinOff size={12} /> : <Pin size={12} />}
         onClick={close(onTogglePin)}
       />
       {onMarkUnread && (
         <ContextMenuItem
-          label="Mark as unread"
+          label={tr("terminal:markAsUnread")}
           icon={<CircleDot size={12} />}
           onClick={close(onMarkUnread)}
         />
       )}
       {onFinishPause && (
         <ContextMenuItem
-          label={FINISH_PAUSED_LABEL}
+          label={tr("terminal:finish")}
           icon={<CircleCheck size={12} />}
           onClick={close(onFinishPause)}
         />
       )}
       {canFork && (
         <ContextMenuItem
-          label="Fork session"
+          label={tr("terminal:forkSession")}
           icon={<GitFork size={12} />}
           onClick={close(onFork)}
         />
       )}
       {canForkCopy && (
         <ContextMenuItem
-          label="Fork into copy"
+          label={tr("terminal:forkIntoCopy")}
           icon={<Copy size={12} />}
           onClick={close(onForkCopy)}
         />
@@ -152,21 +153,21 @@ export function TabContextMenu({
       {moveMenu}
       {canShare && (
         <ContextMenuItem
-          label="Share tab…"
+          label={tr("terminal:shareTab")}
           icon={<Users size={12} />}
           onClick={close(onShare)}
         />
       )}
       {onCopyLink && (
         <ContextMenuItem
-          label="Copy link to tab"
+          label={tr("terminal:copyLinkToTab")}
           icon={<Link2 size={12} />}
           onClick={close(onCopyLink)}
         />
       )}
       {onToggleMiniView && (
         <ContextMenuItem
-          label={miniViewKept ? "Close mini view" : "Keep in a mini view"}
+          label={miniViewKept ? tr("terminal:closeMiniView") : tr("terminal:keepInAMiniView")}
           icon={<PictureInPicture2 size={12} />}
           shortcut={miniViewChordLabel()}
           onClick={close(onToggleMiniView)}
@@ -176,12 +177,12 @@ export function TabContextMenu({
         <>
           <ContextMenuSeparator />
           <ContextMenuItem
-            label="Move to new pane right"
+            label={tr("terminal:moveToNewPaneRight")}
             icon={<SplitRightIcon />}
             onClick={close(() => onMoveToNewPane("right"))}
           />
           <ContextMenuItem
-            label="Move to new pane below"
+            label={tr("terminal:moveToNewPaneBelow")}
             icon={<SplitDownIcon />}
             onClick={close(() => onMoveToNewPane("bottom"))}
           />
@@ -189,21 +190,21 @@ export function TabContextMenu({
         </>
       )}
       {onKeepOpen && (
-        <ContextMenuItem label="Keep open" icon={<TimerOff size={12} />} onClick={close(onKeepOpen)} />
+        <ContextMenuItem label={tr("terminal:keepOpen")} icon={<TimerOff size={12} />} onClick={close(onKeepOpen)} />
       )}
       <ContextMenuItem
-        label="Close"
+        label={tr("terminal:close")}
         icon={<XIcon />}
         shortcut={chordLabel({ key: "w", meta: true })}
         destructive
         onClick={close(onCloseTab)}
       />
       <ContextMenuItem
-        label="Close Other Tabs"
+        label={tr("terminal:closeOtherTabs")}
         icon={<XIcon />}
         destructive
         disabled={!canCloseOthers}
-        title={canCloseOthers ? undefined : "No other unpinned tabs"}
+        title={canCloseOthers ? undefined : tr("terminal:noOtherUnpinnedTabs")}
         onClick={close(onCloseOthers)}
       />
     </ContextMenuShell>

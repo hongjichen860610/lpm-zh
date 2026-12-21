@@ -1,3 +1,4 @@
+import { useCoreText } from "../../../i18n";
 import { useEffect, useRef, useState } from "react";
 import { retryOnAccountOrToast } from "../../../aiLimitToast";
 import { toast } from "../../../notifications/toast";
@@ -37,6 +38,7 @@ export function CheckAIModal({
   onClose: () => void;
   onUse: (command: string) => void;
 }) {
+  const tr = useCoreText();
   const [want, setWant] = useState("");
   const [command, setCommand] = useState<string | null>(null);
   const gen = useAIGeneration(aiProject ?? aiCwd);
@@ -71,13 +73,13 @@ export function CheckAIModal({
       );
       const next = cleanCheckCommand(typeof out === "string" ? out : "");
       if (!next) {
-        toast.error("AI returned an empty response");
+        toast.error(tr("workflow:aiReturnedAnEmptyResponse"));
         return;
       }
       setCommand(next);
     } catch (err) {
       if (isCanceledError(err)) return;
-      retryOnAccountOrToast(err, `Couldn't generate the check: ${err}`, {
+      retryOnAccountOrToast(err, tr("workflow:couldnTGenerateTheCheckError", { error: err }), {
         installed: ai.aiCLIs,
         retried: !!account,
         again: (a) => void generate(a),
@@ -113,18 +115,17 @@ export function CheckAIModal({
                 <SparkleIcon />
               </span>
               <h2 className="text-[16px] font-semibold leading-tight tracking-tight">
-                Generate the check with AI
+                {tr("workflow:generateTheCheckWithAi")}
               </h2>
             </div>
             <p className="mt-1.5 text-[12.5px] leading-5 text-[var(--text-muted)]">
-              Say when the job has work to do. AI writes a command that succeeds
-              only then{task ? ", with what the automation does as context" : ""}.
+              {tr("workflow:sayWhenTheJobHasWorkTo")}{task ? tr("workflow:jobContext") : ""}.
             </p>
           </div>
           <button
             type="button"
             onClick={close}
-            aria-label="Close"
+            aria-label={tr("workflow:close")}
             className="-mr-2 -mt-1 rounded-lg p-1.5 text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
           >
             <XIcon />
@@ -142,7 +143,7 @@ export function CheckAIModal({
             <div className="rounded-[calc(0.75rem-1px)] bg-[var(--bg-secondary)]">
               <textarea
                 ref={textareaRef}
-                aria-label="When the automation has work"
+                aria-label={tr("workflow:whenTheAutomationHasWork")}
                 value={want}
                 onChange={(e) => setWant(e.target.value)}
                 onKeyDown={(e) => {
@@ -151,7 +152,7 @@ export function CheckAIModal({
                     void generate();
                   }
                 }}
-                placeholder="e.g. when the upstream branch has commits I haven't pulled"
+                placeholder={tr("workflow:eGWhenTheUpstreamBranchHas")}
                 rows={3}
                 disabled={gen.generating}
                 className="block w-full resize-none rounded-[calc(0.75rem-1px)] bg-transparent px-4 py-3 text-[13.5px] leading-6 text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] disabled:opacity-60"
@@ -180,7 +181,7 @@ export function CheckAIModal({
           {command !== null && (
             <div className="field-reveal space-y-2 pt-1">
               <div className="px-1 text-[11px] font-medium uppercase tracking-[0.08em] text-[var(--text-muted)]">
-                Command
+                {tr("workflow:command")}
               </div>
               <CheckCommandInput
                 value={command}
@@ -198,7 +199,7 @@ export function CheckAIModal({
             <kbd className="rounded border border-[var(--border)] bg-[var(--bg-secondary)] px-1 py-px font-mono text-[10px]">
               {enterHint({ meta: true })}
             </kbd>{" "}
-            to generate
+            {tr("workflow:toGenerate")}
           </span>
           <div className="flex items-center gap-2">
             <button
@@ -206,7 +207,7 @@ export function CheckAIModal({
               onClick={close}
               className="rounded-lg px-3 py-1.5 text-[12.5px] font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
             >
-              Cancel
+              {tr("workflow:cancel")}
             </button>
             {ai.anyAvailable ? (
               <AIPickerButton
@@ -214,9 +215,9 @@ export function CheckAIModal({
                 onCancel={gen.cancel}
                 generating={gen.generating}
                 disabled={!want.trim()}
-                title={`Generate with ${ai.cliLabel}`}
-                label={command === null ? "Generate" : "Regenerate"}
-                generatingLabel="Generating…"
+                title={tr("workflow:generateWithCli", { cli: ai.cliLabel })}
+                label={command === null ? tr("workflow:generate") : tr("workflow:regenerate")}
+                generatingLabel={tr("workflow:generating")}
                 aiCLIs={ai.aiCLIs}
                 selectedCLI={ai.selectedCLI}
                 selectedModel={ai.selectedModel}
@@ -229,7 +230,7 @@ export function CheckAIModal({
               />
             ) : (
               <span className="text-[11px] text-[var(--text-muted)]">
-                No AI CLI detected
+                {tr("workflow:noAiCliDetected")}
               </span>
             )}
             {command !== null && (
@@ -239,7 +240,7 @@ export function CheckAIModal({
                 disabled={!canUse}
                 className="rounded-lg bg-[var(--text-primary)] px-3 py-1.5 text-[12.5px] font-medium text-[var(--bg-primary)] shadow-sm transition hover:opacity-90 disabled:opacity-40 disabled:shadow-none"
               >
-                Use command
+                {tr("workflow:useCommand")}
               </button>
             )}
           </div>

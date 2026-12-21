@@ -1,6 +1,6 @@
+import { useCoreText } from "../i18n";
 import { useState } from "react";
 import { moveFile, readyToCommit, withMessage } from "../commitSplit";
-import { count } from "../count";
 import { useOutsideClick } from "../hooks/useOutsideClick";
 import type { CommitSplit } from "../hooks/useCommitSplit";
 import { ChevronDownIcon, XIcon } from "./icons";
@@ -15,12 +15,13 @@ interface CommitSplitViewProps {
  *  editable, and its files, which can move between commits. They are made in
  *  the order listed. */
 export function CommitSplitView({ split, onClose, onDone }: CommitSplitViewProps) {
+  const tr = useCoreText();
   const groups = split.groups ?? [];
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useOutsideClick<HTMLDivElement>(() => setMenuOpen(false), menuOpen);
   const busy = split.busy !== false;
   const canCommit = !busy && readyToCommit(groups);
-  const label = `Commit ${groups.length}`;
+  const label = tr("git:commitGroups", { number: groups.length });
 
   const commit = async (andPush: boolean) => {
     setMenuOpen(false);
@@ -30,11 +31,11 @@ export function CommitSplitView({ split, onClose, onDone }: CommitSplitViewProps
   return (
     <>
       <div data-modal-drag-handle className="flex items-center justify-between px-5 pb-3 pt-5">
-        <h3 className="text-base font-semibold text-[var(--text-primary)]">Commit in Parts</h3>
+        <h3 className="text-base font-semibold text-[var(--text-primary)]">{tr("git:parts")}</h3>
         <button
           onClick={onClose}
           disabled={busy}
-          aria-label="Close"
+          aria-label={tr("git:close")}
           className="rounded-md p-0.5 text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] disabled:opacity-40"
         >
           <XIcon />
@@ -42,7 +43,7 @@ export function CommitSplitView({ split, onClose, onDone }: CommitSplitViewProps
       </div>
       <div className="flex min-h-0 flex-col gap-3 overflow-y-auto px-5 pb-4">
         <p className="text-xs text-[var(--text-muted)]">
-          {count(groups.length, "commit", "commits")}, made in this order. Edit a message or move a file to another commit.
+          {tr("git:commitCount", { count: groups.length })}{tr("git:splitOrder")}
         </p>
         {groups.map((group, i) => (
           <div key={i} className="rounded-xl border border-[var(--border)] bg-[var(--bg-secondary)]">
@@ -53,8 +54,8 @@ export function CommitSplitView({ split, onClose, onDone }: CommitSplitViewProps
               <textarea
                 value={group.message}
                 onChange={(e) => split.setGroups(withMessage(groups, i, e.target.value))}
-                aria-label={`Message for commit ${i + 1}`}
-                placeholder="Describe this commit..."
+                aria-label={tr("git:groupMessage", { number: i + 1 })}
+                placeholder={tr("git:describe")}
                 disabled={busy}
                 rows={Math.min(4, Math.max(1, group.message.split("\n").length))}
                 spellCheck={false}
@@ -70,16 +71,16 @@ export function CommitSplitView({ split, onClose, onDone }: CommitSplitViewProps
                   <select
                     value={i}
                     disabled={busy}
-                    aria-label={`Commit for ${file}`}
+                    aria-label={tr("git:fileGroup", { file })}
                     onChange={(e) => split.setGroups(moveFile(groups, file, Number(e.target.value)))}
                     className="shrink-0 rounded border border-[var(--border)] bg-[var(--bg-primary)] px-1 py-0.5 text-[11px] text-[var(--text-secondary)] outline-none hover:border-[var(--text-muted)]/50 disabled:opacity-50"
                   >
                     {groups.map((_, j) => (
                       <option key={j} value={j}>
-                        Commit {j + 1}
+                        {tr("git:commit")} {j + 1}
                       </option>
                     ))}
-                    <option value={groups.length}>New commit</option>
+                    <option value={groups.length}>{tr("git:newCommit")}</option>
                   </select>
                 </li>
               ))}
@@ -93,7 +94,7 @@ export function CommitSplitView({ split, onClose, onDone }: CommitSplitViewProps
           disabled={busy}
           className="rounded-lg px-3.5 py-1.5 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] disabled:opacity-40"
         >
-          Back
+          {tr("git:back")}
         </button>
         <div ref={menuRef} className="relative flex">
           <button
@@ -101,12 +102,12 @@ export function CommitSplitView({ split, onClose, onDone }: CommitSplitViewProps
             disabled={!canCommit}
             className="rounded-l-lg bg-[var(--text-primary)] px-4 py-1.5 text-sm font-medium text-[var(--bg-primary)] transition-all hover:opacity-90 disabled:opacity-30"
           >
-            {split.busy === "push" ? "Pushing..." : split.busy === "commit" ? "Committing..." : label}
+            {split.busy === "push" ? tr("git:pushingDots") : split.busy === "commit" ? tr("git:committing") : label}
           </button>
           <button
             onClick={() => setMenuOpen(!menuOpen)}
             disabled={!canCommit}
-            aria-label="More ways to commit"
+            aria-label={tr("git:moreCommit")}
             className="rounded-r-lg border-l border-[var(--bg-primary)]/20 bg-[var(--text-primary)] px-1.5 py-1.5 text-[var(--bg-primary)]/70 transition-all hover:text-[var(--bg-primary)] hover:opacity-90 disabled:opacity-30"
           >
             <ChevronDownIcon />
@@ -116,7 +117,7 @@ export function CommitSplitView({ split, onClose, onDone }: CommitSplitViewProps
               {(
                 [
                   { text: label, push: false },
-                  { text: `${label} and Push`, push: true },
+                  { text: tr("git:andPush", { action: label }), push: true },
                 ] as const
               ).map((opt) => (
                 <button

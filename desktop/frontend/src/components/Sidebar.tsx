@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "../notifications/toast";
 import {
@@ -299,6 +300,7 @@ interface PeerRowOptions {
 }
 
 export function Sidebar({ projects, groups, sidebarOrder, selected, collapsed, onCollapsedChange, onSelect, onOpenProjectView, onToggle, onTerminals, onTerminalTab, onStats, onUsage, onScheduled, onMobile, onFeedback, onSettings, onAddProject, onBulkDuplicate, onRemoveProject, onRemoveProjectCascade, onRemoveProjectFromDisk, onRemoveProjectsBatch, onRenameProject, onSetWorkStatus, onMoveProjectRoot, onApplySidebarLayout, onReorderDuplicate, onCreateGroup, onRenameGroup, onDeleteGroup, onToggleGroupCollapsed, onMoveProjectToGroup, onMoveProjectsToGroup, onDetachProject, onAttachProject, detached, detachedSelf, showTerminals, showStats, showUsage, showMobile, showScheduled, showSettings, duplicatingNames, pendingDuplicates, removingNames }: SidebarProps) {
+  const tr = useCoreText();
   const checkedUpdate = useUpdateCheck((s) => s.info);
   const updateInfo = checkedUpdate?.updateAvail ? checkedUpdate : null;
   const update = useUpdateInstall();
@@ -892,7 +894,6 @@ export function Sidebar({ projects, groups, sidebarOrder, selected, collapsed, o
       ? projects.filter((p) => p.parentName === pendingRemove.name)
       : [];
   const dupCount = pendingRemoveDuplicates.length;
-  const dupPlural = dupCount === 1 ? "" : "s";
   const removeMode: "duplicate" | "cascade" | "plain" = pendingRemove?.parentName
     ? "duplicate"
     : dupCount > 0
@@ -901,8 +902,8 @@ export function Sidebar({ projects, groups, sidebarOrder, selected, collapsed, o
   const removeDialog =
     removeMode === "duplicate"
       ? {
-          title: pendingRemove?.worktree ? "Delete worktree" : "Delete duplicate",
-          confirmLabel: "Delete",
+          title: pendingRemove?.worktree ? tr("projects:deleteTree") : tr("projects:deleteCopy"),
+          confirmLabel: tr("projects:delete"),
           confirmText: undefined as string | undefined,
           onConfirm: onRemoveProject,
           body: pendingRemove && (
@@ -911,18 +912,13 @@ export function Sidebar({ projects, groups, sidebarOrder, selected, collapsed, o
         }
       : removeMode === "cascade"
       ? {
-          title: `Delete project and ${dupCount} duplicate${dupPlural}`,
-          confirmLabel: "Delete",
+          title: tr("projects:cascadeTitle", { count: dupCount }),
+          confirmLabel: tr("projects:delete"),
           confirmText: pendingRemoveLabel,
           onConfirm: onRemoveProjectCascade,
           body: (
             <>
-              Deleting{" "}
-              <span className="font-medium text-[var(--text-primary)]">
-                {pendingRemoveLabel}
-              </span>{" "}
-              also permanently deletes its {dupCount} duplicate{dupPlural} from
-              disk:
+              {tr("projects:cascade", { name: pendingRemoveLabel, count: dupCount })}
               <ul className="mt-2 list-disc space-y-0.5 pl-5">
                 {pendingRemoveDuplicates.map((dup) => (
                   <li key={dup.name} className="text-[var(--text-primary)]">
@@ -931,26 +927,19 @@ export function Sidebar({ projects, groups, sidebarOrder, selected, collapsed, o
                 ))}
               </ul>
               <span className="mt-2 block">
-                The original's source folder stays on disk — only the duplicate
-                copies are deleted. This can't be undone.
+                {tr("projects:cascadeWarning")}
               </span>
             </>
           ),
         }
       : {
-          title: "Remove project",
-          confirmLabel: "Remove",
+          title: tr("projects:removeProject"),
+          confirmLabel: tr("projects:remove"),
           confirmText: pendingRemoveLabel,
           onConfirm: onRemoveProject,
           body: (
             <>
-              Remove{" "}
-              <span className="font-medium text-[var(--text-primary)]">
-                {pendingRemoveLabel}
-              </span>{" "}
-              from lpm? This stops any running session and removes the project
-              entry. Your source folder stays on disk, so you can add it back
-              anytime.
+              {tr("projects:removeHint", { name: pendingRemoveLabel })}
             </>
           ),
         };
@@ -960,7 +949,6 @@ export function Sidebar({ projects, groups, sidebarOrder, selected, collapsed, o
   const trashDupCount = pendingTrash
     ? projects.filter((p) => p.parentName === pendingTrash.name).length
     : 0;
-  const trashDupPlural = trashDupCount === 1 ? "" : "s";
 
   useEffect(() => EventsOn("update-available", noteUpdateCheck), []);
   useEffect(() => {
@@ -1225,9 +1213,9 @@ export function Sidebar({ projects, groups, sidebarOrder, selected, collapsed, o
           title={
             project.configError ||
             (project.parentName
-              ? `${project.worktree ? "Git worktree" : "Duplicate"} of ${
-                  parent ? projectDisplayName(parent) : peerRawName(project.parentName)
-                }`
+              ? tr(project.worktree ? "projects:treeOf" : "projects:copyOf", {
+                  name: parent ? projectDisplayName(parent) : peerRawName(project.parentName),
+                })
               : displayName)
           }
         >
@@ -1587,11 +1575,11 @@ export function Sidebar({ projects, groups, sidebarOrder, selected, collapsed, o
 
     if (item.kind === "empty") {
       if (selectMode) {
-        return <div key={`empty-${item.group.id}`} className={EMPTY_FOLDER_CLASS}>Empty</div>;
+        return <div key={`empty-${item.group.id}`} className={EMPTY_FOLDER_CLASS}>{tr("navigation:empty")}</div>;
       }
       return (
         <FolderDropZone key={`empty-${item.group.id}`} id={folderBodyId(item.group.id)} className={EMPTY_FOLDER_CLASS}>
-          Empty — drop projects here
+          {tr("navigation:drop")}
         </FolderDropZone>
       );
     }
@@ -1763,7 +1751,7 @@ export function Sidebar({ projects, groups, sidebarOrder, selected, collapsed, o
             onMore={(x, y) => useHostFolderDialogs.setState({ menu: { slug, id: group.id, x, y } })}
           />
         </div>
-        {!collapsed && rows.length === 0 && <div className={EMPTY_FOLDER_CLASS}>Empty</div>}
+        {!collapsed && rows.length === 0 && <div className={EMPTY_FOLDER_CLASS}>{tr("navigation:empty")}</div>}
         {!collapsed &&
           rows.map((it, i) => {
             if (it.kind === "deck") {
@@ -1821,7 +1809,7 @@ export function Sidebar({ projects, groups, sidebarOrder, selected, collapsed, o
             onClick={() => onCollapsedChange(true)}
             style={{ "--app-draggable": "no-drag" } as React.CSSProperties}
             className="flex h-5 w-5 items-center justify-center rounded text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
-            title={`Collapse sidebar (${chordLabel({ key: "b", meta: true })})`}
+            title={`${tr("navigation:collapse")} (${chordLabel({ key: "b", meta: true })})`}
           >
             <SidebarIcon />
           </button>
@@ -1853,14 +1841,14 @@ export function Sidebar({ projects, groups, sidebarOrder, selected, collapsed, o
         style={{ minWidth: width }}
       >
         <h2 className="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">
-          Projects
+          {tr("navigation:projects")}
         </h2>
         {selectMode ? (
           <button
             onClick={() => setSelectedForDelete(new Set(allSelected ? [] : scopeNames))}
             className="-mr-1 h-5 rounded px-1 text-[11px] font-medium text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
           >
-            {allSelected ? "Select none" : "Select all"}
+            {allSelected ? tr("navigation:none") : tr("navigation:all")}
           </button>
         ) : (
           <div className="-mr-[5px] flex items-center gap-1">
@@ -1868,7 +1856,7 @@ export function Sidebar({ projects, groups, sidebarOrder, selected, collapsed, o
             <button
               onClick={onAddProject}
               className="flex h-5 w-5 items-center justify-center rounded text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] [&_svg]:h-3.5 [&_svg]:w-3.5"
-              title="Add project"
+              title={tr("navigation:add")}
             >
               <PlusIcon />
             </button>
@@ -2032,9 +2020,9 @@ export function Sidebar({ projects, groups, sidebarOrder, selected, collapsed, o
               if (!contextProject?.root) return;
               try {
                 await SetClipboardText(stripMarker(contextProject.root));
-                toast.success("Path copied");
+                toast.success(tr("navigation:copied"));
               } catch {
-                toast.error("Copy failed");
+                toast.error(tr("navigation:failed"));
               }
             }}
             onDetach={() => onDetachProject(contextMenu.name)}
@@ -2102,26 +2090,20 @@ export function Sidebar({ projects, groups, sidebarOrder, selected, collapsed, o
       />
       <ConfirmDialog
         open={confirmTrash !== null}
-        title="Remove from disk"
+        title={tr("projects:removeDisk")}
         variant="destructive"
-        confirmLabel="Remove"
+        confirmLabel={tr("projects:remove")}
         confirmText={pendingTrashLabel || undefined}
         body={
           <>
-            Remove{" "}
-            <span className="font-medium text-[var(--text-primary)]">
-              {pendingTrashLabel}
-            </span>{" "}
-            from lpm and move its source folder to the {trashName()}?
+            {tr("projects:trashHint", { name: pendingTrashLabel, trash: tr("common:trash", { name: trashName() }) })}
             {trashDupCount > 0 && (
               <span className="mt-2 block">
-                Its {trashDupCount} duplicate{trashDupPlural}{" "}
-                {trashDupCount === 1 ? "is" : "are"} also deleted from disk.
+                {tr("projects:trashCopies", { count: trashDupCount })}
               </span>
             )}
             <span className="mt-2 block">
-              You can restore the folder from the {trashName()}
-              {trashDupCount > 0 ? "; the duplicates can't be restored." : "."}
+              {tr(trashDupCount > 0 ? "projects:restoreCopies" : "projects:restore", { trash: tr("common:trash", { name: trashName() }) })}
             </span>
           </>
         }
@@ -2229,7 +2211,7 @@ export function Sidebar({ projects, groups, sidebarOrder, selected, collapsed, o
       <AboutEditModal />
       <RenameModal
         open={renamingGroupId !== null}
-        title="Rename folder"
+        title={tr("navigation:rename")}
         initialValue={renamingGroup?.name ?? ""}
         onClose={() => setRenamingGroupId(null)}
         onSubmit={(value) => {
@@ -2238,7 +2220,7 @@ export function Sidebar({ projects, groups, sidebarOrder, selected, collapsed, o
       />
       <RenameModal
         open={createFolder !== null}
-        title="New folder"
+        title={tr("navigation:new")}
         initialValue=""
         onClose={() => setCreateFolder(null)}
         onSubmit={(value) => {

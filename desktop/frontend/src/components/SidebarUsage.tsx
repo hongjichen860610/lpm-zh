@@ -1,3 +1,4 @@
+import { i18n, useCoreText } from "../i18n";
 import { useMemo, useRef, useState } from "react";
 import { formatTokenCount } from "../agentUsageFormat";
 import { usageRows, type UsageRow } from "../sidebarUsage";
@@ -26,18 +27,18 @@ const CLAUDE_ACCOUNT_ROW = "claude:";
 
 function spentLine(row: UsageRow): string {
   if (row.tokens <= 0) return "";
-  const sessions = row.sessions === 1 ? "1 session" : `${row.sessions} sessions`;
-  return `${formatTokenCount(row.tokens)} spent today · ${sessions}`;
+  const sessions = row.sessions === 1 ? i18n.t("workflow:1Session") : i18n.t("workflow:totalSessions", { total: row.sessions });
+  return i18n.t("workflow:tokensSpentTodaySessions", { tokens: formatTokenCount(row.tokens), sessions });
 }
 
 const TAG_FILLED =
   "font-medium bg-[color-mix(in_srgb,var(--accent-claude)_16%,transparent)] text-[var(--accent-claude-text)]";
 
 const TAG: Record<AccountMark, { text: string; className: string }> = {
-  tab: { text: "this tab", className: TAG_FILLED },
-  current: { text: "in use", className: TAG_FILLED },
+  tab: { get text() { return i18n.t("workflow:thisTab"); }, className: TAG_FILLED },
+  current: { get text() { return i18n.t("workflow:inUse"); }, className: TAG_FILLED },
   next: {
-    text: "new tabs",
+    get text() { return i18n.t("workflow:newTabs"); },
     className:
       "text-[var(--accent-claude-text)] ring-1 ring-inset ring-[color-mix(in_srgb,var(--accent-claude)_45%,transparent)]",
   },
@@ -117,6 +118,7 @@ function RowBody({ row, note }: { row: UsageRow; note?: AccountNote }) {
 // another account tags that one "this tab", and the project's then reads
 // "new tabs". Right-clicking an account row switches to that account.
 export function SidebarUsage({ onOpen, collapsed = false }: { onOpen: () => void; collapsed?: boolean }) {
+  const tr = useCoreText();
   const enabled = useSettingsStore((s) => s.usageInSidebar ?? true);
   const seen = enabled && !collapsed;
   const tools = useSettingsStore(usageSidebarTools);
@@ -184,7 +186,7 @@ export function SidebarUsage({ onOpen, collapsed = false }: { onOpen: () => void
       row.id.slice(CLAUDE_ACCOUNT_ROW.length),
       inUse,
       tabAccount,
-      machineName ? `${name} on ${machineName}` : name,
+      machineName ? tr("workflow:nameOnMachine", { name, machine: machineName }) : name,
     );
   };
 
@@ -215,7 +217,7 @@ export function SidebarUsage({ onOpen, collapsed = false }: { onOpen: () => void
         );
         const spent = spentLine(row);
         // Another machine's logins are not this Mac's, so its card says whose they are.
-        const subtitle = [row.subtitle, machineName && `on ${machineName}`].filter(Boolean).join(" · ") || undefined;
+        const subtitle = [row.subtitle, machineName && tr("workflow:onMachine", { machine: machineName })].filter(Boolean).join(" · ") || undefined;
 
         // Only a row backed by a usage snapshot has a card to show; one that
         // knows nothing but the day's spend keeps the plain tooltip.
@@ -233,7 +235,7 @@ export function SidebarUsage({ onOpen, collapsed = false }: { onOpen: () => void
                   {subtitle && <span className="opacity-70">{subtitle}</span>}
                   {note && <span>{note.text}</span>}
                   {spent && <span className="tabular-nums">{spent}</span>}
-                  <span className="opacity-70">No usage window reported yet.</span>
+                  <span className="opacity-70">{tr("workflow:noUsageWindowReportedYet")}</span>
                 </span>
               }
             >

@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { FileKey } from "lucide-react";
 import { SegmentedControl } from "./ui/SegmentedControl";
 import { useWorktreeFiles, type BringMode } from "./useWorktreeFiles";
@@ -9,8 +10,8 @@ interface WorktreeFilesRowProps {
 }
 
 const MODE_OPTIONS = [
-  { value: "copy" as const, label: "Copy", tooltip: "Each worktree gets its own copy to change" },
-  { value: "link" as const, label: "Link", tooltip: "Each worktree links to the project's file, so an edit reaches all of them" },
+  { value: "copy" as const, label: "git:copy", tooltip: "git:copyHelp" },
+  { value: "link" as const, label: "git:link", tooltip: "git:linkHelp" },
 ];
 
 function sizeText(bytes: number): string {
@@ -22,6 +23,7 @@ function sizeText(bytes: number): string {
 // In the New worktree dialog's Options: the ignored files a fresh checkout
 // won't have, ticked to come along into every worktree of this project.
 export function WorktreeFilesRow({ projectName }: WorktreeFilesRowProps) {
+  const tr = useCoreText();
   const { files, chosen, mode, toggle, setMode } = useWorktreeFiles(projectName);
   const shown = useAppStore((s) => displayNameForProjectName(projectName, s.projects));
   if (!files || files.length === 0) return null;
@@ -39,18 +41,17 @@ export function WorktreeFilesRow({ projectName }: WorktreeFilesRowProps) {
       <div className="min-w-0 flex-1">
         <div className="flex items-start gap-3">
           <span className="min-w-0 flex-1">
-            <span className="block text-[13px] font-medium text-[var(--text-primary)]">Bring ignored files</span>
+            <span className="block text-[13px] font-medium text-[var(--text-primary)]">{tr("git:ignored")}</span>
             <span className="block text-[12px] leading-snug text-[var(--text-muted)]">
-              Git leaves these out of a worktree. The ones you tick come along, and {shown}'s worktrees keep
-              bringing them.
+              {tr("git:ignoredHelp")} {shown}{tr("git:rememberFiles")}
             </span>
           </span>
           <SegmentedControl<BringMode>
             value={mode}
-            options={MODE_OPTIONS}
+            options={MODE_OPTIONS.map((o) => ({ ...o, label: tr(o.label), tooltip: tr(o.tooltip) }))}
             onChange={setMode}
             variant="subtle"
-            ariaLabel="How worktrees bring the files"
+            ariaLabel={tr("git:fileMode")}
           />
         </div>
         <ul className="mt-2.5 flex flex-col gap-1">

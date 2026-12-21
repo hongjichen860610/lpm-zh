@@ -1,5 +1,6 @@
-import { PAUSED_LABEL, PAUSED_TONE, shellsLabel } from "../agentPause";
-import { AGENT_STATE_LABEL, AGENT_STATE_TONE } from "../agentStatus";
+import { useCoreText } from "../i18n";
+import { PAUSED_TONE, shellsLabel } from "../agentPause";
+import { AGENT_STATE_TONE } from "../agentStatus";
 import { formatDuration } from "../jobsFormat";
 import { useSecondsClock } from "../hooks/useSecondsClock";
 import type { PaneAgentStatus } from "../hooks/usePaneStatus";
@@ -30,12 +31,13 @@ export function AgentStatusChip({
   mutedClassName?: string;
   showElapsed?: boolean;
 }) {
+  const tr = useCoreText();
   const { pause } = status;
   const frozen = status.until !== undefined;
   const now = useSecondsClock(frozen || !showElapsed || !!pause);
   const shimmer = !pause && status.state === "working";
   const dot = pause ? "bg-[var(--accent-violet)]" : DOT[status.state];
-  const label = pause ? PAUSED_LABEL : AGENT_STATE_LABEL[status.state];
+  const label = pause ? tr("terminal:state_paused") : tr("terminal:state_" + status.state);
   const elapsed = !showElapsed
     ? null
     : pause
@@ -58,7 +60,7 @@ export function AgentStatusChip({
       <span className={`truncate ${pause ? PAUSED_TONE : AGENT_STATE_TONE[status.state]}`}>{label}</span>
       {elapsed !== null && (
         <span className={`shrink-0 tabular-nums ${mutedClassName}`}>
-          {frozen ? `took ${elapsed}` : elapsed}
+          {frozen ? tr("terminal:took", { elapsed }) : elapsed}
         </span>
       )}
     </span>

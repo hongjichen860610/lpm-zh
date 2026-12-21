@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useEffect, useState } from "react";
 import { GetVersion } from "../../bridge/commands";
 import { Modal } from "./ui/Modal";
@@ -8,6 +9,7 @@ interface AboutDialogProps {
 }
 
 export function AboutDialog({ open, onClose }: AboutDialogProps) {
+  const tr = useCoreText();
   const [version, setVersion] = useState("");
 
   useEffect(() => {
@@ -31,7 +33,7 @@ export function AboutDialog({ open, onClose }: AboutDialogProps) {
     >
       <h3 className="text-base font-semibold text-[var(--text-primary)]">lpm</h3>
       <p className="mt-1 min-h-4 select-text text-xs text-[var(--text-secondary)]">
-        {version && `Version ${version}`}
+        {version && tr("advanced:version", { version })}
       </p>
       <p className="mt-3 text-[11px] text-[var(--text-muted)]">© {new Date().getFullYear()}</p>
       <button
@@ -39,7 +41,7 @@ export function AboutDialog({ open, onClose }: AboutDialogProps) {
         onClick={onClose}
         className="mt-5 rounded-lg border border-[var(--border)] px-4 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)]"
       >
-        OK
+        {tr("advanced:ok")}
       </button>
     </Modal>
   );

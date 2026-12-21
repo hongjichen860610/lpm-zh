@@ -1,3 +1,4 @@
+import { i18n, useCoreText } from "../i18n";
 import { useRef, type ReactNode } from "react";
 import { autoPullTarget } from "../autoPull";
 import { useHoverPopup } from "../hooks/useHoverPopup";
@@ -39,7 +40,7 @@ function markText(mark: OriginMark, incoming = INCOMING): ReactNode {
         </>
       );
     case "conflict":
-      return <span className="text-[var(--accent-red-text)]">Conflict</span>;
+      return <span className="text-[var(--accent-red-text)]">{i18n.t("git:conflict")}</span>;
   }
 }
 
@@ -49,6 +50,7 @@ function markText(mark: OriginMark, incoming = INCOMING): ReactNode {
 // button, while uncommitted changes stand in the pull's way; resting on it then
 // opens the auto pull card, as resting on Pull does.
 export function SidebarOriginMark({ root }: { root: string }) {
+  const tr = useCoreText();
   const entry = useOriginStatus((s) => s.entries[root]);
   const autostash = useSettingsStore((s) => !!s.gitPull?.autostash);
   const project = useAppStore((s) => autoPullTarget(s.projects, root));
@@ -57,7 +59,7 @@ export function SidebarOriginMark({ root }: { root: string }) {
   if (!entry) return null;
   if (entry.running) {
     return (
-      <span className={`ml-auto inline-flex shrink-0 items-center ${QUIET}`} title="Catching up with origin…">
+      <span className={`ml-auto inline-flex shrink-0 items-center ${QUIET}`} title={tr("git:catchingUp")}>
         <SpinnerIcon />
       </span>
     );

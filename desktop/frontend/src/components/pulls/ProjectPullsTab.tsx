@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useCallback, useEffect, useMemo } from "react";
 import { GitPullRequest, RefreshCw, TriangleAlert } from "lucide-react";
 import { BrowserOpenURL } from "../../../bridge/runtime";
@@ -31,6 +32,7 @@ function allPullsUrl({ pulls }: ProjectPulls): string {
 // A project's open pull requests in a tab of its own, read when it's shown or
 // come back to and never behind it.
 export function ProjectPullsTab({ projectName, projectRoot, visible, onRunCommand, onRead }: ProjectPullsTabProps) {
+  const tr = useCoreText();
   const entry = usePulls((s) => s.projects[projectName]);
   const load = usePulls((s) => s.load);
   const { list, error, loading = false, readAt = 0 } = entry ?? {};
@@ -57,17 +59,17 @@ export function ProjectPullsTab({ projectName, projectRoot, visible, onRunComman
     <div className="flex min-h-0 flex-1 flex-col bg-[var(--bg-primary)]">
       <div className="flex shrink-0 items-center gap-2.5 border-b border-[var(--border)] py-2 pl-4 pr-3">
         <span className="text-[13px] font-medium text-[var(--text-primary)]">
-          {listed && list.total > 0 ? `${list.total} open` : "Pull requests"}
+          {listed && list.total > 0 ? tr("git:openCount", { number: list.total }) : tr("git:requests")}
         </span>
         <span className="ml-auto text-[12px] text-[var(--text-muted)]">
-          {listed && `Updated ${relativeAgo(Math.floor(readAt / 1000))}`}
+          {listed && tr("git:updated", { time: relativeAgo(Math.floor(readAt / 1000)) })}
         </span>
         <button
           type="button"
           onClick={refresh}
           disabled={loading}
-          aria-label="Refresh pull requests"
-          title="Refresh"
+          aria-label={tr("git:refreshPR")}
+          title={tr("git:refresh")}
           className={ICON_ACTION}
         >
           <RefreshCw size={13} className={loading ? "animate-spin" : undefined} />
@@ -76,14 +78,14 @@ export function ProjectPullsTab({ projectName, projectRoot, visible, onRunComman
       <div className="min-h-0 flex-1 overflow-y-auto pb-3">
         {error && list && (
           <p role="alert" className="select-text px-4 pt-3 text-[12px] text-[var(--accent-red-text)]">
-            Couldn't refresh. {error}
+            {tr("git:refreshFailed")} {error}
           </p>
         )}
         {!list && !error && <PullsSkeleton />}
         {!list && error && (
-          <EmptyState icon={<TriangleAlert size={18} />} title="Couldn't read the pull requests" body={error}>
+          <EmptyState icon={<TriangleAlert size={18} />} title={tr("git:readPRFailed")} body={error}>
             <button type="button" onClick={refresh} disabled={loading} className={`${BTN_SECONDARY_SM} mt-3`}>
-              Try again
+              {tr("git:tryAgain")}
             </button>
           </EmptyState>
         )}
@@ -91,8 +93,8 @@ export function ProjectPullsTab({ projectName, projectRoot, visible, onRunComman
         {listed && groups.length === 0 && (
           <EmptyState
             icon={<GitPullRequest size={18} />}
-            title="No open pull requests"
-            body="New ones show up here when you come back to this tab."
+            title={tr("git:noPR")}
+            body={tr("git:revisit")}
           />
         )}
         {listed &&
@@ -111,7 +113,7 @@ export function ProjectPullsTab({ projectName, projectRoot, visible, onRunComman
             onClick={() => BrowserOpenURL(allPullsUrl(list))}
             className={`${TEXT_ACTION} mx-2.5 mt-2`}
           >
-            See all {list.total} on GitHub
+            {tr("git:seeAll")} {list.total} {tr("git:github")}
           </button>
         )}
       </div>

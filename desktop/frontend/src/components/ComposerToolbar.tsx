@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import type { ReactNode, RefObject } from "react";
 import type { AnswerKind } from "../answerKind";
 import type { ComposerAnswerTools } from "../hooks/useComposerAnswer";
@@ -89,6 +90,7 @@ export function ComposerToolbar({
   draftsOpen,
   onDraftsClose,
 }: ComposerToolbarProps) {
+  const tr = useCoreText();
   // Dictating into this composer: the recorder's strip takes the tools' place
   // and Send waits, dimmed, until the words are in. A failed take's notice
   // keeps the strip but gives Send back.
@@ -139,8 +141,8 @@ export function ComposerToolbar({
             scheduled
             initialCollection={COLLECTION_DRAFTS}
             icon={<SquarePenIcon />}
-            tooltip="Drafts"
-            ariaLabel="Drafts"
+            tooltip={tr("terminal:drafts")}
+            ariaLabel={tr("terminal:drafts")}
             variant={variant}
             onOpenChange={host?.onOpenChange}
           />

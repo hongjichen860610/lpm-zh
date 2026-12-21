@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import type { ReactNode } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { CAPS_LABEL } from "../settings/sectionStyles";
@@ -24,6 +25,7 @@ export function ProjectsColumns({
   changeLabel,
   onSort,
 }: ProjectsColumnsProps) {
+  const tr = useCoreText();
   const heading = (key: ProjectSortKey, label: string, title?: string): ReactNode => {
     const active = key === sortKey;
     return (
@@ -45,19 +47,19 @@ export function ProjectsColumns({
 
   return (
     <div className={`flex items-center gap-3 border-b border-[var(--border)] px-4 pb-1.5 pt-1 ${CAPS_LABEL}`}>
-      <span className="min-w-0 flex-1">{heading("name", "Project")}</span>
-      {showSpark && <span className="w-16 shrink-0">Trend</span>}
+      <span className="min-w-0 flex-1">{heading("name", tr("workflow:project"))}</span>
+      {showSpark && <span className="w-16 shrink-0">{tr("workflow:trend")}</span>}
       <span className="w-[104px] shrink-0">
-        {heading("tokens", "Share", "Share of every project's tokens")}
+        {heading("tokens", tr("workflow:share"), tr("workflow:shareOfEveryProjectSTokens"))}
       </span>
       {showCost && (
         <span className="flex w-14 shrink-0 justify-end">
-          {heading("cost", "Cost", "Estimated at API list prices")}
+          {heading("cost", tr("workflow:cost"), tr("workflow:estimatedAtApiListPrices"))}
         </span>
       )}
       {showChange && (
         <span className="flex w-14 shrink-0 justify-end">
-          {heading("change", "Change", changeLabel ? `Tokens, ${changeLabel}` : undefined)}
+          {heading("change", tr("workflow:change"), changeLabel ? tr("workflow:tokensChange", { change: changeLabel }) : undefined)}
         </span>
       )}
     </div>

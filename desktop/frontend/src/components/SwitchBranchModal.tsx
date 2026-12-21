@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "../notifications/toast";
 import { Modal } from "./ui/Modal";
@@ -17,6 +18,7 @@ interface SwitchBranchModalProps {
 }
 
 export function SwitchBranchModal({ open, projectPath, gitState, onClose }: SwitchBranchModalProps) {
+  const tr = useCoreText();
   const { status, branches, refresh } = gitState;
   const [query, setQuery] = useState("");
   const [busy, setBusy] = useState(false);
@@ -49,10 +51,10 @@ export function SwitchBranchModal({ open, projectPath, gitState, onClose }: Swit
     try {
       await CheckoutBranch(projectPath, b.name, b.remote ?? "");
       await refresh();
-      toast.success(`Switched to ${b.name}`);
+      toast.success(tr("git:switched", { branch: b.name }));
       onClose();
     } catch (err) {
-      toast.error(`Checkout ${b.name}: ${err}`);
+      toast.error(tr("git:checkoutError", { name: b.name, error: err }));
     } finally {
       setBusy(false);
     }
@@ -68,11 +70,11 @@ export function SwitchBranchModal({ open, projectPath, gitState, onClose }: Swit
       contentClassName="w-[520px] overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--bg-primary)] shadow-2xl"
     >
       <div className="flex items-center justify-between border-b border-[var(--border)] px-4 py-3">
-        <h3 className="text-sm font-semibold text-[var(--text-primary)]">Switch branch</h3>
+        <h3 className="text-sm font-semibold text-[var(--text-primary)]">{tr("git:switchBranch")}</h3>
         <button
           onClick={onClose}
           disabled={busy}
-          aria-label="Close"
+          aria-label={tr("git:close")}
           className="rounded-md p-0.5 text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] disabled:opacity-40"
         >
           <XIcon />
@@ -83,7 +85,7 @@ export function SwitchBranchModal({ open, projectPath, gitState, onClose }: Swit
           ref={searchRef}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search branches"
+          placeholder={tr("git:searchBranches")}
           autoComplete="off"
           autoCorrect="off"
           autoCapitalize="off"
@@ -93,7 +95,7 @@ export function SwitchBranchModal({ open, projectPath, gitState, onClose }: Swit
       </div>
       <div className="max-h-[360px] overflow-y-auto py-1.5">
         {filtered.length === 0 && (
-          <div className="px-4 py-3 text-[13px] text-[var(--text-muted)]">No matches</div>
+          <div className="px-4 py-3 text-[13px] text-[var(--text-muted)]">{tr("git:noMatches")}</div>
         )}
         {filtered.map((b) => {
           const isCurrent = b.name === current && !b.remote;
@@ -103,7 +105,7 @@ export function SwitchBranchModal({ open, projectPath, gitState, onClose }: Swit
               key={branchKey(b)}
               onClick={() => checkout(b)}
               disabled={busy}
-              title={b.remote ? `Create local tracking branch from ${b.remote}/${b.name}` : undefined}
+              title={b.remote ? tr("git:trackBranch", { remote: b.remote, name: b.name }) : undefined}
               className={`flex w-full items-center gap-2.5 px-4 py-2 text-left text-[13px] transition-colors hover:bg-[var(--bg-hover)] disabled:opacity-50 ${
                 isCurrent ? "text-[var(--accent-blue)]" : "text-[var(--text-secondary)]"
               }`}

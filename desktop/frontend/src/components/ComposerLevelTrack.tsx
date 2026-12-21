@@ -1,3 +1,4 @@
+import { effortText, useCoreText } from "../i18n";
 import type { MouseEvent } from "react";
 import { levelStep, shortEffortLabel } from "../agentModelMenu";
 import type { AIEffortOption } from "../types";
@@ -32,6 +33,7 @@ export function ComposerLevelTrack({
   onHover: (effort: string | null) => void;
   onChoose: (effort: string) => void;
 }) {
+  const tr = useCoreText();
   const filledTo = steps.findIndex((s) => s.value === levelStep(cursor));
   const previewTo = hover ? steps.findIndex((s) => s.value === levelStep(hover)) : -1;
   const autoOffered = !!auto && allowed.has(auto.value);
@@ -40,7 +42,7 @@ export function ComposerLevelTrack({
   return (
     <div
       role="group"
-      aria-label="Level"
+      aria-label={tr("agents:level")}
       onMouseLeave={() => onHover(null)}
       className="mx-3 flex items-center gap-2"
     >
@@ -61,7 +63,7 @@ export function ComposerLevelTrack({
           }`}
         >
           {autoOffered && running === auto.value && <span aria-hidden className={RUNNING_DOT} />}
-          {auto.label}
+          {effortText(auto.value, auto.label)}
         </button>
       )}
       <div
@@ -84,8 +86,8 @@ export function ComposerLevelTrack({
               type="button"
               role="menuitemradio"
               aria-checked={checked}
-              aria-label={level.label}
-              title={level.label}
+              aria-label={effortText(level.value, level.label)}
+              title={effortText(level.value, level.label)}
               disabled={!offered}
               onMouseDown={onMouseDown}
               onMouseEnter={() => offered && onHover(level.value)}
@@ -101,7 +103,7 @@ export function ComposerLevelTrack({
                 }`}
               >
                 {checked && <span aria-hidden className={RUNNING_DOT} />}
-                {shortEffortLabel(level.value, level.label)}
+                {effortText(level.value, shortEffortLabel(level.value, level.label))}
               </span>
             </button>
           );

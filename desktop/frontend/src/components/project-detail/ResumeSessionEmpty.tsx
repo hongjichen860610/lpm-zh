@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { HistoryIcon } from "../icons";
 import { providerMeta } from "../../agentStatus";
 import type { SessionFilter } from "../../agentSessions";
@@ -32,30 +33,31 @@ export function ResumeSessionEmpty({
   onMore,
   moreLabel,
 }: ResumeSessionEmptyProps) {
+  const tr = useCoreText();
   const filtered = provider !== "all";
   const short = providerMeta(provider).short;
   // "Nothing here" would be a lie when the user is the one who emptied it.
   const allHidden = !failed && !searching && !filtered && hiddenCount > 0;
 
   const title = failed
-    ? "Past conversations aren't available for this project"
+    ? tr("agents:unavailable")
     : searching
-      ? "No matching sessions"
+      ? tr("agents:noMatches")
       : filtered
-        ? `No ${short} sessions on this page`
+        ? tr("agents:noPage", { agent: short })
         : allHidden
-          ? "Nothing left to show"
-          : "No sessions yet";
+          ? tr("agents:nothing")
+          : tr("agents:noSessions");
 
   const body = failed
-    ? "Only tabs closed here are listed."
+    ? tr("agents:closed")
     : searching
-      ? `Nothing matches “${term}” in the sessions loaded so far.`
+      ? tr("agents:noTerm", { term })
       : filtered
-        ? "Other agents may still have sessions here."
+        ? tr("agents:others")
         : allHidden
           ? `${hiddenCount} ${hiddenCount === 1 ? "session is" : "sessions are"} hidden from this list.`
-          : "Conversations you have with Claude Code, Codex, Gemini, OpenCode or Cursor in this project show up here, ready to pick up again.";
+          : tr("agents:emptyHint");
 
   return (
     <div className="flex h-full flex-col items-center justify-center gap-1.5 px-6 text-center">
@@ -70,7 +72,7 @@ export function ResumeSessionEmpty({
         <div className="mt-2 flex items-center gap-2">
           {filtered && (
             <button type="button" onClick={onShowAll} className={BUTTON}>
-              Show all
+              {tr("agents:showAll")}
             </button>
           )}
           {onMore && (

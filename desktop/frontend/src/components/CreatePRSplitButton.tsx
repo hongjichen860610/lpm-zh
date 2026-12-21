@@ -1,3 +1,4 @@
+import { i18n, useCoreText } from "../i18n";
 import { useState } from "react";
 import { useDismissOnEscape } from "../hooks/useDismissOnEscape";
 import { useOutsideClick } from "../hooks/useOutsideClick";
@@ -5,8 +6,8 @@ import { CheckIcon, ChevronDownIcon } from "./icons";
 
 const options = (short: string) =>
   [
-    { draft: false, label: `Create ${short}`, detail: "Ready for review" },
-    { draft: true, label: `Create draft ${short}`, detail: "Not ready yet; reviewers aren't asked" },
+    { draft: false, label: i18n.t("git:createRequest", { short }), detail: i18n.t("git:readyReview") },
+    { draft: true, label: i18n.t("git:createDraft", { short }), detail: i18n.t("git:draftHelp") },
   ] as const;
 
 interface CreatePRSplitButtonProps {
@@ -20,6 +21,7 @@ interface CreatePRSplitButtonProps {
 
 // Creates the PR the way it was last made; the chevron picks ready or draft.
 export function CreatePRSplitButton({ short = "PR", draft, busy, disabled, onCreate }: CreatePRSplitButtonProps) {
+  const tr = useCoreText();
   const [menuOpen, setMenuOpen] = useState(false);
   const ref = useOutsideClick<HTMLDivElement>(() => setMenuOpen(false), menuOpen);
   useDismissOnEscape(menuOpen, () => setMenuOpen(false));
@@ -32,13 +34,13 @@ export function CreatePRSplitButton({ short = "PR", draft, busy, disabled, onCre
         disabled={disabled}
         className="rounded-l-lg bg-[var(--text-primary)] px-4 py-1.5 text-sm font-medium text-[var(--bg-primary)] transition-all hover:opacity-90 disabled:opacity-30"
       >
-        {busy ? "Creating..." : draft ? `Create draft ${short}` : `Create ${short}`}
+        {busy ? tr("git:creatingDots") : draft ? tr("git:createDraft", { short }) : tr("git:createRequest", { short })}
       </button>
       <button
         type="button"
         onClick={() => setMenuOpen(!menuOpen)}
         disabled={disabled}
-        aria-label={`Choose how to create the ${short}`}
+        aria-label={tr("git:chooseRequest", { short })}
         aria-expanded={menuOpen}
         className="rounded-r-lg border-l border-[var(--bg-primary)]/20 bg-[var(--text-primary)] px-1.5 py-1.5 text-[var(--bg-primary)]/70 transition-all hover:text-[var(--bg-primary)] hover:opacity-90 disabled:opacity-30"
       >

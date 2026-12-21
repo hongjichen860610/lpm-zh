@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { followLabel, type AutoPullMode } from "../autoPull";
 import { setProjectAutoPull } from "../autoPullRun";
 import { useAppStore } from "../store/app";
@@ -18,6 +19,7 @@ export function AutoPullMenuItems({
   mode: AutoPullMode;
   onClose: () => void;
 }) {
+  const tr = useCoreText();
   const projects = useAppStore((s) => s.projects);
   const project = projects.find((p) => p.name === projectName);
   if (!project) return null;
@@ -26,14 +28,14 @@ export function AutoPullMenuItems({
   const off = mode === "off";
   const choices: { value: boolean | undefined; label: string }[] = [
     { value: undefined, label: followLabel(project, projects, mode, parentLabel) },
-    { value: true, label: "On" },
-    { value: false, label: "Off" },
+    { value: true, label: tr("git:on") },
+    { value: false, label: tr("git:off") },
   ];
 
   return (
     <>
       <div className="px-3 pb-0.5 pt-1 text-[10px] uppercase tracking-[0.06em] text-[var(--text-muted)]">
-        Auto pull
+        {tr("git:autoPull")}
       </div>
       {choices.map((choice) => (
         <ContextMenuItem
@@ -41,7 +43,7 @@ export function AutoPullMenuItems({
           label={choice.label}
           icon={<span className="flex w-3.5 justify-center">{project.autoPull === choice.value && <CheckIcon />}</span>}
           disabled={off}
-          title={off ? "Auto pull is off for every project in Settings › Git" : undefined}
+          title={off ? tr("git:pullOff") : undefined}
           onClick={() => {
             onClose();
             if (project.autoPull !== choice.value) void setProjectAutoPull(project.name, choice.value ?? null);

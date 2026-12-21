@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { PeerState } from "../../bridge/commands";
 import { Modal } from "./ui/Modal";
@@ -36,7 +37,7 @@ interface SendToTerminalModalProps {
   onPick: (row: SendTargetRow, mode: SendTargetMode) => void;
 }
 
-const VERB = { send: "send", move: "move to input" } as const;
+
 
 export function SendToTerminalModal({
   open,
@@ -48,6 +49,8 @@ export function SendToTerminalModal({
   busy,
   onPick,
 }: SendToTerminalModalProps) {
+  const tr = useCoreText();
+  const VERB = { send: tr("terminal:sendVerb"), move: tr("terminal:moveVerb") };
   const hasImages = prompt.imageCount > 0;
   const [query, setQuery] = useState("");
   const [cursor, setCursor] = useState(0);
@@ -171,12 +174,12 @@ export function SendToTerminalModal({
       contentClassName="w-[460px] overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--bg-primary)] shadow-2xl"
     >
       <div className="flex items-center justify-between border-b border-[var(--border)] px-4 py-3">
-        <h3 className="text-sm font-semibold text-[var(--text-primary)]">Send to another tab</h3>
+        <h3 className="text-sm font-semibold text-[var(--text-primary)]">{tr("terminal:sendToAnotherTab")}</h3>
         <button
           type="button"
           onClick={onClose}
           disabled={busy}
-          aria-label="Close"
+          aria-label={tr("terminal:close")}
           className="rounded-md p-0.5 text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] disabled:opacity-40"
         >
           <XIcon />
@@ -193,8 +196,8 @@ export function SendToTerminalModal({
             setCursor(0);
           }}
           onKeyDown={onKeyDown}
-          placeholder="Search tabs and projects"
-          aria-label="Search tabs and projects"
+          placeholder={tr("terminal:searchTabsAndProjects")}
+          aria-label={tr("terminal:searchTabsAndProjects")}
           data-text-scope=""
           autoComplete="off"
           autoCorrect="off"
@@ -208,25 +211,25 @@ export function SendToTerminalModal({
         {rows.length === 0 && (
           <div className="px-4 py-3 text-[13px] text-[var(--text-muted)]">
             {query.trim()
-              ? "No matches"
-              : "Nothing to send to yet."}
+              ? tr("terminal:noMatches")
+              : tr("terminal:noDestination")}
           </div>
         )}
         {groups.map((group, i) => (
           <div key={group.projectName}>
             {group.closed && !groups[i - 1]?.closed && (
               <div className="mt-1 border-t border-[var(--border)] px-4 pb-0.5 pt-2.5 text-[10px] font-medium uppercase tracking-wide text-[var(--text-muted)]">
-                Not open this session
+                {tr("terminal:notOpenThisSession")}
               </div>
             )}
             <div className="flex items-baseline gap-1.5 px-4 pb-1 pt-2 text-[10px] font-medium uppercase tracking-wide text-[var(--text-muted)]">
               <span className="truncate">{group.projectLabel}</span>
               {group.projectName === sourceProject && (
-                <span className="shrink-0 normal-case tracking-normal">this project</span>
+                <span className="shrink-0 normal-case tracking-normal">{tr("terminal:thisProject")}</span>
               )}
               {hostOf(group.projectName) && (
                 <span className="shrink-0 normal-case tracking-normal">
-                  on {hostOf(group.projectName)}
+                  {tr("terminal:onHost", { host: hostOf(group.projectName) })}
                 </span>
               )}
             </div>
@@ -250,7 +253,7 @@ export function SendToTerminalModal({
       {rows.length > 0 && (
         <div className="border-t border-[var(--border)] px-4 py-2 text-[11px] text-[var(--text-muted)]">
           {active?.launch
-            ? `${enterHint()} start it there`
+            ? tr("terminal:startThere", { arg0: enterHint() })
             : `${enterHint()} ${VERB[activePrimary]} · ${enterHint({ meta: true })} ${VERB[activePrimary === "send" ? "move" : "send"]}`}
         </div>
       )}

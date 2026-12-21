@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { type MouseEvent, type RefObject } from "react";
 import { useVoiceDictation } from "../hooks/useVoiceDictation";
 import { useDictateShortcut } from "../hooks/useDictateShortcut";
@@ -20,16 +21,17 @@ interface ComposerMicButtonProps {
 }
 
 export function ComposerMicButton({ into, disabled, variant = "button", onPick }: ComposerMicButtonProps) {
+  const tr = useCoreText();
   const { toggle, phase, active, installOpen, setInstallOpen, startAfterInstall } = useVoiceDictation();
   const { label: shortcutLabel } = useDictateShortcut();
   const label =
     phase === "recording"
-      ? "Stop and insert"
+      ? tr("terminal:stopInsert")
       : phase === "transcribing"
-        ? "Transcribing…"
+        ? tr("terminal:voiceProcessing")
         : active
-          ? "Cancel dictation"
-          : "Dictate";
+          ? tr("terminal:cancelVoice")
+          : tr("terminal:dictate");
   // Mid-take it turns red and says what a press does now: stop, or nothing
   // while the words are transcribed.
   const icon = !active ? <MicIcon /> : phase === "transcribing" ? <DictationSpinner /> : <StopIcon />;

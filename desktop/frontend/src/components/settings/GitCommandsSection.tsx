@@ -1,9 +1,8 @@
+import { useCoreText } from "../../i18n";
 import {
   FETCH_OPTIONS,
   PULL_STRATEGIES,
-  PULL_STRATEGY_SETTING_LABELS,
   PUSH_MODES,
-  PUSH_MODE_SETTING_LABELS,
   normalizeGitFetch,
   normalizeGitPull,
   normalizeGitPush,
@@ -28,20 +27,21 @@ const FETCH_ORDER: (keyof GitFetchConfig)[] = ["all", "prune", "tags", "pruneTag
 const FETCH_CHOICES = FETCH_ORDER.flatMap((key) => FETCH_OPTIONS.filter((o) => o.key === key));
 
 const PULL_DESCRIPTIONS: Record<PullStrategy, string> = {
-  ff: "Merges when both sides have changed. The Pull menu uses this too",
-  "ff-only": "Never merges: stops if both sides have changed. The Pull menu uses this too",
-  rebase: "Replays your commits on top of the remote's. The Pull menu uses this too",
+  ff: "git:ffHelp",
+  "ff-only": "git:onlyHelp",
+  rebase: "git:rebaseHelp",
 };
 
 const PUSH_DESCRIPTIONS: Record<PushMode, string> = {
-  default: "Stops if the remote has commits you don't. The Push menu uses this too",
+  default: "git:pushHelp",
   "force-with-lease":
-    "Overwrites the remote branch, but only if nobody pushed to it since your last fetch. The Push menu uses this too",
+    "git:leaseHelp",
 };
 
 // The defaults the Pull, Push and Fetch menus remember, kept as whole objects
 // so a machine stores exactly what those menus would.
 export function GitCommandsSection() {
+  const tr = useCoreText();
   const { settings, update } = useSettingsTarget();
   const shows = useRowReach();
   const pull = normalizeGitPull(settings.gitPull);
@@ -53,17 +53,17 @@ export function GitCommandsSection() {
   const setFetch = (patch: Partial<GitFetchConfig>) => void update({ gitFetch: { ...fetchConfig, ...patch } });
 
   return (
-    <SettingsSection title="Pull, push and fetch">
+    <SettingsSection title={tr("git:commands")}>
       {shows("git.pullStrategy") && (
-        <SettingsRow {...rowProps("git.pullStrategy", { description: PULL_DESCRIPTIONS[pull.strategy] })}>
+        <SettingsRow {...rowProps("git.pullStrategy", { description: tr(PULL_DESCRIPTIONS[pull.strategy]) })}>
           <SettingsSelect
-            aria-label="When pulling"
+            aria-label={tr("git:whenPull")}
             value={pull.strategy}
             onChange={(e) => setPull({ strategy: e.target.value as PullStrategy })}
           >
             {PULL_STRATEGIES.map((s) => (
               <option key={s} value={s}>
-                {PULL_STRATEGY_SETTING_LABELS[s]}
+                {tr("git:pullStrategySetting." + s)}
               </option>
             ))}
           </SettingsSelect>
@@ -72,22 +72,22 @@ export function GitCommandsSection() {
       {shows("git.pullAutostash") && (
         <SettingsRow {...rowProps("git.pullAutostash")}>
           <Toggle
-            aria-label="Stash my changes before pulling"
+            aria-label={tr("git:stashFirst")}
             enabled={pull.autostash}
             onChange={(autostash) => setPull({ autostash })}
           />
         </SettingsRow>
       )}
       {shows("git.pushMode") && (
-        <SettingsRow {...rowProps("git.pushMode", { description: PUSH_DESCRIPTIONS[push.mode] })}>
+        <SettingsRow {...rowProps("git.pushMode", { description: tr(PUSH_DESCRIPTIONS[push.mode]) })}>
           <SettingsSelect
-            aria-label="When pushing"
+            aria-label={tr("git:whenPush")}
             value={push.mode}
             onChange={(e) => setPush({ mode: e.target.value as PushMode })}
           >
             {PUSH_MODES.map((m) => (
               <option key={m} value={m}>
-                {PUSH_MODE_SETTING_LABELS[m]}
+                {tr("git:pushModeSetting." + m)}
               </option>
             ))}
           </SettingsSelect>
@@ -95,20 +95,20 @@ export function GitCommandsSection() {
       )}
       {shows("git.pushTags") && (
         <SettingsRow {...rowProps("git.pushTags")}>
-          <Toggle aria-label="Push tags too" enabled={push.tags} onChange={(tags) => setPush({ tags })} />
+          <Toggle aria-label={tr("git:includeTags")} enabled={push.tags} onChange={(tags) => setPush({ tags })} />
         </SettingsRow>
       )}
       {shows("git.skipHooks") && (
         <SettingsRow {...rowProps("git.skipHooks")} stacked>
-          <div role="group" aria-label="Skip Git hooks" className={CHECK_GRID}>
+          <div role="group" aria-label={tr("git:skipGitHooks")} className={CHECK_GRID}>
             <SettingsCheckbox
-              label="When pushing"
+              label={tr("git:whenPush")}
               title="git push --no-verify"
               checked={push.noVerify}
               onChange={(noVerify) => setPush({ noVerify })}
             />
             <SettingsCheckbox
-              label="When pulling"
+              label={tr("git:whenPull")}
               title="git pull --no-verify"
               checked={pull.noVerify}
               onChange={(noVerify) => setPull({ noVerify })}
@@ -118,11 +118,11 @@ export function GitCommandsSection() {
       )}
       {shows("git.fetchOptions") && (
         <SettingsRow {...rowProps("git.fetchOptions")} stacked>
-          <div role="group" aria-label="When fetching" className={CHECK_GRID}>
+          <div role="group" aria-label={tr("git:whenFetch")} className={CHECK_GRID}>
             {FETCH_CHOICES.map((o) => (
               <SettingsCheckbox
                 key={o.key}
-                label={o.label}
+                label={tr("git:fetchOption." + o.key)}
                 title={`git fetch ${o.flag}`}
                 checked={fetchConfig[o.key]}
                 onChange={(on) => setFetch({ [o.key]: on })}

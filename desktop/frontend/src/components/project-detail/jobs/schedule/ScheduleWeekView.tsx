@@ -1,3 +1,4 @@
+import { useCoreText } from "../../../../i18n";
 import { useMemo, useState } from "react";
 import { ChevronLeftIcon, ChevronRightIcon } from "../../../icons";
 import { useNow } from "../../../../hooks/useNow";
@@ -46,6 +47,7 @@ export function ScheduleWeekView({
   onRunNow,
   onStop,
 }: ScheduleWeekViewProps) {
+  const tr = useCoreText();
   const [weekStart, setWeekStart] = useState(() => startOfWeek(new Date()));
   const nowMs = useNow(true);
   const now = Math.floor(nowMs / 1000);
@@ -80,14 +82,14 @@ export function ScheduleWeekView({
   return (
     <div className="flex min-w-0 flex-col gap-3">
       <div className="flex min-w-0 flex-wrap items-center gap-2">
-        <button type="button" onClick={() => step(-1)} className={navButton} aria-label="Previous week">
+        <button type="button" onClick={() => step(-1)} className={navButton} aria-label={tr("workflow:previousWeek")}>
           <ChevronLeftIcon />
         </button>
-        <button type="button" onClick={() => step(1)} className={navButton} aria-label="Next week">
+        <button type="button" onClick={() => step(1)} className={navButton} aria-label={tr("workflow:nextWeek")}>
           <ChevronRightIcon />
         </button>
         <h2 className="ml-1 flex items-baseline gap-2 text-[13px] font-semibold text-[var(--text-primary)]">
-          {onThisWeek ? "This week" : "Week of"}
+          {onThisWeek ? tr("workflow:thisWeek") : tr("workflow:weekOf")}
           <span className="text-[12px] font-medium tabular-nums text-[var(--text-muted)]">
             {weekRangeLabel(weekStart, new Date(nowMs))}
           </span>
@@ -99,7 +101,7 @@ export function ScheduleWeekView({
             onClick={() => setWeekStart(thisWeek)}
             className="rounded-md px-2.5 py-1 text-[12px] font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
           >
-            Today
+            {tr("workflow:today")}
           </button>
         )}
       </div>

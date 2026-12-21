@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { AlertCircle, ArrowDown, Check } from "lucide-react";
 import { FLOATING_PILL, FLOATING_SURFACE } from "./conversationScope";
 import type { SentNote } from "./useSentPrompts";
@@ -23,6 +24,7 @@ export function ConversationJumpButton({
   note?: SentNote;
   onClick: () => void;
 }) {
+  const tr = useCoreText();
   return (
     <button
       type="button"
@@ -39,18 +41,18 @@ export function ConversationJumpButton({
       {note === "sent" && (
         <span className="flex shrink-0 items-center gap-1">
           <Check size={13} aria-hidden="true" className="text-[var(--accent-green-text)]" />
-          Sent
+          {tr("terminal:sent")}
         </span>
       )}
       {note === "failed" && (
         <span className="flex shrink-0 items-center gap-1 text-[var(--accent-red-text)]">
           <AlertCircle size={13} aria-hidden="true" />
-          Didn't reach the agent
+          {tr("terminal:didnTReachTheAgent")}
         </span>
       )}
       {!note && count > 0 && (
         <>
-          <span className="shrink-0 tabular-nums">{count} new</span>
+          <span className="shrink-0 tabular-nums">{count} {tr("terminal:newMore")}</span>
           {latest && <span className="min-w-0 truncate font-normal text-[var(--text-secondary)]">· {latest}</span>}
         </>
       )}

@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { PenLine, X } from "lucide-react";
 import { askAnswerAbout, askAnswerWhat, type AskAnswerTarget } from "../store/askAnswer";
 
@@ -17,6 +18,7 @@ export function ComposerAskBanner({
   onApprove: () => void;
   onCancel: () => void;
 }) {
+  const tr = useCoreText();
   const { dialog, option } = target;
   const plan = !!option.approves;
   const about = askAnswerAbout(dialog);
@@ -30,13 +32,13 @@ export function ComposerAskBanner({
       </span>
       {plan && (
         <button type="button" disabled={!canSend} onClick={onApprove} className={APPROVE}>
-          Approve with this feedback
+          {tr("terminal:approveWithThisFeedback")}
         </button>
       )}
       <button
         type="button"
-        aria-label="Don't answer here"
-        title="Don't answer here (Esc)"
+        aria-label={tr("terminal:donTAnswerHere")}
+        title={tr("terminal:donTAnswerHereEsc")}
         onClick={onCancel}
         className="flex size-6 shrink-0 items-center justify-center rounded-md text-[var(--composer-fg-muted)] transition-colors hover:bg-[var(--composer-hover-bg)] hover:text-[var(--composer-fg)]"
       >

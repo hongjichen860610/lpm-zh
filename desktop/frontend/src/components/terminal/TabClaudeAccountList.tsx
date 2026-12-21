@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { MAIN_LOGIN, accountLabel } from "../../claudePoolText";
 import { useAccountUsage } from "../../hooks/useAccountUsage";
 import { useClaudeAccountsOf } from "../../hooks/useClaudeAccountsOf";
@@ -17,6 +18,7 @@ interface TabClaudeAccountListProps {
 /** The accounts a Claude tab can continue its conversation on, each with its
  *  usage, the one it runs as checked. */
 export function TabClaudeAccountList({ projectName, terminalId, working, onPick, onClose }: TabClaudeAccountListProps) {
+  const tr = useCoreText();
   const machine = useClaudeAccountsOf(projectName);
   const current = useTerminalClaudeAccount(terminalId);
   const usageOf = useAccountUsage(peerSlugOf(projectName));
@@ -31,7 +33,7 @@ export function TabClaudeAccountList({ projectName, terminalId, working, onPick,
   return (
     <div className="w-64">
       <div className="px-3 pb-1 pt-1 text-[10px] text-[var(--text-muted)]">
-        {working ? "Interrupt this turn and continue it on" : "Continue this conversation on"}
+        {working ? tr("terminal:interrupt") : tr("terminal:continueOnAccount")}
       </div>
       {[MAIN_LOGIN, ...accounts.map((a) => a.id)].map((id) => {
         const signedIn = statuses[id]?.signedIn !== false;

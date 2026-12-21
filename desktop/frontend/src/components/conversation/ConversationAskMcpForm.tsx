@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useState } from "react";
 import type { McpForm, McpFormAction } from "../../agentDialogMcpForm";
 import { isImeComposing } from "../../imeComposing";
@@ -17,6 +18,7 @@ const INPUT =
 // Words typed go to the terminal when ↵ sets them, or before whatever is done
 // next; Accept sends the form, Decline turns it down.
 export function ConversationAskMcpForm({ form, onAct }: { form: McpForm; onAct: (action: McpFormAction) => void }) {
+  const tr = useCoreText();
   const [draft, setDraft] = useState<{ label: string; text: string } | null>(null);
   const current = form.fields.find((field) => field.current);
   const typed = draft && current?.kind === "text" && draft.label === current.label ? draft.text : null;
@@ -29,19 +31,19 @@ export function ConversationAskMcpForm({ form, onAct }: { form: McpForm; onAct: 
   return (
     <>
       <p className="text-[15px] font-semibold leading-snug text-[var(--text-primary)]">{form.message}</p>
-      <p className="-mt-1.5 text-xs text-[var(--text-muted)]">From the {form.server} MCP server</p>
+      <p className="-mt-1.5 text-xs text-[var(--text-muted)]">{tr("terminal:fromThe")} {form.server} {tr("terminal:mcpServer")}</p>
       {form.url && (
         <div className="flex flex-col gap-1">
           <p className="select-text whitespace-pre-wrap break-all rounded-[8px] bg-[color-mix(in_srgb,var(--text-primary)_5%,transparent)] px-2.5 py-1.5 font-mono text-xs text-[var(--text-primary)]">
             {form.url.join("\n")}
           </p>
-          <p className="text-xs text-[var(--text-muted)]">Accept opens it in your browser.</p>
+          <p className="text-xs text-[var(--text-muted)]">{tr("terminal:acceptOpensItInYourBrowser")}</p>
         </div>
       )}
       <div className="flex flex-col gap-1.5 empty:hidden">
         {form.above > 0 && (
           <button type="button" className={MORE} onClick={() => act({ kind: "field", to: -1 })}>
-            {form.above} more above
+            {form.above} {tr("terminal:moreAbove")}
           </button>
         )}
         {form.fields.map((field, i) => (
@@ -57,7 +59,7 @@ export function ConversationAskMcpForm({ form, onAct }: { form: McpForm; onAct: 
                 {field.required && <span className="text-[var(--accent-amber-text)]"> *</span>}
               </span>
               <span className="min-w-0 flex-1 truncate text-[13px] text-[var(--text-secondary)]">
-                {field.value || <span className="text-[var(--text-muted)]">Not set</span>}
+                {field.value || <span className="text-[var(--text-muted)]">{tr("terminal:notSet")}</span>}
               </span>
             </button>
             {field.description && (
@@ -70,7 +72,7 @@ export function ConversationAskMcpForm({ form, onAct }: { form: McpForm; onAct: 
                   aria-label={field.label}
                   maxLength={1000}
                   value={typed ?? field.value}
-                  placeholder="Type something"
+                  placeholder={tr("terminal:typeSomething")}
                   onChange={(e) => setDraft({ label: field.label, text: e.target.value.replace(/[\r\n]+/g, " ") })}
                   onKeyDown={(e) => {
                     if (isImeComposing(e) || e.key !== "Enter") return;
@@ -80,18 +82,18 @@ export function ConversationAskMcpForm({ form, onAct }: { form: McpForm; onAct: 
                   className={INPUT}
                 />
                 <button type="button" className={OTHER} onClick={set}>
-                  Set
+                  {tr("terminal:set")}
                 </button>
               </div>
             )}
             {field.current && field.kind === "list" && !field.choices && (
               <div className="flex flex-wrap gap-1.5">
                 <button type="button" className={OTHER} onClick={() => act({ kind: "open" })}>
-                  Choose…
+                  {tr("terminal:choose")}
                 </button>
                 {field.value && (
                   <button type="button" className={QUIET} onClick={() => act({ kind: "unset" })}>
-                    Clear
+                    {tr("terminal:clear")}
                   </button>
                 )}
               </div>
@@ -112,7 +114,7 @@ export function ConversationAskMcpForm({ form, onAct }: { form: McpForm; onAct: 
                 ))}
                 {field.value && (
                   <button type="button" className={QUIET} onClick={() => act({ kind: "unset" })}>
-                    Clear
+                    {tr("terminal:clear")}
                   </button>
                 )}
               </div>
@@ -122,16 +124,16 @@ export function ConversationAskMcpForm({ form, onAct }: { form: McpForm; onAct: 
         ))}
         {form.below > 0 && (
           <button type="button" className={MORE} onClick={() => act({ kind: "field", to: form.fields.length })}>
-            {form.below} more below
+            {form.below} {tr("terminal:moreBelow")}
           </button>
         )}
       </div>
       <div className={`flex flex-wrap gap-1.5 ${PINNED}`}>
         <button type="button" className={MAIN} onClick={() => act({ kind: "accept" })}>
-          Accept
+          {tr("terminal:accept")}
         </button>
         <button type="button" className={OTHER} onClick={() => act({ kind: "decline" })}>
-          Decline
+          {tr("terminal:decline")}
         </button>
       </div>
     </>

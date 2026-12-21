@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { UPDATES_INSTALL_IN_APP } from "../../releasePage";
 import { SettingsSection } from "../SettingsSection";
 import { UpdateChannelRow } from "../UpdateChannelRow";
@@ -9,11 +10,12 @@ import { UpdateStatusRow } from "./UpdateStatusRow";
 // Settings › General: everything about this Mac's lpm version in one card —
 // what runs, what's next, how it updates, and services left on an older one.
 export function UpdatesSection({ version }: { version: string }) {
+  const tr = useCoreText();
   const update = useUpdateInstall();
   return (
     <>
       {update.dialogs}
-      <SettingsSection title="Updates">
+      <SettingsSection title={tr("settings:updates")}>
         <UpdateStatusRow version={version} update={update} />
         {version !== "dev" && <UpdateChannelRow update={update} />}
         {version !== "dev" && UPDATES_INSTALL_IN_APP && <IdleUpdateRow />}

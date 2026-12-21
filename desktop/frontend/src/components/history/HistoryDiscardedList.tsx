@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useState } from "react";
 import { restoreDiscarded, type DiscardedCopy } from "../../gitDiscardUndo";
 import { relativeAgo } from "../../relativeTime";
@@ -19,6 +20,7 @@ function filesText(files: string[]): string {
 
 /** Discards kept for a week, above the commits, each one restorable. */
 export function HistoryDiscardedList({ projectPath, copies, onRestored }: HistoryDiscardedListProps) {
+  const tr = useCoreText();
   const [restoring, setRestoring] = useState<string | null>(null);
   if (copies.length === 0) return null;
 
@@ -29,9 +31,9 @@ export function HistoryDiscardedList({ projectPath, copies, onRestored }: Histor
   };
 
   return (
-    <section aria-label="Discarded changes" className="mb-2 border-b border-[var(--border)] pb-2">
+    <section aria-label={tr("git:discardedTitle")} className="mb-2 border-b border-[var(--border)] pb-2">
       <h3 className="px-2 pb-1 pt-1 text-[10px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
-        Discarded · kept 7 days
+        {tr("git:kept")}
       </h3>
       <ul>
         {copies.map((copy) => (
@@ -41,7 +43,7 @@ export function HistoryDiscardedList({ projectPath, copies, onRestored }: Histor
           >
             <span className="flex min-w-0 flex-1 flex-col">
               <span className="text-[12.5px] text-[var(--text-primary)]">
-                {copy.files.length} file{copy.files.length !== 1 ? "s" : ""}
+                {tr("git:fileCount", { count: copy.files.length })}
                 <span className="ml-2 text-[11px] text-[var(--text-muted)]">{relativeAgo(Math.floor(copy.at / 1000))}</span>
               </span>
               <span className="truncate font-mono text-[11px] text-[var(--text-muted)]" title={copy.files.join("\n")}>
@@ -55,7 +57,7 @@ export function HistoryDiscardedList({ projectPath, copies, onRestored }: Histor
               className="flex shrink-0 items-center gap-1.5 rounded-md border border-[var(--border)] px-2 py-1 text-[11px] font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent-cyan)] disabled:opacity-50"
             >
               <UndoIcon />
-              {restoring === copy.id ? "Restoring…" : "Restore"}
+              {restoring === copy.id ? tr("git:restoring") : tr("git:restore")}
             </button>
           </li>
         ))}

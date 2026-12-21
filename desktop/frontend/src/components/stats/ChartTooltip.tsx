@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import type { DailyUsage } from "../../types";
 import { formatPercent, formatTokenCount } from "../../agentUsageFormat";
 import { providerMeta } from "./statsDerive";
@@ -21,6 +22,7 @@ export function ChartTooltip({
   centerFraction,
   reducedMotion,
 }: ChartTooltipProps) {
+  const tr = useCoreText();
   const cost = estimateDailyCost(bucket.models);
   const flip = centerFraction > 0.62;
 
@@ -65,7 +67,7 @@ export function ChartTooltip({
           })}
         </div>
         <div className="mt-1.5 flex items-center gap-2 border-t border-[var(--border)] pt-1.5 text-[11px]">
-          <span className="text-[var(--text-muted)]">Total</span>
+          <span className="text-[var(--text-muted)]">{tr("workflow:total")}</span>
           <span className="ml-auto tabular-nums text-[var(--text-primary)]">
             {formatTokenCount(bucket.totalTokens)}
           </span>

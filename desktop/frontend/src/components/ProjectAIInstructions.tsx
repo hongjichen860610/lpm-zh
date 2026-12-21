@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useState, type ComponentType } from "react";
 import { Sparkles } from "lucide-react";
 import { ProjectCommitInstructionsEditor } from "./ProjectCommitInstructionsEditor";
@@ -26,28 +27,29 @@ interface Section {
 const SECTIONS: Section[] = [
   {
     id: "commit",
-    label: "Commit instructions",
-    description: "How AI writes this project's commit messages",
+    label: "git:commitInstructions",
+    description: "git:projectMessage",
     keys: ["commit"],
     Editor: ProjectCommitInstructionsEditor,
   },
   {
     id: "pr",
-    label: "PR instructions",
-    description: "How AI writes this project's pull request titles and descriptions",
+    label: "git:prInstructions",
+    description: "git:projectRequest",
     keys: ["pr-title", "pr-description"],
     Editor: ProjectPRInstructionsEditor,
   },
   {
     id: "branch",
-    label: "Branch name instructions",
-    description: "How AI names this project's branches",
+    label: "git:branchInstructions",
+    description: "git:projectBranch",
     keys: ["branch-name"],
     Editor: ProjectBranchNameInstructionsEditor,
   },
 ];
 
 export function ProjectAIInstructions({ projectName, back }: { projectName: string; back: PageBack }) {
+  const tr = useCoreText();
   const [activeId, setActiveId] = useState<string | null>(null);
   const active = SECTIONS.find((s) => s.id === activeId);
   const states = useProjectInstructionStates(projectName, SECTIONS, !active);
@@ -69,13 +71,13 @@ export function ProjectAIInstructions({ projectName, back }: { projectName: stri
   return (
     <ProjectSubpage
       back={back}
-      title="AI Instructions"
+      title={tr("git:instructions")}
       icon={Sparkles}
-      description="How AI writes commits, pull requests and branch names in this project. A section you don't customize follows the global default."
+      description={tr("git:projectIntro")}
       actions={
         local && (
           <button type="button" onClick={openGlobalDefaults} className={BTN_SECONDARY}>
-            Edit global defaults
+            {tr("git:globalEdit")}
           </button>
         )
       }
@@ -88,25 +90,25 @@ export function ProjectAIInstructions({ projectName, back }: { projectName: stri
             <div key={s.id} className="flex items-start justify-between gap-6 px-5 py-4">
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
-                  <p className="text-[13px] font-medium text-[var(--text-primary)]">{s.label}</p>
+                  <p className="text-[13px] font-medium text-[var(--text-primary)]">{tr(s.label)}</p>
                   {state && (
                     <StatusChip tone={state.custom ? "success" : "neutral"}>
-                      {state.custom ? "Custom" : "Global default"}
+                      {state.custom ? tr("git:custom") : tr("git:globalDefault")}
                     </StatusChip>
                   )}
                 </div>
-                <p className="mt-0.5 text-[12px] text-[var(--text-muted)]">{s.description}</p>
+                <p className="mt-0.5 text-[12px] text-[var(--text-muted)]">{tr(s.description)}</p>
                 {preview && <InstructionPreview text={preview} />}
               </div>
               {state && !state.custom ? (
-                <Tooltip content="Starts from the global default" side="left">
+                <Tooltip content={tr("git:inheritedDefault")} side="left">
                   <button onClick={() => setActiveId(s.id)} className={`${BTN_SECONDARY} shrink-0`}>
-                    Customize
+                    {tr("git:customize")}
                   </button>
                 </Tooltip>
               ) : (
                 <button onClick={() => setActiveId(s.id)} className={`${BTN_SECONDARY} shrink-0`}>
-                  Edit
+                  {tr("git:edit")}
                 </button>
               )}
             </div>

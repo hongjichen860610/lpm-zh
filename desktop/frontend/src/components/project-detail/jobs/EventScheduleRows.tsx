@@ -1,3 +1,5 @@
+import { i18n, useCoreText } from "../../../i18n";
+import { jobOption } from "../../../i18n/jobText";
 import { SegmentedControl } from "../../ui/SegmentedControl";
 import { RowSelect } from "./RowSelect";
 import { NamePicker } from "./NamePicker";
@@ -25,19 +27,19 @@ interface Names {
   noun: string;
 }
 
-const BRANCHES: Omit<Names, "label"> = { field: "eventBranches", any: "Any branch", noun: "branch" };
+const BRANCHES: Omit<Names, "label" | "any"> = { field: "eventBranches", noun: "branch" };
 
 const NAMES: Partial<Record<JobEventKind, Names>> = {
-  ciFailed: { label: "Branches", ...BRANCHES },
-  prReviewed: { label: "Into", ...BRANCHES },
-  prOpened: { label: "Into", ...BRANCHES },
-  serviceCrashed: { label: "Services", field: "eventServices", any: "Any service", noun: "service" },
-  agentFinished: { label: "In", field: "eventFrom", any: "This project", noun: "project" },
+  ciFailed: { get label() { return i18n.t("workflow:branches"); }, ...BRANCHES, get any() { return i18n.t("workflow:anyBranch"); } },
+  prReviewed: { get label() { return i18n.t("workflow:into"); }, ...BRANCHES, get any() { return i18n.t("workflow:anyBranch"); } },
+  prOpened: { get label() { return i18n.t("workflow:into"); }, ...BRANCHES, get any() { return i18n.t("workflow:anyBranch"); } },
+  serviceCrashed: { get label() { return i18n.t("workflow:services"); }, field: "eventServices", get any() { return i18n.t("workflow:anyService"); }, noun: "service" },
+  agentFinished: { get label() { return i18n.t("workflow:in"); }, field: "eventFrom", get any() { return i18n.t("workflow:thisProject"); }, noun: "project" },
 };
 
 const MAIL: { label: string; field: "eventSearch" | "eventAccount"; placeholder: string }[] = [
-  { label: "Matching", field: "eventSearch", placeholder: "Any email" },
-  { label: "Account", field: "eventAccount", placeholder: "Any account" },
+  { get label() { return i18n.t("workflow:matching"); }, field: "eventSearch", get placeholder() { return i18n.t("workflow:anyEmail"); } },
+  { get label() { return i18n.t("workflow:account"); }, field: "eventAccount", get placeholder() { return i18n.t("workflow:anyAccount"); } },
 ];
 
 const TEXT_CLASS = `${TIME_INPUT_CLASS} min-w-0 flex-1 placeholder:text-[var(--text-muted)]`;
@@ -61,6 +63,7 @@ export function EventScheduleRows({
   host?: string;
   canDuplicate: boolean;
 }) {
+  const tr = useCoreText();
   const projects = useAppStore((s) => s.projects);
   const info = project ? projects.find((p) => p.name === project) : undefined;
   const root = info?.root ?? "";
@@ -89,12 +92,12 @@ export function EventScheduleRows({
   return (
     <>
       <Card>
-        <Row label="Event">
+        <Row label={tr("workflow:event")}>
           <RowSelect
-            ariaLabel="Event"
+            ariaLabel={tr("workflow:event")}
             value={draft.eventOn}
             onChange={(on) => setEvent(on as JobEventKind)}
-            options={EVENT_OPTIONS}
+            options={EVENT_OPTIONS.map(jobOption)}
           />
         </Row>
         {names && (
@@ -135,13 +138,13 @@ export function EventScheduleRows({
             canDuplicate={canDuplicate}
           />
         )}
-        <Row label="At most">
+        <Row label={tr("workflow:atMost")}>
           <SegmentedControl
             variant="subtle"
-            ariaLabel="At most"
+            ariaLabel={tr("workflow:atMost")}
             value={draft.eventAtMost}
             onChange={(eventAtMost) => patch({ eventAtMost })}
-            options={eventLimitOptions(draft.eventOn)}
+            options={eventLimitOptions(draft.eventOn).map(jobOption)}
           />
         </Row>
       </Card>

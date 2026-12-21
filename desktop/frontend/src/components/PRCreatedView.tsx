@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useState } from "react";
 import { Check } from "lucide-react";
 import { toast } from "../notifications/toast";
@@ -32,6 +33,7 @@ export function PRCreatedView({
   onSwitched,
   onBusyChange,
 }: PRCreatedViewProps) {
+  const tr = useCoreText();
   const [switching, setSwitching] = useState(false);
   const [copied, flashCopied] = useConfirmFlash();
   const pr = prFromCreatedUrl(url, "");
@@ -42,7 +44,7 @@ export function PRCreatedView({
       await SetClipboardText(link);
       flashCopied();
     } catch (err) {
-      toast.error(`Copy failed: ${err}`);
+      toast.error(tr("git:copyError", { error: err }));
     }
   };
 
@@ -53,7 +55,7 @@ export function PRCreatedView({
     try {
       await CheckoutBranch(projectPath, base, "");
     } catch (err) {
-      toast.error(`Switch to ${base}: ${err}`);
+      toast.error(tr("git:switchError", { base, error: err }));
       setSwitching(false);
       onBusyChange?.(false);
       return;
@@ -61,9 +63,9 @@ export function PRCreatedView({
     try {
       const cfg = getSettings().gitPull ?? DEFAULT_PULL_CONFIG;
       await PullBranch(projectPath, cfg.strategy, pullFlags(cfg));
-      toast.success(`Switched to ${base} and pulled the latest changes`);
+      toast.success(tr("git:switchedPulled", { base }));
     } catch (err) {
-      toast.error(pullErrorText(err, `Switched to ${base}, but pull failed`));
+      toast.error(pullErrorText(err, tr("git:switchedFailed", { base })));
     } finally {
       setSwitching(false);
       onBusyChange?.(false);
@@ -90,10 +92,10 @@ export function PRCreatedView({
       </div>
       <div className="flex flex-col items-center gap-1">
         <span className="flex items-center gap-2 text-base font-medium text-[var(--text-primary)]">
-          {pr ? `${words.sentence} ${words.ref(pr.number)} created` : `${words.sentence} created`}
+          {pr ? tr("git:createdRef", { noun: tr(words.kind === "gitlab" ? "git:mrsentence" : "git:prsentence"), ref: words.ref(pr.number) }) : tr("git:createdRequest", { noun: tr(words.kind === "gitlab" ? "git:mrsentence" : "git:prsentence") })}
           {draft && (
             <span className="rounded-full bg-[var(--bg-active)] px-2 py-0.5 text-[11px] font-medium text-[var(--text-secondary)]">
-              Draft
+              {tr("git:draft")}
             </span>
           )}
         </span>
@@ -109,8 +111,8 @@ export function PRCreatedView({
           <button
             type="button"
             onClick={copyLink}
-            aria-label={copied ? "Copied" : "Copy link"}
-            title={copied ? "Copied" : "Copy link"}
+            aria-label={copied ? tr("git:copied") : tr("git:copyLink")}
+            title={copied ? tr("git:copied") : tr("git:copyLink")}
             className={`shrink-0 rounded-md p-1.5 transition-colors hover:bg-[var(--bg-hover)] ${
               copied ? "text-[var(--accent-green)]" : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
             }`}
@@ -123,18 +125,18 @@ export function PRCreatedView({
         <button
           onClick={switchToBase}
           disabled={switching}
-          title={`Check out ${base} and pull the latest changes`}
+          title={tr("git:checkoutPull", { base })}
           className="flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--bg-secondary)] px-3.5 py-1.5 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] disabled:opacity-50"
         >
           <BranchIcon size={12} />
-          {switching ? `Switching to ${base}…` : `Switch to ${base} and pull`}
+          {switching ? tr("git:switchingTo", { base }) : tr("git:switchPull", { base })}
         </button>
         <button
           onClick={() => BrowserOpenURL(url)}
           disabled={switching}
           className="rounded-lg bg-[var(--text-primary)] px-4 py-1.5 text-sm font-medium text-[var(--bg-primary)] transition-all hover:opacity-90 disabled:opacity-50"
         >
-          Open on {words.site}
+          {tr("git:openOn")} {words.site}
         </button>
       </div>
     </div>

@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import type { KeyboardEvent, ReactNode } from "react";
 import type { ComposerImage, ComposerValue } from "../../composerValue";
 import type { PromptItem } from "../../conversation/types";
@@ -26,6 +27,7 @@ export function ConversationPromptEdit({
   pictures: ReactNode;
   onClose: () => void;
 }) {
+  const tr = useCoreText();
   const { composer, drafts } = useConversationScope();
   const resend = useConversationState((state) => state.resend);
   const kept = drafts.get(item.id);
@@ -56,15 +58,15 @@ export function ConversationPromptEdit({
       </div>
       <div className="flex items-center gap-2">
         <span className="text-[11px] text-[var(--text-muted)]">
-          Editing your {item.at !== undefined && `${clockLabel(item.at)} `}prompt
-          {resend && " · sending rewinds to here"} · esc to cancel
+          {tr("terminal:editingYour")} {item.at !== undefined && `${clockLabel(item.at)} `}{tr("terminal:prompt")}
+          {resend && " · sending rewinds to here"} {tr("terminal:escToCancel")}
         </span>
         <button
           type="button"
           onClick={done}
           className="h-6 rounded-md px-2.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
         >
-          Cancel
+          {tr("terminal:cancel")}
         </button>
       </div>
     </>

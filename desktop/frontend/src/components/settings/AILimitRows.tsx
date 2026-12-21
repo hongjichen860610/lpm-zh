@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { rowProps } from "../../settings-registry";
 import { AI_CLI_OPTIONS } from "../../types";
 import { SettingsRow } from "../SettingsRow";
@@ -11,6 +12,7 @@ const AGENTS = AI_CLI_OPTIONS.filter((o) => o.value !== "claude");
 // text does when its Claude account is out: offer the accounts with room, or
 // switch by itself, and once every account is out, stop or use another agent.
 export function AILimitRows() {
+  const tr = useCoreText();
   const { settings, update, machine } = useSettingsTarget();
   const shows = useRowReach();
   const installed = useMachineAICLIs(machine);
@@ -22,26 +24,26 @@ export function AILimitRows() {
       {shows("ai.onLimit") && (
         <SettingsRow {...rowProps("ai.onLimit")}>
           <SettingsSelect
-            aria-label="When the Claude account hits a limit"
+            aria-label={tr("advanced:whenTheClaudeAccountHitsALimit")}
             value={settings.aiOnLimit ?? ""}
             onChange={(e) => void update({ aiOnLimit: e.target.value === "switch" ? "switch" : undefined })}
           >
-            <option value="">Ask me</option>
-            <option value="switch">Switch to an account with room</option>
+            <option value="">{tr("advanced:askMe")}</option>
+            <option value="switch">{tr("advanced:switchToAnAccountWithRoom")}</option>
           </SettingsSelect>
         </SettingsRow>
       )}
       {shows("ai.limitFallback") && (
         <SettingsRow {...rowProps("ai.limitFallback")}>
           <SettingsSelect
-            aria-label="When every account is at a limit"
+            aria-label={tr("advanced:whenEveryAccountIsAtALimit")}
             value={fallback}
             onChange={(e) => void update({ aiLimitFallback: e.target.value || undefined })}
           >
-            <option value="">Stop</option>
+            <option value="">{tr("advanced:stop")}</option>
             {agents.map((o) => (
               <option key={o.value} value={o.value}>
-                Write it with {o.label}
+                {tr("advanced:writeItWith")} {o.label}
               </option>
             ))}
           </SettingsSelect>

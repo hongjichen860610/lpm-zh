@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { ChevronRight } from "lucide-react";
 import { MARK_SLOT } from "./AgentStateIcon";
 import { stopPointer } from "./sidebarRowClass";
@@ -13,6 +14,7 @@ interface SidebarAgentFoldProps {
 /** The line a project's older seen agents fold into, past the number Settings
  *  shows. It opens them in place, and archives them in one go. */
 export function SidebarAgentFold({ count, expanded, lead, onToggle, onArchive }: SidebarAgentFoldProps) {
+  const tr = useCoreText();
   return (
     <div className="group/fold relative">
       <button
@@ -34,7 +36,7 @@ export function SidebarAgentFold({ count, expanded, lead, onToggle, onArchive }:
           onPointerDown={stopPointer}
           className="pointer-events-none absolute right-1.5 top-1/2 -translate-y-1/2 rounded px-1.5 py-0.5 text-[11px] text-[var(--text-secondary)] opacity-0 outline-none transition-opacity hover:bg-[var(--bg-active)] hover:text-[var(--text-primary)] focus-visible:ring-1 focus-visible:ring-[var(--accent-cyan)]/60 group-hover/fold:pointer-events-auto group-hover/fold:opacity-100 group-focus-within/fold:pointer-events-auto group-focus-within/fold:opacity-100"
         >
-          Archive {count}
+          {tr("terminal:archive")} {count}
         </button>
       )}
     </div>

@@ -1,3 +1,6 @@
+import { isMac } from "../../platform";
+import { localizedEntry } from "../../i18n/settingsRows";
+import { i18n, useSettingsText } from "../../i18n";
 import { useMemo, useState, type ReactNode } from "react";
 import { useSettingsEscape } from "../../hooks/useSettingsEscape";
 import {
@@ -23,8 +26,13 @@ import { settingsSubpageParent } from "./SettingsSubpage";
 import { SettingsTargetContext, type SettingsTarget } from "./settingsTarget";
 
 
+const languageRows: Record<string, [string, string]> = {
+  "general.language": ["language", "languageHint"],
+  "general.theme": ["theme", "themeHint"],
+  "general.interfaceSize": ["size", "sizeHint"],
+};
+
 const PAGE_SUBTITLES: Partial<Record<SettingsTab, string>> = {
-  general: "How lpm looks, where new projects go, and how it stays up to date",
   notifications: "How lpm gets your attention when an agent or automation needs you",
   terminal: "How the built-in terminal looks, and what clicking a file path does",
   shortcuts: `Shortcuts with a pencil can be changed: click one, then press the new keys. ${shortcutRequirementHint()}`,
@@ -33,6 +41,13 @@ const PAGE_SUBTITLES: Partial<Record<SettingsTab, string>> = {
   generate: "Let agents in any terminal make images and audio with your own keys. Ask in plain words, such as “make a nano banana image of…” or “read this aloud as an mp3”",
   git: "Keep projects up to date, and choose how pull, push and fetch behave",
 };
+
+function subtitle(tab: SettingsTab) {
+  const text = PAGE_SUBTITLES[tab];
+  if (!text || i18n.language !== "zh-CN") return text;
+  const intro = i18n.t("advanced:intro" + tab[0].toUpperCase() + tab.slice(1), { defaultValue: text });
+  return tab === "shortcuts" ? intro + i18n.t(isMac ? "advanced:macKeys" : "advanced:pcKeys") : intro;
+}
 
 // The page last open, unless the machine shown has no such page.
 function shownTab(groups: SettingsNavGroup[], tab: SettingsTab): SettingsTab {
@@ -56,6 +71,7 @@ export function SettingsLayout({
   subpage?: ReactNode;
   onNavigate: (view: View) => void;
 }) {
+  const t = useSettingsText();
   const activeTab = useAppStore((s) => s.settingsTab);
   const setActiveTab = useAppStore((s) => s.setSettingsTab);
   const setView = useAppStore((s) => s.setView);
@@ -71,8 +87,12 @@ export function SettingsLayout({
     [experimentalTTS, machine],
   );
   const searchEntries = useMemo(
-    () => buildSearchEntries({ experimentalTTS, machine }),
-    [experimentalTTS, machine],
+    () => buildSearchEntries({ experimentalTTS, machine }).map((entry) => {
+      const keys = languageRows[entry.id];
+      if (!keys) return localizedEntry(entry, i18n.language === "zh-CN");
+      return { ...entry, label: t(keys[0]), description: t(keys[1]) };
+    }),
+    [experimentalTTS, machine, t],
   );
   const searchResults = useMemo(() => matchSettings(searchEntries, query), [searchEntries, query]);
   const hints = useMemo(() => searchHints(searchEntries), [searchEntries]);
@@ -99,7 +119,7 @@ export function SettingsLayout({
   return (
     <div className="-mx-6 -mb-6 flex flex-1 overflow-hidden">
       <SettingsNav
-        backLabel={settingsReturnLabel(returnView)}
+        backLabel={t(`back.${returnView}`, { defaultValue: settingsReturnLabel(returnView) })}
         onBack={leave}
         picker={picker}
         groups={navGroups}
@@ -116,19 +136,19 @@ export function SettingsLayout({
 
       {subpage || onGlobalConfig ? (
         <div
-          className={`settings-pane-in mx-auto flex min-h-0 w-full min-w-0 max-w-3xl flex-1 flex-col px-10 pt-8 ${
+          className={`settings-pane-in mx-auto flex min-h-0 w-full min-w-0 max-w-3xl flex-1 flex-col px-4 pt-6 min-[900px]:px-10 min-[900px]:pt-8 ${
             subpage ? "" : "pb-8"
           }`}
         >
           {subpage ?? <GlobalConfigEditor machine={machine} />}
         </div>
       ) : (
-        <div className="flex-1 overflow-y-auto">
-          <div key={tab} className="settings-pane-in mx-auto max-w-3xl px-10 pt-8 pb-10">
+        <div className="min-w-0 flex-1 overflow-y-auto">
+          <div key={tab} className="settings-pane-in mx-auto max-w-3xl px-4 pt-6 min-[900px]:px-10 min-[900px]:pt-8 pb-10">
             <SettingsPageHeader
               icon={NAV_ICONS[tab]}
-              title={TAB_TITLES[tab]}
-              description={PAGE_SUBTITLES[tab]}
+              title={t(`tabs.${tab}`, { defaultValue: TAB_TITLES[tab] })}
+              description={tab === "general" ? t("intro") : subtitle(tab)}
               machineName={machine.kind === "peer" ? machine.name : undefined}
             />
             {target ? (

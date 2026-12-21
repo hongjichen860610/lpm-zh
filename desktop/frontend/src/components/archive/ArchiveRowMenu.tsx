@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { ClipboardCopy, FolderOpen, HardDrive, Sparkles, Trash2 } from "lucide-react";
 import { RevealInFinder, SetClipboardText } from "../../../bridge/commands";
 import { revealLabel } from "../../machineWords";
@@ -32,6 +33,7 @@ export function ArchiveRowMenu({
   onTrash,
   onClose,
 }: ArchiveRowMenuProps) {
+  const tr = useCoreText();
   const path = stripMarker(p.root);
   const close = (run: () => void) => () => {
     onClose();
@@ -40,9 +42,9 @@ export function ArchiveRowMenu({
   const copyPath = async () => {
     try {
       await SetClipboardText(path);
-      toast.success("Path copied");
+      toast.success(tr("workflow:pathCopied"));
     } catch {
-      toast.error("Copy failed");
+      toast.error(tr("workflow:copyFailed"));
     }
   };
   // The folder is on this machine's disk only for its own local projects.
@@ -59,7 +61,7 @@ export function ArchiveRowMenu({
       )}
       {path && (
         <ContextMenuItem
-          label="Copy path"
+          label={tr("workflow:copyPath")}
           icon={<ClipboardCopy size={14} />}
           onClick={close(() => void copyPath())}
         />
@@ -68,7 +70,7 @@ export function ArchiveRowMenu({
         <>
           <ContextMenuSeparator />
           <ContextMenuItem
-            label={`Free ${formatBytes(rebuildable)}…`}
+            label={tr("workflow:freeSizeAlt", { size: formatBytes(rebuildable) })}
             icon={<Sparkles size={14} />}
             onClick={close(onFree)}
           />
@@ -76,14 +78,14 @@ export function ArchiveRowMenu({
       )}
       <ContextMenuSeparator />
       <ContextMenuItem
-        label="Remove from lpm…"
+        label={tr("workflow:removeFromLpm")}
         icon={<Trash2 size={14} />}
         destructive
         onClick={close(onRemove)}
       />
       {!p.isRemote && (
         <ContextMenuItem
-          label={`Move folder to ${trashName()}…`}
+          label={tr("workflow:moveFolderToTrash", { trash: trashName() })}
           icon={<HardDrive size={14} />}
           destructive
           onClick={close(onTrash)}

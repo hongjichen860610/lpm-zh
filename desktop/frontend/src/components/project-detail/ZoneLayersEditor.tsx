@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useRef } from "react";
 import {
   DndContext,
@@ -25,6 +26,7 @@ interface ZoneLayersEditorProps {
 }
 
 export function ZoneLayersEditor({ rows, onChange, onDraggingChange }: ZoneLayersEditorProps) {
+  const tr = useCoreText();
   const added = useRef(0);
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
@@ -78,7 +80,7 @@ export function ZoneLayersEditor({ rows, onChange, onDraggingChange }: ZoneLayer
         className={`${rows.length > 0 ? "mt-1.5" : ""} inline-flex items-center gap-1.5 rounded-md px-1.5 py-1 text-[12px] font-medium text-[var(--text-secondary)] outline-none transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] focus-visible:ring-1 focus-visible:ring-[var(--accent-blue)]`}
       >
         <PlusIcon />
-        Add layer
+        {tr("services:addLayer")}
       </button>
     </div>
   );

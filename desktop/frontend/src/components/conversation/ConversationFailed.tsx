@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { AlertTriangle } from "lucide-react";
 import type { NoticeItem } from "../../conversation/types";
 import { useAgentHeld } from "../../conversation/useAgentHeld";
@@ -17,6 +18,7 @@ interface ConversationFailedProps {
 // A failed request, which stopped the turn. One a plan's limit stopped offers
 // another account, unless Claude waits for the limit to reset by itself.
 export function ConversationFailed({ item, next, onTryAgain }: ConversationFailedProps) {
+  const tr = useCoreText();
   const { session, terminalId, accounts } = useConversationScope();
   const limited = isPlanLimitText(item.text);
   const held = useAgentHeld(terminalId, next && limited && session.provider === "claude");
@@ -26,14 +28,14 @@ export function ConversationFailed({ item, next, onTryAgain }: ConversationFaile
     <div className="flex flex-col gap-1.5 rounded-[10px] bg-[color-mix(in_srgb,var(--accent-red)_7%,transparent)] px-3 py-2.5 shadow-[inset_2px_0_0_var(--accent-red)]">
       <p className="flex items-center gap-2 text-[13px] font-semibold text-[var(--text-primary)]">
         <AlertTriangle size={14} aria-hidden="true" className="shrink-0 text-[var(--accent-red-text)]" />
-        The request failed and the turn stopped
+        {tr("terminal:theRequestFailedAndTheTurnStopped")}
       </p>
       <p className="select-text break-words text-[12.5px] text-[var(--text-secondary)]">{item.text}</p>
       {next &&
         (accounts && limited ? (
-          <ConversationLimitActions accounts={accounts} instead={{ label: "Try again", run: onTryAgain }} />
+          <ConversationLimitActions accounts={accounts} instead={{ label: tr("terminal:tryAgain"), run: onTryAgain }} />
         ) : (
-          <ConversationNoticeActions label="Try again" run={onTryAgain} />
+          <ConversationNoticeActions label={tr("terminal:tryAgain")} run={onTryAgain} />
         ))}
     </div>
   );

@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import {
   memo,
   useCallback,
@@ -78,6 +79,7 @@ export function TerminalHistoryPopover({
   onClose,
   scheduled = false,
 }: TerminalHistoryPopoverProps) {
+  const tr = useCoreText();
   const [scope, setScope] = useState<HistoryScope>("project");
   const [collection, setCollection] = useState(initialCollection);
   const [searchInput, setSearchInput] = useState("");
@@ -168,7 +170,7 @@ export function TerminalHistoryPopover({
     !search.trim() &&
     collection === COLLECTION_ALL &&
     items.some((m) => !m.machine && !m.favorite && !m.folderId && !m.isDraft);
-  const othersKeep = items.some((m) => m.machine) ? " Connected computers keep their own history." : "";
+  const othersKeep = items.some((m) => m.machine) ? tr("terminal:otherComputers") : "";
   const clear = () => {
     clearHistory(filter);
     setConfirmingClear(false);
@@ -177,43 +179,42 @@ export function TerminalHistoryPopover({
   const emptyState: EmptyStateProps = search.trim()
     ? {
         icon: <SearchIcon />,
-        title: "No matching messages",
-        hint: `Nothing matches “${search.trim()}”. Try a different search.`,
+        title: tr("terminal:noMatchingMessages"),
+        hint: tr("terminal:historyMatch", { arg0: search.trim() }),
       }
     : collection === COLLECTION_FAVORITES
       ? {
           icon: <StarIcon />,
-          title: "No favorites yet",
-          hint: "Hover a message and click the star to keep it here.",
+          title: tr("terminal:noFavoritesYet"),
+          hint: tr("terminal:favoriteHint"),
         }
       : collection === COLLECTION_DRAFTS
         ? {
             icon: <SquarePenIcon />,
-            title: "No drafts yet",
+            title: tr("terminal:noDraftsYet"),
             hint: (
               <>
-                Write a prompt in the composer and press <Kbd>{enterHint({ meta: true })}</Kbd> to save it here for later
-                instead of sending it.
+                {tr("terminal:writeAPromptInTheComposerAnd")} <Kbd>{enterHint({ meta: true })}</Kbd> {tr("terminal:toSaveItHereForLaterInstead")}
               </>
             ),
           }
         : collection !== COLLECTION_ALL
           ? {
               icon: <FolderIcon />,
-              title: "Folder is empty",
-              hint: "Hover a message and use the folder button to file it here.",
+              title: tr("terminal:folderIsEmpty"),
+              hint: tr("terminal:folderHint"),
             }
           : {
               icon: <HistoryIcon />,
-              title: "Nothing sent yet",
-              hint: "Prompts you send from the composer will show up here.",
+              title: tr("terminal:nothingSentYet"),
+              hint: tr("terminal:emptyHint"),
             };
 
   return (
     <div
       ref={containerRef}
       role="dialog"
-      aria-label="Message history"
+      aria-label={tr("terminal:messageHistory")}
       data-history-overlay
       style={style}
       className="z-[9999] flex flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--bg-primary)] shadow-[0_16px_48px_-12px_rgba(0,0,0,0.55)]"
@@ -225,7 +226,7 @@ export function TerminalHistoryPopover({
         <input
           value={searchInput}
           onChange={(e) => setSearchInput(e.target.value)}
-          placeholder="Search history"
+          placeholder={tr("terminal:searchHistory")}
           spellCheck={false}
           autoFocus
           className="w-full bg-transparent text-[13px] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)]"
@@ -235,10 +236,10 @@ export function TerminalHistoryPopover({
       <div className="flex items-center gap-2 px-3.5 pb-2.5">
         <div className="flex shrink-0 items-center gap-0.5 rounded-lg border border-[var(--border)] p-0.5">
           <ScopeTab active={scope === "project"} onClick={() => setScope("project")}>
-            This project
+            {tr("terminal:thisProjectMore")}
           </ScopeTab>
           <ScopeTab active={scope === "all"} onClick={() => setScope("all")}>
-            All projects
+            {tr("terminal:allProjects")}
           </ScopeTab>
         </div>
 
@@ -263,7 +264,7 @@ export function TerminalHistoryPopover({
           className="flex h-[26px] shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-[11px] font-medium text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-secondary)] disabled:opacity-0 [&>svg]:h-3 [&>svg]:w-3"
         >
           <TrashIcon />
-          Clear
+          {tr("terminal:clear")}
         </button>
       </div>
 
@@ -278,7 +279,7 @@ export function TerminalHistoryPopover({
           />
         ) : items.length === 0 ? (
           query.isLoading ? (
-            <div className="px-3 py-10 text-center text-xs text-[var(--text-muted)]">Loading…</div>
+            <div className="px-3 py-10 text-center text-xs text-[var(--text-muted)]">{tr("terminal:loading")}</div>
           ) : (
             <EmptyState {...emptyState} />
           )
@@ -325,14 +326,14 @@ export function TerminalHistoryPopover({
 
       <ConfirmDialog
         open={confirmingClear}
-        title="Clear history"
+        title={tr("terminal:clearHistory")}
         body={
           (scope === "all"
-            ? "This clears the message history for all projects. Favorites, drafts, and messages saved to folders are kept."
-            : "This clears the message history for this project. Favorites, drafts, and messages saved to folders are kept.") +
+            ? tr("terminal:thisClearsTheMessageHistoryForAll")
+            : tr("terminal:thisClearsTheMessageHistoryForThis")) +
           othersKeep
         }
-        confirmLabel="Clear"
+        confirmLabel={tr("terminal:clear")}
         variant="destructive"
         zIndexClassName="z-[10000]"
         onCancel={() => setConfirmingClear(false)}
@@ -340,14 +341,13 @@ export function TerminalHistoryPopover({
       />
       <ConfirmDialog
         open={confirmingFolderDelete !== null}
-        title="Delete folder"
+        title={tr("terminal:deleteFolder")}
         body={
           <>
-            Delete “{confirmingFolderDelete?.name}”? Messages in this folder will stay in history but
-            will no longer be organized in a folder.
+            {tr("terminal:deleteMore")}{confirmingFolderDelete?.name}{tr("terminal:messagesInThisFolderWillStayIn")}
           </>
         }
-        confirmLabel="Delete"
+        confirmLabel={tr("terminal:delete")}
         variant="destructive"
         zIndexClassName="z-[10000]"
         onCancel={() => setConfirmingFolderDelete(null)}
@@ -394,27 +394,28 @@ function CollectionBar({
   onSelect: (c: string) => void;
   onDeleteFolder: (folder: Folder) => void;
 }) {
+  const tr = useCoreText();
   const [creating, setCreating] = useState(false);
 
   return (
     <div className="flex min-w-0 items-center gap-1">
       <div className="flex min-w-0 items-center gap-1 overflow-x-auto [scrollbar-width:none]">
         <Chip active={collection === COLLECTION_ALL} onClick={() => onSelect(COLLECTION_ALL)} icon={<HistoryIcon />}>
-          All
+          {tr("terminal:all")}
         </Chip>
         <Chip
           active={collection === COLLECTION_FAVORITES}
           onClick={() => onSelect(COLLECTION_FAVORITES)}
           icon={<StarIcon filled={collection === COLLECTION_FAVORITES} />}
         >
-          Favorites
+          {tr("terminal:favorites")}
         </Chip>
         <Chip
           active={collection === COLLECTION_DRAFTS}
           onClick={() => onSelect(COLLECTION_DRAFTS)}
           icon={<SquarePenIcon />}
         >
-          Drafts
+          {tr("terminal:drafts")}
         </Chip>
         {scheduledCount !== null && (
         <Chip
@@ -423,7 +424,7 @@ function CollectionBar({
           icon={<AlarmClock strokeWidth={1.75} />}
           count={scheduledCount}
         >
-          Scheduled
+          {tr("terminal:scheduled")}
         </Chip>
         )}
         {folders.map((f) => (
@@ -452,7 +453,7 @@ function CollectionBar({
         <button
           type="button"
           onClick={() => setCreating(true)}
-          title="New folder"
+          title={tr("terminal:newFolder")}
           className="flex h-[26px] shrink-0 items-center justify-center rounded-lg px-2 text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] [&>svg]:h-3.5 [&>svg]:w-3.5"
         >
           <PlusIcon />
@@ -479,6 +480,7 @@ function Chip({
   onDelete?: () => void;
   children: ReactNode;
 }) {
+  const tr = useCoreText();
   const tone = active
     ? "bg-[var(--bg-active)] text-[var(--text-primary)]"
     : "text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-secondary)]";
@@ -516,7 +518,7 @@ function Chip({
         <button
           type="button"
           onClick={onDelete}
-          title="Delete folder"
+          title={tr("terminal:deleteFolder")}
           className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-0 transition-opacity hover:text-[var(--accent-red)] group-hover:pointer-events-auto group-hover:opacity-100 [&>svg]:h-3 [&>svg]:w-3"
         >
           <XIcon />
@@ -602,6 +604,7 @@ const HistoryRow = memo(function HistoryRow({
   onOpenFolderMenu: (message: HistoryMessage, anchor: DOMRect) => void;
   onSaveAsCommand: (text: string) => void;
 }) {
+  const tr = useCoreText();
   const project = useAppStore((s) =>
     source === "full" ? displayNameForProjectName(message.projectName, s.projects) : "",
   );
@@ -615,7 +618,7 @@ const HistoryRow = memo(function HistoryRow({
         <span className="line-clamp-2 whitespace-pre-wrap break-words text-[13px] leading-snug text-[var(--text-primary)] [overflow-wrap:anywhere]">
           {message.isDraft && (
             <span className="mr-1.5 rounded bg-[var(--accent-blue)]/15 px-1 py-px align-[1px] text-[9px] font-semibold uppercase tracking-wide text-[var(--accent-blue)]">
-              Draft
+              {tr("terminal:draft")}
             </span>
           )}
           {/* A message sent to a peer project carries host paths; its slug routes
@@ -669,7 +672,7 @@ const HistoryRow = memo(function HistoryRow({
                 e.stopPropagation();
                 onSend(message.text, message.images);
               }}
-              title="Send to terminal"
+              title={tr("terminal:sendTerminal")}
               className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[var(--text-muted)] transition-colors hover:bg-[var(--accent-blue)]/15 hover:text-[var(--accent-blue)] group-hover:pointer-events-auto [&>svg]:h-3.5 [&>svg]:w-3.5"
             >
               <SendIcon />
@@ -683,7 +686,7 @@ const HistoryRow = memo(function HistoryRow({
                 e.stopPropagation();
                 onOpenFolderMenu(message, e.currentTarget.getBoundingClientRect());
               }}
-              title="Move to folder"
+              title={tr("terminal:moveFolder")}
               className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md transition-colors group-hover:pointer-events-auto ${
                 message.folderId
                   ? "text-[var(--accent-blue)] hover:bg-[var(--accent-blue)]/15"
@@ -699,8 +702,8 @@ const HistoryRow = memo(function HistoryRow({
               e.stopPropagation();
               onSaveAsCommand(message.text);
             }}
-            title="Save as skill"
-            aria-label="Save as skill"
+            title={tr("terminal:saveAsSkill")}
+            aria-label={tr("terminal:saveAsSkill")}
             className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-active)] hover:text-[var(--accent-cyan)] group-hover:pointer-events-auto"
           >
             <BookmarkPlus size={13} />
@@ -712,7 +715,7 @@ const HistoryRow = memo(function HistoryRow({
               toggleFavorite(message.id);
             }}
             aria-pressed={message.favorite}
-            title={message.favorite ? "Remove favorite" : "Mark as favorite"}
+            title={message.favorite ? tr("terminal:removeFav") : tr("terminal:addFav")}
             className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md transition-colors group-hover:pointer-events-auto ${
               message.favorite
                 ? "text-amber-400 hover:bg-amber-400/15"
@@ -727,7 +730,7 @@ const HistoryRow = memo(function HistoryRow({
               e.stopPropagation();
               deleteMessage(message.id);
             }}
-            title="Delete message"
+            title={tr("terminal:deleteMessage")}
             className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[var(--text-muted)] transition-colors hover:bg-[var(--accent-red)]/10 hover:text-[var(--accent-red)] group-hover:pointer-events-auto"
           >
             <TrashIcon size={13} />

@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { main } from "../../bridge/models";
 import { openConflictAtMarker } from "../conflictFileOpen";
 
@@ -14,15 +15,14 @@ export function ConflictNotice({
   // Makes each file a chip that opens it at its first conflict marker.
   projectPath?: string;
 }) {
+  const tr = useCoreText();
   const paths = files.filter((f) => f.status === "conflicted").map((f) => f.path);
   if (paths.length === 0) return null;
   const more = paths.length - SHOWN;
   return (
     <div className="rounded-md bg-[var(--accent-red)]/10 px-2.5 py-1.5 text-[11px] text-[var(--accent-red-text)]">
       <p>
-        {paths.length === 1 ? "This file has" : `${paths.length} files have`} merge conflicts.
-        Resolve the conflict markers (&lt;&lt;&lt;&lt;&lt;&lt;&lt; … &gt;&gt;&gt;&gt;&gt;&gt;&gt;)
-        before committing.
+        {paths.length === 1 ? tr("git:conflictFile") : tr("git:conflictFiles", { number: paths.length })} {tr("git:conflictMarkers")}
       </p>
       <div className="mt-1.5 flex flex-wrap items-center gap-1">
         {paths.slice(0, SHOWN).map((path) =>
@@ -30,7 +30,7 @@ export function ConflictNotice({
             <button
               key={path}
               onClick={() => void openConflictAtMarker(projectPath, path)}
-              title={`Open ${path}`}
+              title={tr("git:openPath", { path })}
               className={`${CHIP} transition-colors hover:border-[var(--accent-red)]/60 hover:bg-[var(--bg-hover)]`}
             >
               {path}
@@ -41,7 +41,7 @@ export function ConflictNotice({
             </span>
           ),
         )}
-        {more > 0 && <span className="text-[var(--text-muted)]">+{more} more</span>}
+        {more > 0 && <span className="text-[var(--text-muted)]">+{more} {tr("git:more")}</span>}
       </div>
     </div>
   );

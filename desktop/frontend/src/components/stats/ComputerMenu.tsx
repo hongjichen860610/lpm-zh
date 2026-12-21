@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useState } from "react";
 import { Check, ChevronDown, Layers } from "lucide-react";
 import type { UsageMachine } from "../../types";
@@ -34,6 +35,7 @@ function Trailing({ tokens, checked }: { tokens?: number; checked: boolean }) {
 
 /** The Stats header's pick of whose usage to show: one computer or all of them. */
 export function ComputerMenu({ machines, selected, onSelect }: ComputerMenuProps) {
+  const tr = useCoreText();
   const [at, setAt] = useState<{ x: number; y: number } | null>(null);
   const close = () => setAt(null);
   const pick = (id: string) => () => {
@@ -41,7 +43,7 @@ export function ComputerMenu({ machines, selected, onSelect }: ComputerMenuProps
     if (id !== selected) onSelect(id);
   };
 
-  const allLabel = `All ${machinesNoun(machines).many}`;
+  const allLabel = tr("workflow:allMachines", { machines: machinesNoun(machines).many });
   const current = machines.find((m) => m.id === selected);
   const counted = machines.filter(isCounted);
   const allTokens = counted.every((m) => m.totalTokens !== undefined)
@@ -76,7 +78,7 @@ export function ComputerMenu({ machines, selected, onSelect }: ComputerMenuProps
             label={allLabel}
             description={
               counted.length === machines.length
-                ? "Added together"
+                ? tr("workflow:addedTogether")
                 : `${counted.length} of ${machines.length} added together`
             }
             trailing={<Trailing tokens={allTokens} checked={!current} />}

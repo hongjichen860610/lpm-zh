@@ -1,3 +1,4 @@
+import { i18n } from "./i18n";
 // Pure formatting and draft/payload helpers for scheduled jobs. Kept free of
 // React and the bridge so the schedule <-> human-string mapping and the YAML
 // jobs-block round-trip can be unit tested directly.
@@ -284,28 +285,28 @@ interface ResultMeta {
 }
 
 const RESULT_META: Record<string, ResultMeta> = {
-  "nothing-to-do": { label: () => "Nothing to do", tone: "neutral" },
+  "nothing-to-do": { label: () => i18n.t("workflow:resultNothingToDo"), tone: "neutral" },
   "found-work": {
-    label: (copy) => (copy ? `Found work — running in ${copy}` : "Found work — running"),
+    label: (copy) => (copy ? i18n.t("workflow:foundWorkCopy", { copy }) : i18n.t("workflow:foundWork")),
     tone: "success",
   },
-  completed: { label: () => "Done", tone: "success" },
-  error: { label: () => "Problem during the run", tone: "error" },
-  canceled: { label: () => "Stopped", tone: "neutral" },
-  "timed-out": { label: () => "Stopped — ran too long", tone: "error" },
-  "context-full": { label: () => "Conversation full", tone: "warning" },
-  "skipped-overlap": { label: () => "Skipped — still running", tone: "warning" },
+  completed: { label: () => i18n.t("workflow:resultDone"), tone: "success" },
+  error: { label: () => i18n.t("workflow:resultProblemDuringTheRun"), tone: "error" },
+  canceled: { label: () => i18n.t("workflow:resultStopped"), tone: "neutral" },
+  "timed-out": { label: () => i18n.t("workflow:resultStoppedRanTooLong"), tone: "error" },
+  "context-full": { label: () => i18n.t("workflow:resultConversationFull"), tone: "warning" },
+  "skipped-overlap": { label: () => i18n.t("workflow:resultSkippedStillRunning"), tone: "warning" },
   "skipped-pending-copy": {
-    label: () => "Waiting — the copy from the last run is still open",
+    label: () => i18n.t("workflow:resultWaitingTheCopyFromTheLastRunIsStillOpen"),
     tone: "warning",
   },
   "skipped-capacity": {
-    label: () => "Waiting — other automations were running",
+    label: () => i18n.t("workflow:resultWaitingOtherAutomationsWereRunning"),
     tone: "warning",
   },
-  "skipped-ci-rounds": { label: () => "Skipped — CI still fails", tone: "warning" },
-  "skipped-review-rounds": { label: () => "Skipped — only bots reviewed", tone: "warning" },
-  "pending-window": { label: () => "Waiting for the app window", tone: "warning" },
+  "skipped-ci-rounds": { label: () => i18n.t("workflow:resultSkippedCiStillFails"), tone: "warning" },
+  "skipped-review-rounds": { label: () => i18n.t("workflow:resultSkippedOnlyBotsReviewed"), tone: "warning" },
+  "pending-window": { label: () => i18n.t("workflow:resultWaitingForTheAppWindow"), tone: "warning" },
 };
 
 export function jobResultLabel(result: string | undefined, copy?: string): string {
@@ -317,10 +318,10 @@ export function jobResultLabel(result: string | undefined, copy?: string): strin
 // own says the agent exited, not that it did what it was asked.
 export function jobEntryLabel(entry: JobHistoryEntry): string {
   if (isEntryWaiting(entry)) return WAITING_LABEL;
-  if (entry.onAnswer) return entry.result === "completed" ? "Answered" : "Answer didn't go through";
+  if (entry.onAnswer) return entry.result === "completed" ? i18n.t("workflow:answered") : i18n.t("workflow:answerFailed");
   const base = jobResultLabel(entry.result, entry.copy);
   if (entry.result !== "completed" || entry.verified === undefined) return base;
-  return entry.verified ? `${base} — checks passed` : `${base} — checks failed`;
+  return i18n.t(entry.verified ? "workflow:checksPassed" : "workflow:checksFailed", { label: base });
 }
 
 // The entry asked the user something that's still unanswered.
@@ -360,11 +361,14 @@ export function formatRunningFor(
   sinceSecs: number | undefined,
   nowMs: number = Date.now(),
 ): string {
-  const elapsed = sinceSecs ? Math.floor(nowMs / 1000) - sinceSecs : 0;
-  if (elapsed < 60) return "Running";
-  const mins = Math.floor(elapsed / 60);
-  if (mins < 60) return `Running — ${mins}m`;
-  return `Running — ${Math.floor(mins / 60)}h ${mins % 60}m`;
+  return i18n.t("workflow:running") + runningElapsed(sinceSecs, nowMs);
+}
+
+export function runningElapsed(sinceSecs: number | undefined, nowMs: number): string {
+  const minutes = sinceSecs ? Math.floor((nowMs / 1000 - sinceSecs) / 60) : 0;
+  if (minutes < 1) return "";
+  if (minutes < 60) return i18n.t("workflow:runningMinutes", { minutes });
+  return i18n.t("workflow:runningHours", { hours: Math.floor(minutes / 60), minutes: minutes % 60 });
 }
 
 // One-line plain-text preview of a run's output for list rows: markdown

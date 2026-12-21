@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Modal } from "../ui/Modal";
 import { SegmentedControl } from "../ui/SegmentedControl";
@@ -60,6 +61,7 @@ export function ResumeSessionModal({
   onRestoreHidden,
   onClose,
 }: ResumeSessionModalProps) {
+  const tr = useCoreText();
   const [searchInput, setSearchInput] = useState("");
   // Both halves of the round trip in one state: a search that also reset the
   // limit separately fired a full-limit scan whose result was thrown away.
@@ -236,12 +238,12 @@ export function ResumeSessionModal({
   // search has left it nothing, so the control never loses its selection.
   const filterOptions = useMemo(
     () => [
-      { value: "all" as SessionFilter, label: "All" },
+      { value: "all" as SessionFilter, label: tr("agents:all") },
       ...providers
         .concat(filter !== "all" && !providers.includes(filter) ? [filter] : [])
         .map((provider) => ({ value: provider as SessionFilter, label: providerMeta(provider).short })),
     ],
-    [providers, filter],
+    [providers, filter, tr],
   );
 
   const searching = query.search.trim().length > 0;
@@ -249,7 +251,7 @@ export function ResumeSessionModal({
   const empty = rows.length === 0 && !loading;
   const skeleton = sessions === null || (stale && rows.length === 0);
   // Raising the limit widens the scan; it doesn't page through a fixed list.
-  const moreLabel = loading ? "Loading…" : searching ? "Search further back" : "Show older sessions";
+  const moreLabel = loading ? tr("agents:loading") : searching ? tr("agents:further") : tr("agents:older");
   const showFilter = providers.length > 1 || filter !== "all";
   const hiddenCount = hidden.size;
 
@@ -262,9 +264,9 @@ export function ResumeSessionModal({
     >
       <div onKeyDown={onKeyDown} className="flex min-h-0 flex-1 flex-col">
         <div className="px-5 pt-5">
-          <h3 className="text-base font-semibold text-[var(--text-primary)]">Resume session</h3>
+          <h3 className="text-base font-semibold text-[var(--text-primary)]">{tr("agents:resumeSession")}</h3>
           <p className="mt-1 text-[12px] text-[var(--text-secondary)]">
-            Continue any past agent conversation from this project in a new tab.
+            {tr("agents:resumeHint")}
           </p>
         </div>
 
@@ -277,8 +279,8 @@ export function ResumeSessionModal({
               ref={inputRef}
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="Search sessions"
-              aria-label="Search sessions"
+              placeholder={tr("agents:search")}
+              aria-label={tr("agents:search")}
               role="combobox"
               aria-expanded
               aria-controls={LIST_ID}
@@ -294,21 +296,21 @@ export function ResumeSessionModal({
               value={filter}
               options={filterOptions}
               onChange={setFilter}
-              ariaLabel="Filter by agent"
+              ariaLabel={tr("agents:filter")}
               className="shrink-0"
             />
           )}
         </div>
 
         <span className="sr-only" role="status" aria-live="polite">
-          {loading ? "Searching" : `${rows.length} sessions`}
+          {loading ? tr("agents:searching") : tr("agents:sessionCount", { amount: rows.length })}
         </span>
 
         <div
           ref={listRef}
           id={LIST_ID}
           role="listbox"
-          aria-label="Past sessions"
+          aria-label={tr("agents:past")}
           aria-busy={loading}
           onMouseDown={(e) => e.preventDefault()}
           onMouseMove={() => {

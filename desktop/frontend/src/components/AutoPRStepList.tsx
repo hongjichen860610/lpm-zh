@@ -1,3 +1,4 @@
+import { i18n, useCoreText } from "../i18n";
 import { Check, Loader2, Minus, X } from "lucide-react";
 import {
   AUTO_PR_STEP_IDS,
@@ -8,21 +9,21 @@ import {
 } from "../autoPR";
 
 const STEP_LABELS: Record<AutoPRStepId, string> = {
-  branch: "Create branch",
-  commit: "Commit changes",
-  push: "Push",
-  pr: "Open pull request",
+  branch: "git:createBranch",
+  commit: "git:commitChanges",
+  push: "git:push",
+  pr: "git:pullRequest",
 };
 
 function skippedDetail(id: AutoPRStepId, state: AutoPRRepoState | null): string {
   if (!state) return "";
   switch (id) {
     case "branch":
-      return `Already on ${state.branch}`;
+      return i18n.t("git:onBranch", { branch: state.branch });
     case "commit":
-      return "No uncommitted changes";
+      return i18n.t("git:clean");
     case "push":
-      return "Already pushed";
+      return i18n.t("git:alreadyPushed");
     default:
       return "";
   }
@@ -31,13 +32,15 @@ function skippedDetail(id: AutoPRStepId, state: AutoPRRepoState | null): string 
 export function AutoPRStepList({
   steps,
   repoState,
-  noun = "pull request",
+  noun: providedNoun,
 }: {
   steps: Record<AutoPRStepId, AutoPRStep>;
   repoState: AutoPRRepoState | null;
   // "merge request" on GitLab.
   noun?: string;
 }) {
+  const tr = useCoreText();
+  const noun = providedNoun ?? tr("git:pullRequest");
   return (
     <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-secondary)] py-1">
       {AUTO_PR_STEP_IDS.map((id) => {
@@ -58,7 +61,7 @@ export function AutoPRStepList({
                   dim ? "text-[var(--text-muted)]" : "text-[var(--text-primary)]"
                 }`}
               >
-                {id === "pr" ? `Open ${noun}` : STEP_LABELS[id]}
+                {id === "pr" ? tr("git:openRequest", { noun }) : tr(STEP_LABELS[id])}
               </span>
               {detail && (
                 <span

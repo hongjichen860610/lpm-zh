@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useState } from "react";
 import { Copy, Maximize2 } from "lucide-react";
 import type { ProposalState } from "../../conversation/proposal";
@@ -9,13 +10,14 @@ const ACTION =
 
 // A proposed plan copied, or opened whole on a page of its own.
 export function ConversationProposalActions({ plan, state }: { plan: string; state: ProposalState }) {
+  const tr = useCoreText();
   const [document, setDocument] = useState(false);
   return (
     <>
-      <button type="button" aria-label="Copy plan" title="Copy" onClick={() => void copyToClipboard(plan)} className={ACTION}>
+      <button type="button" aria-label={tr("terminal:copyPlan")} title={tr("terminal:copy")} onClick={() => void copyToClipboard(plan)} className={ACTION}>
         <Copy size={13} aria-hidden="true" />
       </button>
-      <button type="button" aria-label="Open plan" title="Open as document" onClick={() => setDocument(true)} className={ACTION}>
+      <button type="button" aria-label={tr("terminal:openPlan")} title={tr("terminal:openAsDocument")} onClick={() => setDocument(true)} className={ACTION}>
         <Maximize2 size={13} aria-hidden="true" />
       </button>
       {document && <ConversationProposalDocument plan={plan} state={state} onClose={() => setDocument(false)} />}

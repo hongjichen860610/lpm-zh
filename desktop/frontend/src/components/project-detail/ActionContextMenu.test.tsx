@@ -1,3 +1,4 @@
+import { renderToStaticMarkup } from "react-dom/server";
 import { isValidElement, type ReactElement, type ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import type { ZoneDisplay, ZoneInfo } from "../../types";
@@ -7,7 +8,7 @@ import { ActionContextMenu } from "./ActionContextMenu";
 type Props = Parameters<typeof ActionContextMenu>[0];
 type Found = ReactElement<{ label?: ReactNode; icon?: ReactNode; onClick?: () => void; children?: ReactNode }>;
 
-// ActionContextMenu holds no state, so calling it returns its element tree.
+// Read the element tree while React provides the translation hook context.
 // The result is every labelled row in document order, submenu rows included.
 function rows(props: Props): Found[] {
   const found: Found[] = [];
@@ -18,7 +19,11 @@ function rows(props: Props): Found[] {
       walk(node.props.children);
     }
   };
-  walk(ActionContextMenu(props));
+  function ReadRows() {
+    walk(ActionContextMenu(props));
+    return null;
+  }
+  renderToStaticMarkup(<ReadRows />);
   return found;
 }
 

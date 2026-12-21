@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { CARRY_ON } from "../../conversation/notices";
 import { useLimitReset } from "../../hooks/useLimitReset";
 import { useLimitSwitchOffer } from "../../hooks/useLimitSwitchOffer";
@@ -20,6 +21,7 @@ const whenWords = (at: number, now: number) => `${dayOffset(at, now) === 0 ? "at
 /** The ways on from a plan's limit: continue by itself once the limit resets,
  *  or now on another account with room. With neither known, try again. */
 export function BoardLimitActions({ project, target }: { project: ProjectInfo; target: TerminalTargetInfo }) {
+  const tr = useCoreText();
   const now = useNow(true, 60_000);
   const agent = target.agent ?? "";
   const limit = useLimitReset(project.name, limitAgentFor(agent, project.isRemote), now, target.id);
@@ -53,7 +55,7 @@ export function BoardLimitActions({ project, target }: { project: ProjectInfo; t
         repeatMs: 0,
       },
       null,
-      "Couldn't schedule it",
+      tr("workflow:couldnTScheduleIt"),
     );
 
   const continueOn = async (account: string) => {
@@ -68,10 +70,10 @@ export function BoardLimitActions({ project, target }: { project: ProjectInfo; t
           <span className="mr-1 text-[11px] text-[var(--text-secondary)]">
             {waiting.state === "due"
               ? promptStatus(waiting, hold, now).title
-              : `Continues ${whenWords(waiting.dueAt, now)}`}
+              : tr("workflow:continuesTime", { time: whenWords(waiting.dueAt, now) })}
           </span>
           <button type="button" onClick={() => void cancelScheduled(waiting)} className={choiceClass(false)}>
-            Cancel
+            {tr("workflow:cancel")}
           </button>
         </>
       ) : (
@@ -79,10 +81,10 @@ export function BoardLimitActions({ project, target }: { project: ProjectInfo; t
           <button
             type="button"
             onClick={() => continueAtReset(reset.at)}
-            title={`Tells the agent to ${CARRY_ON} once its ${reset.window} limit resets`}
+            title={tr("workflow:tellsTheAgentToPromptOnceIts", { prompt: CARRY_ON, window: reset.window })}
             className={choiceClass(true)}
           >
-            Continue {whenWords(reset.at, now)}
+            {tr("workflow:continue")} {whenWords(reset.at, now)}
           </button>
         )
       )}
@@ -90,10 +92,10 @@ export function BoardLimitActions({ project, target }: { project: ProjectInfo; t
         <button
           type="button"
           onClick={() => void continueOn(offer.account)}
-          title="Moves this conversation to that account"
+          title={tr("workflow:movesThisConversationToThatAccount")}
           className={choiceClass(!waiting && !reset)}
         >
-          Continue on {offer.label}
+          {tr("workflow:continueOn")} {offer.label}
         </button>
       )}
     </>

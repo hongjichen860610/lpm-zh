@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useState } from "react";
 import { useRecentSessions } from "../../hooks/useRecentSessions";
 import { relativeAgo } from "../../relativeTime";
@@ -20,6 +21,7 @@ export function ConversationRecentChats({
   self: string;
   recent: RecentChats;
 }) {
+  const tr = useCoreText();
   const [saved] = useState(() => {
     const state = getProjectTerminals(projectName);
     return { history: state.history ?? [], hidden: new Set(state.hiddenSessions ?? []) };
@@ -29,7 +31,7 @@ export function ConversationRecentChats({
   if (shown.length === 0) return null;
   return (
     <section className="flex flex-col gap-1.5">
-      <h3 className={START_CAPTION}>Continue a recent chat</h3>
+      <h3 className={START_CAPTION}>{tr("terminal:continueARecentChat")}</h3>
       <div className="-mx-2.5 flex flex-col">
         {shown.map((row) => {
           const open = row.sessionId ? recent.tabOf(row.sessionId) : undefined;
@@ -52,7 +54,7 @@ export function ConversationRecentChats({
                 )}
               </span>
               <span className="mt-0.5 shrink-0 text-[11px] tabular-nums text-[var(--text-muted)]">
-                {open ? "Open" : relativeAgo(Math.floor(row.updatedAt / 1000))}
+                {open ? tr("terminal:open") : relativeAgo(Math.floor(row.updatedAt / 1000))}
               </span>
             </button>
           );

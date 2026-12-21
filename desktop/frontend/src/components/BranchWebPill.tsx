@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import type { MouseEvent } from "react";
 import { BrowserOpenURL } from "../../bridge/runtime";
 import type { BranchWeb } from "../branchWeb";
@@ -12,6 +13,7 @@ const LIVE = "hover:bg-[var(--bg-active)] hover:text-[var(--text-primary)]";
 // A branch row's way to GitHub: its pull request first when it has one, then
 // the branch.
 export function BranchWebPill({ web }: { web: BranchWeb }) {
+  const tr = useCoreText();
   const words = forgeWords(web.kind);
   const Mark = web.kind === "gitlab" ? GitLabMarkIcon : GitHubMarkIcon;
   const open = (url: string | null) => (e: MouseEvent) => {
@@ -19,18 +21,18 @@ export function BranchWebPill({ web }: { web: BranchWeb }) {
     if (url) BrowserOpenURL(url);
   };
   const branchTitle = web.branchUrl
-    ? `Open ${web.remoteName} on ${words.site} (${branchKeyLabel("openBranch")})`
+    ? tr("git:openRemote", { branch: web.remoteName, site: words.site, shortcut: branchKeyLabel("openBranch") })
     : web.missing === "gone"
-      ? `${web.remoteName} was deleted on ${words.site}`
-      : `Not on ${words.site} yet`;
+      ? tr("git:remoteDeleted", { branch: web.remoteName, site: words.site })
+      : tr("git:unpublished", { site: words.site });
   const pr = web.pr;
   const look = pr && prLook(pr);
   const prTitle =
     pr &&
     look &&
-    `${look.label} ${words.noun} ${words.ref(pr.number)}: ${pr.title}` +
-      (pr.others.length > 0 ? ` (also ${pr.others.map(words.ref).join(", ")})` : "") +
-      ` · open it on ${words.site} (${branchKeyLabel("openPr")})`;
+    tr("git:requestTitle", { state: tr("git:prStateLabel." + look.label.toLowerCase()), noun: tr(words.kind === "gitlab" ? "git:mrnoun" : "git:prnoun"), ref: words.ref(pr.number), title: pr.title }) +
+      (pr.others.length > 0 ? tr("git:also", { refs: pr.others.map(words.ref).join(", ") }) : "") +
+      tr("git:openSite", { site: words.site, shortcut: branchKeyLabel("openPr") });
 
   return (
     <span className="mr-1 flex h-5 items-stretch overflow-hidden rounded-md border border-[var(--border)]">

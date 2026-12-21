@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { folderKinds, freeableBytes, type CopySpaceInfo } from "../diskSpace";
 import { formatBytes } from "../syncApi";
 
@@ -28,21 +29,22 @@ export function CopySpaceRow({
   // The biggest copy's bytes, so the bars compare.
   scale: number;
 }) {
+  const tr = useCoreText();
   const freeable = freeableBytes(space);
   const width = (bytes: number) => `${scale > 0 ? Math.max(1, (bytes / scale) * 100) : 0}%`;
   return (
     <li className="flex flex-col gap-1.5 px-4 py-3">
       <div className="flex min-w-0 items-baseline gap-2 text-[13px]">
         <span className="truncate font-medium text-[var(--text-primary)]">{label}</span>
-        {worktree && <span className="shrink-0 text-[11px] text-[var(--text-muted)]">worktree</span>}
+        {worktree && <span className="shrink-0 text-[11px] text-[var(--text-muted)]">{tr("git:worktree")}</span>}
         {state === "running" && (
-          <span className="shrink-0 text-[11px] text-[var(--accent-green-text)]">Running</span>
+          <span className="shrink-0 text-[11px] text-[var(--accent-green-text)]">{tr("git:running")}</span>
         )}
         {state === "agent" && (
-          <span className="shrink-0 text-[11px] text-[var(--accent-amber-text)]">Agent at work</span>
+          <span className="shrink-0 text-[11px] text-[var(--accent-amber-text)]">{tr("git:activeAgent")}</span>
         )}
         <span className="ml-auto shrink-0 tabular-nums text-[var(--text-secondary)]">
-          {space === undefined ? "Measuring…" : space === null ? "—" : formatBytes(space.bytes)}
+          {space === undefined ? tr("git:measuring") : space === null ? "—" : formatBytes(space.bytes)}
         </span>
       </div>
       {space && (
@@ -54,7 +56,7 @@ export function CopySpaceRow({
             </div>
           </div>
           <p className="text-[11.5px] text-[var(--text-muted)]">
-            {freeable > 0 ? `${formatBytes(freeable)} can go · ${kindsText(space)}` : "Nothing to free"}
+            {freeable > 0 ? tr("git:freeable", { size: formatBytes(freeable), kinds: kindsText(space) }) : tr("git:nothingFree")}
           </p>
         </>
       )}

@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import type { ChangesSince, SidebarRowLayout } from "../sidebarRowLayout";
 import { DETAIL_TOGGLES, RowLayoutToggleRow } from "./RowLayoutToggleRow";
 import { SegmentedControl } from "./ui/SegmentedControl";
@@ -19,18 +20,19 @@ const SINCE: { value: ChangesSince; label: string }[] = [
 
 /** How some details read: the default branch, what changes count from. */
 export function RowLayoutOptions({ options, onChange }: RowLayoutOptionsProps) {
-  const toggle = ({ key, label }: (typeof DETAIL_TOGGLES)[number]) => (
-    <RowLayoutToggleRow key={key} label={label} enabled={options[key]} onChange={(on) => onChange({ [key]: on })} />
+  const tr = useCoreText();
+  const toggle = ({ key }: (typeof DETAIL_TOGGLES)[number]) => (
+    <RowLayoutToggleRow key={key} label={tr("navigation:opt_" + key)} enabled={options[key]} onChange={(on) => onChange({ [key]: on })} />
   );
   return (
     <div className="grid grid-cols-2 gap-x-8 gap-y-1 rounded-xl border border-[var(--border)] bg-[var(--bg-secondary)] px-3.5 py-2">
       {toggle(DETAIL_TOGGLES[0])}
       <div className="flex min-h-8 items-center justify-between gap-3 text-[12.5px] text-[var(--text-secondary)]">
-        Changes since
+        {tr("navigation:since")}
         <SegmentedControl
-          ariaLabel="Changes since"
+          ariaLabel={tr("navigation:since")}
           value={options.changesSince}
-          options={SINCE}
+          options={SINCE.map(({ value }) => ({ value, label: tr("navigation:opt_" + value) }))}
           onChange={(changesSince) => onChange({ changesSince })}
         />
       </div>

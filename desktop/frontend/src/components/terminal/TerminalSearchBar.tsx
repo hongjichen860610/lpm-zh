@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useEffect, useRef, useState } from "react";
 import { IconBtn } from "./IconBtn";
 import { ArrowDownIcon, ChevronUpIcon, FilterIcon, SearchIcon } from "./icons";
@@ -32,6 +33,7 @@ export function TerminalSearchBar({
   onClose,
   focusRequest,
 }: TerminalSearchBarProps) {
+  const tr = useCoreText();
   const [query, setQuery] = useState("");
   const [outcome, setOutcome] = useState<FindOutcome | null>(null);
   const [results, setResults] = useState<FindResults | null>(null);
@@ -100,7 +102,7 @@ export function TerminalSearchBar({
   const findLabel = !query
     ? null
     : invalid
-      ? "Invalid pattern"
+      ? tr("terminal:badPattern")
       : results
         ? findResultsLabel(results)
         : null;
@@ -118,11 +120,11 @@ export function TerminalSearchBar({
         ref={inputRef}
         type="text"
         value={query}
-        placeholder={filterMode ? "Filter" : "Find"}
+        placeholder={filterMode ? tr("terminal:filter") : tr("terminal:find")}
         onChange={(e) => handleChange(e.target.value)}
         onKeyDown={handleKeyDown}
         className={inputClass}
-        aria-label={filterMode ? "Filter lines" : "Find in terminal"}
+        aria-label={filterMode ? tr("terminal:filterLines") : tr("terminal:findTerminal")}
       />
       {filterMode && query && (
         <span className="shrink-0 font-mono text-[10px] tabular-nums text-[var(--terminal-header-text)]">
@@ -143,14 +145,14 @@ export function TerminalSearchBar({
         <>
           <IconBtn
             onClick={() => toggleOption("caseSensitive")}
-            title="Match case"
+            title={tr("terminal:matchCase")}
             active={options.caseSensitive}
           >
             <span className="w-[14px] text-center text-[10px] font-semibold leading-[14px]">Aa</span>
           </IconBtn>
           <IconBtn
             onClick={() => toggleOption("regex")}
-            title="Use regular expression"
+            title={tr("terminal:useRegularExpression")}
             active={options.regex}
           >
             <span className="w-[14px] text-center font-mono text-[10px] font-semibold leading-[14px]">.*</span>
@@ -161,8 +163,8 @@ export function TerminalSearchBar({
         onClick={onToggleFilterMode}
         title={
           filterMode
-            ? "Showing only matching lines (click to find instead)"
-            : "Find matches (click to show only matching lines)"
+            ? tr("terminal:filterMode")
+            : tr("terminal:findMode")
         }
         active={filterMode}
       >
@@ -170,15 +172,15 @@ export function TerminalSearchBar({
       </IconBtn>
       {!filterMode && (
         <>
-          <IconBtn onClick={() => query && find(query, "prev")} title="Previous match (Shift+Enter)">
+          <IconBtn onClick={() => query && find(query, "prev")} title={tr("terminal:previousMatchShiftEnter")}>
             <ChevronUpIcon />
           </IconBtn>
-          <IconBtn onClick={() => query && find(query, "next")} title="Next match (Enter)">
+          <IconBtn onClick={() => query && find(query, "next")} title={tr("terminal:nextMatchEnter")}>
             <ArrowDownIcon />
           </IconBtn>
         </>
       )}
-      <IconBtn onClick={onClose} title="Close (Esc)">
+      <IconBtn onClick={onClose} title={tr("terminal:closeEsc")}>
         <XIcon />
       </IconBtn>
     </div>

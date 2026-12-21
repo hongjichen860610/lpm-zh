@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { rowProps } from "../../settings-registry";
 import { shellName } from "../../shells";
 import { SettingsRow } from "../SettingsRow";
@@ -9,6 +10,7 @@ import { useMachineList } from "./useMachineList";
 /** Settings › Terminal › Shell: what a new plain terminal opens in on the
  *  machine being set up. Hidden where there's nothing to pick from. */
 export function TerminalShellRow() {
+  const tr = useCoreText();
   const { settings, update, commands } = useSettingsTarget();
   const shells = useMachineList(commands.listShells);
   if (shells.length < 2) return null;
@@ -16,14 +18,14 @@ export function TerminalShellRow() {
   const picked = settings.terminalShell ?? "";
   const value = shells.some((s) => s.id === picked && !s.login) ? picked : "";
   return (
-    <SettingsSection title="Shell">
+    <SettingsSection title={tr("advanced:shell")}>
       <SettingsRow {...rowProps("terminal.shell")}>
         <SettingsSelect
           value={value}
           onChange={(e) => void update({ terminalShell: e.target.value })}
-          aria-label="Shell new terminals open"
+          aria-label={tr("advanced:shellNewTerminalsOpen")}
         >
-          <option value="">{login ? `${shellName(login, shells)} (login shell)` : "Login shell"}</option>
+          <option value="">{login ? `${shellName(login, shells)} (login shell)` : tr("advanced:loginShell")}</option>
           {shells
             .filter((s) => !s.login)
             .map((s) => (

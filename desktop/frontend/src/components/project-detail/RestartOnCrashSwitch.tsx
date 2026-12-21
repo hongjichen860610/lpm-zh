@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { Switch } from "../ui/Switch";
 
 interface RestartOnCrashSwitchProps {
@@ -6,6 +7,7 @@ interface RestartOnCrashSwitchProps {
 }
 
 export function RestartOnCrashSwitch({ value, onChange }: RestartOnCrashSwitchProps) {
+  const tr = useCoreText();
   return (
     <button
       type="button"
@@ -15,9 +17,9 @@ export function RestartOnCrashSwitch({ value, onChange }: RestartOnCrashSwitchPr
       className="flex w-full items-center justify-between gap-4 text-left"
     >
       <span className="min-w-0">
-        <span className="block text-[13px] font-medium text-[var(--text-primary)]">Start again if it crashes</span>
+        <span className="block text-[13px] font-medium text-[var(--text-primary)]">{tr("services:autoRestart")}</span>
         <span className="mt-0.5 block text-[11px] text-[var(--text-muted)]">
-          Tries up to 5 times while lpm is open, waiting longer each time.
+          {tr("services:retryInfo")}
         </span>
       </span>
       <Switch checked={value} />

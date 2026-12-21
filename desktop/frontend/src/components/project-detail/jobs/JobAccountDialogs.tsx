@@ -1,3 +1,4 @@
+import { useCoreText } from "../../../i18n";
 import { toast } from "../../../notifications/toast";
 import type { ClaudeAccount } from "../../../types";
 import { ClaudeAddAccountModal } from "../../ClaudeAddAccountModal";
@@ -21,19 +22,20 @@ export function JobAccountDialogs({
   onAdded: (account: ClaudeAccount) => void;
   onClose: () => void;
 }) {
+  const tr = useCoreText();
   const source = useClaudeAccountsSource(host);
   if (!source || !dialog) return null;
 
   if (dialog.kind === "add") {
     return (
       <ClaudeAddAccountModal
-        takenNames={["Main login", ...source.accounts.map((a) => a.label)]}
+        takenNames={[tr("workflow:mainLogin"), ...source.accounts.map((a) => a.label)]}
         onClose={onClose}
         onAdd={async (label) => {
           try {
             onAdded(await source.add(label));
           } catch (err) {
-            toast.error(`Failed to add account: ${String(err)}`);
+            toast.error(tr("workflow:failedToAddAccountError", { error: String(err) }));
           }
         }}
       />

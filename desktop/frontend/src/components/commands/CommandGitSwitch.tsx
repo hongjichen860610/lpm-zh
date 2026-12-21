@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { EyeOff } from "lucide-react";
 import { FIELD_CLASS } from "../ui/fields";
 import { Switch } from "../ui/Switch";
@@ -11,6 +12,7 @@ interface CommandGitSwitchProps {
 // A project skill normally travels with its code; this one travels by sync. Sits
 // above the prompt, which takes up the slack, so it's in view at any window height.
 export function CommandGitSwitch({ checked, note, onChange }: CommandGitSwitchProps) {
+  const tr = useCoreText();
   return (
     <div className="flex shrink-0 flex-col gap-1.5">
       <button
@@ -22,8 +24,8 @@ export function CommandGitSwitch({ checked, note, onChange }: CommandGitSwitchPr
       >
         <EyeOff size={14} className={checked ? "text-[var(--accent-green)]" : "text-[var(--text-muted)]"} />
         <span className="min-w-0 flex-1 truncate">
-          Keep out of Git
-          <span className="ml-2 text-[var(--text-muted)]">Never committed. Syncs to your connected computers.</span>
+          {tr("git:keepOut")}
+          <span className="ml-2 text-[var(--text-muted)]">{tr("git:neverCommit")}</span>
         </span>
         <Switch checked={checked} />
       </button>

@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useState } from "react";
 import { isImeComposing } from "../../imeComposing";
 
@@ -19,6 +20,7 @@ export function ConversationAskNote({
   onSave: (text: string) => void;
   onClose: () => void;
 }) {
+  const tr = useCoreText();
   const [text, setText] = useState(note);
   if (!editing) {
     if (!note) return null;
@@ -28,17 +30,17 @@ export function ConversationAskNote({
         onClick={onEdit}
         className="self-start break-words text-left text-[12.5px] text-[var(--text-muted)] hover:text-[var(--text-secondary)]"
       >
-        <span className="font-medium text-[var(--text-secondary)]">Note</span> · {note}
+        <span className="font-medium text-[var(--text-secondary)]">{tr("terminal:note")}</span> · {note}
       </button>
     );
   }
   return (
     <input
       autoFocus
-      aria-label="Note"
+      aria-label={tr("terminal:note")}
       maxLength={1000}
       value={text}
-      placeholder="A note to go with your answer"
+      placeholder={tr("terminal:aNoteToGoWithYourAnswer")}
       onChange={(e) => setText(e.target.value)}
       onKeyDown={(e) => {
         if (isImeComposing(e)) return;

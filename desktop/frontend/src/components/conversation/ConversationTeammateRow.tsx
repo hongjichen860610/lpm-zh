@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { plainText } from "../../conversation/plainText";
 import { teammateAccent, teammateGist } from "../../conversation/teammates";
 import type { TeammateMessage } from "../../conversation/types";
@@ -12,6 +13,7 @@ import { FAILED_TINT, useFold } from "./conversationScope";
 // One message among those delivered together: its sender, how its turn went
 // and its first words. It opens to the whole of it.
 export function ConversationTeammateRow({ id, message }: { id: string; message: TeammateMessage }) {
+  const tr = useCoreText();
   const [open, toggle] = useFold(`teammate:${id}`);
   const accent = teammateAccent(message);
   const failed = message.state === "failed";
@@ -33,7 +35,7 @@ export function ConversationTeammateRow({ id, message }: { id: string; message: 
             {gist}
           </span>
         )}
-        {!gist && message.state === "idle" && <span className="text-[var(--text-muted)]">went idle</span>}
+        {!gist && message.state === "idle" && <span className="text-[var(--text-muted)]">{tr("terminal:wentIdle")}</span>}
       </ConversationFoldRow>
       {open && text && (
         <div className="flex min-w-0 flex-col gap-1 px-3 pb-2.5 pl-7">

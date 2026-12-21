@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useArmedMerge } from "../hooks/useArmedMerge";
 import { usePrReviewThreads } from "../hooks/usePrReviewThreads";
 import { usePrMergeOffer } from "../hooks/usePrMergeOffer";
@@ -22,6 +23,7 @@ interface PrMergeCardProps {
  *  and conflicts, and merging it once GitHub says it can go, with the
  *  repository's methods and its branch deleted on GitHub, as on the phone. */
 export function PrMergeCard({ pr, branch, projectName, projectPath, onClose }: PrMergeCardProps) {
+  const tr = useCoreText();
   const offer = usePrMergeOffer(projectPath, branch);
   const watch = useArmedMerge(projectPath);
   const review = usePrReviewThreads(projectPath, pr.number);
@@ -45,12 +47,12 @@ export function PrMergeCard({ pr, branch, projectName, projectPath, onClose }: P
         </div>
         {offer.kind === "loading" && (
           <PrMergeLine state="pending" className="mt-2.5">
-            Asking {words.site}
+            {tr("git:asking")} {words.site}
           </PrMergeLine>
         )}
         {offer.kind === "missing" && (
           <p className="mt-2.5 text-[11px] leading-snug text-[var(--text-secondary)]">
-            {words.site} didn't say how this {words.noun} stands. It may have merged or closed.
+            {words.site} {tr("git:unknownState")} {tr(words.kind === "gitlab" ? "git:mrnoun" : "git:prnoun")} {tr("git:mayBeClosed")}
           </p>
         )}
         {info ? (

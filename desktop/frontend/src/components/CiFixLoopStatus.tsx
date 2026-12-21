@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { Repeat } from "lucide-react";
 import type { CiFixLoop } from "../types";
 import { Switch } from "./ui/Switch";
@@ -5,18 +6,19 @@ import { Switch } from "./ui/Switch";
 /** A running Keep fixing until green loop in the checks menu, in place of its
  *  Fix with … rows: the round, where it stands, and a way to stop it. */
 export function CiFixLoopStatus({ loop, onStop }: { loop: CiFixLoop; onStop: () => void }) {
+  const tr = useCoreText();
   const percent = Math.round(Math.min(1, Math.max(0, loop.progress)) * 100);
   return (
     <div className="px-3 py-1.5 text-[11px]">
       <div className="flex items-center gap-2 text-[var(--text-secondary)]">
         <Repeat size={12} className="shrink-0 text-[var(--text-muted)]" />
-        <span className="min-w-0 flex-1 truncate">Keep fixing until green</span>
+        <span className="min-w-0 flex-1 truncate">{tr("git:fixUntilGreen")}</span>
         <Switch checked />
       </div>
       <div className="mt-2 flex items-center gap-2">
         <div className="min-w-0 flex-1">
           <div className="font-medium text-[var(--text-primary)]">
-            Round {loop.round} of {loop.maxRounds}
+            {tr("git:round")} {loop.round} {tr("git:of")} {loop.maxRounds}
           </div>
           <div className="truncate text-[10px] text-[var(--text-muted)]" title={loop.detail}>
             {loop.detail}
@@ -36,7 +38,7 @@ export function CiFixLoopStatus({ loop, onStop }: { loop: CiFixLoop; onStop: () 
           onClick={onStop}
           className="shrink-0 rounded-md border border-[var(--border)] px-2 py-0.5 text-[11px] text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
         >
-          Stop
+          {tr("git:stop")}
         </button>
       </div>
     </div>

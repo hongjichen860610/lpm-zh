@@ -3,6 +3,7 @@ import { linksIn } from "./aboutLinks";
 import type { OriginStatus } from "./originStatus";
 import { detailShows, detailText, onDefaultBranch, type RowData, type RowStats } from "./sidebarRowDetails";
 import { DEFAULT_ROW_LAYOUT } from "./sidebarRowLayout";
+import { i18n } from "./i18n";
 import type { PrCheck, PrReview, PullRequestInfo } from "./types";
 
 const stats = (over: Partial<RowStats> = {}): RowStats => ({
@@ -130,5 +131,19 @@ describe("detailText", () => {
     expect(detailText("pr", data, none, layout)).toBe("#412 Draft");
     expect(detailText("ports", data, none, layout)).toBe("");
     expect(detailText("alert", data, none, layout)).toBeUndefined();
+  });
+
+  it("localizes pull request states and origin conflicts", async () => {
+    await i18n.changeLanguage("zh-CN");
+    try {
+      const merged: RowData = {
+        stats: stats(),
+        ci: { branch: "feat/billing", pr: pr({ state: "MERGED" }), checkedAt: 1 },
+      };
+      expect(detailText("pr", merged, none, layout)).toBe("#412 已合并");
+      expect(detailText("origin", { origin: origin({ conflicted: true }) }, none, layout)).toBe("冲突");
+    } finally {
+      await i18n.changeLanguage("en");
+    }
   });
 });

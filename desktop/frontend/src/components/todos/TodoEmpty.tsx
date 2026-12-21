@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import type { ReactNode } from "react";
 import { AudioLines, ListChecks, Plus } from "lucide-react";
 import { useTalkStore } from "../../store/talk";
@@ -32,26 +33,27 @@ function Way({ icon, title, children, onClick }: { icon: ReactNode; title: strin
 
 // An empty list says what it's for and the three ways a to-do gets into it.
 export function TodoEmpty({ project }: TodoEmptyProps) {
-  const example = project ? `“Add a to-do for ${project}: add tests for the sign-in form”` : "“Add a to-do: add tests for the sign-in form”";
+  const tr = useCoreText();
+  const example = project ? `“Add a to-do for ${project}: add tests for the sign-in form”` : tr("workflow:addAToDoAddTestsFor");
   return (
     <div className="flex flex-col gap-3 px-2.5 py-5">
       <div className="flex flex-col gap-1">
         <span className="text-[14px] font-semibold text-[var(--text-primary)]">
-          {project ? `Nothing to do in ${project} yet` : "Nothing to do yet"}
+          {project ? tr("workflow:nothingToDoInProjectYet", { project }) : tr("workflow:nothingToDoYet")}
         </span>
         <span className="text-[12px] text-[var(--text-secondary)]">
-          Write down work for later, then run it with an agent when you're ready.
+          {tr("workflow:writeDownWorkForLaterThenRun")}
         </span>
       </div>
       <div className="grid grid-cols-[repeat(auto-fit,minmax(13rem,1fr))] gap-2">
-        <Way icon={<Plus size={13} />} title="Type it above">
-          The first line is the title. All of it is the prompt. Return saves.
+        <Way icon={<Plus size={13} />} title={tr("workflow:typeItAbove")}>
+          {tr("workflow:theFirstLineIsTheTitleAll")}
         </Way>
-        <Way icon={<AudioLines size={13} />} title="Say it to Talk" onClick={() => useTalkStore.getState().open()}>
+        <Way icon={<AudioLines size={13} />} title={tr("workflow:sayItToTalk")} onClick={() => useTalkStore.getState().open()}>
           {example}
         </Way>
-        <Way icon={<ListChecks size={13} />} title="Keep a prompt for later">
-          In any tab's composer, open the arrow beside Send and pick Save as to-do.
+        <Way icon={<ListChecks size={13} />} title={tr("workflow:keepAPromptForLater")}>
+          {tr("workflow:inAnyTabSComposerOpenThe")}
         </Way>
       </div>
     </div>

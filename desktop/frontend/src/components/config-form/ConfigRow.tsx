@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import type { ReactNode } from "react";
 import { ChevronRight } from "lucide-react";
 import { TrashIcon } from "../icons";
@@ -14,6 +15,7 @@ interface ConfigRowProps {
 }
 
 export function ConfigRow({ label, subtitle, expanded, onToggle, onDelete, children }: ConfigRowProps) {
+  const tr = useCoreText();
   return (
     <div className={expanded ? "bg-[var(--bg-secondary)]/40" : ""}>
       <div className="group flex h-9 items-center gap-1 pl-2 pr-1.5 transition-colors hover:bg-[var(--bg-hover)]/60">
@@ -40,7 +42,7 @@ export function ConfigRow({ label, subtitle, expanded, onToggle, onDelete, child
           type="button"
           onClick={onDelete}
           aria-label={`Remove ${label || "item"}`}
-          title="Remove"
+          title={tr("services:remove")}
           className={`${ICON_ACTION_DANGER} opacity-0 transition-all! focus-visible:opacity-100 group-hover:opacity-100`}
         >
           <TrashIcon size={13} />

@@ -1,5 +1,5 @@
+import { i18n, useCoreText } from "../../i18n";
 import { ArrowRight, Copy, FileDiff, GitBranch, MessageSquare, SearchCheck } from "lucide-react";
-import { plural } from "../../projectArchive";
 import { pullChatAgent } from "../../pullChat";
 import type { ProjectPull } from "../../pulls";
 import type { PullWay } from "../../pullWays";
@@ -24,10 +24,10 @@ const WIDTH = 340;
 const HEADING = "px-2.5 pb-1 text-[11px] font-medium text-[var(--text-muted)]";
 
 function changesSize({ changedFiles, additions = 0, deletions = 0 }: ProjectPull) {
-  if (changedFiles === undefined) return "Every file it changes, side by side";
+  if (changedFiles === undefined) return i18n.t("git:sideFiles");
   return (
     <>
-      {plural(changedFiles, "file")}, <span className="text-[var(--accent-green-text)]">+{additions}</span>{" "}
+      {i18n.t("git:fileCount", { count: changedFiles })}, <span className="text-[var(--accent-green-text)]">+{additions}</span>{" "}
       <span className="text-[var(--accent-red-text)]">−{deletions}</span>
     </>
   );
@@ -43,37 +43,38 @@ export function PullWaysMenu({
   onOpenHolder,
   onClose,
 }: PullWaysMenuProps) {
+  const tr = useCoreText();
   const projects = useAppStore((s) => s.projects);
   const project = displayNameForProjectName(projectName, projects);
   return (
     <ContextMenuShell anchor={anchor} align="end" minWidth={WIDTH} onClose={onClose}>
       <div className="px-1.5 py-0.5" style={{ width: WIDTH }}>
-        <div className={`${HEADING} pt-1.5`}>Here, without making a copy</div>
+        <div className={`${HEADING} pt-1.5`}>{tr("git:here")}</div>
         <PullWayItem
           Icon={MessageSquare}
-          label="Ask about it"
-          detail={`Chat with ${pullChatAgent(projectName)} about the changes`}
+          label={tr("git:ask")}
+          detail={tr("git:discuss", { agent: pullChatAgent(projectName) })}
           onClick={() => onPick("ask")}
         />
         <PullWayItem
           Icon={SearchCheck}
-          label="Review it"
-          detail="Get a list of problems to check"
+          label={tr("git:reviewPR")}
+          detail={tr("git:problems")}
           onClick={() => onPick("review")}
         />
-        <PullWayItem Icon={FileDiff} label="Read the changes" detail={changesSize(pull)} onClick={() => onPick("read")} />
+        <PullWayItem Icon={FileDiff} label={tr("git:readChanges")} detail={changesSize(pull)} onClick={() => onPick("read")} />
         {(canCopy || holder) && (
           <>
             <div className="mx-1 my-1.5 h-px bg-[var(--border)]" />
-            <div className={`${HEADING} pt-1`}>In a copy of its own</div>
+            <div className={`${HEADING} pt-1`}>{tr("git:separate")}</div>
           </>
         )}
         {holder && (
           <PullWayItem
             Icon={ArrowRight}
             accent
-            label={`Open ${displayNameForProjectName(holder, projects)}`}
-            detail="It's already on this branch"
+            label={tr("git:openProject", { project: displayNameForProjectName(holder, projects) })}
+            detail={tr("git:alreadyBranch")}
             onClick={onOpenHolder}
           />
         )}
@@ -82,15 +83,15 @@ export function PullWaysMenu({
             <PullWayItem
               Icon={GitBranch}
               accent
-              label="Continue in a worktree"
-              detail={`Linked to ${project}, shares its Git history`}
+              label={tr("git:inTree")}
+              detail={tr("git:shares", { project })}
               onClick={() => onPick("worktree")}
             />
             <PullWayItem
               Icon={Copy}
               accent
-              label="Continue in a duplicate"
-              detail={`A separate, full copy of ${project}`}
+              label={tr("git:inCopy")}
+              detail={tr("git:fullCopy", { project })}
               onClick={() => onPick("duplicate")}
             />
           </>

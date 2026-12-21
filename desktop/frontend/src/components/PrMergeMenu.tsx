@@ -1,6 +1,6 @@
+import { useCoreText } from "../i18n";
 import { Check } from "lucide-react";
-import { count } from "../count";
-import { MERGE_METHOD_LABEL, waitText, type MergeMode, type MergeStatus } from "../prMerge";
+import { waitText, type MergeMode, type MergeStatus } from "../prMerge";
 import type { PrMergeMethod } from "../types";
 import { ContextMenuItem } from "./ui/ContextMenuItem";
 import { ContextMenuSeparator } from "./ui/ContextMenuSeparator";
@@ -30,15 +30,16 @@ export function PrMergeMenu({
   onMode: (mode: MergeMode | null) => void;
   onMethod: (method: PrMergeMethod) => void;
 }) {
+  const tr = useCoreText();
   return (
     <div role="menu" className="mt-1.5 overflow-hidden rounded-md border border-[var(--border)] py-0.5">
       {status.wait && (
         <>
-          <div className={HEADING}>When</div>
+          <div className={HEADING}>{tr("git:when")}</div>
           <ContextMenuItem
             checked={mode === "wait"}
             icon={tick(mode === "wait")}
-            label="When checks pass"
+            label={tr("git:onPass")}
             description={waitText(running, status.bypass, base)}
             onClick={() => onMode("wait")}
           />
@@ -46,13 +47,13 @@ export function PrMergeMenu({
             <ContextMenuItem
               checked={mode === "now"}
               icon={tick(mode === "now")}
-              label="Now"
-              description={`Without waiting for the ${count(running, "running check", "running checks")}`}
+              label={tr("git:now")}
+              description={tr("git:noWait", { checks: tr("git:workingCount", { count: running }) })}
               onClick={() => onMode("now")}
             />
           )}
           <ContextMenuSeparator />
-          <div className={HEADING}>How</div>
+          <div className={HEADING}>{tr("git:how")}</div>
         </>
       )}
       {methods.map((m) => (
@@ -60,7 +61,7 @@ export function PrMergeMenu({
           key={m}
           checked={m === method}
           icon={tick(m === method)}
-          label={MERGE_METHOD_LABEL[m]}
+          label={tr("git:mergeMethodLabel." + m)}
           onClick={() => onMethod(m)}
         />
       ))}
@@ -71,8 +72,8 @@ export function PrMergeMenu({
             destructive
             checked={mode === "bypass"}
             icon={tick(mode === "bypass")}
-            label="Bypass requirements"
-            description={`${MERGE_METHOD_LABEL[method]} now, without waiting`}
+            label={tr("git:bypass")}
+            description={tr("git:mergeNow", { method: tr("git:mergeMethodLabel." + method) })}
             onClick={() => onMode(mode === "bypass" ? null : "bypass")}
           />
         </>

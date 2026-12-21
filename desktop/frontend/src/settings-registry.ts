@@ -1,3 +1,7 @@
+import { advancedRow } from "./i18n/advancedRows";
+import { i18n } from "./i18n";
+import en from "./i18n/locales/en/settings.json";
+import zh from "./i18n/locales/zh-CN/settings.json";
 import type { SettingsTab, View } from "./store/app";
 import { appIconBadgeWords } from "./appIconBadgeWords";
 import { builtinShortcutGroups } from "./builtinShortcuts";
@@ -135,6 +139,14 @@ export function visibleNavGroups(
 // Kokoro, TTS enable) keep a stable searchable description here while rendering
 // their live status separately.
 export const ROWS = {
+  "general.language": {
+    kind: "row",
+    tab: "general",
+    id: "general.language",
+    label: en.language,
+    description: en.languageHint,
+    keywords: [en.language, zh.language, zh.languageHint, en.languageHint, en.system, zh.system, "简体中文", "English", "zh-CN", "通用"],
+  },
   "general.theme": {
     kind: "row",
     tab: "general",
@@ -142,7 +154,7 @@ export const ROWS = {
     reach: "attended",
     label: "Theme",
     description: `System follows ${MACHINE.thisMachine}'s light or dark mode`,
-    keywords: ["appearance", "dark", "light", "mode", "color"],
+    keywords: [en.theme, zh.theme, zh.themeHint, "外观", "appearance", "dark", "light", "mode", "color"],
   },
   "general.interfaceSize": {
     kind: "row",
@@ -150,7 +162,7 @@ export const ROWS = {
     id: "general.interfaceSize",
     label: "Interface size",
     description: "Sidebar, menus and dialogs. Terminal text has its own size",
-    keywords: ["zoom", "scale", "scaling", "bigger", "smaller", "larger", "text size", "font size", "ui size", "accessibility", "display", "monitor", "4k", "hidpi"],
+    keywords: [en.size, zh.size, zh.sizeHint, "zoom", "scale", "scaling", "bigger", "smaller", "larger", "text size", "font size", "ui size", "accessibility", "display", "monitor", "4k", "hidpi"],
   },
   "general.openAtLogin": {
     kind: "row",
@@ -401,7 +413,7 @@ export const ROWS = {
     reach: "attended",
     label: "Font size",
     description: "How big the terminal's text is",
-    keywords: ["zoom", "text size"],
+    keywords: [en.size, zh.size, zh.sizeHint, "zoom", "text size"],
   },
   "terminal.lineHeight": {
     kind: "row",
@@ -1208,10 +1220,11 @@ export function rowProps(
   overrides?: { description?: string },
 ): { id: string; label: string; description?: string } {
   const row: SettingsRowEntry = ROWS[id];
+  const translated = i18n.language === "zh-CN" ? advancedRow(id) : undefined;
   return {
     id: row.id,
-    label: row.label,
-    description: overrides?.description ?? row.description,
+    label: translated?.label ?? row.label,
+    description: overrides?.description ?? (row.description && translated ? translated.hint : row.description),
   };
 }
 

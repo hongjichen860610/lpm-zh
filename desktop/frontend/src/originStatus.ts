@@ -1,5 +1,7 @@
 // What a project's sidebar row says about its branch on origin, and what its
 // button does. Derived from `git_origin_status`; see gitorigin.rs.
+import { i18n } from "./i18n";
+
 export interface OriginStatus {
   branch: string;
   hasUpstream: boolean;
@@ -56,64 +58,61 @@ export function heldByChanges(status: OriginStatus, mark: OriginMark | null, aut
   return !(autostash && (mark.kind === "behind" || mark.kind === "diverged"));
 }
 
-const commits = (n: number) => `${n} new commit${n === 1 ? "" : "s"}`;
-
 export function originMarkTitle(mark: OriginMark, branch: string): string {
   switch (mark.kind) {
     case "behind":
-      return `Origin has ${commits(mark.behind)} on ${branch}`;
+      return i18n.t("git:originNew", { count: mark.behind, branch });
     case "diverged":
-      return `Origin has ${commits(mark.behind)} on ${branch}, and ${mark.ahead} of yours aren’t pushed`;
+      return i18n.t("git:originDiverged", { count: mark.behind, branch, ahead: mark.ahead });
     case "base":
       return mark.onBase
-        ? `Origin has ${commits(mark.behind)} on ${mark.base}`
-        : `${mark.base} on origin has ${commits(mark.behind)} that ${branch} doesn’t`;
+        ? i18n.t("git:originBaseOn", { count: mark.behind, base: mark.base })
+        : i18n.t("git:originBaseBehind", { count: mark.behind, base: mark.base, branch });
     case "conflict":
-      return "The last pull or merge stopped on conflicts";
+      return i18n.t("git:originConflict");
   }
 }
 
 export function originHeldTitle(mark: OriginMark, status: OriginStatus): string {
-  const files = status.changes === 1 ? "1 file here has" : `${status.changes} files here have`;
-  return `${originMarkTitle(mark, status.branch)}. ${files} uncommitted changes: commit or stash them first`;
+  return i18n.t("git:originHeld", { count: status.changes, text: originMarkTitle(mark, status.branch) });
 }
 
 export function originActionLabel(mark: OriginMark): string {
   switch (mark.kind) {
     case "behind":
-      return `↓ Pull ${mark.behind}`;
+      return i18n.t("git:originPull", { count: mark.behind });
     case "diverged":
-      return "Sync";
+      return i18n.t("git:originSync");
     case "base":
-      return mark.onBase ? `↓ Pull ${mark.behind}` : "Update";
+      return mark.onBase ? i18n.t("git:originPull", { count: mark.behind }) : i18n.t("git:originUpdate");
     case "conflict":
-      return "Resolve";
+      return i18n.t("git:originResolve");
   }
 }
 
 export function originActionTitle(mark: OriginMark, branch: string): string {
   switch (mark.kind) {
     case "behind":
-      return `Pull ${commits(mark.behind)} from origin`;
+      return i18n.t("git:originTitleBehind", { count: mark.behind });
     case "diverged":
-      return `Pull ${mark.behind} from origin, then push your ${mark.ahead}`;
+      return i18n.t("git:originTitleDiverged", { behind: mark.behind, ahead: mark.ahead });
     case "base":
       return mark.onBase
-        ? `Bring ${mark.base} up to origin/${mark.base}`
-        : `Merge origin/${mark.base} into ${branch}`;
+        ? i18n.t("git:originTitleBaseOn", { base: mark.base })
+        : i18n.t("git:originTitleBase", { base: mark.base, branch });
     case "conflict":
-      return "Show the conflicted files";
+      return i18n.t("git:originTitleConflict");
   }
 }
 
 export function originDoneText(mark: OriginMark): string {
   switch (mark.kind) {
     case "behind":
-      return `Pulled ${mark.behind}`;
+      return i18n.t("git:originDonePull", { count: mark.behind });
     case "diverged":
-      return "Synced";
+      return i18n.t("git:originDoneSync");
     case "base":
-      return mark.onBase ? `Pulled ${mark.behind}` : `Updated from ${mark.base}`;
+      return mark.onBase ? i18n.t("git:originDonePull", { count: mark.behind }) : i18n.t("git:originDoneUpdate", { base: mark.base });
     case "conflict":
       return "";
   }

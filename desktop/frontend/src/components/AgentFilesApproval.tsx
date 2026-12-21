@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useCallback, useEffect, useState } from "react";
 import { EventsOn } from "../../bridge/runtime";
 import { PeerAgentAnswer, PeerAgentRequests } from "../../bridge/commands";
@@ -14,6 +15,7 @@ const PRIMARY =
 // An agent's `lpm cp` or `lpm exec --on` waiting for a yes. Mounted at the app
 // root, since it blocks the agent until someone answers here; closing it denies.
 export function AgentFilesApproval() {
+  const tr = useCoreText();
   const [requests, setRequests] = useState<AgentFilesRequest[]>([]);
 
   const refresh = useCallback(async () => {
@@ -49,20 +51,20 @@ export function AgentFilesApproval() {
 
       <div className="mt-5 flex justify-end gap-2">
         <button type="button" onClick={() => answer("deny")} className={BUTTON}>
-          Deny
+          {tr("terminal:deny")}
         </button>
         {always && (
           <button type="button" onClick={() => answer("project")} className={BUTTON}>
-            Always in this project
+            {tr("terminal:alwaysInThisProject")}
           </button>
         )}
         {active.tabGrant && !always && (
           <button type="button" onClick={() => answer("tab")} className={BUTTON}>
-            Allow for this tab
+            {tr("terminal:allowForThisTab")}
           </button>
         )}
         <button type="button" onClick={() => answer("once")} className={PRIMARY}>
-          Allow once
+          {tr("terminal:allowOnce")}
         </button>
       </div>
     </Modal>

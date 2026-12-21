@@ -1,3 +1,4 @@
+import { i18n, useCoreText } from "../i18n";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Folder, GitBranch, Package, RefreshCw, X } from "lucide-react";
 import { useEventListener } from "../hooks/useEventListener";
@@ -159,6 +160,7 @@ export function BulkDuplicateDialog({
   onCancel,
   onConfirm,
 }: BulkDuplicateDialogProps) {
+  const tr = useCoreText();
   const seeded = seed !== undefined;
   const [copies, setCopies] = useState<CopyDraft[]>([
     { label: "", about: "", folderId: "", override: null, target: "", model: EMPTY_PICK },
@@ -235,7 +237,7 @@ export function BulkDuplicateDialog({
   };
   // Shown as run #1 in the seeded (composer) flow — the current project runs the
   // prompt in place, so it's listed above the fresh copies rather than created.
-  const currentName = projectDisplay || "This project";
+  const currentName = projectDisplay || tr("git:thisProject");
 
   // The full action tree drives the picker (it drills into menus / split
   // buttons); the flattened runnable set is for "is anything runnable?" checks,
@@ -251,7 +253,7 @@ export function BulkDuplicateDialog({
     if (!sourceName) return [];
     const out: CopyTargetOption[] = [];
     if (projects.some((p) => !isPeerName(p.name) && p.name === rawName)) {
-      out.push({ name: rawName, label: MACHINE.ThisMachine });
+      out.push({ name: rawName, label: (i18n.language === "zh-CN" ? tr("git:localDevice") : MACHINE.ThisMachine) });
     }
     for (const peer of peerState.peers) {
       if (!peer.connected) continue;
@@ -265,11 +267,11 @@ export function BulkDuplicateDialog({
       const peer = peerState.peers.find((p) => p.slug === slug);
       out.unshift({
         name: sourceName,
-        label: slug ? peer?.alias || peer?.host || `Connected ${MACHINE.noun}` : MACHINE.ThisMachine,
+        label: slug ? peer?.alias || peer?.host || tr("git:connected", { machine: i18n.language === "zh-CN" ? "电脑" : MACHINE.noun }) : (i18n.language === "zh-CN" ? tr("git:localDevice") : MACHINE.ThisMachine),
       });
     }
     return out;
-  }, [projects, peerState.peers, sourceName, rawName]);
+  }, [projects, peerState.peers, sourceName, rawName, tr]);
   const showTargets = targets.length > 1;
 
   // A Mac can disconnect while the dialog is open, removing its entry from
@@ -425,17 +427,17 @@ export function BulkDuplicateDialog({
   const single = count === 1;
   const isWorktree = duplicateMode === "worktree";
   const notGitRepo = useIsGitRepo(project?.root, isWorktree) === false;
-  const item = isWorktree ? "worktree" : "copy";
-  const noun = single ? item : isWorktree ? "worktrees" : "copies";
-  const copyRef = single ? `the ${item}` : `each ${item}`;
+  const item = isWorktree ? tr("git:worktree") : tr("git:copyNoun");
+  const noun = single ? item : isWorktree ? tr("git:worktrees") : tr("git:copiesNoun");
+  const copyRef = single ? tr("git:singleItem", { item }) : tr("git:eachItem", { item });
   // With a per-copy Mac picker the dialog's "remote-ness" is per copy; without
   // one it falls back to the source-level `remote` prop.
   const targetOf = (c: CopyDraft) => c.target || sourceName;
   const anyRemoteCopy = showTargets ? copies.some((c) => isPeerName(targetOf(c))) : remote;
   const spaceTarget = copies[0] ? targetOf(copies[0]) : sourceName;
   const spaceWhere = isPeerName(spaceTarget)
-    ? (targets.find((t) => t.name === spaceTarget)?.label ?? MACHINE.otherMachine)
-    : MACHINE.thisMachine;
+    ? (targets.find((t) => t.name === spaceTarget)?.label ?? (i18n.language === "zh-CN" ? tr("git:remoteDevice") : MACHINE.otherMachine))
+    : (i18n.language === "zh-CN" ? tr("git:localDevice") : MACHINE.thisMachine);
   // A copy can go in a folder of the machine it is made on: this Mac, or a
   // paired one that shares its folders.
   const copyFolders = (c: CopyDraft) => {
@@ -460,16 +462,16 @@ export function BulkDuplicateDialog({
     (mode === "action" && actionName.trim().length > 0) ||
     (mode === "command" && command.trim().length > 0);
   const confirmLabel = imagesPending
-    ? "Attaching images…"
+    ? tr("git:attaching")
     : readingIssue
-      ? "Reading the issue…"
+      ? tr("git:readingIssue")
       : seeded
-      ? `Run ${count + 1} in parallel`
+      ? tr("git:parallel", { number: count + 1 })
       : defaultRuns
         ? single
-          ? `Run on the ${item}`
-          : `Run on ${count} ${noun}`
-        : `Create ${count} ${noun}`;
+          ? tr("git:runOn", { item })
+          : tr("git:runMany", { number: count, noun })
+        : tr("git:createMany", { number: count, noun });
 
   // The same history recall + AI-edit wiring is shared by the default composer
   // and every per-copy override composer.
@@ -510,20 +512,20 @@ export function BulkDuplicateDialog({
   const selectedAction = findActionByPath(actionTree, actionName);
   const runSummary =
     mode === "none"
-      ? "Nothing"
+      ? tr("git:nothing")
       : mode === "command"
-        ? "Command"
-        : selectedAction?.label || selectedAction?.name || "Action";
+        ? tr("git:command")
+        : selectedAction?.label || selectedAction?.name || tr("git:action");
   const optionsSummary =
     [
-      isWorktree && "New Git branch",
-      !isWorktree && excludeUncommitted && "Committed only",
-      !isWorktree && pullLatest && "Pull latest",
-      reinstallDeps && (isWorktree ? "Install deps" : "Reinstall"),
-      project?.copyPorts && "Own ports",
+      isWorktree && tr("git:gitBranch"),
+      !isWorktree && excludeUncommitted && tr("git:committedOnly"),
+      !isWorktree && pullLatest && tr("git:latest"),
+      reinstallDeps && (isWorktree ? tr("git:deps") : tr("git:reinstall")),
+      project?.copyPorts && tr("git:ownPorts"),
     ]
       .filter(Boolean)
-      .join(" · ") || "None";
+      .join(" · ") || tr("git:none");
 
   // Starting from an issue is starting an agent on it, so a run that starts none
   // moves to the first action that does.
@@ -611,11 +613,11 @@ export function BulkDuplicateDialog({
   };
 
   const overrideSummary = (override: CopyOverride | null): string => {
-    if (!override) return "Default";
-    if (override.mode === "none") return "Nothing";
-    if (override.mode === "command") return "Command";
+    if (!override) return tr("git:default");
+    if (override.mode === "none") return tr("git:nothing");
+    if (override.mode === "command") return tr("git:command");
     const a = findActionByPath(actionTree, override.actionName);
-    return `Action: ${a?.label || a?.name || override.actionName || "—"}`;
+    return tr("git:actionName", { action: a?.label || a?.name || override.actionName || "—" });
   };
 
   const handleConfirm = async () => {
@@ -697,13 +699,13 @@ export function BulkDuplicateDialog({
   );
 
   const runOptions: { value: RunMode; label: string; disabled?: boolean }[] = [
-    { value: "none", label: "Nothing" },
+    { value: "none", label: tr("git:nothing") },
     {
       value: "action",
-      label: "Action",
+      label: tr("git:action"),
       disabled: runnableActions.length === 0,
     },
-    { value: "command", label: "Command" },
+    { value: "command", label: tr("git:command") },
   ];
 
   return (
@@ -741,35 +743,32 @@ export function BulkDuplicateDialog({
         </div>
         <div className="min-w-0">
           <h3 className="text-[15px] font-semibold leading-tight text-[var(--text-primary)]">
-            {isWorktree ? "New worktree" : "Duplicate"}
+            {isWorktree ? tr("git:newTree") : tr("git:duplicate")}
           </h3>
           <p className="mt-1 text-[12px] leading-snug text-[var(--text-muted)]">
             {isWorktree
-              ? "Create linked Git worktrees for "
-              : "Create standalone copies of "}
+              ? tr("git:linked")
+              : tr("git:standalone")}
             <span className="font-mono text-[var(--text-secondary)]">
               {projectDisplay}
             </span>{" "}
-            to run agents or services in parallel.
+            {tr("git:parallelHelp")}
           </p>
           {isWorktree && !notGitRepo && (
             <p className="mt-1 text-[12px] leading-snug text-[var(--text-muted)]">
-              Creates a branch from the current commit and shares Git history.
-              Uncommitted files stay behind, and ignored ones only come along when
-              ticked under Options; the project root must be the Git root.
+              {tr("git:treeHelp")}
             </p>
           )}
           {notGitRepo && (
             <p className="mt-1 text-[12px] leading-snug text-[var(--accent-red)]">
-              {projectDisplay} isn't a Git repository, so it can't have worktrees.
-              Use Duplicate for a standalone copy instead.
+              {projectDisplay} {tr("git:noRepo")}
             </p>
           )}
         </div>
         <button
           type="button"
           onClick={onCancel}
-          aria-label="Close"
+          aria-label={tr("git:close")}
           className="-mr-1 -mt-1 ml-auto shrink-0 rounded-md p-1 text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
         >
           <X size={16} />
@@ -780,7 +779,7 @@ export function BulkDuplicateDialog({
         <div className={CARD_CLASS}>
           <div className="flex items-center justify-between gap-3 px-4 py-3">
             <span className={SECTION_LABEL}>
-              {seeded ? "Parallel runs" : isWorktree ? "Worktrees" : "Copies"}
+              {seeded ? tr("git:runs") : isWorktree ? tr("git:trees") : tr("git:copies")}
             </span>
             <div className="inline-flex items-center overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--bg-secondary)]">
               <button
@@ -788,7 +787,7 @@ export function BulkDuplicateDialog({
                 onClick={() => changeCount(count - 1)}
                 disabled={count <= MIN_COUNT}
                 className="flex h-8 w-8 items-center justify-center text-lg text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] disabled:opacity-30"
-                aria-label={seeded ? "Fewer runs" : "Fewer copies"}
+                aria-label={seeded ? tr("git:fewerRuns") : tr("git:fewerCopies")}
               >
                 −
               </button>
@@ -799,7 +798,7 @@ export function BulkDuplicateDialog({
                   if (!Number.isNaN(n)) changeCount(seeded ? n - 1 : n);
                 }}
                 inputMode="numeric"
-                aria-label={seeded ? "Number of parallel runs" : "Number of copies"}
+                aria-label={seeded ? tr("git:runCount") : tr("git:copyCount")}
                 className="h-8 w-11 border-x border-[var(--border)] bg-transparent text-center text-[13px] font-semibold tabular-nums text-[var(--text-primary)] outline-none"
               />
               <button
@@ -807,7 +806,7 @@ export function BulkDuplicateDialog({
                 onClick={() => changeCount(count + 1)}
                 disabled={count >= MAX_COUNT}
                 className="flex h-8 w-8 items-center justify-center text-lg text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] disabled:opacity-30"
-                aria-label={seeded ? "More runs" : "More copies"}
+                aria-label={seeded ? tr("git:moreRuns") : tr("git:moreCopies")}
               >
                 +
               </button>
@@ -818,7 +817,7 @@ export function BulkDuplicateDialog({
             {!seeded && single ? (
               <div>
                 <div className="flex items-center gap-3">
-                  <span className={`${SECTION_LABEL} w-11 shrink-0`}>Label</span>
+                  <span className={`${SECTION_LABEL} w-11 shrink-0`}>{tr("git:label")}</span>
                   <input
                     value={copies[0]?.label ?? ""}
                     onChange={(e) => setLabelAt(0, e.target.value)}
@@ -826,7 +825,7 @@ export function BulkDuplicateDialog({
                     spellCheck={false}
                     autoCapitalize="off"
                     autoCorrect="off"
-                    placeholder="Auto-named"
+                    placeholder={tr("git:autoName")}
                     className={`${FIELD_CLASS} h-9 flex-1 px-3`}
                   />
                   {showTargets && (
@@ -838,23 +837,20 @@ export function BulkDuplicateDialog({
                   )}
                 </div>
                 <div className="mt-2 flex items-start gap-3">
-                  <span className={`${SECTION_LABEL} w-11 shrink-0 pt-2`}>About</span>
+                  <span className={`${SECTION_LABEL} w-11 shrink-0 pt-2`}>{tr("git:about")}</span>
                   <div className="min-w-0 flex-1">
                     <AboutField
                       value={copies[0]?.about ?? ""}
                       onChange={(v) => setAboutAt(0, v)}
-                      ariaLabel="About"
+                      ariaLabel={tr("git:about")}
                     />
                   </div>
                 </div>
                 <p className={`mt-2 ${HELPER_TEXT}`}>
-                  A label to recognize the {item} by. It starts as the project's
-                  name and the {item}'s id; type over it to call the {item} something
-                  else. The About says what it's for, and its links show as icons
-                  beside the name in the sidebar.
+                  {tr("git:labelHelp", { item })}
                   {showTargets &&
                     anyRemoteCopy &&
-                    ` The copy is created on the chosen ${MACHINE.noun}, from its own copy of the project.`}
+                    tr("git:remoteCopy", { machine: i18n.language === "zh-CN" ? "电脑" : MACHINE.noun })}
                 </p>
               </div>
             ) : (
@@ -886,7 +882,7 @@ export function BulkDuplicateDialog({
                       spellCheck={false}
                       autoCapitalize="off"
                       autoCorrect="off"
-                      placeholder="Folder name (optional)"
+                      placeholder={tr("git:folderName")}
                       className={`${FIELD_CLASS} h-9 pl-9 pr-3`}
                     />
 
@@ -934,7 +930,7 @@ export function BulkDuplicateDialog({
                         )}
                       </div>
                       <span className="text-right text-[12px] font-medium text-[var(--text-muted)]">
-                        Current
+                        {tr("git:current")}
                       </span>
                     </div>
                   )}
@@ -976,19 +972,18 @@ export function BulkDuplicateDialog({
 
                 <p className={`mt-2 ${HELPER_TEXT}`}>
                   {seeded
-                    ? `Run #1 is ${currentName} — the prompt runs in its existing terminal; the rest are fresh copies.`
+                    ? tr("git:runFirst", { project: currentName })
                     : !anyGroupableCopy
                       ? showTargets
-                        ? `The copies are created on the chosen ${MACHINE.noun}, from its own copy of the project.`
-                        : `The copies are created on the connected ${MACHINE.noun}.`
+                        ? tr("git:remoteCopies", { machine: i18n.language === "zh-CN" ? "电脑" : MACHINE.noun })
+                        : tr("git:connectedCopies", { machine: i18n.language === "zh-CN" ? "电脑" : MACHINE.noun })
                       : hasGroup
-                        ? `The copies are grouped under “${trimmedGroup}” in the sidebar.`
-                        : "Name a folder above to keep the copies together in the sidebar, or leave it blank."}
+                        ? tr("git:groupCopies", { folder: trimmedGroup })
+                        : tr("git:groupHint")}
                   {anyRemoteCopy &&
                     (anyGroupableCopy || seeded) &&
-                    ` Copies set to ${MACHINE.anotherMachine} are created there, from that ${MACHINE.noun}'s own copy of the project.`}{" "}
-                  Use the menu beside a copy to run a different action or command
-                  on it.
+                    tr("git:otherCopies", { another: tr("git:another"), machine: i18n.language === "zh-CN" ? "电脑" : MACHINE.noun })}{" "}
+                  {tr("git:overrideHelp")}
                 </p>
                 {seeded && (
                   <div className="-mx-4 -mb-3 mt-3 border-t border-[var(--border)]">
@@ -1017,7 +1012,7 @@ export function BulkDuplicateDialog({
         )}
 
         <CollapsibleSection
-          title={single ? `Run on the ${item}` : `Run on each ${item}`}
+          title={single ? tr("git:runOn", { item }) : tr("git:runEach", { item })}
           open={runOpen}
           onToggle={toggleRunOpen}
           summary={runSummary}
@@ -1054,8 +1049,8 @@ export function BulkDuplicateDialog({
               <>
                 <p className={`mt-1.5 ${HELPER_TEXT}`}>
                   {mode === "command"
-                    ? `Runs in a terminal on ${copyRef} as soon as it's created.`
-                    : `Starts on ${copyRef} in the background as soon as it's created.`}
+                    ? tr("git:runTerminal", { copy: copyRef })
+                    : tr("git:runBackground", { copy: copyRef })}
                 </p>
 
                 {showPrompt && (
@@ -1064,13 +1059,12 @@ export function BulkDuplicateDialog({
                       key={openSession}
                       onChange={setComposer}
                       defaultValue={composer}
-                      placeholder="Type a task for an AI agent, and paste or attach images…"
+                      placeholder={tr("git:prompt")}
                       history={composerHistory}
                       aiCwd={aiCwd}
                     />
                     <p className={`mt-1.5 ${HELPER_TEXT}`}>
-                      Sent to {copyRef}'s terminal once it's ready. Leave blank
-                      to send nothing.
+                      {tr("git:sendPrompt")} {copyRef}{tr("git:promptHelp")}
                     </p>
                   </div>
                 )}
@@ -1080,7 +1074,7 @@ export function BulkDuplicateDialog({
         </CollapsibleSection>
 
         <CollapsibleSection
-          title="Options"
+          title={tr("git:options")}
           open={optionsOpen}
           onToggle={toggleOptionsOpen}
           summary={optionsSummary}
@@ -1092,15 +1086,15 @@ export function BulkDuplicateDialog({
                   checked={excludeUncommitted}
                   onChange={setExcludeUncommitted}
                   icon={<GitBranch size={18} />}
-                  title="Committed work only"
-                  description={`Reset ${copyRef} to the last commit, dropping uncommitted changes.`}
+                  title={tr("git:committedWork")}
+                  description={tr("git:resetCopy", { copy: copyRef })}
                 />
                 <SwitchRow
                   checked={pullLatest}
                   onChange={setPullLatest}
                   icon={<RefreshCw size={18} />}
-                  title="Pull latest changes"
-                  description={`Bring ${copyRef} up to the newest commits on its branch.`}
+                  title={tr("git:pullLatest")}
+                  description={tr("git:bringLatest", { copy: copyRef })}
                 />
               </>
             )}
@@ -1109,12 +1103,12 @@ export function BulkDuplicateDialog({
               onChange={setReinstallDeps}
               icon={<Package size={18} />}
               title={
-                isWorktree ? "Install dependencies" : "Reinstall dependencies"
+                isWorktree ? tr("git:install") : tr("git:reinstallDeps")
               }
               description={
                 isWorktree
-                  ? `Install dependencies in ${copyRef} after Git creates it.`
-                  : `Copy without dependencies, then install them fresh in ${copyRef}.`
+                  ? tr("git:installHelp", { copy: copyRef })
+                  : tr("git:reinstallHelp", { copy: copyRef })
               }
             />
             {isWorktree && !notGitRepo && sourceName && <WorktreeFilesRow projectName={sourceName} />}
@@ -1143,7 +1137,7 @@ export function BulkDuplicateDialog({
           onClick={onCancel}
           className="rounded-lg px-4 py-2 text-[13px] font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)]"
         >
-          Cancel
+          {tr("git:cancel")}
         </button>
         <button
           type="button"

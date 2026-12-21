@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useRef, useState } from "react";
 import { BrowserOpenURL } from "../../bridge/runtime";
 import { checksLabel, checksSummary } from "../prChecks";
@@ -22,6 +23,7 @@ interface BranchPrLinkProps {
 // a merged or closed one opens on GitHub. An open PR with CI checks gets a
 // second half saying how they stand.
 export function BranchPrLink({ pr, branch, projectName, projectPath }: BranchPrLinkProps) {
+  const tr = useCoreText();
   const look = prLook(pr);
   const words = prWords(pr);
   const summary = checksSummary(pr);
@@ -37,7 +39,7 @@ export function BranchPrLink({ pr, branch, projectName, projectPath }: BranchPrL
         onClick={() => (isOpen ? setOpen((v) => !v) : BrowserOpenURL(pr.url))}
         aria-haspopup={isOpen ? "dialog" : undefined}
         aria-expanded={isOpen ? open : undefined}
-        title={`${look.label} ${words.noun} ${words.ref(pr.number)}: ${pr.title}`}
+        title={tr("git:requestTitle", { state: tr("git:prStateLabel." + look.label.toLowerCase()), noun: tr(words.kind === "gitlab" ? "git:mrnoun" : "git:prnoun"), ref: words.ref(pr.number), title: pr.title })}
         className={`${FOOTER_PILL_CLASS} ${summary ? "rounded-l-md" : "rounded-md"} ${open ? "bg-[var(--composer-hover-bg)] text-[var(--composer-fg)]" : ""}`}
       >
         <look.Icon size={12} style={{ color: look.color }} />
@@ -68,8 +70,8 @@ export function BranchPrLink({ pr, branch, projectName, projectPath }: BranchPrL
         projectPath={projectPath}
         checks={pr.checks ?? []}
         summary={summary}
-        heading={`Checks on ${words.ref(pr.number)}`}
-        title={`Checks on ${words.ref(pr.number)}: ${label}`}
+        heading={tr("git:checkRef", { ref: words.ref(pr.number) })}
+        title={tr("git:checkStatus", { ref: words.ref(pr.number), label })}
         githubUrl={`${pr.url}/${words.checksPath}`}
         site={words.site}
         fixPrompt={pr.fixPrompt}

@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { Fragment, useMemo, useState } from "react";
 import type { DailyUsage } from "../../types";
 import { formatTokenCount } from "../../agentUsageFormat";
@@ -50,6 +51,7 @@ interface ActivityCalendarProps {
 }
 
 export function ActivityCalendar({ days, pinned, onPin }: ActivityCalendarProps) {
+  const tr = useCoreText();
   const [hovered, setHovered] = useState<DailyUsage | null>(null);
   const model = useMemo(() => calendarModel(days, localDate()), [days]);
   const plural = (n: number) => `${n} day${n === 1 ? "" : "s"}`;
@@ -57,15 +59,15 @@ export function ActivityCalendar({ days, pinned, onPin }: ActivityCalendarProps)
   return (
     <div className="mt-4 flex min-h-0 flex-1 flex-col gap-4">
       <div className="flex flex-wrap gap-x-6 gap-y-2">
-        <Stat label="Current streak" value={plural(model.streak)} />
-        <Stat label="Longest streak" value={plural(model.longest)} />
+        <Stat label={tr("workflow:currentStreak")} value={plural(model.streak)} />
+        <Stat label={tr("workflow:longestStreak")} value={plural(model.longest)} />
         <Stat
-          label="Active days"
+          label={tr("workflow:activeDays")}
           value={model.active.toLocaleString()}
           aside={`of ${model.span}`}
         />
         {model.busiestWeekday !== null && (
-          <Stat label="Busiest weekday" value={weekdayName(model.busiestWeekday)} />
+          <Stat label={tr("workflow:busiestWeekday")} value={weekdayName(model.busiestWeekday)} />
         )}
       </div>
 
@@ -123,10 +125,10 @@ export function ActivityCalendar({ days, pinned, onPin }: ActivityCalendarProps)
         <span className="min-w-0 truncate">
           {hovered
             ? dayDetail(hovered)
-            : `${model.clipped ? "Last 12 months · " : ""}Shaded by tokens · click a day to focus it`}
+            : `${model.clipped ? tr("workflow:last12Months") : ""}Shaded by tokens · click a day to focus it`}
         </span>
         <span className="flex shrink-0 items-center gap-1 text-[11px]">
-          Less
+          {tr("workflow:less")}
           {LEVELS.map((color) => (
             <span
               key={color}
@@ -134,7 +136,7 @@ export function ActivityCalendar({ days, pinned, onPin }: ActivityCalendarProps)
               style={{ backgroundColor: color }}
             />
           ))}
-          More
+          {tr("workflow:moreAlt")}
         </span>
       </div>
     </div>

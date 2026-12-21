@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import type { ReactNode } from "react";
 import { claudeModelName } from "../../claudeReadback";
 import { formatCost, formatDuration } from "../../jobsFormat";
@@ -11,6 +12,7 @@ const SHOWN_FILES = 6;
 // hover: how long it worked, the files it changed, what wrote it, what it took
 // and would cost, and when it replied.
 export function ConversationReplyDetails({ provider, meta }: { provider: MetaProvider; meta: ReplyMeta }) {
+  const tr = useCoreText();
   const turn = meta.turn ?? {};
   const parts = metaParts(provider, meta);
   const part = (item: string) => parts.find((p) => p.item === item);
@@ -44,7 +46,7 @@ export function ConversationReplyDetails({ provider, meta }: { provider: MetaPro
       {files.length > 0 && (
         <div className="flex flex-col gap-0.5 border-t border-[var(--border)] pt-2">
           <div className="flex items-center gap-2 text-[var(--text-muted)]">
-            {changed?.text} changed
+            {changed?.text} {tr("terminal:changed")}
             <LineCounts added={changed?.lines?.added ?? 0} removed={changed?.lines?.removed ?? 0} className="ml-auto font-mono text-[11px]" />
           </div>
           {files.slice(0, SHOWN_FILES).map((file) => (
@@ -54,7 +56,7 @@ export function ConversationReplyDetails({ provider, meta }: { provider: MetaPro
             </div>
           ))}
           {files.length > SHOWN_FILES && (
-            <span className="text-[var(--text-muted)]">and {files.length - SHOWN_FILES} more</span>
+            <span className="text-[var(--text-muted)]">{tr("terminal:and")} {files.length - SHOWN_FILES} {tr("terminal:moreMoreMore")}</span>
           )}
         </div>
       )}

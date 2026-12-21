@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { enterHint } from "../shortcutHints";
 import { ZapIcon } from "./icons";
 
@@ -21,13 +22,14 @@ export function BrowserServiceList({
   services: BrowserService[];
   onOpen: (address: string) => void;
 }) {
-  const count = services.length === 1 ? "1 service" : `${services.length} services`;
+  const tr = useCoreText();
+  const count = services.length;
   return (
     <div className="flex w-full max-w-md flex-col gap-3.5 text-center">
       <div className="flex flex-col gap-1">
-        <span className="text-[15px] font-semibold tracking-tight">Open a running service</span>
+        <span className="text-[15px] font-semibold tracking-tight">{tr("services:openARunningService")}</span>
         <span className="text-xs opacity-70">
-          {projectLabel} has {count} serving pages right now
+          {tr("services:served", { project: projectLabel, count })}
         </span>
       </div>
       <div className="overflow-hidden rounded-xl border border-[color-mix(in_srgb,currentColor_12%,transparent)] text-left">
@@ -51,7 +53,7 @@ export function BrowserServiceList({
           </button>
         ))}
       </div>
-      <span className="text-[11.5px] opacity-70">or type a search or web address above</span>
+      <span className="text-[11.5px] opacity-70">{tr("services:orTypeASearchOrWebAddress")}</span>
     </div>
   );
 }

@@ -1,3 +1,5 @@
+import { settingsPage } from "../i18n/settingsRows";
+import { i18n, useCoreText } from "../i18n";
 import { useEffect, useRef } from "react";
 import { ChevronRight } from "lucide-react";
 import { pageOf, type SearchHit } from "../settingsSearchHits";
@@ -12,6 +14,7 @@ interface SettingsSearchResultProps {
 }
 
 export function SettingsSearchResult({ hit, query, active, onActivate, onHover }: SettingsSearchResultProps) {
+  const tr = useCoreText();
   const { entry, keywords } = hit;
   const ref = useRef<HTMLButtonElement>(null);
 
@@ -38,14 +41,14 @@ export function SettingsSearchResult({ hit, query, active, onActivate, onHover }
         <span className="mt-0.5 line-clamp-2 text-[11.5px] leading-snug text-[var(--text-muted)]">
           {keywords.length > 0 ? (
             <>
-              Matched “{query.trim()}” in: <SearchHighlight text={keywords.join(", ")} query={query} />
+              {tr("settings:matched", { query: query.trim() })} <SearchHighlight text={keywords.join(", ")} query={query} />
             </>
           ) : (
             entry.description && <SearchHighlight text={entry.description} query={query} />
           )}
         </span>
         <span className="mt-1 block truncate text-[10px] text-[var(--text-muted)]">
-          Settings › <SearchHighlight text={pageOf(entry)} query={query} />
+          {tr("settings:title")} › <SearchHighlight text={settingsPage(pageOf(entry), i18n.language === "zh-CN")} query={query} />
         </span>
       </span>
       {entry.kind === "view" && (

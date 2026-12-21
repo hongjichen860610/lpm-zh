@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { MoreHorizontalIcon, PanelTopIcon, UndoIcon } from "../icons";
 import { ContextMenuItem } from "../ui/ContextMenuItem";
 import { ContextMenuSeparator } from "../ui/ContextMenuSeparator";
@@ -26,15 +27,16 @@ export function PaneActionRowMenu({
   onReset,
   onClose,
 }: PaneActionRowMenuProps) {
+  const tr = useCoreText();
   return (
     <ContextMenuShell x={x} y={y} minWidth={180} onClose={onClose}>
       <ContextMenuItem
-        label={onToolbar ? "Show in the menu instead" : "Show as a button"}
+        label={onToolbar ? tr("terminal:moveMenu") : tr("terminal:showAsAButton")}
         icon={onToolbar ? <MoreHorizontalIcon /> : <PanelTopIcon />}
         title={
           onToolbar
-            ? `Put ${label} back in the menu`
-            : `Give ${label} its own button in the header`
+            ? tr("terminal:putBack", { label })
+            : tr("terminal:ownHeader", { label })
         }
         onClick={() => {
           onClose();
@@ -43,13 +45,13 @@ export function PaneActionRowMenu({
       />
       <ContextMenuSeparator />
       <ContextMenuItem
-        label="Reset to default"
+        label={tr("terminal:resetToDefault")}
         icon={<UndoIcon />}
         disabled={isDefault}
         title={
           isDefault
-            ? "The header is already laid out the way it ships"
-            : "Put every action back where it started"
+            ? tr("terminal:defaultHeader")
+            : tr("terminal:putEveryActionBackWhereItStarted")
         }
         onClick={() => {
           onClose();

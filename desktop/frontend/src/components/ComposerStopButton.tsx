@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { Square } from "lucide-react";
 import { COMPOSER_TOOLTIP_DELAY_MS } from "../composerText";
 import { SEND_SEAT_WIDTH_CLASS } from "./composerSendStyles";
@@ -11,12 +12,13 @@ export interface ComposerStopButtonProps {
 }
 
 export function ComposerStopButton({ onStop, keys }: ComposerStopButtonProps) {
+  const tr = useCoreText();
   return (
-    <Tooltip content={`Stop  ·  ${keys}`} delay={COMPOSER_TOOLTIP_DELAY_MS}>
+    <Tooltip content={`${tr("terminal:stop")}  ·  ${keys}`} delay={COMPOSER_TOOLTIP_DELAY_MS}>
       <button
         type="button"
         onClick={onStop}
-        aria-label="Stop the agent"
+        aria-label={tr("terminal:stopTheAgent")}
         className={`flex h-7 ${SEND_SEAT_WIDTH_CLASS} shrink-0 items-center justify-center rounded-lg bg-[var(--composer-active-bg)] text-[var(--composer-fg)] ring-1 ring-inset ring-[var(--composer-border)] transition-colors hover:bg-[color-mix(in_srgb,var(--composer-fg)_20%,transparent)] active:bg-[color-mix(in_srgb,var(--composer-fg)_26%,transparent)]`}
       >
         <Square size={10} fill="currentColor" strokeWidth={0} />

@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { main } from "../../bridge/models";
 import { useBranchSearch } from "../hooks/useBranchSearch";
@@ -32,6 +33,7 @@ export function BranchPicker({
   disabled,
   menuClassName = "w-96",
 }: BranchPickerProps) {
+  const tr = useCoreText();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const searchRef = useRef<HTMLInputElement>(null);
@@ -86,7 +88,7 @@ export function BranchPicker({
                 e.preventDefault();
                 if (shown[0]) choose(shown[0]);
               }}
-              placeholder="Search branches"
+              placeholder={tr("git:searchBranches")}
               autoComplete="off"
               autoCorrect="off"
               autoCapitalize="off"
@@ -114,7 +116,7 @@ export function BranchPicker({
               );
             })}
             {shown.length === 0 && (
-              <div className="px-3 py-2 text-xs text-[var(--text-muted)]">No matches</div>
+              <div className="px-3 py-2 text-xs text-[var(--text-muted)]">{tr("git:noMatches")}</div>
             )}
           </div>
         </div>

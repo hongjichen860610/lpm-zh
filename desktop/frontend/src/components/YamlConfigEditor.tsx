@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
 import type * as monacoNs from "monaco-editor";
 import { BrowserOpenURL } from "../../bridge/runtime";
@@ -45,6 +46,7 @@ export function YamlConfigEditor({
   docsUrl,
   placeholder,
 }: YamlConfigEditorProps) {
+  const tr = useCoreText();
   const {
     content,
     setContent,
@@ -87,10 +89,10 @@ export function YamlConfigEditor({
               type="button"
               onClick={() => BrowserOpenURL(docsUrl)}
               className={`${BTN_SECONDARY} flex items-center gap-1.5`}
-              title="Open configuration reference"
+              title={tr("services:openConfigurationReference")}
             >
               <BookOpen size={13} strokeWidth={2} />
-              Docs
+              {tr("services:docs")}
             </button>
           )
         }

@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { formatTokenCount } from "../../agentUsageFormat";
 import { providerMeta } from "./statsDerive";
@@ -46,6 +47,7 @@ interface ChartBarsProps {
 }
 
 export function ChartBars({ buckets, grain, mode, filter, pinned, onPin }: ChartBarsProps) {
+  const tr = useCoreText();
   const reducedMotion = usePrefersReducedMotion();
   const [cursor, setCursor] = useState<number | null>(null);
   const [drawn, setDrawn] = useState(reducedMotion);
@@ -137,7 +139,7 @@ export function ChartBars({ buckets, grain, mode, filter, pinned, onPin }: Chart
           ref={plotRef}
           tabIndex={0}
           role="group"
-          aria-label="Token usage over time. Arrow keys move, Enter focuses the page on a bar."
+          aria-label={tr("workflow:tokenUsageOverTimeArrowKeysMove")}
           onMouseMove={(event) => setCursor(indexAt(event.clientX))}
           onMouseLeave={() => setCursor(null)}
           onMouseDown={(event) => event.shiftKey && event.preventDefault()}
@@ -258,7 +260,7 @@ export function ChartBars({ buckets, grain, mode, filter, pinned, onPin }: Chart
                 transform: edgeShift(peakFraction),
               }}
             >
-              peak {formatTokenCount(peakBucket.totalTokens)} · {peakLabel(peakBucket, grain)}
+              {tr("workflow:peak")} {formatTokenCount(peakBucket.totalTokens)} · {peakLabel(peakBucket, grain)}
             </span>
           )}
 
@@ -301,19 +303,19 @@ export function ChartBars({ buckets, grain, mode, filter, pinned, onPin }: Chart
 
       <div className="mt-2.5 flex items-center gap-4 pl-[52px] text-[11px] text-[var(--text-muted)]">
         {count === 1 ? (
-          <span>Single day — pick a longer range for trends</span>
+          <span>{tr("workflow:singleDayPickALongerRangeFor")}</span>
         ) : (
           <>
             {weekends && (
               <span className="flex items-center gap-1.5">
                 <span className="h-2.5 w-2.5 rounded-[2px]" style={{ backgroundColor: SHADE }} />
-                weekend
+                {tr("workflow:weekend")}
               </span>
             )}
             {trends && (
               <span className="flex items-center gap-1.5">
                 <span className="w-3.5 border-t border-dashed border-[var(--text-secondary)]" />
-                average {formatTokenCount(average)} / {grain}
+                {tr("workflow:average")} {formatTokenCount(average)} / {grain}
               </span>
             )}
             {lastPartial && (
@@ -322,13 +324,13 @@ export function ChartBars({ buckets, grain, mode, filter, pinned, onPin }: Chart
                   className="h-2.5 w-2.5 rounded-[2px]"
                   style={{ background: hatch("var(--text-muted)") }}
                 />
-                so far
+                {tr("workflow:soFar")}
               </span>
             )}
             <span className="ml-auto">
               {pinned
                 ? "Shift-click to stretch · Esc to clear"
-                : "Click a bar to focus the page on it"}
+                : tr("workflow:clickABarToFocusThePage")}
             </span>
           </>
         )}

@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import type { LaunchpadTab } from "../../launchpadAgentActions";
 import { TerminalIcon } from "../icons";
 import { LaunchpadMark } from "../LaunchpadMark";
@@ -15,17 +16,18 @@ export function LaunchpadDestinationTabs({
   value: string;
   onChange: (id: string) => void;
 }) {
+  const tr = useCoreText();
   return (
     <div
       role="radiogroup"
-      aria-label="Start in"
+      aria-label={tr("agents:startIn")}
       // A click on a tab, or in a tab's menu, leaves the keyboard in the prompt.
       onMouseDown={(e) => e.preventDefault()}
       className="flex flex-wrap items-center gap-1 px-2 pt-2"
     >
       <LaunchpadRadioTab checked={value === "terminal"} onClick={() => onChange("terminal")}>
         <TerminalIcon />
-        Terminal
+        {tr("agents:terminal")}
       </LaunchpadRadioTab>
       {tabs.length > 0 && <span aria-hidden className="mx-1 h-4 w-px bg-[var(--border)]" />}
       {tabs.map((tab) => {

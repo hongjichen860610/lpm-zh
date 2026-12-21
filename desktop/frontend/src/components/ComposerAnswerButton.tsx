@@ -1,6 +1,7 @@
+import { useCoreText } from "../i18n";
 import type { MouseEvent } from "react";
 import type { AnswerKind } from "../answerKind";
-import { COMPOSER_TOOL_LABEL, type ComposerToolVariant } from "../composerTools";
+import type { ComposerToolVariant } from "../composerTools";
 import { COMPOSER_TOOLTIP_DELAY_MS } from "../composerText";
 import type { AICLI } from "../types";
 import { ANSWER_CARD_FOOT_BG } from "./AnswerCardFoot";
@@ -31,8 +32,9 @@ export interface ComposerAnswerButtonProps {
 // or off, ending on what makes the answer and a Settings link the pointer can
 // reach; where it can't be used, it says why in one line.
 export function ComposerAnswerButton({ kind, on, onToggle, offReason, agent, variant = "button", onPick }: ComposerAnswerButtonProps) {
+  const tr = useCoreText();
   const blocked = offReason !== null;
-  const label = COMPOSER_TOOL_LABEL[kind];
+  const label = tr("terminal:tool_" + kind);
   // Don't pull focus off the composer editor: the prompt is typed next.
   const keepEditorFocus = (e: MouseEvent) => e.preventDefault();
 

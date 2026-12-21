@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useState } from "react";
 import { ChevronDown, Copy, Folder, Play } from "lucide-react";
 import { agentName } from "../../agentHandoff";
@@ -12,6 +13,7 @@ import { choiceClass } from "./boardChoice";
 /** Run it, as dropping it on Working does, with a menu for another agent or
  *  another place to run it. */
 export function BoardTodoRun({ todo }: { todo: Todo }) {
+  const tr = useCoreText();
   const last = useLastTodoAgent();
   const [open, setOpen] = useState(false);
   const run = (agent = last, place?: TodoPlace) => {
@@ -29,16 +31,16 @@ export function BoardTodoRun({ todo }: { todo: Todo }) {
           <button
             type="button"
             className={choiceClass(false)}
-            title={`Start ${agentName(last)} on it, in its own copy of the project`}
+            title={tr("workflow:startAgentOnItInItsOwn", { agent: agentName(last) })}
             onClick={() => run()}
           >
             <Play size={9} fill="currentColor" aria-hidden />
-            Run it
+            {tr("workflow:runIt")}
           </button>
           <button
             type="button"
             className={`${choiceClass(false)} px-1`}
-            aria-label="Choose the agent and where it runs"
+            aria-label={tr("workflow:chooseTheAgentAndWhereItRuns")}
             aria-haspopup="menu"
             aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
@@ -49,14 +51,14 @@ export function BoardTodoRun({ todo }: { todo: Todo }) {
       )}
     >
       <ContextMenuItem
-        label="Run in a duplicate"
-        description="A full copy, uncommitted changes too"
+        label={tr("workflow:runInADuplicate")}
+        description={tr("workflow:aFullCopyUncommittedChangesToo")}
         icon={<Copy size={13} strokeWidth={1.5} />}
         onClick={() => run(last, "copy")}
       />
       <ContextMenuItem
-        label="Run in the project itself"
-        description="A new tab there, with no copy made"
+        label={tr("workflow:runInTheProjectItself")}
+        description={tr("workflow:aNewTabThereWithNoCopy")}
         icon={<Folder size={13} strokeWidth={1.5} />}
         onClick={() => run(last, "here")}
       />

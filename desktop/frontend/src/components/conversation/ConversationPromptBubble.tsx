@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import type { CSSProperties, MouseEvent, ReactNode } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { BUBBLE, FAILED_RING, LINK_BUTTON, useFold } from "./conversationScope";
@@ -28,6 +29,7 @@ interface ConversationPromptBubbleProps {
 // A prompt's bubble: its pictures, then its words, which fade out past a
 // screenful and say how much more there is.
 export function ConversationPromptBubble({ id, text, prompt, images, failed, onContextMenu }: ConversationPromptBubbleProps) {
+  const tr = useCoreText();
   const [open, toggle] = useFold(`prompt:${id}`);
   const { content, line, hidden } = usePromptFold();
   const folded = hidden > 0 && !open;
@@ -54,7 +56,7 @@ export function ConversationPromptBubble({ id, text, prompt, images, failed, onC
           onClick={toggle}
           className={`mt-1 flex items-center gap-0.5 ${LINK_BUTTON}`}
         >
-          {open ? "Show less" : `Show ${hidden} more lines`}
+          {open ? tr("terminal:convShowLess") : tr("terminal:convLines", { hidden })}
           {open ? <ChevronUp size={12} aria-hidden="true" /> : <ChevronDown size={12} aria-hidden="true" />}
         </button>
       )}

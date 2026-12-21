@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useLayoutEffect, useRef, type RefObject } from "react";
 import { Check, Copy, GitFork, Quote, Volume2, X } from "lucide-react";
 import { writeClipboard } from "../../copyToClipboard";
@@ -23,6 +24,7 @@ export function ConversationSelectionBar({
   scroller: RefObject<HTMLElement | null>;
   active: boolean;
 }) {
+  const tr = useCoreText();
   const { quote, askAside, origin } = useConversationScope();
   const canRead = useSettingsStore((s) => Boolean(s.ttsEnabled));
   const bar = useRef<HTMLDivElement>(null);
@@ -62,7 +64,7 @@ export function ConversationSelectionBar({
     <div
       ref={bar}
       role="toolbar"
-      aria-label="Selected words"
+      aria-label={tr("terminal:selectedWords")}
       data-find-skip
       // Pressing a button would otherwise let the selection go first.
       onMouseDown={(event) => event.preventDefault()}
@@ -70,13 +72,13 @@ export function ConversationSelectionBar({
     >
       <button type="button" onClick={take(() => quote(text))} className={BUTTON}>
         <Quote size={13} aria-hidden="true" />
-        Quote
+        {tr("terminal:quote")}
       </button>
       {askAside && (
         <Tooltip content="Ask about it in a fork of this chat" side="bottom">
           <button type="button" onClick={take(() => askAside(at, text))} className={BUTTON}>
             <GitFork size={13} aria-hidden="true" />
-            Ask aside
+            {tr("terminal:askAside")}
           </button>
         </Tooltip>
       )}
@@ -86,7 +88,7 @@ export function ConversationSelectionBar({
         className={BUTTON}
       >
         <CopyIcon size={13} aria-hidden="true" />
-        <span role="status">{!said ? "Copy" : said.ok ? "Copied" : "Couldn't copy"}</span>
+        <span role="status">{!said ? tr("terminal:copy") : said.ok ? tr("terminal:copied") : tr("terminal:couldnTCopy")}</span>
       </button>
       {canRead && (
         <button
@@ -95,7 +97,7 @@ export function ConversationSelectionBar({
           className={BUTTON}
         >
           <Volume2 size={13} aria-hidden="true" />
-          Read
+          {tr("terminal:read")}
         </button>
       )}
     </div>

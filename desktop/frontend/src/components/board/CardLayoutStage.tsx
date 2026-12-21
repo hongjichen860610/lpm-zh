@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import type { AgentState } from "../../agentStatus";
 import type { CardDetail } from "../../boardCardLayout";
 import { cardDetailShows, cardDetailText, type CardSource } from "../../boardCardDetails";
@@ -41,6 +42,7 @@ export function CardLayoutStage({
   onAddLine,
   ...stage
 }: CardLayoutStageProps) {
+  const tr = useCoreText();
   const contentOf = (detail: CardDetail, right: boolean) =>
     cardDetailShows(detail, src, row) ? (
       <BoardCardDetail detail={detail} src={src} row={row} nodes={nodes} chip={right} />
@@ -72,7 +74,7 @@ export function CardLayoutStage({
       <div className="flex flex-col overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--bg-secondary)]">
         <div
           className="flex min-w-0 items-center gap-1.5 px-3 pb-0.5 pt-2.5"
-          title="The title, the agent's state and the eye always lead the card"
+          title={tr("workflow:theTitleTheAgentSStateAnd")}
         >
           <span className="min-w-0 flex-1 truncate text-[12.5px] font-medium text-[var(--text-primary)]">
             <BoardCardTitleText text={title} keepEnd={keepEnd} />

@@ -1,3 +1,4 @@
+import { i18n } from "../i18n";
 import type { ProjectInfo } from "../types";
 
 /** Shared with the `deck-deal` keyframes in globals.css. */
@@ -19,9 +20,9 @@ export function deckKindLabel(children: Pick<ProjectInfo, "worktree">[]): string
   let worktrees = 0;
   for (const child of children) if (child.worktree) worktrees++;
   const duplicates = children.length - worktrees;
-  if (worktrees === 0) return duplicates === 1 ? "duplicate" : "duplicates";
-  if (duplicates === 0) return worktrees === 1 ? "worktree" : "worktrees";
-  return "duplicates & worktrees";
+  if (worktrees === 0) return i18n.t(duplicates === 1 ? "git:deckDuplicate" : "git:deckDuplicates");
+  if (duplicates === 0) return i18n.t(worktrees === 1 ? "git:deckWorktree" : "git:deckWorktrees");
+  return i18n.t("git:deckMixed");
 }
 
 export function deckLabel(
@@ -29,5 +30,9 @@ export function deckLabel(
   parentLabel: string,
   collapsed: boolean,
 ): string {
-  return `${collapsed ? "Show" : "Hide"} ${children.length} ${deckKindLabel(children)} of ${parentLabel}`;
+  return i18n.t(collapsed ? "git:deckShow" : "git:deckHide", {
+    count: children.length,
+    kind: deckKindLabel(children),
+    parent: parentLabel,
+  });
 }

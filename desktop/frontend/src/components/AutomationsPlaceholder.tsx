@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { ClockIcon, PlusIcon } from "./icons";
 import { EmptyState } from "./ui/EmptyState";
 
@@ -20,31 +21,32 @@ export function AutomationsPlaceholder({
   onRetry: () => void;
   onNewJob: () => void;
 }) {
+  const tr = useCoreText();
   if (error) {
     return (
-      <EmptyState title="Couldn't load automations" body={error}>
+      <EmptyState title={tr("workflow:couldnTLoadAutomations")} body={error}>
         <button type="button" onClick={onRetry} className={BUTTON}>
-          Try again
+          {tr("workflow:tryAgain")}
         </button>
       </EmptyState>
     );
   }
   if (loading) {
-    return <p className="py-8 text-center text-[12px] text-[var(--text-muted)]">Loading…</p>;
+    return <p className="py-8 text-center text-[12px] text-[var(--text-muted)]">{tr("workflow:loading")}</p>;
   }
   return (
     <EmptyState
       icon={<ClockIcon />}
-      title="Nothing scheduled yet"
+      title={tr("workflow:nothingScheduledYet")}
       body={
         scoped
-          ? "Create an automation to run an AI prompt, a command, or an action in this project on a schedule."
-          : "Create an automation to run an AI prompt, a command, or an action on a schedule — for one project or all of them."
+          ? tr("workflow:createAnAutomationToRunAnAi")
+          : tr("workflow:createAnAutomationToRunAnAiAlt")
       }
     >
       <button type="button" onClick={onNewJob} className={BUTTON}>
         <PlusIcon />
-        New automation
+        {tr("workflow:newAutomation")}
       </button>
     </EmptyState>
   );

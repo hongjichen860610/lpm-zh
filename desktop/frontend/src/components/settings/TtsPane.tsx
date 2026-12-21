@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { chordLabel } from "../../keys";
 import { DEFAULT_KOKORO_VOICE, KOKORO_VOICES } from "../../kokoroVoices";
 import { MACHINE } from "../../machineWords";
@@ -28,15 +29,16 @@ const ENGINES = [
 ] as const;
 
 export function TtsPane() {
+  const tr = useCoreText();
   const { machine, settings, update } = useSettingsTarget();
   const shows = useRowReach();
   const enabled = settings.ttsEnabled ?? false;
   const engine: Engine = isCloudEngine(settings.ttsEngine) ? settings.ttsEngine : "kokoro";
   const kokoroWhere = machine.kind === "local" ? MACHINE.thisMachine : machine.name;
   const engineNote: Record<Engine, string> = {
-    kokoro: `Free and private, on ${kokoroWhere}`,
-    openai: "OpenAI's voices, billed to your OpenAI key",
-    google: "Gemini and Google Cloud voices, billed to your Google key",
+    kokoro: tr("advanced:freeAndPrivateOnWhere", { where: kokoroWhere }),
+    openai: tr("advanced:openaiSVoicesBilledToYourOpenai"),
+    google: tr("advanced:geminiAndGoogleCloudVoicesBilledTo"),
   };
 
   return (
@@ -44,8 +46,8 @@ export function TtsPane() {
       <SettingsRow
         {...rowProps("tts.enable", {
           description: enabled
-            ? `${isMac ? "Cmd+Shift+L" : chordLabel({ key: "l", meta: true, shift: true })} to read selected text`
-            : "Read terminal text and answers aloud",
+            ? tr("advanced:keysToReadSelectedText", { keys: isMac ? "Cmd+Shift+L" : chordLabel({ key: "l", meta: true, shift: true }) })
+            : tr("advanced:readTerminalTextAndAnswersAloud"),
         })}
       >
         <Toggle enabled={enabled} onChange={(v) => void update({ ttsEnabled: v })} />
@@ -57,7 +59,7 @@ export function TtsPane() {
               value={engine}
               options={ENGINES}
               onChange={(next) => void update({ ttsEngine: next })}
-              ariaLabel="Engine"
+              ariaLabel={tr("advanced:engine")}
             />
           </SettingsRow>
           {engine === "kokoro" ? (
@@ -65,7 +67,7 @@ export function TtsPane() {
               <SettingsSelect
                 value={settings.ttsVoice ?? DEFAULT_KOKORO_VOICE}
                 onChange={(e) => void update({ ttsVoice: e.target.value })}
-                aria-label="Voice"
+                aria-label={tr("advanced:voice")}
               >
                 {KOKORO_VOICES.map((voice) => (
                   <option key={voice} value={voice}>
@@ -81,7 +83,7 @@ export function TtsPane() {
             <SettingsSelect
               value={settings.ttsSpeed ?? 1.0}
               onChange={(e) => void update({ ttsSpeed: parseFloat(e.target.value) })}
-              aria-label="Playback speed"
+              aria-label={tr("advanced:playbackSpeed")}
             >
               {SPEEDS.map(({ value, label }) => (
                 <option key={value} value={value}>

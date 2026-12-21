@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { GripVerticalIcon, XIcon } from "../icons";
@@ -16,10 +17,11 @@ const ICON_BUTTON =
   "flex h-7 w-6 shrink-0 items-center justify-center rounded-md text-[var(--text-muted)] outline-none transition-colors focus-visible:ring-1 focus-visible:ring-[var(--accent-blue)]";
 
 export function ZoneLayerRow({ id, index, label, removable, onRename, onRemove }: ZoneLayerRowProps) {
+  const tr = useCoreText();
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
     id,
   });
-  const name = `Layer ${index + 1}`;
+  const name = tr("services:layerNumber", { arg0: index + 1 });
   return (
     <li
       ref={setNodeRef}
@@ -29,7 +31,7 @@ export function ZoneLayerRow({ id, index, label, removable, onRename, onRemove }
       <button
         type="button"
         ref={setActivatorNodeRef}
-        aria-label={`Reorder ${name}`}
+        aria-label={tr("services:reorder", { name })}
         className={`${ICON_BUTTON} cursor-grab hover:text-[var(--text-secondary)] active:cursor-grabbing`}
         {...attributes}
         {...listeners}
@@ -40,7 +42,7 @@ export function ZoneLayerRow({ id, index, label, removable, onRename, onRemove }
         value={label}
         onChange={(e) => onRename(e.target.value)}
         placeholder={name}
-        aria-label={`${name} name`}
+        aria-label={tr("services:layerName", { name })}
         spellCheck={false}
         autoCapitalize="off"
         autoCorrect="off"
@@ -50,8 +52,8 @@ export function ZoneLayerRow({ id, index, label, removable, onRename, onRemove }
         type="button"
         onClick={onRemove}
         disabled={!removable}
-        aria-label={`Remove layer ${index + 1}`}
-        title={removable ? undefined : "One of the zone's layers stays to hold its buttons"}
+        aria-label={tr("services:removeNumber", { arg0: index + 1 })}
+        title={removable ? undefined : tr("services:keepLayer")}
         className={`${ICON_BUTTON} hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent`}
       >
         <XIcon />

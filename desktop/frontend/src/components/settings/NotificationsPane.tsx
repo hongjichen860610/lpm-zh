@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { BrowserOpenURL } from "../../../bridge/runtime";
 import { sendToRequestUrl } from "../../githubIssue";
 import { channelEnabled } from "../../notifications/channels";
@@ -33,6 +34,7 @@ const SOUND_SETTINGS: Record<
 };
 
 export function NotificationsPane() {
+  const tr = useCoreText();
   const { machine, settings, update, commands } = useSettingsTarget();
   const shows = useRowReach();
   const sounds = useMachineList(shows("notifications.channels") ? commands.listSystemSounds : null);
@@ -46,18 +48,18 @@ export function NotificationsPane() {
         <>
           <SettingsSection
             id={ROWS["notifications.channels"].id}
-            title="Alerts"
-            description={ROWS["notifications.channels"].description}
+            title={tr("advanced:alerts")}
+            description={rowProps("notifications.channels").description}
           >
             <NotificationChannelsTable settings={settings} update={update} />
           </SettingsSection>
           <p className="mt-2 text-[11px] text-[var(--text-muted)]">
-            Phones choose their own in lpm Link, under Settings › Notifications.
+            {tr("advanced:phonesChooseTheirOwnInLpmLink")}
           </p>
           {audible.length > 0 && (
-            <SettingsSection title="Sounds">
+            <SettingsSection title={tr("advanced:sounds")}>
               {audible.map((r) => (
-                <SettingsRow key={r.event} id={`sound.${r.event}`} label={r.label} description={r.description}>
+                <SettingsRow key={r.event} id={`sound.${r.event}`} label={tr("advanced:sound_" + r.event)} description={tr("advanced:soundHint_" + r.event)}>
                   <SoundPicker
                     event={r.event}
                     value={SOUND_SETTINGS[r.event].value(settings) ?? "chime"}
@@ -74,7 +76,7 @@ export function NotificationsPane() {
       {shows("notifications.projects") && <ProjectNotifySection />}
       <QuietHoursSection />
       {shows("notifications.holdWhileTyping") && (
-        <SettingsSection title="While you type">
+        <SettingsSection title={tr("advanced:whileYouType")}>
           <SettingsRow {...rowProps("notifications.holdWhileTyping")}>
             <Toggle
               enabled={settings.holdToastsWhileTyping === true}
@@ -84,7 +86,7 @@ export function NotificationsPane() {
         </SettingsSection>
       )}
       {shows("notifications.appIconBadge") && (
-        <SettingsSection title="App icon">
+        <SettingsSection title={tr("advanced:appIcon")}>
           <SettingsRow {...rowProps("notifications.appIconBadge")}>
             <Toggle
               enabled={settings.appIconBadge !== false}
@@ -94,7 +96,7 @@ export function NotificationsPane() {
         </SettingsSection>
       )}
       {shows("notifications.weeklyRecap") && (
-        <SettingsSection title="Weekly recap">
+        <SettingsSection title={tr("advanced:weeklyRecap")}>
           <SettingsRow {...rowProps("notifications.weeklyRecap")}>
             <Toggle
               enabled={settings.weeklyRecap !== false}
@@ -104,12 +106,12 @@ export function NotificationsPane() {
         </SettingsSection>
       )}
       {sendsResults && (
-        <SettingsSection title="Send automation results to">
+        <SettingsSection title={tr("advanced:sendAutomationResultsTo")}>
           {shows("notifications.telegram") && <TelegramRow host={machine.kind === "peer" ? machine.slug : null} />}
           {shows("notifications.sendToRequest") && (
             <SettingsRow {...rowProps("notifications.sendToRequest")}>
               <button onClick={() => BrowserOpenURL(sendToRequestUrl())} className={BTN_SECONDARY}>
-                Request on GitHub
+                {tr("advanced:requestOnGithub")}
               </button>
             </SettingsRow>
           )}

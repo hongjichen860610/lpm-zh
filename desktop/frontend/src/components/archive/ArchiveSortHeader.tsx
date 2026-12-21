@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { ChevronDown } from "lucide-react";
 import type { ArchiveSort } from "../../projectArchive";
 
@@ -14,13 +15,14 @@ export function ArchiveSortHeader({
   sort: ArchiveSort;
   onSort: (id: ArchiveSort) => void;
 }) {
+  const tr = useCoreText();
   const active = sort === id;
   return (
     <button
       type="button"
       onClick={() => onSort(id)}
       aria-pressed={active}
-      title={`Sort by ${label.toLowerCase()}`}
+      title={tr("workflow:sortByLabel", { label: label.toLowerCase() })}
       className={`-mx-1 flex w-fit items-center gap-1 rounded px-1 uppercase tracking-[inherit] transition-colors hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--accent-blue)] ${
         active ? "text-[var(--text-primary)]" : ""
       }`}

@@ -1,3 +1,5 @@
+import { i18n, useSettingsText } from "../i18n";
+import { generalRow } from "../i18n/settingsRows";
 import { useState, type ReactNode } from "react";
 import { ChevronRight } from "lucide-react";
 
@@ -24,6 +26,11 @@ export function SettingsRow({
   // The controls go on their own line under the text, for rows with several.
   stacked?: boolean;
 }) {
+  const t = useSettingsText();
+  const key = generalRow(id);
+  const translated = key && i18n.language === "zh-CN";
+  const showHint = translated && id !== "git.pullStrategy" && id !== "git.pushMode" && id !== "general.updates" && id !== "general.servicesBuild"
+    && id !== "general.crashReports" && id !== "general.dailyPing" && id !== "general.idleUpdates";
   const [detailsOpen, setDetailsOpen] = useState(false);
   return (
     <div className={nested ? "relative py-3 pr-4 pl-10" : "px-4 py-3"} data-settings-row={id}>
@@ -32,17 +39,17 @@ export function SettingsRow({
       )}
       <div className={stacked ? "flex flex-col gap-2.5" : "flex flex-wrap items-center justify-between gap-x-4 gap-y-2"}>
         <div className={stacked ? "min-w-0" : "min-w-0 flex-[1_1_12rem]"}>
-          <p className="text-sm font-medium text-[var(--text-primary)]">{label}</p>
-          {description && <p className="text-[11px] text-[var(--text-muted)]">{description}</p>}
+          <p className="break-words text-sm font-medium text-[var(--text-primary)]">{translated ? t(`rows.${key}.label`) : label}</p>
+          {description && <p className="text-[11px] leading-relaxed [overflow-wrap:anywhere] text-[var(--text-muted)]">{showHint ? t(`rows.${key}.hint`) : description}</p>}
           {below}
           {details && (
             <button
               type="button"
               onClick={() => setDetailsOpen((v) => !v)}
               aria-expanded={detailsOpen}
-              className="mt-1 flex items-center gap-0.5 text-[11px] text-[var(--text-muted)] transition-colors hover:text-[var(--text-secondary)]"
+              className="mt-1 flex items-center gap-0.5 text-[11px] leading-relaxed [overflow-wrap:anywhere] text-[var(--text-muted)] transition-colors hover:text-[var(--text-secondary)]"
             >
-              Learn more
+              {t("learn")}
               <ChevronRight size={12} className={`transition-transform ${detailsOpen ? "rotate-90" : ""}`} />
             </button>
           )}

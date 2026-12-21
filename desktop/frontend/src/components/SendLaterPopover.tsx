@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { CalendarClock, Gauge, Repeat2 } from "lucide-react";
@@ -41,6 +42,7 @@ const ICON = { size: 11, strokeWidth: 1.75 } as const;
 // Choosing when a prompt goes out: a readback of the moment on top, the line
 // from now to tomorrow morning with its flags, and the button that names it.
 export function SendLaterPopover({ anchorRef, picker, projectName, agent, terminalId, onPick, onClose }: SendLaterPopoverProps) {
+  const tr = useCoreText();
   const now = useNow(true, 30_000);
   const scale = useMemo(() => buildScale(now), [now]);
   const earliest = now + MIN_DELAY;
@@ -160,13 +162,13 @@ export function SendLaterPopover({ anchorRef, picker, projectName, agent, termin
     <div
       ref={rootRef}
       role="dialog"
-      aria-label="Send later"
+      aria-label={tr("terminal:sendLater")}
       style={style}
       className="menu-pop z-[80] flex flex-col gap-3 overflow-y-auto rounded-xl border border-[var(--border)] bg-[var(--bg-primary)] px-3.5 pb-3 pt-3 shadow-[0_16px_48px_-12px_rgba(0,0,0,0.55)]"
     >
       {picker.mode === "reschedule" && (
         <div className="truncate text-[11px] text-[var(--text-muted)]">
-          New time for “{promptPreview(picker.item.text, 70)}”
+          {tr("terminal:newTimeFor")}{promptPreview(picker.item.text, 70)}”
         </div>
       )}
       <div className="flex items-start justify-between gap-3">
@@ -212,10 +214,10 @@ export function SendLaterPopover({ anchorRef, picker, projectName, agent, termin
         />
       )}
 
-      <div role="radiogroup" aria-label="Repeat" className="flex flex-wrap items-center gap-1.5">
+      <div role="radiogroup" aria-label={tr("terminal:repeat")} className="flex flex-wrap items-center gap-1.5">
         <span className="mr-0.5 flex items-center gap-1 text-[11px] text-[var(--text-muted)]">
           <Repeat2 size={12} strokeWidth={1.75} />
-          Repeat
+          {tr("terminal:repeat")}
         </span>
         {REPEAT_CHOICES.map((c) => (
           <button
@@ -240,14 +242,14 @@ export function SendLaterPopover({ anchorRef, picker, projectName, agent, termin
             <FooterButton onClick={() => nudge(1)}>+ 30m</FooterButton>
             <FooterButton onClick={() => setPanel("date")}>
               <CalendarClock size={12} strokeWidth={1.75} />
-              Another day or time…
+              {tr("terminal:anotherDayOrTime")}
             </FooterButton>
           </>
         )}
         {laterLimit && (
           <FooterButton onClick={() => onPick(laterLimit.at, "limit", null, 0)} title={`${laterLimit.agent}'s ${laterLimit.window} limit is ${Math.round(laterLimit.usedPercent)}% used`}>
             <Gauge size={12} strokeWidth={1.75} />
-            Limit resets {shortWhenLabel(laterLimit.resetsAt, now)}
+            {tr("terminal:limitResets")} {shortWhenLabel(laterLimit.resetsAt, now)}
           </FooterButton>
         )}
         <div className="min-w-0 flex-1" />

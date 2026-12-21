@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useKeepAwakeSession } from "../../hooks/useKeepAwakeSession";
 import { FLOOR_CHOICES, tailChoices, tailLabel } from "../../keepAwake";
 import { rowProps } from "../../settings-registry";
@@ -9,6 +10,7 @@ import { useRowReach, useSettingsTarget } from "./settingsTarget";
 
 // How Keep awake holds the machine, whichever mode the sidebar's menu turns on.
 export function KeepAwakeSection() {
+  const tr = useCoreText();
   const { machine } = useSettingsTarget();
   const shows = useRowReach();
   const shown = shows("general.keepAwakeTail");
@@ -17,14 +19,14 @@ export function KeepAwakeSection() {
   if (!state?.supported || !shown) return null;
 
   return (
-    <SettingsSection title="Keep awake">
+    <SettingsSection title={tr("settings:awake")}>
       <SettingsRow {...rowProps("general.keepAwakeTail")}>
         <AnchoredSelect
           value={state.tailMinutes}
           options={tailChoices(state.tailMinutes)}
           onChange={(tailMinutes) => setPrefs({ tailMinutes })}
           label={tailLabel}
-          ariaLabel="How long to stay awake after the last agent finishes"
+          ariaLabel={tr("settings:tail")}
           panelWidth={180}
           triggerClassName="w-36"
         />
@@ -32,7 +34,7 @@ export function KeepAwakeSection() {
       {state.screenSupported && (
         <SettingsRow {...rowProps("general.keepAwakeScreen")}>
           <Toggle
-            aria-label="Keep the screen on too"
+            aria-label={tr("settings:screen")}
             enabled={state.screen}
             onChange={(screen) => setPrefs({ screen })}
           />
@@ -43,7 +45,7 @@ export function KeepAwakeSection() {
         below={error ? <p className="mt-1 text-[11px] text-[var(--accent-red-text)]">{error}</p> : undefined}
       >
         <Toggle
-          aria-label="Keep awake on battery"
+          aria-label={tr("settings:battery")}
           enabled={state.battery}
           onChange={(battery) => setPrefs({ battery })}
         />
@@ -55,7 +57,7 @@ export function KeepAwakeSection() {
             options={FLOOR_CHOICES}
             onChange={(floor) => setPrefs({ floor })}
             label={(floor) => `${floor}%`}
-            ariaLabel="Battery level to stop at"
+            ariaLabel={tr("settings:floor")}
             panelWidth={120}
             triggerClassName="w-24"
           />

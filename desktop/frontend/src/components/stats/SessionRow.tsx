@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 import type { AgentSessionUsage } from "../../types";
@@ -21,6 +22,7 @@ interface SessionRowProps {
 }
 
 export function SessionRow({ session, machineName, local }: SessionRowProps) {
+  const tr = useCoreText();
   const reducedMotion = usePrefersReducedMotion();
   const [open, setOpen] = useState(false);
   const meta = providerMeta(session.provider);
@@ -30,10 +32,10 @@ export function SessionRow({ session, machineName, local }: SessionRowProps) {
   );
 
   const meters: { label: string; value: number }[] = [
-    { label: "Input", value: session.tokens.inputTokens },
-    { label: "Cached", value: session.tokens.cachedInputTokens },
-    { label: "Output", value: session.tokens.outputTokens },
-    { label: "Reasoning", value: session.tokens.reasoningTokens },
+    { label: tr("workflow:input"), value: session.tokens.inputTokens },
+    { label: tr("workflow:cached"), value: session.tokens.cachedInputTokens },
+    { label: tr("workflow:output"), value: session.tokens.outputTokens },
+    { label: tr("workflow:reasoning"), value: session.tokens.reasoningTokens },
   ];
 
   return (
@@ -107,7 +109,7 @@ export function SessionRow({ session, machineName, local }: SessionRowProps) {
               ))}
             </div>
             <div className="mt-3 text-[11px] text-[var(--text-muted)]">
-              Started {fullTimestamp(session.startedAt)} · Last {fullTimestamp(session.lastAt)}
+              {tr("workflow:startedAlt")} {fullTimestamp(session.startedAt)} {tr("workflow:last")} {fullTimestamp(session.lastAt)}
             </div>
           </div>
         </div>

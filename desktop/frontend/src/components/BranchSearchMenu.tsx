@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { Plus } from "lucide-react";
 import { main } from "../../bridge/models";
@@ -47,6 +48,7 @@ export function BranchSearchMenu({
   onCopyName,
   onNewBranch,
 }: BranchSearchMenuProps) {
+  const tr = useCoreText();
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
   const [renamingKey, setRenamingKey] = useState<string | null>(null);
@@ -197,7 +199,7 @@ export function BranchSearchMenu({
   const syncing = pruning && (
     <span className="ml-auto inline-flex items-center gap-1 text-[10px] text-[var(--text-muted)]">
       <span className="inline-block h-1 w-1 animate-pulse rounded-full bg-[var(--text-muted)]" />
-      Syncing…
+      {tr("git:syncing")}
     </span>
   );
 
@@ -214,7 +216,7 @@ export function BranchSearchMenu({
             e.preventDefault();
             void copyName(activeBranch);
           }}
-          placeholder="Search or create a branch"
+          placeholder={tr("git:searchOrCreate")}
           autoComplete="off"
           autoCorrect="off"
           autoCapitalize="off"
@@ -234,31 +236,31 @@ export function BranchSearchMenu({
           >
             <Plus size={14} strokeWidth={2} className="shrink-0" />
             <span className="min-w-0 flex-1 truncate">
-              Create branch{" "}
+              {tr("git:createBranch")}{" "}
               <code className="rounded bg-[var(--bg-active)] px-1 font-mono text-[12px] text-[var(--text-primary)]">
                 {entries[0].slug}
               </code>{" "}
-              from <span className="font-mono">{current || "HEAD"}</span>
+              {tr("git:from")} <span className="font-mono">{current || "HEAD"}</span>
             </span>
             <kbd className="shrink-0 text-[11px] text-[var(--text-muted)]">{enterHint()}</kbd>
           </button>
         )}
         {local.length > 0 && (
           <div className="flex items-center px-4 pb-1.5 pt-2">
-            <span className={CAPTION}>Local</span>
+            <span className={CAPTION}>{tr("git:local")}</span>
             {syncing}
           </div>
         )}
         {local.map((b, i) => renderBranch(b, firstBranchIndex + i))}
         {remote.length > 0 && (
           <div className="flex items-center px-4 pb-1.5 pt-2">
-            <span className={CAPTION}>Remote</span>
+            <span className={CAPTION}>{tr("git:remote")}</span>
             {local.length === 0 && syncing}
           </div>
         )}
         {remote.map((b, i) => renderBranch(b, firstBranchIndex + local.length + i))}
         {entries.length === 0 && (
-          <div className="px-4 py-3 text-[13px] text-[var(--text-muted)]">No matches</div>
+          <div className="px-4 py-3 text-[13px] text-[var(--text-muted)]">{tr("git:noMatches")}</div>
         )}
       </div>
       <div className="flex items-center gap-3 border-t border-[var(--border)] pr-4">
@@ -268,13 +270,13 @@ export function BranchSearchMenu({
           className="flex shrink-0 items-center gap-2.5 px-4 py-2.5 text-left text-[13px] text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] disabled:opacity-50"
         >
           <Plus size={14} strokeWidth={2} />
-          <span>New branch…</span>
+          <span>{tr("git:newBranchMenu")}</span>
         </button>
         <span className="ml-auto flex min-w-0 flex-wrap justify-end gap-x-2 text-[10px] text-[var(--text-muted)]">
           {branchKeyHints().map((h, i) => (
             <span key={h.label} className="whitespace-nowrap">
               {i > 0 && <span className="mr-2">·</span>}
-              <span className="text-[var(--text-secondary)]">{h.keys}</span> {h.label}
+              <span className="text-[var(--text-secondary)]">{h.keys}</span> {tr("git:hint." + h.label)}
             </span>
           ))}
         </span>

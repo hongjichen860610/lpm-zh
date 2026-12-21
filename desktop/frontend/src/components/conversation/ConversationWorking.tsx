@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { WorkingActivity } from "../../conversation/activity";
 import { tokensLabel } from "../../conversation/replyMeta";
@@ -36,11 +37,12 @@ export function ConversationWorking({
   /** Under an open subagent's chat, where it can't be seen. */
   covered?: boolean;
 }) {
+  const tr = useCoreText();
   const waiting = !activity || activity.verb === "Thinking";
   const held = useAgentHeld(terminalId, agent === "claude" && waiting && !status.pause);
   const now = useNow(status.since !== null, 1000);
   const elapsed = status.since !== null ? formatDuration(Math.floor((now - status.since) / 1000)) : null;
-  const verb = activity?.verb ?? "Working";
+  const verb = activity?.verb ?? tr("terminal:working");
   const paused = Boolean(status.pause);
   const [line, setLine] = useState<HTMLParagraphElement | null>(null);
   const onScreen = useRef(true);

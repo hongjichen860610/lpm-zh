@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useMemo, useRef, useState } from "react";
 import { AGENT_STATE_LABEL, AGENT_STATE_TONE, computeProjectStatus } from "../agentStatus";
 import { SETTINGS_CHORD } from "../appMenuKeys";
@@ -109,6 +110,7 @@ export function SidebarFooterNav({
   onUpdate,
   peers = NO_PEERS,
 }: SidebarFooterNavProps) {
+  const tr = useCoreText();
   const inSidebar = useSettingsStore((s) => s.sidebarNavInSidebar ?? DEFAULT_SIDEBAR_NAV);
   const githubStarred = useSettingsStore((s) => s.githubStarred === true);
   const update = useSettingsStore((s) => s.update);
@@ -178,10 +180,10 @@ export function SidebarFooterNav({
     ) : running > 0 ? (
       <span className="flex items-center gap-1.5 text-[10px] font-medium text-[var(--accent-cyan)]">
         <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--accent-cyan)]" />
-        Running
+        {tr("services:running")}
       </span>
     ) : (
-      <CountBadge count={unread} label="unread automations" />
+      <CountBadge count={unread} label={tr("services:unreadAutomations")} />
     );
 
   // Rebuilt each render: every field but the label and icon is live state, so
@@ -200,23 +202,23 @@ export function SidebarFooterNav({
   const entries: Record<NavItemId, SidebarNavEntry> = {
     todos: {
       id: "todos",
-      label: "To-dos",
+      label: tr("navigation:todos"),
       icon: <ListChecks size={14} strokeWidth={2} />,
       active: showTodos,
       onSelect: () => openTodosView(),
-      description: "Work you wrote down for later, in every project. Run one with an agent when you're ready.",
+      description: tr("navigation:todoHint"),
       trailing: todosTrailing,
       menuSignal: todosToReview > 0 ? "new" : undefined,
       menuHints: todosToReview > 0 ? [`${todosToReview} to-do${todosToReview === 1 ? "" : "s"} to review`] : [],
     },
     terminals: {
       id: "terminals",
-      label: "Terminals",
+      label: tr("navigation:terminals"),
       icon: <TerminalIcon />,
       active: showTerminals,
       onSelect: onTerminals,
       description:
-        "Quick shells for scripts, system commands, and anything not tied to a project.",
+        tr("navigation:terminalHint"),
       status: terminalStatus,
       trailing: terminalAlert ? <SidebarAgentSummary agent={terminalAlert} /> : undefined,
       agents: {
@@ -238,7 +240,7 @@ export function SidebarFooterNav({
     awake: keepAwake.entry,
     automations: {
       id: "automations",
-      label: "Automations",
+      label: tr("navigation:automations"),
       icon: <HistoryIcon />,
       active: showScheduled,
       onSelect: onScheduled,
@@ -252,11 +254,11 @@ export function SidebarFooterNav({
     },
     archive: {
       id: "archive",
-      label: "Archive",
+      label: tr("navigation:archive"),
       icon: <Archive size={14} strokeWidth={2} />,
       active: showArchive,
       onSelect: openArchiveView,
-      description: "Projects you archived, with the space each takes, and the way to bring one back.",
+      description: tr("navigation:archiveHint"),
       trailing:
         archived > 0 ? (
           <span
@@ -269,25 +271,25 @@ export function SidebarFooterNav({
     },
     usage: {
       id: "usage",
-      label: "Usage",
+      label: tr("navigation:usage"),
       icon: <ZapIcon />,
       active: showUsage,
       onSelect: onUsage,
     },
     stats: {
       id: "stats",
-      label: "Stats",
+      label: tr("navigation:stats"),
       icon: <StatsIcon />,
       active: showStats,
       onSelect: onStats,
     },
     ports: {
       id: "ports",
-      label: "Ports",
+      label: tr("navigation:ports"),
       icon: <PortForwardIcon />,
       active: showPorts,
       onSelect: openPortsView,
-      description: `Every listening port, with the project and service that holds it  ·  ${chordLabel(PORTS_CHORD)}`,
+      description: `${tr("navigation:portsHint")}  ·  ${chordLabel(PORTS_CHORD)}`,
       trailing:
         projectPorts > 0 ? (
           <span className="text-[10px] tabular-nums text-[var(--text-muted)]" aria-label={`${projectPorts} ports held by your projects`}>
@@ -297,26 +299,26 @@ export function SidebarFooterNav({
     },
     recap: {
       id: "recap",
-      label: "Weekly recap",
+      label: tr("navigation:week"),
       icon: <RecapIcon />,
       active: recapOpen,
       onSelect: () => showRecap("last"),
-      description: "Your agents' week as a card to share: hours, prompts, lines and streak.",
+      description: tr("navigation:weekHint"),
     },
     mobile: {
       id: "mobile",
-      label: "Mobile app",
+      label: tr("navigation:mobile"),
       icon: <SmartphoneIcon />,
       active: showMobile,
       onSelect: onMobile,
     },
     github: {
       id: "github",
-      label: "Star on GitHub",
+      label: tr("navigation:star"),
       icon: <StarIcon />,
       active: false,
       onSelect: starOnGithub,
-      description: "lpm is free and open source. A star helps other developers find it.",
+      description: tr("navigation:starHint"),
     },
   };
 
@@ -351,7 +353,7 @@ export function SidebarFooterNav({
         {menuIds.includes("awake") && keepAwake.cup(FOOTER_ICON_CLASS)}
         <SidebarTalkButton className={FOOTER_ICON_CLASS} />
         <Tooltip
-          content={`Settings  ·  ${chordLabel(SETTINGS_CHORD)}`}
+          content={`${tr("navigation:settings")}  ·  ${chordLabel(SETTINGS_CHORD)}`}
           triggerClassName="inline-flex shrink-0"
         >
           <button
@@ -362,18 +364,18 @@ export function SidebarFooterNav({
                 ? "bg-[var(--bg-active)] text-[var(--text-primary)]"
                 : "text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
             }`}
-            aria-label="Settings"
+            aria-label={tr("navigation:settings")}
             aria-pressed={showSettings}
           >
             <SettingsIcon />
           </button>
         </Tooltip>
-        <Tooltip content="Support & Feedback" triggerClassName="inline-flex shrink-0">
+        <Tooltip content={tr("navigation:help")} triggerClassName="inline-flex shrink-0">
           <button
             type="button"
             onClick={onFeedback}
             className={`${FOOTER_ICON_CLASS} text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]`}
-            aria-label="Support & Feedback"
+            aria-label={tr("navigation:help")}
           >
             <MessageIcon />
           </button>

@@ -1,3 +1,4 @@
+import { useCoreText } from "../../../i18n";
 import { ExternalLink, Plus, Send } from "lucide-react";
 import { BrowserOpenURL } from "../../../../bridge/runtime";
 import { RowMenu } from "./RowMenu";
@@ -32,6 +33,7 @@ export function JobSendToMenu({
   links: SendToLinks;
   onConnect: (service: string, intent: ConnectIntent) => void;
 }) {
+  const tr = useCoreText();
   const picked = normalizeSendTo(value, links);
   const summary = sendToSummary(picked, links);
   const warn = picked.length === 0 || picked.some((id) => sendToReady(id, links) === false);
@@ -44,12 +46,12 @@ export function JobSendToMenu({
       icon={<Send size={13} />}
       tone={warn ? "warn" : "normal"}
       label={summary}
-      ariaLabel={`Send to ${summary}`}
+      ariaLabel={tr("workflow:sendToSummary", { summary })}
       menuClassName="w-max min-w-[240px] max-w-[min(340px,calc(100vw-32px))] overflow-y-auto p-1"
     >
       {(close) => (
         <>
-          <div className={HEADER_CLASS}>Send results to</div>
+          <div className={HEADER_CLASS}>{tr("workflow:sendResultsTo")}</div>
           <RowMenuItem
             label="lpm"
             active={picked.includes(LPM_DESTINATION)}
@@ -78,7 +80,7 @@ export function JobSendToMenu({
                       onClick={() => connect("connect")}
                       className="shrink-0 rounded-md px-2 py-1 text-[12px] font-medium text-[var(--accent-cyan-text)] transition-colors hover:bg-[var(--bg-hover)]"
                     >
-                      Connect
+                      {tr("workflow:connect")}
                     </button>
                   )}
                 </div>
@@ -104,7 +106,7 @@ export function JobSendToMenu({
                   .map((id) => (
                     <RowMenuItem
                       key={id}
-                      label={`${splitSendTo(id).key} · removed`}
+                      label={tr("workflow:nameRemoved", { name: splitSendTo(id).key })}
                       active
                       onClick={() => toggle(id)}
                     />
@@ -118,7 +120,7 @@ export function JobSendToMenu({
                     <span className="flex h-3.5 w-3.5 shrink-0 items-center justify-center">
                       <Plus size={13} />
                     </span>
-                    Add a chat
+                    {tr("workflow:addAChat")}
                   </button>
                 )}
               </div>
@@ -136,7 +138,7 @@ export function JobSendToMenu({
             <span className="flex h-3.5 w-3.5 shrink-0 items-center justify-center">
               <ExternalLink size={12} />
             </span>
-            Request another place
+            {tr("workflow:requestAnotherPlace")}
           </button>
         </>
       )}

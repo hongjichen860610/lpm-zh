@@ -1,13 +1,14 @@
+import { i18n } from "../../../i18n";
 import { WEEKDAYS, type Weekday } from "../../../jobsFormat";
 
 const DAY_LABEL: Record<Weekday, string> = {
-  mon: "Mon",
-  tue: "Tue",
-  wed: "Wed",
-  thu: "Thu",
-  fri: "Fri",
-  sat: "Sat",
-  sun: "Sun",
+  get mon() { return i18n.t("workflow:mon"); },
+  get tue() { return i18n.t("workflow:tue"); },
+  get wed() { return i18n.t("workflow:wed"); },
+  get thu() { return i18n.t("workflow:thu"); },
+  get fri() { return i18n.t("workflow:fri"); },
+  get sat() { return i18n.t("workflow:sat"); },
+  get sun() { return i18n.t("workflow:sun"); },
 };
 
 interface WeekdayPickerProps {

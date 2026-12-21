@@ -1,7 +1,8 @@
+import { useCoreText } from "../i18n";
 import { useDndContext, useDraggable } from "@dnd-kit/core";
 import { X } from "lucide-react";
 import type { ReactNode } from "react";
-import { detailInfo, type LayoutDetail } from "../layoutDetail";
+import { type LayoutDetail } from "../layoutDetail";
 import { RowDetailFace } from "./RowDetailFace";
 import { ROW_DETAIL_LOOK } from "./rowDetailLook";
 import { Tooltip } from "./ui/Tooltip";
@@ -23,9 +24,10 @@ interface RowLayoutStageItemProps {
 /** A detail on the Row builder's copy of a row, drawn as the sidebar draws it:
  *  drag it, press it to pick it, or hover it for the × that hides it. */
 export function RowLayoutStageItem({ detail, content, value, whole, picked, onPick, onHide }: RowLayoutStageItemProps) {
+  const tr = useCoreText();
   const { setNodeRef, listeners, isDragging } = useDraggable({ id: detail });
   const dragging = useDndContext().active !== null;
-  const { label } = detailInfo(detail);
+  const label = tr("navigation:field_" + detail);
   const { Icon } = ROW_DETAIL_LOOK[detail];
 
   return (
@@ -52,7 +54,7 @@ export function RowLayoutStageItem({ detail, content, value, whole, picked, onPi
           {...listeners}
           onClick={onPick}
           aria-pressed={picked}
-          aria-label={`${label}. Drag it, or press to pick it and choose where it goes`}
+          aria-label={tr("navigation:dragItem", { label })}
           className={`-mx-0.5 flex min-w-0 cursor-grab touch-none items-center overflow-hidden rounded-[3px] px-0.5 outline-none active:cursor-grabbing ${
             picked
               ? "bg-[var(--accent-cyan)]/15 ring-1 ring-[var(--accent-cyan)]"
@@ -71,8 +73,8 @@ export function RowLayoutStageItem({ detail, content, value, whole, picked, onPi
       <button
         type="button"
         onClick={onHide}
-        aria-label={`Hide ${label}`}
-        title="Hide"
+        aria-label={tr("navigation:hideLabel", { label })}
+        title={tr("navigation:hide")}
         className="absolute -right-[7px] -top-[6px] z-10 flex h-[11px] w-[11px] items-center justify-center rounded-full bg-[var(--text-muted)] text-[var(--bg-primary)] opacity-0 outline-none transition-opacity hover:bg-[var(--accent-red)] focus-visible:opacity-100 group-hover/item:opacity-100"
       >
         <X size={6} strokeWidth={4} />

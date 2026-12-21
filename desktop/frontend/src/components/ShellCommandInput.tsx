@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useEffect, useRef } from "react";
 import { FIELD_CLASS } from "./ui/fields";
 
@@ -18,9 +19,11 @@ export function ShellCommandInput({
   value,
   onChange,
   autoFocus,
-  placeholder = "Enter a command…",
+  placeholder: providedPlaceholder,
   ariaLabel,
 }: ShellCommandInputProps) {
+  const tr = useCoreText();
+  const placeholder = providedPlaceholder ?? tr("git:enterCommand");
   const ref = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {

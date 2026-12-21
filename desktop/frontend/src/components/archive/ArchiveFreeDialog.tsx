@@ -1,3 +1,4 @@
+import { i18n, useCoreText } from "../../i18n";
 import { trashName } from "../../platform";
 import {
   plural,
@@ -14,8 +15,8 @@ const KINDS_NAMED = 4;
 
 function listed(names: string[]): string {
   const shown = names.slice(0, KINDS_NAMED);
-  if (names.length > KINDS_NAMED) shown.push(`${names.length - KINDS_NAMED} more`);
-  return shown.length > 1 ? `${shown.slice(0, -1).join(", ")} and ${shown.at(-1)}` : (shown[0] ?? "");
+  if (names.length > KINDS_NAMED) shown.push(i18n.t("workflow:totalMore", { total: names.length - KINDS_NAMED }));
+  return shown.length > 1 ? i18n.t("workflow:firstAndLast", { first: shown.slice(0, -1).join(", "), last: shown.at(-1) }) : (shown[0] ?? "");
 }
 
 /** Asks before the folders a reinstall recreates go to the Trash. */
@@ -30,6 +31,7 @@ export function ArchiveFreeDialog({
   onCancel: () => void;
   onConfirm: () => void;
 }) {
+  const tr = useCoreText();
   if (!projects || projects.length === 0) return null;
   const measured = projects.map((p) => sizes.get(p.name));
   const total = measured.reduce((n, s) => n + rebuildableBytes(s), 0);
@@ -41,19 +43,18 @@ export function ArchiveFreeDialog({
   return (
     <ConfirmDialog
       open
-      title={`Free ${formatBytes(total)}?`}
-      confirmLabel={`Move to ${trashName()}`}
+      title={tr("workflow:freeSize", { size: formatBytes(total) })}
+      confirmLabel={tr("workflow:moveToTrash", { trash: trashName() })}
       onCancel={onCancel}
       onConfirm={onConfirm}
       body={
         <div className="flex flex-col gap-2">
           <p>
-            Moves {listed(kinds)} to the {trashName()} in{" "}
+            {tr("workflow:archiveMove", { folders: listed(kinds), trash: trashName() })}{" "}
             <span className="font-medium text-[var(--text-primary)]">{where}</span>.
           </p>
           <p>
-            Code, git history and setup stay. After Unarchive, install or build again to bring
-            them back.
+            {tr("workflow:codeGitHistoryAndSetupStayAfter")}
           </p>
         </div>
       }

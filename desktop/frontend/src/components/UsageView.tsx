@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useEffect, useMemo, useState } from "react";
 import { LoaderCircle, RefreshCw, X } from "lucide-react";
 import { useAgentLimits, pickProvider } from "../hooks/useAgentLimits";
@@ -56,6 +57,7 @@ interface UsageViewProps {
 // One computer's plan usage at a time: accounts, their limits and the setting
 // that collects them all belong to a computer.
 export function UsageView({ onClose }: UsageViewProps) {
+  const tr = useCoreText();
   const machine = useUsageMachine();
   const { host } = machine;
   const { limits: map, loading, error, refresh } = useAgentLimits(host);
@@ -164,11 +166,11 @@ export function UsageView({ onClose }: UsageViewProps) {
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex items-center gap-4 py-1">
         <div className="min-w-0 flex-1">
-          <h1 className="text-xl font-semibold tracking-tight">Usage</h1>
+          <h1 className="text-xl font-semibold tracking-tight">{tr("workflow:usage")}</h1>
           <p className="mt-0.5 text-xs text-[var(--text-muted)]">
             {machine.others.length > 0
-              ? `Live plan usage on ${machine.name ?? MACHINE.thisMachine}`
-              : "Live plan usage for your AI coding tools"}
+              ? tr("workflow:livePlanUsageOnMachine", { machine: machine.name ?? MACHINE.thisMachine })
+              : tr("workflow:livePlanUsageForYourAiCoding")}
           </p>
         </div>
         {machine.others.length > 0 && (
@@ -181,7 +183,7 @@ export function UsageView({ onClose }: UsageViewProps) {
             disabled={busy}
             className="flex h-8 items-center rounded-md border border-[var(--border)] px-3 text-xs font-medium text-[var(--text-muted)] transition-colors duration-[120ms] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--accent-blue)] disabled:opacity-50"
           >
-            Turn off Claude usage
+            {tr("workflow:turnOffClaudeUsage")}
           </button>
         )}
         <button
@@ -191,7 +193,7 @@ export function UsageView({ onClose }: UsageViewProps) {
             void reads.refresh();
           }}
           disabled={loading}
-          aria-label="Refresh usage"
+          aria-label={tr("workflow:refreshUsage")}
           className="flex h-8 w-8 items-center justify-center rounded-md border border-[var(--border)] text-[var(--text-muted)] transition-colors duration-[120ms] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--accent-blue)] disabled:opacity-50"
         >
           {loading ? <LoaderCircle size={14} className="animate-spin" /> : <RefreshCw size={14} />}
@@ -200,7 +202,7 @@ export function UsageView({ onClose }: UsageViewProps) {
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close usage"
+            aria-label={tr("workflow:closeUsage")}
             className="flex h-8 w-8 items-center justify-center rounded-md border border-[var(--border)] text-[var(--text-muted)] transition-colors duration-[120ms] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--accent-blue)]"
           >
             <X size={14} />
@@ -217,12 +219,12 @@ export function UsageView({ onClose }: UsageViewProps) {
       <div className="no-scrollbar mt-4 min-h-0 flex-1 overflow-y-auto">
         {error && (
           <div className="mb-4 flex items-center justify-between gap-4 rounded-xl border border-[var(--accent-red)]/30 bg-[var(--accent-red)]/8 px-4 py-3 text-sm text-[var(--accent-red-text)]">
-            <span>Could not load usage limits: {error}</span>
+            <span>{tr("workflow:couldNotLoadUsageLimits")} {error}</span>
             <button
               onClick={() => void refresh()}
               className="shrink-0 rounded font-medium underline underline-offset-2 hover:no-underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--accent-blue)]"
             >
-              Try again
+              {tr("workflow:tryAgain")}
             </button>
           </div>
         )}
@@ -240,8 +242,7 @@ export function UsageView({ onClose }: UsageViewProps) {
                 (c.data.noLimits ? (
                   <UsageEmptyPanel key={c.key} dot={providerMeta("claude").dot} name={c.title}>
                     <p className="text-[13px] leading-relaxed text-[var(--text-secondary)]">
-                      Claude is running on this account, but its plan has no 5-hour or weekly
-                      limits to show.
+                      {tr("workflow:claudeIsRunningOnThisAccountBut")}
                     </p>
                   </UsageEmptyPanel>
                 ) : (
@@ -281,8 +282,7 @@ export function UsageView({ onClose }: UsageViewProps) {
               {showClaudeEnable && (
                 <UsageEmptyPanel dot={providerMeta("claude").dot} name="Claude">
                   <p className="text-[13px] leading-relaxed text-[var(--text-secondary)]">
-                    Turn on Claude usage to see how much of your plan you've used in the current
-                    5-hour and weekly windows. Your existing setup stays exactly as it is.
+                    {tr("workflow:turnOnClaudeUsageToSeeHow")}
                   </p>
                   <button
                     type="button"
@@ -290,7 +290,7 @@ export function UsageView({ onClose }: UsageViewProps) {
                     disabled={busy}
                     className="mt-3 w-fit rounded-md bg-[var(--accent-green)] px-3 py-1.5 text-xs font-medium text-white transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--accent-blue)] disabled:opacity-50"
                   >
-                    {busy ? "Turning on…" : "Enable"}
+                    {busy ? tr("workflow:turningOn") : tr("workflow:enable")}
                   </button>
                 </UsageEmptyPanel>
               )}
@@ -298,8 +298,7 @@ export function UsageView({ onClose }: UsageViewProps) {
               {showClaudeWaiting && (
                 <UsageEmptyPanel dot={providerMeta("claude").dot} dim name="Claude">
                   <p className="text-[13px] leading-relaxed text-[var(--text-secondary)]">
-                    Waiting for a Claude session. Your usage appears here as soon as you run Claude
-                    in a project.
+                    {tr("workflow:waitingForAClaudeSessionYourUsage")}
                   </p>
                 </UsageEmptyPanel>
               )}
@@ -315,8 +314,7 @@ export function UsageView({ onClose }: UsageViewProps) {
               ) : (
                 <UsageEmptyPanel dot={providerMeta("codex").dot} dim name="Codex">
                   <p className="text-[13px] leading-relaxed text-[var(--text-secondary)]">
-                    Codex usage appears here automatically the first time you run Codex in a
-                    project.
+                    {tr("workflow:codexUsageAppearsHereAutomaticallyTheFirst")}
                   </p>
                 </UsageEmptyPanel>
               )}
@@ -347,14 +345,13 @@ export function UsageView({ onClose }: UsageViewProps) {
 
       <ConfirmDialog
         open={confirmDisable}
-        title="Turn off Claude usage"
-        confirmLabel="Turn off"
+        title={tr("workflow:turnOffClaudeUsage")}
+        confirmLabel={tr("workflow:turnOff")}
         variant="destructive"
         disabled={busy}
         body={
           <>
-            Claude usage meters stop updating and the Claude cards disappear. Codex usage is
-            unaffected, and you can turn this back on at any time.
+            {tr("workflow:claudeUsageMetersStopUpdatingAndThe")}
           </>
         }
         onCancel={() => setConfirmDisable(false)}

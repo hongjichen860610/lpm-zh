@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useState } from "react";
 import { toast } from "../../notifications/toast";
 import { useAppStore } from "../../store/app";
@@ -24,6 +25,7 @@ async function attempt(what: string, change: () => Promise<void>): Promise<void>
 }
 
 export function TemplatesPane() {
+  const tr = useCoreText();
   const { templates: commands } = useSettingsTarget().commands;
   const templates = useMachineTemplates(commands);
   const selectTemplate = useAppStore((s) => s.selectTemplate);
@@ -43,24 +45,24 @@ export function TemplatesPane() {
         <div data-settings-row="templates.list" className="mt-4">
           <EmptyState
             icon={<LayoutTemplate size={18} strokeWidth={1.8} />}
-            title="No templates yet"
-            body="A template holds the actions and terminals several projects share, like one for all your Rails apps."
+            title={tr("advanced:noTemplatesYet")}
+            body={tr("advanced:aTemplateHoldsTheActionsAndTerminals")}
           >
             <TemplateExample />
             <button onClick={startNew} className={`mt-5 ${BTN_PRIMARY}`}>
-              New template…
+              {tr("advanced:newTemplateAlt")}
             </button>
           </EmptyState>
         </div>
       ) : (
         <SettingsSection
           id="templates.list"
-          title="Your templates"
-          description="Reusable sets of actions and terminals you can apply to multiple projects. Handy when several projects share a common setup — for example, one template for all your Rails apps."
+          title={tr("advanced:yourTemplates")}
+          description={tr("advanced:reusableSetsOfActionsAndTerminalsYou")}
           actions={
             <button onClick={startNew} className={`flex items-center gap-1.5 ${BTN_SECONDARY}`}>
               <Plus size={13} />
-              New template…
+              {tr("advanced:newTemplateAlt")}
             </button>
           }
         >
@@ -80,16 +82,16 @@ export function TemplatesPane() {
 
       <ConfirmDialog
         open={confirmDeleteTemplate !== null}
-        title="Delete template"
+        title={tr("advanced:deleteTemplate")}
         variant="destructive"
-        confirmLabel="Delete"
+        confirmLabel={tr("advanced:delete")}
         body={
           <>
-            Delete{" "}
+            {tr("advanced:delete")}{" "}
             <span className="font-medium text-[var(--text-primary)]">
               {confirmDeleteTemplate}
             </span>
-            ? Configs that <code>extends</code> this template will fail to load until the reference is removed.
+            {tr("advanced:configsThat")} <code>extends</code> {tr("advanced:thisTemplateWillFailToLoadUntil")}
           </>
         }
         onCancel={() => setConfirmDeleteTemplate(null)}

@@ -1,3 +1,4 @@
+import { i18n, useCoreText } from "../../i18n";
 import { useState } from "react";
 import { toast } from "../../notifications/toast";
 import { rowProps } from "../../settings-registry";
@@ -18,16 +19,16 @@ type HooksStatus =
   | "no-helper";
 
 const HOOKS_STATUS: Record<Exclude<HooksStatus, "idle">, { text: string; tone: string }> = {
-  checking: { text: "Checking…", tone: "text-[var(--text-muted)]" },
-  installed: { text: "Hooks installed correctly", tone: "text-[var(--accent-green-text)]" },
-  missing: { text: "Hooks not configured", tone: "text-[var(--accent-amber-text)]" },
-  "no-settings": { text: "Claude Code settings not found", tone: "text-[var(--accent-amber-text)]" },
+  checking: { get text() { return i18n.t("advanced:checking"); }, tone: "text-[var(--text-muted)]" },
+  installed: { get text() { return i18n.t("advanced:hooksInstalledCorrectly"); }, tone: "text-[var(--accent-green-text)]" },
+  missing: { get text() { return i18n.t("advanced:hooksNotConfigured"); }, tone: "text-[var(--accent-amber-text)]" },
+  "no-settings": { get text() { return i18n.t("advanced:claudeCodeSettingsNotFound"); }, tone: "text-[var(--accent-amber-text)]" },
   disabled: {
-    text: "Claude Code's settings turn its hooks off, so its progress can't show",
+    get text() { return i18n.t("advanced:claudeCodeSSettingsTurnItsHooks"); },
     tone: "text-[var(--accent-amber-text)]",
   },
   "no-helper": {
-    text: "Part of lpm is missing, so Claude Code's progress can't show. Reinstall lpm",
+    get text() { return i18n.t("advanced:partOfLpmIsMissingSoClaude"); },
     tone: "text-[var(--accent-amber-text)]",
   },
 };
@@ -42,6 +43,7 @@ function hooksStatus(check: ClaudeHooksCheck): HooksStatus {
 // The hooks that let Claude Code report its progress, checked and reinstalled
 // on the machine being configured.
 export function ClaudeHooksRow() {
+  const tr = useCoreText();
   const { commands } = useSettingsTarget();
   const [status, setStatus] = useState<HooksStatus>("idle");
   const [showResetDialog, setShowResetDialog] = useState(false);
@@ -64,9 +66,9 @@ export function ClaudeHooksRow() {
       await commands.resetClaudeHooks();
       setStatus("installed");
       setShowResetDialog(false);
-      toast.success("Claude Code hooks reinstalled");
+      toast.success(tr("advanced:claudeCodeHooksReinstalled"));
     } catch (err) {
-      toast.error(`Failed to reset hooks: ${err}`);
+      toast.error(tr("advanced:failedToResetHooksError", { error: err }));
     } finally {
       setResetting(false);
     }
@@ -86,18 +88,18 @@ export function ClaudeHooksRow() {
       >
         <div className="flex items-center gap-2">
           <button onClick={check} disabled={status === "checking" || resetting} className={BTN_SECONDARY}>
-            {status === "checking" ? <Spinner /> : "Check"}
+            {status === "checking" ? <Spinner /> : tr("advanced:check")}
           </button>
           <button onClick={reset} disabled={resetting || status === "checking"} className={BTN_SECONDARY}>
-            {resetting ? <Spinner /> : "Reset"}
+            {resetting ? <Spinner /> : tr("advanced:reset")}
           </button>
         </div>
       </SettingsRow>
       <ConfirmDialog
         open={showResetDialog}
-        title="Reset Claude Code hooks"
-        body="Claude Code hooks are not configured correctly. Would you like to reinstall them?"
-        confirmLabel="Reset"
+        title={tr("advanced:resetClaudeCodeHooks")}
+        body={tr("advanced:claudeCodeHooksAreNotConfiguredCorrectly")}
+        confirmLabel={tr("advanced:reset")}
         disabled={resetting}
         onCancel={() => setShowResetDialog(false)}
         onConfirm={reset}

@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useEffect, useState } from "react";
 import { accountLabel } from "../claudePoolText";
 import { useKnownClaudeAccountsOf } from "../hooks/useClaudeAccountsOf";
@@ -12,6 +13,7 @@ import { ConfirmDialog } from "./ui/ConfirmDialog";
  *  another: every such tab, the selected one ticked, to move along with the
  *  pick, or none to keep the account for new sessions only. */
 export function ClaudeTabAccountQuestion() {
+  const tr = useCoreText();
   const question = useTabAccountQuestion((s) => s.question);
   const projectName = question?.projectName ?? null;
   const projects = useAppStore((s) => s.projects);
@@ -47,12 +49,12 @@ export function ClaudeTabAccountQuestion() {
   return (
     <ConfirmDialog
       open
-      title={`Move open tabs to ${to}?`}
+      title={tr("terminal:moveAccount", { to })}
       widthClassName="w-[500px]"
       body={
         <>
           <p>
-            New Claude sessions in {project} will start on {to}. Tick the tabs that should move too.
+            {tr("terminal:newSessions", { project, to })}
           </p>
           <div className="mt-3 overflow-hidden rounded-lg border border-[var(--border)]">
             {question.tabs.map((t, i) => {
@@ -73,13 +75,13 @@ export function ClaudeTabAccountQuestion() {
                   <span className="min-w-0 flex-1 truncate">{nameOf(i)}</span>
                   {selected && (
                     <span className="rounded bg-[var(--bg-active)] px-1.5 py-px text-[10px] text-[var(--text-primary)]">
-                      Selected
+                      {tr("terminal:selected")}
                     </span>
                   )}
                   <span className="shrink-0 text-xs text-[var(--text-secondary)]">
                     {already
-                      ? `Already on ${to}`
-                      : `${t.from ? label(t.from) : "Another account"} · ${isWorking(t.id) ? "working" : "idle"}`}
+                      ? tr("terminal:alreadyOn", { to })
+                      : `${t.from ? label(t.from) : tr("terminal:anotherAccount")} · ${isWorking(t.id) ? tr("terminal:tabState_working") : tr("terminal:tabState_idle")}`}
                   </span>
                 </label>
               );
@@ -87,14 +89,14 @@ export function ClaudeTabAccountQuestion() {
           </div>
           {moving.some(isWorking) && (
             <p className="mt-2 text-xs text-[var(--text-muted)]">
-              A tab where Claude is working has its turn interrupted, then picks up on {to}.
+              {tr("terminal:workingMove", { to })}
             </p>
           )}
         </>
       }
-      secondaryLabel="New sessions only"
+      secondaryLabel={tr("terminal:onlyNew")}
       onSecondary={() => void answerTabAccountQuestion([])}
-      confirmLabel={count === 0 ? "Move tabs" : count === 1 ? "Move 1 tab" : `Move ${count} tabs`}
+      confirmLabel={count === 0 ? tr("terminal:moveTabs") : count === 1 ? tr("terminal:moveTab") : tr("terminal:moveManyTabs", { count })}
       confirmDisabled={count === 0}
       onConfirm={() => void answerTabAccountQuestion(moving)}
       onCancel={dismissTabAccountQuestion}

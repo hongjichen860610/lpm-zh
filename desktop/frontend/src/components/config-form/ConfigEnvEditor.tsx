@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { Plus } from "lucide-react";
 import { TrashIcon } from "../icons";
 import { ConfigField } from "./ConfigField";
@@ -5,13 +6,14 @@ import { ICON_ACTION_DANGER, TEXT_ACTION } from "../ui/buttons";
 import { CONFIG_INPUT_SMALL } from "./configFormStyles";
 
 export function ConfigEnvEditor({ entries, onChange }: { entries: [string, string][]; onChange: (v: [string, string][]) => void }) {
+  const tr = useCoreText();
   const set = (i: number, entry: [string, string]) => {
     const next = [...entries] as [string, string][];
     next[i] = entry;
     onChange(next);
   };
   return (
-    <ConfigField label="Environment variables">
+    <ConfigField label={tr("services:environmentVariables")}>
       <div className="flex flex-col gap-1.5">
         {entries.map(([k, v], i) => (
           <div key={i} className="flex items-center gap-2">
@@ -27,14 +29,14 @@ export function ConfigEnvEditor({ entries, onChange }: { entries: [string, strin
               type="text"
               value={v}
               onChange={(e) => set(i, [k, e.target.value])}
-              placeholder="value"
+              placeholder={tr("services:value")}
               spellCheck={false}
               className={`${CONFIG_INPUT_SMALL} flex-1 font-mono`}
             />
             <button
               type="button"
               onClick={() => onChange(entries.filter((_, j) => j !== i))}
-              aria-label="Remove variable"
+              aria-label={tr("services:removeVariable")}
               className={ICON_ACTION_DANGER}
             >
               <TrashIcon size={13} />
@@ -43,7 +45,7 @@ export function ConfigEnvEditor({ entries, onChange }: { entries: [string, strin
         ))}
         <button type="button" onClick={() => onChange([...entries, ["", ""]])} className={`-ml-1.5 self-start ${TEXT_ACTION}`}>
           <Plus size={13} strokeWidth={2} />
-          Add variable
+          {tr("services:addVariable")}
         </button>
       </div>
     </ConfigField>

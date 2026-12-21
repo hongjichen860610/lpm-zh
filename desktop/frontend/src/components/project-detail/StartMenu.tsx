@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import type { MouseEvent } from "react";
 import { PencilIcon, PlayIcon, PlusIcon, RefreshIcon, StopIcon } from "../icons";
 import { serviceCrashed, serviceExitText } from "../../serviceExit";
@@ -41,6 +42,7 @@ export function StartMenu({
   onContextMenuService,
   onContextMenuProfile,
 }: StartMenuProps) {
+  const tr = useCoreText();
   // Profiles section is always shown when at least one service exists, so the
   // user has somewhere to land "+ Add profile". With no services, profiles
   // would have nothing to bundle, so the section stays hidden.
@@ -58,15 +60,15 @@ export function StartMenu({
               <span className="flex h-3.5 w-3.5 shrink-0 items-center justify-center">
                 <RefreshIcon />
               </span>
-              <span className="flex-1 truncate">Restart</span>
-              <span className="text-[11px] text-[var(--text-muted)]">every started service</span>
+              <span className="flex-1 truncate">{tr("projects:restart")}</span>
+              <span className="text-[11px] text-[var(--text-muted)]">{tr("services:everyStartedService")}</span>
             </button>
           </div>
           <div className="mx-4 border-t border-[var(--border)]" />
         </>
       )}
       {showProfilesSection && (
-        <Section label="Profiles">
+        <Section label={tr("projects:profiles")}>
           {profiles.map((p) => (
             <ProfileMenuItem
               key={p.name}
@@ -77,11 +79,11 @@ export function StartMenu({
               onContextMenu={onContextMenuProfile}
             />
           ))}
-          <AddMenuItem label="Add profile" onClick={onAddProfile} />
+          <AddMenuItem label={tr("projects:addProfile")} onClick={onAddProfile} />
         </Section>
       )}
       {showProfilesSection && <div className="mx-4 border-t border-[var(--border)]" />}
-      <Section label="Services">
+      <Section label={tr("projects:services")}>
         {services.map((s) => (
           <ServiceMenuItem
             key={s.name}
@@ -93,7 +95,7 @@ export function StartMenu({
             onContextMenu={onContextMenuService}
           />
         ))}
-        <AddMenuItem label="Add service" onClick={onAddService} />
+        <AddMenuItem label={tr("projects:addService")} onClick={onAddService} />
       </Section>
     </div>
   );
@@ -219,6 +221,7 @@ function RowActions({
   restart?: boolean;
   alignTop?: boolean;
 }) {
+  const tr = useCoreText();
   return (
     <span
       className={`flex shrink-0 items-center gap-1 ${alignTop ? "mt-[6px]" : ""}`}
@@ -229,7 +232,7 @@ function RowActions({
           e.stopPropagation();
           onEdit();
         }}
-        aria-label="Edit"
+        aria-label={tr("projects:editItem")}
         className="rounded p-1 text-[var(--text-muted)] opacity-0 transition-opacity hover:bg-[var(--bg-active)] hover:text-[var(--text-primary)] group-hover:opacity-100"
       >
         <PencilIcon size={12} />
@@ -240,7 +243,7 @@ function RowActions({
           e.stopPropagation();
           onToggle();
         }}
-        aria-label={restart ? "Restart" : running ? "Stop" : "Start"}
+        aria-label={restart ? tr("projects:restart") : running ? tr("projects:stopService") : tr("projects:start")}
         className="rounded p-1 text-[var(--text-muted)] opacity-0 transition-opacity hover:bg-[var(--bg-active)] hover:text-[var(--text-primary)] group-hover:opacity-100"
       >
         {restart ? <RefreshIcon /> : running ? <StopIcon /> : <PlayIcon />}

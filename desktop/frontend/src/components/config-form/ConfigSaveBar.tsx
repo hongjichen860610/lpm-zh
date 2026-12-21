@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import type { ReactNode } from "react";
 import { SaveButton } from "../SaveButton";
 import { BTN_SECONDARY } from "../ui/buttons";
@@ -17,6 +18,7 @@ interface ConfigSaveBarProps {
 // isn't saved yet, with Discard and Save (its shortcut inside), and any
 // problem the file has.
 export function ConfigSaveBar({ dirty, saving, invalid, notice, onDiscard, onSave }: ConfigSaveBarProps) {
+  const tr = useCoreText();
   if (!dirty && !notice) return null;
   return (
     <div className="pointer-events-none absolute inset-x-0 bottom-4 z-10">
@@ -24,9 +26,9 @@ export function ConfigSaveBar({ dirty, saving, invalid, notice, onDiscard, onSav
         {notice}
         {dirty && (
           <div className="flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--bg-primary)] p-1.5 pl-3.5 shadow-xl">
-            <span className="mr-1 text-[12px] text-[var(--accent-amber)]">Unsaved changes</span>
+            <span className="mr-1 text-[12px] text-[var(--accent-amber)]">{tr("services:unsavedChanges")}</span>
             <button type="button" onClick={onDiscard} disabled={saving} className={BTN_SECONDARY}>
-              Discard
+              {tr("services:discard")}
             </button>
             <SaveButton saving={saving} disabled={invalid} onSave={onSave} />
           </div>

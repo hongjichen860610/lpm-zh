@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { ArrowLeft, AtSign } from "lucide-react";
 import type { OpenAgent } from "../store/agentTray";
 
@@ -15,6 +16,7 @@ export function ComposerAgentBanner({
   forwards: boolean;
   onBack: () => void;
 }) {
+  const tr = useCoreText();
   const goes = agent.working ? ` · your message goes to ${main}` : ` is back · your message goes to ${main}`;
   return (
     <div className="mb-1.5 flex items-center gap-2 rounded-lg bg-[color-mix(in_srgb,var(--composer-fg)_6%,transparent)] py-1 pl-2.5 pr-1 text-xs">
@@ -25,13 +27,13 @@ export function ComposerAgentBanner({
       </span>
       <button
         type="button"
-        aria-label="Back to main"
-        title="Back to main (Esc)"
+        aria-label={tr("terminal:backToMain")}
+        title={tr("terminal:backToMainEsc")}
         onClick={onBack}
         className="flex h-6 shrink-0 items-center gap-1 rounded-md px-1.5 text-[11px] text-[var(--composer-fg-muted)] transition-colors hover:bg-[var(--composer-hover-bg)] hover:text-[var(--composer-fg)]"
       >
         <ArrowLeft size={12} aria-hidden="true" />
-        main
+        {tr("terminal:main")}
       </button>
     </div>
   );

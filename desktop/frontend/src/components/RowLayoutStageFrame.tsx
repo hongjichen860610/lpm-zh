@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { Plus, Trash2 } from "lucide-react";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
@@ -32,6 +33,7 @@ export function RowLayoutStageFrame({
   onAddLine,
   children,
 }: RowLayoutStageFrameProps) {
+  const tr = useCoreText();
   const zoom = Math.min(2, STAGE_ROOM / width);
   const drawnWidth = Math.round(width * zoom);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -72,8 +74,8 @@ export function RowLayoutStageFrame({
               key={`rm${i}`}
               type="button"
               onClick={() => onRemoveLine(i)}
-              aria-label={`Remove line ${i + 1}`}
-              title={`Remove line ${i + 1}`}
+              aria-label={tr("navigation:removeLine", { line: i + 1 })}
+              title={tr("navigation:removeLine", { line: i + 1 })}
               className="absolute flex h-6 w-6 items-center justify-center rounded-md text-[var(--text-muted)] outline-none hover:bg-[var(--bg-hover)] hover:text-[var(--accent-red)] focus-visible:ring-1 focus-visible:ring-[var(--accent-cyan)]"
               style={{ top: y - 12, left: GUTTER + drawnWidth + 8 }}
             >
@@ -90,11 +92,11 @@ export function RowLayoutStageFrame({
         style={{ width: drawnWidth }}
       >
         {full ? (
-          `${maxLines} lines is the most a ${noun} can have`
+          tr("navigation:maxLine", { maxLines, noun: tr("navigation:noun_" + noun) })
         ) : (
           <>
             <Plus size={12} strokeWidth={2.5} />
-            Add a line
+            {tr("navigation:addLine")}
           </>
         )}
       </button>

@@ -1,9 +1,10 @@
+import { useCoreText } from "../i18n";
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Pin } from "lucide-react";
 import { useAnchoredPanel } from "../hooks/useAnchoredPanel";
 import { useOverlay } from "../store/overlay";
-import { COMPOSER_TOOL_LABEL, type ComposerToolId } from "../composerTools";
+import type { ComposerToolId } from "../composerTools";
 import { COMPOSER_TOOLTIP_DELAY_MS } from "../composerText";
 import { COMPOSER_TOOL_BUTTON_CLASS } from "./composerToolStyles";
 import { ComposerToolRowMenu } from "./ComposerToolRowMenu";
@@ -43,6 +44,7 @@ const MENU_WIDTH = 248;
 // The terminal input's More menu: the tools not given a button of their own.
 // Each row's pin, or a right-click on it, gives the tool a button.
 export function ComposerMoreButton({ tools, crowdedOut = [], isDefault, renderRow, onMove, onReset }: ComposerMoreButtonProps) {
+  const tr = useCoreText();
   const [open, setOpen] = useState(false);
   const [rowMenu, setRowMenu] = useState<RowMenu | null>(null);
   // True while a row's own panel is up. Clicks inside that panel land outside
@@ -90,12 +92,12 @@ export function ComposerMoreButton({ tools, crowdedOut = [], isDefault, renderRo
 
   return (
     <div ref={triggerRef}>
-      <Tooltip content="More" delay={COMPOSER_TOOLTIP_DELAY_MS} disabled={open}>
+      <Tooltip content={tr("terminal:more")} delay={COMPOSER_TOOLTIP_DELAY_MS} disabled={open}>
         <button
           type="button"
           onMouseDown={keepEditorFocus}
           onClick={() => setOpen((v) => !v)}
-          aria-label="More"
+          aria-label={tr("terminal:more")}
           aria-haspopup="menu"
           aria-expanded={open}
           className={`${COMPOSER_TOOL_BUTTON_CLASS} ${
@@ -124,7 +126,7 @@ export function ComposerMoreButton({ tools, crowdedOut = [], isDefault, renderRo
                 {renderRow(id, host)}
                 {!crowdedOut.includes(id) && (
                   <ContextMenuAuxButton
-                    label="Show as a button"
+                    label={tr("terminal:showAsAButton")}
                     icon={<Pin size={12} strokeWidth={1.75} />}
                     onClick={() => {
                       setOpen(false);
@@ -138,9 +140,9 @@ export function ComposerMoreButton({ tools, crowdedOut = [], isDefault, renderRo
               <>
                 <ContextMenuSeparator />
                 <ContextMenuItem
-                  label="Reset to default"
+                  label={tr("terminal:resetToDefault")}
                   icon={<UndoIcon />}
-                  title="Put every button back where it started"
+                  title={tr("terminal:putEveryButtonBackWhereItStarted")}
                   onClick={() => {
                     setOpen(false);
                     onReset();
@@ -156,7 +158,7 @@ export function ComposerMoreButton({ tools, crowdedOut = [], isDefault, renderRo
         <ComposerToolRowMenu
           x={rowMenu.x}
           y={rowMenu.y}
-          label={COMPOSER_TOOL_LABEL[rowMenu.id]}
+          label={tr("terminal:tool_" + rowMenu.id)}
           inToolbar={false}
           isDefault={isDefault}
           onMove={() => onMove(rowMenu.id)}

@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { Sparkles } from "lucide-react";
 import { BTN_PRIMARY, BTN_SECONDARY } from "./ui/buttons";
 import { CARD_CLASS } from "./ui/fields";
@@ -13,20 +14,21 @@ export function StatusLineEmptyState({
   onBuildCustom: () => void;
   onStartWithClean: () => void;
 }) {
+  const tr = useCoreText();
   return (
     <section className={`${CARD_CLASS} flex flex-wrap items-center gap-3 px-4 py-3.5`}>
       <Sparkles aria-hidden size={16} className="shrink-0 text-[var(--text-secondary)]" />
       <div className="min-w-0 flex-1">
         <h2 className="text-[13px] font-semibold text-[var(--text-primary)]">
-          Your AI-edited line is active
+          {tr("advanced:activeLine")}
         </h2>
         <p className="mt-0.5 text-[12px] text-[var(--text-muted)]">
-          Pick a layout above to replace it, or rebuild it item by item.
+          {tr("advanced:replaceLine")}
         </p>
       </div>
       <div className="flex shrink-0 gap-2">
         <button type="button" onClick={onStartWithClean} disabled={disabled} className={BTN_SECONDARY}>
-          Start with Clean
+          {tr("advanced:cleanLine")}
         </button>
         <button
           type="button"
@@ -34,7 +36,7 @@ export function StatusLineEmptyState({
           disabled={disabled}
           className={BTN_PRIMARY}
         >
-          Build a custom line
+          {tr("advanced:customLine")}
         </button>
       </div>
     </section>

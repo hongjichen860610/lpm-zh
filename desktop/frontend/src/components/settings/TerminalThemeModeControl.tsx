@@ -1,10 +1,11 @@
+import { i18n, useCoreText } from "../../i18n";
 import { Palette, SunMoon } from "lucide-react";
 import type { TerminalThemeMode } from "../../terminalThemeChoice";
 import { SegmentButton } from "./SegmentButton";
 
 const MODES = [
-  { mode: "single", label: "One theme", Icon: Palette },
-  { mode: "follow", label: "Follow app appearance", Icon: SunMoon },
+  { mode: "single", get label() { return i18n.t("advanced:oneTheme"); }, Icon: Palette },
+  { mode: "follow", get label() { return i18n.t("advanced:followAppAppearance"); }, Icon: SunMoon },
 ] as const;
 
 export function TerminalThemeModeControl({
@@ -14,10 +15,11 @@ export function TerminalThemeModeControl({
   mode: TerminalThemeMode;
   onChange: (mode: TerminalThemeMode) => void;
 }) {
+  const tr = useCoreText();
   return (
     <div
       role="group"
-      aria-label="Terminal theme mode"
+      aria-label={tr("advanced:terminalThemeMode")}
       data-settings-row="terminal.themeFollow"
       className="flex rounded-lg border border-[var(--border)] bg-[var(--bg-primary)] p-0.5"
     >

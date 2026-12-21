@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import type { HistoryCommit } from "../gitHistory";
 import { middleTruncate } from "../middleTruncate";
 import { BranchCommitCard } from "./BranchCommitCard";
@@ -35,6 +36,7 @@ export function BranchButton({
   onUndoCommit,
   hideCard = false,
 }: BranchButtonProps) {
+  const tr = useCoreText();
   return (
     <Tooltip
       side="top"
@@ -55,8 +57,8 @@ export function BranchButton({
     >
       <button
         onClick={onToggle}
-        aria-label="Switch branch"
-        title={busy ? "Switching branch…" : undefined}
+        aria-label={tr("git:switchBranch")}
+        title={busy ? tr("git:switching") : undefined}
         disabled={busy}
         className={`flex items-center gap-1.5 rounded-md border border-[var(--composer-border)] px-2.5 py-1 text-[11px] font-medium transition-all duration-100 active:scale-[0.97] disabled:opacity-40 ${
           open
@@ -69,7 +71,7 @@ export function BranchButton({
           className="whitespace-nowrap font-mono"
           title={branch.length > BRANCH_LABEL_MAX ? branch : undefined}
         >
-          {branch ? middleTruncate(branch, BRANCH_LABEL_MAX) : "detached"}
+          {branch ? middleTruncate(branch, BRANCH_LABEL_MAX) : tr("git:detachedShort")}
         </span>
         <ChevronDownIcon />
       </button>

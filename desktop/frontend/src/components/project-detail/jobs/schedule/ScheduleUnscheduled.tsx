@@ -1,3 +1,4 @@
+import { useCoreText } from "../../../../i18n";
 import { PlayIcon } from "../../icons";
 import {
   formatSchedule,
@@ -40,12 +41,13 @@ export function ScheduleUnscheduled({
   onOpen,
   onRunNow,
 }: ScheduleUnscheduledProps) {
+  const tr = useCoreText();
   if (jobs.length === 0 && dense.length === 0) return null;
 
   return (
     <section className={PANEL}>
       <h3 className={HEADING}>
-        Not on the board
+        {tr("workflow:notOnTheBoard")}
         <span className={HEADING_COUNT}>
           {jobs.length + dense.length}{" "}
           {jobs.length + dense.length === 1 ? "automation" : "automations"}
@@ -58,7 +60,7 @@ export function ScheduleUnscheduled({
             <button
               type="button"
               onClick={() => onOpen(job)}
-              title={`${jobName(job)} — open`}
+              title={tr("workflow:nameOpen", { name: jobName(job) })}
               className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
             >
               <span className="min-w-0 flex-1">
@@ -77,7 +79,7 @@ export function ScheduleUnscheduled({
                   <span className="min-w-0 truncate">
                     {job.lastResult && job.lastRunAt
                       ? `${jobResultLabel(job.lastResult)}, ${relativeAgo(job.lastRunAt)}`
-                      : "Never run"}
+                      : tr("workflow:neverRun")}
                   </span>
                 </span>
               </span>
@@ -86,15 +88,15 @@ export function ScheduleUnscheduled({
               <button
                 type="button"
                 onClick={() => onRunNow(job)}
-                title="Run now"
-                aria-label={`Run ${jobName(job)} now`}
+                title={tr("workflow:runNow")}
+                aria-label={tr("workflow:runNameNow", { name: jobName(job) })}
                 className="flex shrink-0 items-center gap-1 rounded-md border border-[var(--border)] px-2 py-1 text-[11px] font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
               >
                 <PlayIcon />
-                Run now
+                {tr("workflow:runNow")}
               </button>
             ) : (
-              <span className="shrink-0 px-2 text-[11px] font-medium text-[var(--text-muted)]">Off</span>
+              <span className="shrink-0 px-2 text-[11px] font-medium text-[var(--text-muted)]">{tr("workflow:off")}</span>
             )}
           </div>
         ) : (
@@ -102,7 +104,7 @@ export function ScheduleUnscheduled({
             key={`job/${job.id}`}
             type="button"
             onClick={() => onOpen(job)}
-            title={job.error || "This job can't run — open it to fix its settings."}
+            title={job.error || tr("workflow:thisJobCanTRunOpenIt")}
             className={ROW}
           >
             <span
@@ -116,7 +118,7 @@ export function ScheduleUnscheduled({
                 <span className={SCOPE}>{scopeLabelFor(job)}</span>
               </span>
               <span className="mt-0.5 block truncate text-[11px] text-[var(--accent-red-text)]">
-                {job.error || "This job can't run — open it to fix its settings."}
+                {job.error || tr("workflow:thisJobCanTRunOpenIt")}
               </span>
             </span>
           </button>
@@ -128,7 +130,7 @@ export function ScheduleUnscheduled({
           key={`dense/${job.id}`}
           type="button"
           onClick={() => onOpen(job)}
-          title={`${jobName(job)} — runs too often to place on a week board`}
+          title={tr("workflow:nameRunsTooOftenToPlaceOn", { name: jobName(job) })}
           className={ROW}
         >
           <span className="min-w-0 flex-1">
@@ -138,7 +140,7 @@ export function ScheduleUnscheduled({
               <span className={SCOPE}>{scopeLabelFor(job)}</span>
             </span>
             <span className={META_LINE}>
-              {job.schedule ? `${formatSchedule(job.schedule)} — ` : ""}too frequent to chart
+              {job.schedule ? `${formatSchedule(job.schedule)} — ` : ""}{tr("workflow:tooFrequentToChart")}
             </span>
           </span>
         </button>

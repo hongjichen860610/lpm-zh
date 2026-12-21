@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import type { LucideIcon } from "lucide-react";
 import { PageHeader } from "../ui/PageHeader";
 
@@ -13,6 +14,7 @@ export function SettingsPageHeader({
   /// The connected machine these settings are saved on; unset for this one.
   machineName?: string;
 }) {
+  const tr = useCoreText();
   return (
     <PageHeader
       icon={icon}
@@ -22,7 +24,7 @@ export function SettingsPageHeader({
         machineName && (
           <span
             className="truncate rounded-md border border-[var(--border)] px-1.5 py-0.5 text-[11px] font-medium text-[var(--text-muted)]"
-            title={`Saved on ${machineName}`}
+            title={tr("advanced:savedOnMachine", { machine: machineName })}
           >
             {machineName}
           </span>

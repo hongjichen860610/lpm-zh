@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { X } from "lucide-react";
 import type { PlacedPin } from "../../conversation/chatPins";
 import { forkWhen } from "../../conversation/rowLabels";
@@ -24,6 +25,7 @@ export function ConversationPinsMenu({
   onUnpin: (id: string) => void;
   onClose: () => void;
 }) {
+  const tr = useCoreText();
   return (
     <ContextMenuShell anchor={anchor} align="end" bounds={bounds} onClose={onClose}>
       <div className="max-h-[min(360px,50vh)] w-[min(340px,70vw)] overflow-y-auto">
@@ -32,7 +34,7 @@ export function ConversationPinsMenu({
             key={pin.id}
             label={<span className={pin.id === shown ? "text-[var(--accent-blue)]" : undefined}>{pin.label}</span>}
             trailing={pin.at !== undefined && <span className="text-[10px]">{forkWhen(pin.at)}</span>}
-            trailingAction={{ label: "Unpin", icon: <X size={12} aria-hidden="true" />, onClick: () => onUnpin(pin.id) }}
+            trailingAction={{ label: tr("terminal:unpin"), icon: <X size={12} aria-hidden="true" />, onClick: () => onUnpin(pin.id) }}
             onClick={() => onGo(pin.id)}
           />
         ))}

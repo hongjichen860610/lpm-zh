@@ -1,3 +1,4 @@
+import { useCoreText } from "../../../i18n";
 import { Modal } from "../../ui/Modal";
 import { XIcon } from "../../icons";
 import { SEND_TO_CONNECTORS, type ConnectIntent } from "../../../sendToConnectors";
@@ -21,6 +22,7 @@ export function SendToConnectModal({
   onClose: () => void;
   onAdded?: (ids: string[]) => void;
 }) {
+  const tr = useCoreText();
   const links = useSendToLinks(host);
   const service = destination ? splitSendTo(destination).service : "";
   const connector = SEND_TO_CONNECTORS[service];
@@ -40,18 +42,18 @@ export function SendToConnectModal({
         <header className="flex items-start justify-between gap-4 px-6 pb-4 pt-5">
           <div className="min-w-0">
             <h2 className="text-[16px] font-semibold leading-tight tracking-tight text-[var(--text-primary)]">
-              {adding ? connector?.addTitle : `Connect ${label}`}
+              {adding ? connector?.addTitle : tr("workflow:connectName", { name: label })}
             </h2>
             <p className="mt-1.5 text-[12.5px] leading-5 text-[var(--text-muted)]">
               {adding
-                ? "Each automation can send its results to any of these."
-                : `Once it's connected, any automation can send its results to ${label}.`}
+                ? tr("workflow:eachAutomationCanSendItsResultsTo")
+                : tr("workflow:onceItSConnectedAnyAutomationCan", { name: label })}
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close"
+            aria-label={tr("workflow:close")}
             className="-mr-2 -mt-1 rounded-lg p-1.5 text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
           >
             <XIcon />
@@ -70,7 +72,7 @@ export function SendToConnectModal({
                 : "rounded-lg px-3 py-1.5 text-[12.5px] font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
             }
           >
-            {connected ? "Done" : "Not now"}
+            {connected ? tr("workflow:done") : tr("workflow:notNow")}
           </button>
         </footer>
       </div>

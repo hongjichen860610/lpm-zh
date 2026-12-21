@@ -1,0 +1,421 @@
+{
+  "title": "设置",
+  "search": "搜索设置",
+  "general": "通用",
+  "intro": "调整 lpm 的外观、新项目的存放位置和更新方式",
+  "appearance": "外观",
+  "language": "显示语言",
+  "languageHint": "仅在本机生效，切换后立即应用",
+  "system": "跟随系统",
+  "theme": "主题",
+  "themeHint": "选择「跟随系统」时，主题随本机的深浅色模式切换",
+  "light": "浅色",
+  "dark": "深色",
+  "auto": "跟随系统",
+  "size": "界面大小",
+  "sizeHint": "调整侧边栏、菜单和对话框的大小。终端字号可单独设置",
+  "projects": "项目",
+  "double": "双击启动或停止",
+  "customize": "自定义…",
+  "unset": "未设置",
+  "clear": "清除",
+  "change": "更改…",
+  "chooseDir": "选择…",
+  "choose": "选择",
+  "defaultDir": "默认项目目录",
+  "startup": "启动",
+  "login": "登录时打开",
+  "awake": "防止休眠",
+  "tail": "最后一个 Agent 完成后继续保持唤醒的时长",
+  "screen": "同时保持屏幕常亮",
+  "battery": "使用电池时防止休眠",
+  "floor": "停止保持唤醒的电量阈值",
+  "privacy": "隐私",
+  "noReports": "此版本的 lpm 不发送崩溃报告",
+  "noPing": "此版本的 lpm 不发送每日使用统计",
+  "about": "关于",
+  "notes": "更新说明",
+  "uninstall": "卸载",
+  "remove": "移除",
+  "removeApp": "移除 lpm",
+  "deleteData": "同时删除设置和项目配置",
+  "deleteHint": "将删除所有 lpm 设置、笔记和项目配置。",
+  "updates": "更新",
+  "check": "立即检查",
+  "notAvailable": "开发版本不支持更新",
+  "cancel": "取消",
+  "updateNow": "立即更新",
+  "whenDone": "完成后更新",
+  "updateWhen": "更新时间",
+  "checking": "正在检查…",
+  "current": "已是最新版本",
+  "checkNew": "检查新版本",
+  "appGroup": "应用",
+  "projectsGroup": "项目与数据",
+  "devicesGroup": "设备",
+  "learn": "了解详情",
+  "noMatches": "没有与“{{query}}”匹配的设置。",
+  "try": "试试",
+  "matched": "“{{query}}”匹配的关键词：",
+  "allow": "请在「系统设置 › 通用 › 登录项」中允许 lpm 完成设置",
+  "removeWarning": "将从{{machine}}移除应用、命令行工具和 Agent 技能。项目文件夹会保留。",
+  "available": "有新版本 {{version}}",
+  "changes": "更新内容",
+  "lastCheck": "已是最新版本 · 上次检查于 {{when}}",
+  "stable": "稳定版",
+  "beta": "测试版",
+  "stableHint": "经过测试的版本",
+  "betaHint": "优先体验新版本，稳定性可能较低",
+  "tabs": {
+    "general": "通用",
+    "notifications": "通知",
+    "mail": "邮件账户",
+    "terminal": "终端",
+    "shortcuts": "快捷键",
+    "tts": "文字转语音",
+    "agents": "Agent",
+    "accounts": "账户与用量",
+    "generate": "图像与语音",
+    "git": "Git",
+    "templates": "模板",
+    "backup": "备份与迁移",
+    "mobile": "移动设备",
+    "connections": "连接",
+    "global-config": "全局配置"
+  },
+  "rows": {
+    "openAtLogin": {
+      "label": "登录时打开",
+      "hint": "登录本机时启动 lpm，重启后自动打开"
+    },
+    "doubleClick": {
+      "label": "双击启动或停止",
+      "hint": "双击侧边栏中的项目即可启动，运行中双击则停止"
+    },
+    "sidebarRows": {
+      "label": "项目行",
+      "hint": "选择侧边栏显示的分支、更改、拉取请求、检查和评审等信息"
+    },
+    "defaultDir": {
+      "label": "默认项目目录",
+      "hint": "添加或克隆项目时优先打开此目录，全局终端也从这里启动"
+    },
+    "keepAwakeTail": {
+      "label": "Agent 完成后保持唤醒",
+      "hint": "最后一个 Agent 完成任务后，本机继续保持唤醒的时长"
+    },
+    "keepAwakeScreen": {
+      "label": "同时保持屏幕常亮",
+      "hint": "关闭后，电脑保持唤醒，显示器仍按原计划休眠"
+    },
+    "keepAwakeBattery": {
+      "label": "使用电池时防止休眠",
+      "hint": "关闭后，仅在接入电源时防止休眠"
+    },
+    "keepAwakeFloor": {
+      "label": "电量下限",
+      "hint": "电量降到此值后允许电脑休眠"
+    },
+    "version": {
+      "label": "版本",
+      "hint": "查看当前 lpm 版本和更新内容"
+    },
+    "updates": {
+      "label": "更新",
+      "hint": "检查并安装新版本"
+    },
+    "updateChannel": {
+      "label": "更新渠道",
+      "hint": "测试版会更早收到更新，但稳定性可能较低"
+    },
+    "idleUpdates": {
+      "label": "自动安装",
+      "hint": "离开电脑 10 分钟且没有 Agent 工作时安装更新"
+    },
+    "crashReports": {
+      "label": "发送崩溃报告",
+      "hint": "向 lpm 开发者报告应用故障，帮助修复问题"
+    },
+    "dailyPing": {
+      "label": "发送每日使用统计",
+      "hint": "帮助开发者统计使用 lpm 的电脑数量，不包含身份信息"
+    },
+    "servicesBuild": {
+      "label": "重启服务",
+      "hint": "这些服务仍在运行更新前的版本"
+    },
+    "removeApp": {
+      "label": "移除应用",
+      "hint": "卸载 lpm 及其在本机安装的所有组件"
+    },
+    "gitPullStrategy": {
+      "label": "拉取时",
+      "hint": "本地分支和远程分支都发生变化时的处理方式，也用于拉取菜单"
+    },
+    "gitPullAutostash": {
+      "label": "拉取前暂存我的更改",
+      "hint": "即使有未提交的更改也执行拉取，然后恢复这些更改"
+    },
+    "gitPushMode": {
+      "label": "推送时",
+      "hint": "带租约强制推送仅在上次获取后无人推送新内容时才会改写远程分支，也用于推送菜单"
+    },
+    "gitPushTags": {
+      "label": "同时推送标签",
+      "hint": "每次推送时一并发送本地标签"
+    },
+    "gitSkipHooks": {
+      "label": "跳过 Git 钩子",
+      "hint": "推送或拉取时不运行 pre-push 等钩子"
+    },
+    "gitFetchOptions": {
+      "label": "获取时",
+      "hint": "选择要获取的远程仓库，以及是否移除已删除的分支和标签"
+    },
+    "gitAiModel": {
+      "label": "AI 模型",
+      "hint": "用于编写提交消息、PR 描述和分支名称，并改进你的提示"
+    },
+    "gitAutoCommitMessage": {
+      "label": "打开时编写提交消息",
+      "hint": "打开提交窗口时预先生成提交消息"
+    },
+    "gitAutoPrDescription": {
+      "label": "打开时编写 PR 描述",
+      "hint": "打开拉取请求窗口时预先生成标题和描述"
+    },
+    "aiCommitInstructions": {
+      "label": "提交消息说明",
+      "hint": "AI 编写提交消息时遵循的说明。项目可单独设置"
+    },
+    "aiPrInstructions": {
+      "label": "拉取请求说明",
+      "hint": "AI 编写 PR 标题和描述时遵循的说明。项目可单独设置"
+    },
+    "aiBranchInstructions": {
+      "label": "分支名称说明",
+      "hint": "AI 命名新分支时遵循的说明。项目可单独设置"
+    },
+    "shortcutTabSwitchNext": {
+      "label": "下一个标签页",
+      "hint": "切换到窗格中的下一个终端或服务"
+    },
+    "shortcutTabSwitchPrev": {
+      "label": "上一个标签页",
+      "hint": "切换到窗格中的上一个终端或服务"
+    },
+    "shortcutPaneFocusNext": {
+      "label": "下一个窗格",
+      "hint": "将焦点移到下一个窗格"
+    },
+    "shortcutPaneFocusPrev": {
+      "label": "上一个窗格",
+      "hint": "将焦点移到上一个窗格"
+    },
+    "shortcutRenameProject": {
+      "label": "重命名项目",
+      "hint": "重命名侧栏中选中的项目或副本"
+    },
+    "shortcutDuplicateProject": {
+      "label": "创建项目副本",
+      "hint": "打开侧栏所选项目的副本创建对话框"
+    },
+    "shortcutPinProject": {
+      "label": "置顶项目",
+      "hint": "将侧栏所选项目置顶，再按一次取消置顶"
+    },
+    "shortcutDeleteProject": {
+      "label": "删除项目",
+      "hint": "确认后移除侧栏中选中的项目或副本"
+    },
+    "shortcutWorkStatusMenu": {
+      "label": "状态菜单",
+      "hint": "打开侧栏所选项目的状态菜单"
+    },
+    "shortcutDictate": {
+      "label": "听写",
+      "hint": "用 VoiceToText 向当前输入框或终端听写，再按一次插入文字"
+    },
+    "shortcutShortcuts": {
+      "label": "显示快捷键",
+      "hint": "打开此页，再按一次返回"
+    },
+    "shortcutPalette": {
+      "label": "全局搜索",
+      "hint": "查找项目、标签页、服务、操作、Skills、待办、设置和对话"
+    },
+    "shortcutJumpProject": {
+      "label": "跳转到项目",
+      "hint": "按顺序跳转到侧栏前九个项目"
+    },
+    "shortcutSidebar": {
+      "label": "显示或隐藏侧栏",
+      "hint": "让终端占满窗口"
+    },
+    "shortcutBoard": {
+      "label": "显示或隐藏看板",
+      "hint": "以卡片显示工作中的 Agent，也可按 Esc 返回"
+    },
+    "shortcutConfig": {
+      "label": "编辑项目配置",
+      "hint": "再按一次返回项目终端"
+    },
+    "shortcutNotes": {
+      "label": "项目笔记",
+      "hint": "再按一次返回项目终端"
+    },
+    "shortcutPorts": {
+      "label": "全部监听端口",
+      "hint": "再按一次返回项目列表"
+    },
+    "shortcutNewTab": {
+      "label": "新建终端标签页",
+      "hint": "在当前窗格中打开"
+    },
+    "shortcutCloseTab": {
+      "label": "关闭标签页",
+      "hint": "Agent 工作时先询问，固定的标签页保持打开"
+    },
+    "shortcutArchiveAgent": {
+      "label": "归档当前 Agent",
+      "hint": "移除侧栏中的对应行，保留标签页"
+    },
+    "shortcutAgentView": {
+      "label": "终端或对话",
+      "hint": "在 Claude Code、Codex 或 OpenCode 标签页中切换对话和终端"
+    },
+    "shortcutCollapseChat": {
+      "label": "折叠对话",
+      "hint": "折叠对话中展开的所有步骤、Agent 和文件"
+    },
+    "shortcutMiniView": {
+      "label": "以迷你视图保留标签页",
+      "hint": "切换到其他工作时显示在角落，再按一次退出"
+    },
+    "shortcutSplitRight": {
+      "label": "左右拆分",
+      "hint": "在右侧新建窗格"
+    },
+    "shortcutSplitDown": {
+      "label": "上下拆分",
+      "hint": "在下方新建窗格"
+    },
+    "shortcutSearch": {
+      "label": "搜索输出",
+      "hint": "回车查找下一项，Shift 加回车查找上一项"
+    },
+    "shortcutZoom": {
+      "label": "放大或缩小文字",
+      "hint": "适用于终端和对话"
+    },
+    "shortcutSkills": {
+      "label": "Agent 设置",
+      "hint": "打开或关闭标签页"
+    },
+    "shortcutMemory": {
+      "label": "记忆",
+      "hint": "打开或关闭标签页"
+    },
+    "shortcutAutomations": {
+      "label": "自动化",
+      "hint": "打开或关闭标签页"
+    },
+    "shortcutCommands": {
+      "label": "Skills",
+      "hint": "打开或关闭标签页"
+    },
+    "shortcutReview": {
+      "label": "审查全部更改",
+      "hint": "将所有未提交的更改合并显示为一份差异"
+    },
+    "shortcutFiles": {
+      "label": "浏览项目文件",
+      "hint": "打开或关闭文件标签页"
+    },
+    "shortcutGoToFile": {
+      "label": "按名称跳转到文件",
+      "hint": "打开文件标签页并聚焦筛选框"
+    },
+    "shortcutSearchFiles": {
+      "label": "在文件中搜索",
+      "hint": "在文件标签页显示项目中的所有匹配项"
+    },
+    "shortcutSave": {
+      "label": "保存文件",
+      "hint": "在文件标签页中使用"
+    },
+    "shortcutPreview": {
+      "label": "Markdown 预览或源码",
+      "hint": "在文件标签页中使用"
+    },
+    "shortcutStepFiles": {
+      "label": "下一个或上一个文件",
+      "hint": "在文件和审查标签页中使用"
+    },
+    "shortcutReveal": {
+      "label": "在文件管理器中显示",
+      "hint": "当前打开的文件"
+    },
+    "shortcutCopyPath": {
+      "label": "复制文件路径",
+      "hint": "同时按 Shift 复制项目内相对路径"
+    },
+    "shortcutToggleInput": {
+      "label": "显示或隐藏输入框",
+      "hint": "位于当前终端下方"
+    },
+    "shortcutNewline": {
+      "label": "换行",
+      "hint": "不发送消息"
+    },
+    "shortcutSendInPlace": {
+      "label": "发送但不滚动",
+      "hint": "对话停留在当前阅读位置"
+    },
+    "shortcutSendLater": {
+      "label": "稍后发送",
+      "hint": "选择发送时间"
+    },
+    "shortcutSendWhenDone": {
+      "label": "完成后发送",
+      "hint": "Agent 结束本轮后发送"
+    },
+    "shortcutAgentMode": {
+      "label": "切换 Agent 模式",
+      "hint": "计划、接受编辑等模式，与终端一致"
+    },
+    "shortcutRecall": {
+      "label": "调出历史消息",
+      "hint": "在输入框开头使用"
+    },
+    "shortcutBackToTerminal": {
+      "label": "返回终端",
+      "hint": "输入框保持打开"
+    },
+    "shortcutRead": {
+      "label": "朗读所选内容",
+      "hint": "朗读终端中选中的文字"
+    },
+    "shortcutPause": {
+      "label": "暂停或继续",
+      "hint": "朗读时使用"
+    },
+    "shortcutStop": {
+      "label": "停止朗读",
+      "hint": "朗读时使用"
+    }
+  },
+  "back": {
+    "projects": "项目",
+    "board": "看板",
+    "terminals": "终端",
+    "stats": "统计",
+    "ports": "端口",
+    "archive": "归档",
+    "lessons": "经验",
+    "gallery": "图库",
+    "todos": "待办事项",
+    "scheduled": "自动化",
+    "shared": "共享标签页"
+  }
+}

@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { Bell, BellRing } from "lucide-react";
 import type { LimitWindow } from "../hooks/useAgentLimits";
 import {
@@ -39,6 +40,7 @@ export function UsageMeter({
   thin = false,
   reminder,
 }: UsageMeterProps) {
+  const tr = useCoreText();
   const reducedMotion = usePrefersReducedMotion();
   const pace = computePace(win, windowMs, now);
   const expired = pace?.expired ?? false;
@@ -50,33 +52,33 @@ export function UsageMeter({
   const barPct = Math.max(0, Math.min(100, raw));
   const shown = Math.round(Math.max(0, raw));
 
-  const verdict = expired ? "window reset · awaiting new data" : paceLabel(pace);
+  const verdict = expired ? tr("workflow:windowResetAwaitingNewData") : paceLabel(pace);
   const resetLine =
     hasData && win.resetsAt > 0
       ? `${resetText(win.resetsAt, now)} · ${resetAbsolute(win.resetsAt)}${
-          reminder?.set ? " · reminder set" : ""
+          reminder?.set ? tr("workflow:reminderSet") : ""
         }`
       : "";
   const runsOut =
     hasData && pace?.verdict === "over" && pace.exhaustsInMs != null
-      ? `runs out in ~${durationShort(pace.exhaustsInMs)}, before reset`
+      ? tr("workflow:runsOutInTimeBeforeReset", { time: durationShort(pace.exhaustsInMs) })
       : "";
   const showTick = hasData && !!pace;
   const elapsed = pace ? Math.round(pace.elapsedPercent) : 0;
 
   const valueText = hasData
     ? [
-        `${shown}% used`,
+        tr("workflow:percentUsed", { percent: shown }),
         verdict,
-        showTick ? `${elapsed}% of the window elapsed` : "",
+        showTick ? tr("workflow:percentOfTheWindowElapsed", { percent: elapsed }) : "",
         resetText(win.resetsAt, now),
         runsOut,
       ]
         .filter(Boolean)
         .join(", ")
     : expired
-      ? "window reset, awaiting new data"
-      : "no data yet";
+      ? tr("workflow:windowResetAwaitingNewDataAlt")
+      : tr("workflow:noDataYet");
 
   return (
     <div className="flex flex-col gap-2">
@@ -89,11 +91,11 @@ export function UsageMeter({
             type="button"
             onClick={reminder.onToggle}
             aria-pressed={reminder.set}
-            aria-label={`Remind me when the ${label.toLowerCase()} limit resets`}
+            aria-label={tr("workflow:remindMeWhenTheLabelLimitResets", { label: label.toLowerCase() })}
             title={
               reminder.set
-                ? `You'll get a reminder at ${resetAbsolute(win.resetsAt)}`
-                : "Remind me when this limit resets"
+                ? tr("workflow:youLlGetAReminderAtTime", { time: resetAbsolute(win.resetsAt) })
+                : tr("workflow:remindMeWhenThisLimitResets")
             }
             className={`-my-1 flex h-6 w-6 items-center justify-center rounded-md transition-colors duration-[120ms] hover:bg-[var(--bg-hover)] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--accent-blue)] ${
               reminder.set
@@ -128,12 +130,12 @@ export function UsageMeter({
 
       <div
         role="meter"
-        aria-label={`${label} window usage`}
+        aria-label={tr("workflow:labelWindowUsage", { label })}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={hasData ? Math.min(100, shown) : 0}
         aria-valuetext={valueText}
-        title={showTick ? `${elapsed}% of the window has elapsed` : undefined}
+        title={showTick ? tr("workflow:percentOfTheWindowHasElapsed", { percent: elapsed }) : undefined}
         className="relative w-full"
       >
         <div className={`${thin ? "h-[3px]" : "h-1.5"} w-full overflow-hidden rounded-full bg-[var(--bg-active)]`}>

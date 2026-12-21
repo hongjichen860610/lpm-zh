@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { memo, type ReactNode } from "react";
 import { failures } from "../../conversation/failures";
 import { commandsLabel, lookupsLabel, sameItems } from "../../conversation/rows";
@@ -23,6 +24,7 @@ export const ConversationCalls = memo(function ConversationCalls({
   calls: ToolItem[];
   aside?: ReactNode;
 }) {
+  const tr = useCoreText();
   const live = useConversationState((state) => state.live);
   const [open, toggle] = useFold(id);
   const tones = useStepTones();
@@ -38,9 +40,9 @@ export const ConversationCalls = memo(function ConversationCalls({
           {kind === "lookups" ? lookupsLabel(calls, live) : commandsLabel(calls)}
         </span>
         {failed > 0 && (
-          <span className={`min-w-0 truncate ${stuck ? "text-[var(--accent-red-text)]" : tones.note}`}>· {failed} failed</span>
+          <span className={`min-w-0 truncate ${stuck ? "text-[var(--accent-red-text)]" : tones.note}`}>· {failed} {tr("terminal:failedMore")}</span>
         )}
-        {fixed > 0 && <span className={`min-w-0 truncate ${tones.note}`}>· {fixed} retried</span>}
+        {fixed > 0 && <span className={`min-w-0 truncate ${tones.note}`}>· {fixed} {tr("terminal:retried")}</span>}
       </ConversationFoldRow>
       {open && (
         <div className="pb-1 pl-3">

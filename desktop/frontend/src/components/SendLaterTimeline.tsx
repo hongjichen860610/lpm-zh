@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { GAP_SHARE, buildTicks, fromX, nightBands, snapTime, stepTime, toX, type TimelineScale } from "../sendLater/timeline";
 import { HOUR, MINUTE, clockLabel, readbackLabel } from "../sendLater/time";
@@ -64,6 +65,7 @@ export function SendLaterTimeline({
   onCommit,
   label = "When to send",
 }: SendLaterTimelineProps) {
+  const tr = useCoreText();
   const zoneRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
   const dragging = useRef(false);
@@ -231,7 +233,7 @@ export function SendLaterTimeline({
         ))}
       </div>
       <div className="relative h-4 text-[10px] tabular-nums text-[var(--text-muted)]">
-        <span className="absolute left-0 top-0 font-medium text-[var(--text-secondary)]">Now</span>
+        <span className="absolute left-0 top-0 font-medium text-[var(--text-secondary)]">{tr("terminal:now")}</span>
         {ticks
           .filter((t) => t.label)
           .map((tick) => (
@@ -253,7 +255,7 @@ export function SendLaterTimeline({
             className="absolute top-0 -translate-x-1/2 whitespace-nowrap text-[var(--accent-blue)]"
             style={{ left: pct(lastUsedX) }}
           >
-            last used
+            {tr("terminal:lastUsed")}
           </span>
         )}
       </div>

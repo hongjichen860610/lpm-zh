@@ -1,4 +1,5 @@
 import { BrowserOpenURL } from "../../bridge/runtime";
+import { useCoreText } from "../i18n";
 import { prWords } from "../gitForge";
 import { prLook } from "../prLook";
 import type { PullRequestInfo } from "../types";
@@ -24,14 +25,16 @@ function prTextColor(pr: PullRequestInfo): string {
 
 /** A row's pull request: its number in its state's colour. */
 export function SidebarRowPr({ pr, chip, stateWord, opens, color, note }: SidebarRowPrProps) {
+  const tr = useCoreText();
   const look = prLook(pr);
   const words = prWords(pr);
-  const text = `${words.ref(pr.number)}${stateWord ? ` ${look.label}` : ""}`;
+  const state = tr("git:prStateLabel." + look.label.toLowerCase());
+  const text = words.ref(pr.number) + (stateWord ? " " + state : "");
   const className = `shrink-0 font-semibold tabular-nums ${
     chip ? "inline-flex h-4 items-center rounded border border-current px-1 leading-none" : ""
   }`;
   const style = { color: color ?? prTextColor(pr) };
-  const title = `${look.label}: ${pr.title}${note ? `\n${note}` : ""}`;
+  const title = state + ": " + pr.title + (note ? "\n" + note : "");
   if (!opens) {
     return (
       <span className={className} style={style} title={title}>
@@ -50,7 +53,7 @@ export function SidebarRowPr({ pr, chip, stateWord, opens, color, note }: Sideba
       onPointerDown={quiet}
       onDoubleClick={quiet}
       title={title}
-      aria-label={`Open ${words.noun} ${words.ref(pr.number)} on ${words.site}`}
+      aria-label={tr("git:openRequestOn", { noun: words.noun, ref: words.ref(pr.number), site: words.site })}
       className={`${className} cursor-pointer hover:underline`}
       style={style}
     >

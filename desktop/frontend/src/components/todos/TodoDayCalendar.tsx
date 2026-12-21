@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { isoDate, parseIsoDate } from "../../jobsScheduleRules";
@@ -15,6 +16,7 @@ interface TodoDayCalendarProps {
 // A month to pick a day from, today or later: arrows move the day, Page Up and
 // Page Down the month.
 export function TodoDayCalendar({ value, onPick }: TodoDayCalendarProps) {
+  const tr = useCoreText();
   const today = startOfDay(new Date());
   const [cursor, setCursor] = useState(() => parseIsoDate(value) ?? today);
   const [month, setMonth] = useState(cursor);
@@ -49,10 +51,10 @@ export function TodoDayCalendar({ value, onPick }: TodoDayCalendarProps) {
           {month.toLocaleDateString(undefined, { month: "long", year: "numeric" })}
         </span>
         <span className="flex">
-          <button type="button" onClick={() => turn(-1)} disabled={first} aria-label="Previous month" className={`${ICON_ACTION} disabled:opacity-30`}>
+          <button type="button" onClick={() => turn(-1)} disabled={first} aria-label={tr("workflow:previousMonth")} className={`${ICON_ACTION} disabled:opacity-30`}>
             <ChevronLeft size={14} />
           </button>
-          <button type="button" onClick={() => turn(1)} aria-label="Next month" className={ICON_ACTION}>
+          <button type="button" onClick={() => turn(1)} aria-label={tr("workflow:nextMonth")} className={ICON_ACTION}>
             <ChevronRight size={14} />
           </button>
         </span>

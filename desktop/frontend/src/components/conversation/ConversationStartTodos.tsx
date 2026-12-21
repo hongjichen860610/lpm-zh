@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useMemo } from "react";
 import { useTodos } from "../../store/todoList";
 import { runTodoInTab } from "../../todoRun";
@@ -18,6 +19,7 @@ export function ConversationStartTodos({
   agent: string;
   send: (text: string) => boolean;
 }) {
+  const tr = useCoreText();
   const items = useTodos((s) => s.items);
   const todos = useMemo(
     () => placedTodos(items, { kind: "project", name: projectName }).slice(0, UP_NEXT),
@@ -26,7 +28,7 @@ export function ConversationStartTodos({
   if (todos.length === 0) return null;
   return (
     <section className="flex flex-col gap-2">
-      <h3 className={START_CAPTION}>Start from a to-do</h3>
+      <h3 className={START_CAPTION}>{tr("terminal:startFromAToDo")}</h3>
       <div className="flex flex-wrap gap-1.5">
         {todos.map((todo) => (
           <button

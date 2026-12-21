@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useMemo, type MouseEvent, type RefObject } from "react";
 import { OpenInDropdown } from "../OpenInDropdown";
 import { ChevronDownIcon } from "../icons";
@@ -120,6 +121,7 @@ function StartStopGroup({
   onContextMenuService,
   onContextMenuProfile,
 }: StartStopGroupProps) {
+  const tr = useCoreText();
   // The chevron is always available so users can manage services and
   // profiles even when the project has zero or one service. Only the
   // primary Start/Stop button is hidden when there are no services to run.
@@ -151,12 +153,12 @@ function StartStopGroup({
             disabled={loading}
             className={`flex items-center rounded-l-lg px-3.5 text-xs font-medium transition-all duration-100 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40 ${segmentHover}`}
           >
-            {project.running ? "Stop" : "Start"}
+            {project.running ? tr("projects:stopService") : tr("projects:start")}
           </button>
           <button
             onClick={onToggleProfileMenu}
             disabled={loading}
-            aria-label="Services and profiles"
+            aria-label={tr("projects:manage")}
             className={`flex items-center rounded-r-lg border-l px-1.5 transition-all duration-100 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40 ${
               project.running ? "border-white/20" : "border-[var(--bg-primary)]/20"
             } ${segmentHover} ${showProfileMenu ? (project.running ? "bg-black/10" : "bg-[var(--bg-primary)]/15") : ""}`}
@@ -168,7 +170,7 @@ function StartStopGroup({
         <button
           onClick={onToggleProfileMenu}
           disabled={loading}
-          aria-label="Services and profiles"
+          aria-label={tr("projects:manage")}
           className={`flex h-8 items-center rounded-lg border border-[var(--border)] px-1.5 transition-all duration-100 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40 hover:bg-[var(--terminal-header-active)] hover:text-[var(--text-primary)] ${
             showProfileMenu
               ? "bg-[var(--bg-active)] text-[var(--text-primary)]"

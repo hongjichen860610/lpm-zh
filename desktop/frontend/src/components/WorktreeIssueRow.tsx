@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useState } from "react";
 import { CircleDot, X } from "lucide-react";
 import type { OpenIssue } from "../issues";
@@ -16,12 +17,13 @@ interface WorktreeIssueRowProps {
 // In the New worktree dialog: the issue the worktrees start from, or the way to
 // pick one.
 export function WorktreeIssueRow({ root, issue, reading, onPick, onClear }: WorktreeIssueRowProps) {
+  const tr = useCoreText();
   const [open, setOpen] = useState(false);
 
   return (
     <div className={CARD_CLASS}>
       <div className="flex items-center gap-3 px-4 py-3">
-        <span className={`${SECTION_LABEL} shrink-0`}>Issue</span>
+        <span className={`${SECTION_LABEL} shrink-0`}>{tr("git:issue")}</span>
         {issue ? (
           <>
             <span className="flex min-w-0 flex-1 items-baseline justify-end gap-2 text-[13px]">
@@ -33,7 +35,7 @@ export function WorktreeIssueRow({ root, issue, reading, onPick, onClear }: Work
             <button
               type="button"
               onClick={onClear}
-              aria-label="Don't start from this issue"
+              aria-label={tr("git:clearIssue")}
               className="-mr-1 shrink-0 rounded-md p-1 text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
             >
               <X size={14} />
@@ -47,18 +49,17 @@ export function WorktreeIssueRow({ root, issue, reading, onPick, onClear }: Work
             className="ml-auto inline-flex h-8 items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--bg-secondary)] px-2.5 text-[12px] font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-hover)]"
           >
             <CircleDot size={13} className="text-[var(--text-muted)]" />
-            From issue…
+            {tr("git:fromIssue")}
           </button>
         )}
       </div>
       {issue && (
         <p className={`-mt-1 px-4 pb-3 ${HELPER_TEXT}`}>
           {reading ? (
-            "Reading the issue…"
+            tr("git:readingIssue")
           ) : (
             <>
-              On branch <span className="font-mono text-[var(--text-secondary)]">{issue.branch}</span>. Its pull request
-              closes #{issue.number}.
+              {tr("git:branchForIssue")} <span className="font-mono text-[var(--text-secondary)]">{issue.branch}</span>{tr("git:closesIssue")}{issue.number}.
             </>
           )}
         </p>

@@ -1,3 +1,5 @@
+import { formErrorText } from "../../i18n/formErrors";
+import { useCoreText } from "../../i18n";
 import { useEffect, useMemo, useState, type KeyboardEvent } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -194,6 +196,7 @@ export function ServiceForm({
   onPickService,
   onPickProfile,
 }: ServiceFormProps) {
+  const tr = useCoreText();
   const isEditing = Boolean(editing);
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -204,12 +207,12 @@ export function ServiceForm({
       .map((s) => s.name);
     return z.object({
       name: slugifiedNameSchema({
-        emptyMessage: "Name is required",
+        emptyMessage: tr("services:nameIsRequired"),
         entity: "service",
         editingName: editing?.name ?? null,
         otherNames: otherKeys,
       }),
-      cmd: z.string().trim().min(1, "Command is required"),
+      cmd: z.string().trim().min(1, tr("services:commandIsRequired")),
       cmdMacos: z.string(),
       cmdLinux: z.string(),
       cmdWindows: z.string(),
@@ -229,7 +232,7 @@ export function ServiceForm({
       const error = readyDraftError(values.ready, port.valid ? port.value : 0);
       if (error) ctx.addIssue({ code: "custom", path: ["ready"], message: error });
     });
-  }, [services, editing, replaces]);
+  }, [services, editing, replaces, tr]);
 
   const {
     control,
@@ -402,7 +405,7 @@ export function ServiceForm({
         await renameService(projectName, editing.name, targetKey);
         const keepReady = editing.ready?.kind === "invalid" && values.ready.kind === "";
         await replaceService(projectName, targetKey, buildPatch(payload, keepReady));
-        toast.success("Service updated");
+        toast.success(tr("services:serviceUpdated"));
       } else {
         if (replaces) {
           await renameService(projectName, replaces, targetKey);
@@ -410,14 +413,14 @@ export function ServiceForm({
         } else {
           await appendService(projectName, targetKey, payload);
         }
-        toast.success("Service created");
+        toast.success(tr("services:serviceCreated"));
       }
       onSaved();
       onClose();
     } catch (err) {
       const fallback = editing
-        ? "Could not update service"
-        : "Could not create service";
+        ? tr("services:couldNotUpdateService")
+        : tr("services:couldNotCreateService");
       toast.error(err instanceof Error ? err.message : fallback);
     } finally {
       setSaving(false);
@@ -457,17 +460,16 @@ export function ServiceForm({
             <header className="flex items-start justify-between gap-4 px-8 pb-6 pt-7">
               <div className="min-w-0 flex-1">
                 <h2 className="text-[22px] font-semibold leading-tight tracking-tight text-[var(--text-primary)]">
-                  {isEditing ? "Edit service" : "Add service"}
+                  {isEditing ? tr("services:editService") : tr("services:addService")}
                 </h2>
                 <p className="mt-2 max-w-[560px] text-[13px] leading-5 text-[var(--text-secondary)]">
-                  Services are long-running processes started with the project — dev servers,
-                  workers, databases.
+                  {tr("services:servicesAreLongRunningProcessesStartedWith")}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={requestClose}
-                aria-label="Close"
+                aria-label={tr("services:close")}
                 className="-mr-2 -mt-2 rounded-xl p-2 text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
               >
                 <XIcon />
@@ -477,7 +479,7 @@ export function ServiceForm({
             <div className="flex min-h-0 flex-1 flex-col border-t border-[var(--border)] lg:flex-row">
               <div className="min-h-0 flex-1 overflow-y-auto px-8 py-6">
                 <div className="space-y-5">
-                  <Field label="Name" hint="Lowercase letters, digits, dashes.">
+                  <Field label={tr("services:name")} hint={tr("services:lowercaseLettersDigitsDashes")}>
                     <input
                       placeholder="api"
                       className={inputClass}
@@ -486,7 +488,7 @@ export function ServiceForm({
                     />
                   </Field>
 
-                  <Field label="Command" hint="What you would type in a terminal to start it.">
+                  <Field label={tr("services:command")} hint={tr("services:whatYouWouldTypeInATerminal")}>
                     <textarea
                       placeholder="npm run dev"
                       rows={2}
@@ -513,8 +515,8 @@ export function ServiceForm({
                     onToggle={() => setAdvancedOpen((v) => !v)}
                   >
                     <Field
-                      label="Working directory"
-                      hint="Relative to project root or absolute."
+                      label={tr("services:workingDirectory")}
+                      hint={tr("services:relativeToProjectRootOrAbsolute")}
                     >
                       <input
                         placeholder="apps/api"
@@ -525,11 +527,11 @@ export function ServiceForm({
                     </Field>
 
                     <Field
-                      label="Port"
+                      label={tr("services:port")}
                       hint={
                         editing?.configPort
-                          ? `The port this service listens on. This copy runs it on ${editing.port}.`
-                          : "The port this service listens on."
+                          ? tr("services:copyPort", { port: editing.port })
+                          : tr("services:thePortThisServiceListensOn")
                       }
                     >
                       <input
@@ -551,8 +553,8 @@ export function ServiceForm({
                     )}
 
                     <Field
-                      label="Depends on"
-                      hint="These services start first, in order, and turn on automatically with this one."
+                      label={tr("services:dependsOn")}
+                      hint={tr("services:theseServicesStartFirstInOrderAnd")}
                     >
                       <DependsOnPicker
                         options={otherServiceNames}
@@ -580,19 +582,19 @@ export function ServiceForm({
                     <div>
                       <div className="mb-2 flex items-center justify-between">
                         <span className="text-[13px] font-medium text-[var(--text-primary)]">
-                          Environment variables
+                          {tr("services:environmentVariables")}
                         </span>
                         <button
                           type="button"
                           onClick={() => envAppend({ key: "", value: "" })}
                           className="flex items-center gap-1 rounded-lg px-2 py-1 text-[12px] font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
                         >
-                          <PlusIcon /> Add
+                          <PlusIcon /> {tr("services:add")}
                         </button>
                       </div>
                       {envFields.length === 0 ? (
                         <div className="rounded-xl border border-dashed border-[var(--border)] px-4 py-3 text-[12px] text-[var(--text-muted)]">
-                          No env vars set. Click <span className="font-medium">Add</span> to define one.
+                          {tr("services:noEnvVarsSetClick")} <span className="font-medium">{tr("services:add")}</span> {tr("services:toDefineOne")}
                         </div>
                       ) : (
                         <div className="space-y-2">
@@ -605,7 +607,7 @@ export function ServiceForm({
                                 {...register(`env.${idx}.key` as const)}
                               />
                               <input
-                                placeholder="value"
+                                placeholder={tr("services:value")}
                                 className={`${envInputClass} flex-1`}
                                 {...modalInputDefaults}
                                 {...register(`env.${idx}.value` as const)}
@@ -613,7 +615,7 @@ export function ServiceForm({
                               <button
                                 type="button"
                                 onClick={() => envRemove(idx)}
-                                aria-label="Remove variable"
+                                aria-label={tr("services:removeVariable")}
                                 className="rounded-lg p-2 text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
                               >
                                 <TrashIcon />
@@ -642,13 +644,13 @@ export function ServiceForm({
                   onClick={onDelete}
                   className="rounded-xl px-3 py-2 text-[13px] font-medium text-[var(--accent-red)] transition-colors hover:bg-[var(--accent-red)]/10"
                 >
-                  Delete service
+                  {tr("services:deleteService")}
                 </button>
               )}
               <div className="ml-auto flex items-center gap-3">
                 {!canSave && errorHint && (
                   <span className="hidden text-[12px] text-[var(--text-muted)] sm:inline">
-                    {errorHint}
+                    {formErrorText(errorHint, tr)}
                   </span>
                 )}
                 <button
@@ -656,14 +658,14 @@ export function ServiceForm({
                   onClick={requestClose}
                   className="rounded-xl px-3 py-2 text-[13px] font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
                 >
-                  Cancel
+                  {tr("services:cancel")}
                 </button>
                 <button
                   type="submit"
                   disabled={!canSave}
                   className="rounded-xl bg-[var(--text-primary)] px-5 py-2.5 text-[13px] font-semibold text-[var(--bg-primary)] shadow-sm transition hover:opacity-90 disabled:opacity-40 disabled:shadow-none"
                 >
-                  {saving ? "Saving..." : isEditing ? "Save changes" : "Add service"}
+                  {saving ? tr("services:saving") : isEditing ? tr("services:saveChanges") : tr("services:addService")}
                 </button>
               </div>
             </footer>
@@ -684,6 +686,7 @@ function AdvancedSection({
   onToggle: () => void;
   children: React.ReactNode;
 }) {
+  const tr = useCoreText();
   return (
     <div className="border-t border-[var(--border)] pt-5">
       <button
@@ -693,7 +696,7 @@ function AdvancedSection({
         className="flex items-center gap-1.5 text-[12px] font-medium text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]"
       >
         {open ? <ChevronDownIcon /> : <ChevronRightIcon />}
-        Advanced
+        {tr("services:advanced")}
       </button>
       {open && <div className="mt-4 space-y-5">{children}</div>}
     </div>

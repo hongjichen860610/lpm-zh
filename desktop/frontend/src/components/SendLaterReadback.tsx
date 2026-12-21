@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useState, type KeyboardEvent } from "react";
 import { clockLabel, countdownLabel, dayLabel, parseWhen } from "../sendLater/time";
 import { enterHint } from "../shortcutHints";
@@ -19,6 +20,7 @@ const TYPED_DELAY = /^(in\s+)?\d+(\.\d+)?\s*(d|h|m)/i;
 // that takes a typed time ("90m", "5pm", "tomorrow 9am"), for any moment the
 // line and its flags don't offer.
 export function SendLaterReadback({ at, now, limitAt, onTyped, onDone }: SendLaterReadbackProps) {
+  const tr = useCoreText();
   const [editing, setEditing] = useState(false);
   const [text, setText] = useState("");
   const [error, setError] = useState(false);
@@ -75,7 +77,7 @@ export function SendLaterReadback({ at, now, limitAt, onTyped, onDone }: SendLat
             if (text.trim()) apply();
             setEditing(false);
           }}
-          placeholder="2h, 90m, 5pm, tomorrow 9am…"
+          placeholder={tr("terminal:2h90m5pmTomorrow9am")}
           spellCheck={false}
           className="h-8 w-60 rounded-lg border border-[var(--accent-blue)] bg-[var(--bg-secondary)] px-2.5 text-[14px] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)]"
         />
@@ -91,7 +93,7 @@ export function SendLaterReadback({ at, now, limitAt, onTyped, onDone }: SendLat
       <span className="text-[16px] font-medium text-[var(--text-primary)]">{dayLabel(at, now)}</span>
       <button
         type="button"
-        title="Type a time"
+        title={tr("terminal:typeATime")}
         onClick={() => {
           setText("");
           setError(false);

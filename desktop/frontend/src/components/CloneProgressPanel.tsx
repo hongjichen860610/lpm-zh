@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { LoaderCircle } from "lucide-react";
 import { CheckIcon } from "./icons";
 import {
@@ -36,12 +37,13 @@ function markIcon(mark: PhaseMark) {
 }
 
 export function CloneProgressPanel({ progress, host, cancelling }: Props) {
+  const tr = useCoreText();
   const percent = cancelling ? null : (progress?.percent ?? null);
   const title = cancelling
-    ? "Stopping git and deleting the partial folder…"
+    ? tr("git:stoppingGit")
     : progress
       ? phaseInfo(progress.phase).title
-      : `Connecting to ${host || "the repository"}…`;
+      : tr("git:connecting", { host: host || tr("git:repository") });
   const transfer = progress ? [progress.size, progress.speed].filter(Boolean).join(" · ") : "";
   const count = progress && !cancelling ? countLabel(progress) : null;
   const marks = phaseMarks(progress);

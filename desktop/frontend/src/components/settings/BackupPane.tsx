@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useEffect, useState } from "react";
 import { TriangleAlert } from "lucide-react";
 import { toast } from "../../notifications/toast";
@@ -15,6 +16,7 @@ import { PassphraseModal } from "./PassphraseModal";
 import { Spinner } from "./Spinner";
 
 export function BackupPane() {
+  const tr = useCoreText();
   const [exporting, setExporting] = useState(false);
   const [importing, setImporting] = useState(false);
   const [showImportOptions, setShowImportOptions] = useState(false);
@@ -32,9 +34,9 @@ export function BackupPane() {
     setExporting(true);
     try {
       const path = await ExportConfig();
-      if (path) toast.success(`Exported to ${path}`);
+      if (path) toast.success(tr("advanced:exportedToPath", { path }));
     } catch (err) {
-      toast.error(`Export failed: ${err}`);
+      toast.error(tr("advanced:exportFailedError", { error: err }));
     } finally {
       setExporting(false);
     }
@@ -48,7 +50,7 @@ export function BackupPane() {
       const report = await ImportConfig(overwrite);
       if (report) setImportReport(report);
     } catch (err) {
-      toast.error(`Import failed: ${err}`);
+      toast.error(tr("advanced:importFailedError", { error: err }));
     } finally {
       setImporting(false);
     }
@@ -58,9 +60,9 @@ export function BackupPane() {
     setShowVaultExport(false);
     try {
       const path = await VaultExportKey(passphrase);
-      if (path) toast.success(`Vault key exported to ${path}`);
+      if (path) toast.success(tr("advanced:vaultKeyExportedToPath", { path }));
     } catch (err) {
-      toast.error(`Vault export failed: ${err}`);
+      toast.error(tr("advanced:vaultExportFailedError", { error: err }));
     }
   };
 
@@ -68,59 +70,59 @@ export function BackupPane() {
     setShowVaultImport(false);
     try {
       await VaultImportKey(passphrase);
-      toast.success("Vault key imported");
+      toast.success(tr("advanced:vaultKeyImported"));
     } catch (err) {
-      toast.error(`Vault import failed: ${err}`);
+      toast.error(tr("advanced:vaultImportFailedError", { error: err }));
     }
   };
 
   return (
     <>
-      <SettingsSection title="Projects and settings">
+      <SettingsSection title={tr("advanced:projectsAndSettings")}>
         <SettingsRow {...rowProps("backup.export")}>
           <button onClick={handleExport} disabled={exporting} className={BTN_SECONDARY}>
-            {exporting ? <Spinner /> : "Export…"}
+            {exporting ? <Spinner /> : tr("advanced:export")}
           </button>
         </SettingsRow>
         <SettingsRow {...rowProps("backup.import")}>
           <button onClick={() => setShowImportOptions(true)} disabled={importing} className={BTN_SECONDARY}>
-            {importing ? <Spinner /> : "Import…"}
+            {importing ? <Spinner /> : tr("advanced:import")}
           </button>
         </SettingsRow>
       </SettingsSection>
-      <SettingsSection title="Notes encryption key">
+      <SettingsSection title={tr("advanced:notesEncryptionKey")}>
         <p className="flex items-start gap-2 bg-[var(--accent-amber)]/10 px-4 py-2.5 text-[12px] leading-relaxed text-[var(--accent-amber-text)]">
           <TriangleAlert size={14} className="mt-0.5 shrink-0" />
-          Notes are encrypted with this key. Without a backup, they can't be restored on {MACHINE.anotherMachine}.
+          {tr("advanced:notesAreEncryptedWithThisKeyWithout")} {MACHINE.anotherMachine}.
         </p>
         <SettingsRow {...rowProps("backup.vaultExport")}>
           <button onClick={() => setShowVaultExport(true)} className={BTN_PRIMARY}>
-            Back up…
+            {tr("advanced:backUp")}
           </button>
         </SettingsRow>
         <SettingsRow {...rowProps("backup.vaultImport")}>
           <button onClick={() => setShowVaultImport(true)} className={BTN_SECONDARY}>
-            Restore…
+            {tr("advanced:restore")}
           </button>
         </SettingsRow>
       </SettingsSection>
 
       <ConfirmDialog
         open={showImportOptions}
-        title="Import config"
+        title={tr("advanced:importConfig")}
         body={
           <>
-            <p>Your current configuration will be backed up before any changes are applied.</p>
+            <p>{tr("advanced:yourCurrentConfigurationWillBeBackedUp")}</p>
             <label className="mt-4 flex cursor-pointer items-start gap-2 text-[var(--text-primary)]">
               <input type="checkbox" checked={importOverwrite} onChange={(e) => setImportOverwrite(e.target.checked)} className="mt-0.5" />
               <span>
-                Overwrite existing projects
-                <span className="block text-[11px] text-[var(--text-muted)]">When off, projects with the same name are skipped.</span>
+                {tr("advanced:overwriteExistingProjects")}
+                <span className="block text-[11px] text-[var(--text-muted)]">{tr("advanced:whenOffProjectsWithTheSameName")}</span>
               </span>
             </label>
           </>
         }
-        confirmLabel="Choose file…"
+        confirmLabel={tr("advanced:chooseFile")}
         onCancel={() => setShowImportOptions(false)}
         onConfirm={() => handleImport(importOverwrite)}
       />
@@ -129,9 +131,9 @@ export function BackupPane() {
 
       <PassphraseModal
         open={showVaultExport}
-        title="Back up your encryption key"
-        body={`Choose a password to protect the backup file. You'll need this password later to restore your key on ${MACHINE.anotherMachine} — write it down or save it in a password manager. Anyone who has both the file and this password can read your notes.`}
-        submitLabel="Back up"
+        title={tr("advanced:backUpYourEncryptionKey")}
+        body={tr("advanced:chooseAPasswordToProtectTheBackup", { machine: MACHINE.anotherMachine })}
+        submitLabel={tr("advanced:backUpAlt")}
         confirm
         onCancel={() => setShowVaultExport(false)}
         onSubmit={handleVaultExport}
@@ -139,9 +141,9 @@ export function BackupPane() {
 
       <PassphraseModal
         open={showVaultImport}
-        title="Restore your encryption key"
-        body={`Pick the backup file in the next dialog, then enter the password you chose when you created it. If ${MACHINE.thisMachine} already has a different key stored, remove it${isMac ? " from the Keychain" : ""} first.`}
-        submitLabel="Restore"
+        title={tr("advanced:restoreYourEncryptionKey")}
+        body={tr("advanced:pickTheBackupFileInTheNext", { machine: MACHINE.thisMachine, location: isMac ? tr("advanced:fromTheKeychain") : "" })}
+        submitLabel={tr("advanced:restoreAlt")}
         onCancel={() => setShowVaultImport(false)}
         onSubmit={handleVaultImport}
       />

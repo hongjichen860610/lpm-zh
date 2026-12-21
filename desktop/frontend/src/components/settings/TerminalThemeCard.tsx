@@ -1,3 +1,4 @@
+import { i18n, useCoreText } from "../../i18n";
 import { Moon, Sun } from "lucide-react";
 import {
   getTerminalThemeColors,
@@ -8,8 +9,8 @@ import {
 } from "../../terminal-themes";
 
 const BADGES: Record<TerminalAppearance, { label: string; Icon: typeof Moon }> = {
-  dark: { label: "Dark", Icon: Moon },
-  light: { label: "Light", Icon: Sun },
+  dark: { get label() { return i18n.t("advanced:dark"); }, Icon: Moon },
+  light: { get label() { return i18n.t("advanced:light"); }, Icon: Sun },
 };
 
 // A theme as a tiny terminal in its own colors; Default has none, so it is
@@ -27,6 +28,7 @@ export function TerminalThemeCard({
   onPick: () => void;
   onPreview: (name: TerminalThemeName | null) => void;
 }) {
+  const tr = useCoreText();
   const colors = getTerminalThemeColors(name);
   const ansi = terminalAnsiColors(colors);
   const bg = colors?.bg ?? "var(--terminal-bg)";
@@ -35,13 +37,13 @@ export function TerminalThemeCard({
   const headerText = colors?.headerText ?? "var(--terminal-header-text)";
   const cursor = colors?.cursor ?? "var(--terminal-cursor)";
   const label = terminalThemeLabel(name);
-  const picks = badges.map((b) => `${BADGES[b].label.toLowerCase()} mode`).join(" and ");
+  const picks = badges.map((b) => tr("advanced:appearanceMode", { appearance: BADGES[b].label.toLowerCase() })).join(tr("advanced:andAlt"));
 
   return (
     <button
       type="button"
       aria-pressed={selected}
-      aria-label={picks ? `${label}, used in ${picks}` : label}
+      aria-label={picks ? tr("advanced:labelUsedInPicks", { label, picks }) : label}
       onClick={onPick}
       onMouseEnter={() => onPreview(name)}
       onFocus={() => onPreview(name)}

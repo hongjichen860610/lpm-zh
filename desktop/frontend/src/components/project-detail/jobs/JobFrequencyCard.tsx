@@ -1,3 +1,5 @@
+import { i18n, useCoreText } from "../../../i18n";
+import { jobOption } from "../../../i18n/jobText";
 import { useRef } from "react";
 import { SegmentedControl } from "../../ui/SegmentedControl";
 import { WeekdayPicker } from "./WeekdayPicker";
@@ -15,19 +17,19 @@ import { REPEAT_OPTIONS, repeatOf, repeatPatch } from "../../../jobsRepeat";
 import { cronFormPatch, DEFAULT_CRON, formCron } from "../../../jobsCron";
 
 const KIND_OPTIONS: { value: ScheduleKind; label: string }[] = [
-  { value: "form", label: "Simple" },
+  { value: "form", get label() { return i18n.t("workflow:simple"); } },
   { value: "cron", label: "Cron" },
-  { value: "event", label: "Event" },
+  { value: "event", get label() { return i18n.t("workflow:event"); } },
 ];
 
 // "1 random day a week", "2 random days a week" … up to one short of the pool,
 // since picking all of them is what "all of them" already means.
 function pickOptions(pool: number): { value: string; label: string }[] {
-  const options = [{ value: "0", label: "All of them" }];
+  const options = [{ value: "0", label: i18n.t("workflow:allOfThem") }];
   for (let n = 1; n < pool; n++) {
     options.push({
       value: String(n),
-      label: `${n} random day${n === 1 ? "" : "s"} a week`,
+      label: i18n.t("workflow:randomDays", { count: n }),
     });
   }
   return options;
@@ -51,6 +53,7 @@ export function JobFrequencyCard({
   // whether its runs can work in a copy, for the event's pickers.
   event: { project?: string; host?: string; canDuplicate: boolean };
 }) {
+  const tr = useCoreText();
   // The form's cron line as of leaving the cron editor: while the form still
   // says that, coming back keeps the line as it was typed.
   const formAtLeave = useRef<string | null | undefined>(undefined);
@@ -85,7 +88,7 @@ export function JobFrequencyCard({
   const kindToggle = (
     <SegmentedControl
       variant="subtle"
-      ariaLabel="Set the schedule with"
+      ariaLabel={tr("workflow:setTheScheduleWith")}
       value={draft.scheduleKind}
       onChange={setKind}
       options={KIND_OPTIONS}
@@ -95,7 +98,7 @@ export function JobFrequencyCard({
   if (draft.scheduleKind === "event") {
     return (
       <div>
-        <GroupLabel aside={kindToggle}>When</GroupLabel>
+        <GroupLabel aside={kindToggle}>{tr("workflow:when")}</GroupLabel>
         <EventScheduleRows draft={draft} patch={patch} problem={problem} {...event} />
       </div>
     );
@@ -104,7 +107,7 @@ export function JobFrequencyCard({
   if (draft.scheduleKind === "cron") {
     return (
       <div>
-        <GroupLabel aside={kindToggle}>When</GroupLabel>
+        <GroupLabel aside={kindToggle}>{tr("workflow:when")}</GroupLabel>
         <CronScheduleEditor
           value={draft.cron}
           onChange={(cron) => patch({ cron })}
@@ -116,19 +119,19 @@ export function JobFrequencyCard({
 
   return (
     <div>
-      <GroupLabel aside={kindToggle}>When</GroupLabel>
+      <GroupLabel aside={kindToggle}>{tr("workflow:when")}</GroupLabel>
       <Card>
-        <Row label="Repeat">
+        <Row label={tr("workflow:repeat")}>
           <SegmentedControl
             variant="subtle"
-            ariaLabel="Repeat"
+            ariaLabel={tr("workflow:repeat")}
             value={repeat}
             onChange={(next) => patch(repeatPatch(draft, next))}
-            options={REPEAT_OPTIONS}
+            options={REPEAT_OPTIONS.map(jobOption)}
           />
         </Row>
         {repeat === "weekly" && (
-          <Row label="On" alignTop>
+          <Row label={tr("workflow:on")} alignTop>
             <WeekdayPicker
               value={draft.days}
               onChange={(days) => patch({ days })}
@@ -137,10 +140,10 @@ export function JobFrequencyCard({
         )}
         {repeat === "monthly" && <MonthlyRows draft={draft} patch={patch} />}
         {repeat === "once" && (
-          <Row label="On">
+          <Row label={tr("workflow:on")}>
             <input
               type="date"
-              aria-label="Date"
+              aria-label={tr("workflow:date")}
               value={draft.onceDate}
               onChange={(e) => patch({ onceDate: e.target.value })}
               className={TIME_INPUT_CLASS}
@@ -148,7 +151,7 @@ export function JobFrequencyCard({
           </Row>
         )}
         {byWeek && dayPool > 1 && (
-          <Row label="Use">
+          <Row label={tr("workflow:use")}>
             <RowSelect
               value={String(picked)}
               onChange={(v) => {

@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useId, useState, type FormEvent } from "react";
 import type { ZoneDisplay, ZoneRows } from "../../types";
 import type { ZoneDetails } from "../../zoneConfig";
@@ -30,6 +31,7 @@ const draftsOfRows = (rows: LayerRow[]): LayerDraft[] =>
 
 // Mounted only while open, so every opening starts from `initial`.
 export function ZoneDialog({ mode, row, placeholder, initial, onCancel, onSubmit }: ZoneDialogProps) {
+  const tr = useCoreText();
   const [label, setLabel] = useState(initial.label);
   const [rows, setRows] = useState<ZoneRows>(initial.rows);
   const [layers, setLayers] = useState(() => rowsOf(initial.layers ?? []));
@@ -49,15 +51,15 @@ export function ZoneDialog({ mode, row, placeholder, initial, onCancel, onSubmit
     >
       <form onSubmit={submit} noValidate>
         <h3 className="text-base font-semibold text-[var(--text-primary)]">
-          {mode === "create" ? "Create zone" : "Edit zone"}
+          {mode === "create" ? tr("services:createZone") : tr("services:editZoneMore")}
         </h3>
         <p className={`mt-1.5 ${HELPER_TEXT}`}>
           {mode === "create"
-            ? `A framed group of buttons at the end of the ${row} row.`
-            : `A framed group of buttons in the ${row} row.`}
+            ? tr("services:zoneEnd", { row: tr("services:bar_" + row) })
+            : tr("services:zoneRow", { row: tr("services:bar_" + row) })}
         </p>
         <label htmlFor={nameId} className="mt-4 block text-[12px] font-medium text-[var(--text-secondary)]">
-          Name
+          {tr("services:name")}
         </label>
         <input
           id={nameId}
@@ -70,19 +72,19 @@ export function ZoneDialog({ mode, row, placeholder, initial, onCancel, onSubmit
           autoCorrect="off"
           className={`mt-1.5 px-3 py-2 ${FIELD_CLASS}`}
         />
-        <p className={`mt-1 ${HELPER_TEXT}`}>Shown in menus, not on the zone.</p>
-        <span className="mt-4 block text-[12px] font-medium text-[var(--text-secondary)]">Height</span>
+        <p className={`mt-1 ${HELPER_TEXT}`}>{tr("services:shownInMenusNotOnTheZone")}</p>
+        <span className="mt-4 block text-[12px] font-medium text-[var(--text-secondary)]">{tr("services:height")}</span>
         <SegmentedControl
           className="mt-1.5"
           fullWidth
-          ariaLabel="Zone height"
+          ariaLabel={tr("services:zoneHeight")}
           value={`${rows}` as `${ZoneRows}`}
-          options={ROW_OPTIONS}
+          options={ROW_OPTIONS.map(({ value }) => ({ value, label: tr("services:height", { count: Number(value) }) }))}
           onChange={(value) => setRows(Number(value) as ZoneRows)}
         />
         {mode === "edit" && (
           <>
-            <span className="mt-4 block text-[12px] font-medium text-[var(--text-secondary)]">Layers</span>
+            <span className="mt-4 block text-[12px] font-medium text-[var(--text-secondary)]">{tr("services:layers")}</span>
             <ZoneLayersEditor rows={layers} onChange={setLayers} onDraggingChange={setDragging} />
           </>
         )}
@@ -92,13 +94,13 @@ export function ZoneDialog({ mode, row, placeholder, initial, onCancel, onSubmit
             onClick={onCancel}
             className="rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)]"
           >
-            Cancel
+            {tr("services:cancel")}
           </button>
           <button
             type="submit"
             className="rounded-lg bg-[var(--text-primary)] px-3 py-1.5 text-xs font-medium text-[var(--bg-primary)] transition-opacity hover:opacity-85"
           >
-            {mode === "create" ? "Create" : "Save"}
+            {mode === "create" ? tr("services:create") : tr("services:save")}
           </button>
         </div>
       </form>

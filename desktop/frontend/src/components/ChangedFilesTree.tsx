@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { memo, useEffect, useMemo, useRef, type ReactNode, type RefObject } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { main } from "../../bridge/models";
@@ -245,6 +246,7 @@ const FolderRow = memo(function FolderRow({
   busy: boolean;
   handlers: RowHandlers;
 }) {
+  const tr = useCoreText();
   return (
     <div
       onClick={() => handlers.toggleCollapse(node.path)}
@@ -267,7 +269,7 @@ const FolderRow = memo(function FolderRow({
           handlers.discardFolder({ name: node.name, paths: fileDescendants(node) });
         }}
         disabled={busy}
-        title="Discard all changes in this folder"
+        title={tr("git:discardFolder")}
         className="shrink-0 rounded p-0.5 text-[var(--text-muted)] opacity-0 transition-opacity hover:text-[var(--accent-red-text)] group-hover:opacity-100 focus-visible:opacity-100 disabled:cursor-not-allowed disabled:opacity-0"
       >
         <UndoIcon />
@@ -307,6 +309,7 @@ const FileRow = memo(function FileRow({
   busy: boolean;
   handlers: RowHandlers;
 }) {
+  const tr = useCoreText();
   const { label: statusLabel, color: statusClr } =
     STATUS_DISPLAY[node.file.status] ?? DEFAULT_STATUS;
   return (
@@ -342,7 +345,7 @@ const FileRow = memo(function FileRow({
         <button
           onClick={() => handlers.discardFile(node.path)}
           disabled={busy}
-          title="Discard changes to this file"
+          title={tr("git:discardFile")}
           className="shrink-0 rounded p-0.5 text-[var(--text-muted)] opacity-0 transition-opacity hover:text-[var(--accent-red-text)] group-hover:opacity-100 focus-visible:opacity-100 disabled:cursor-not-allowed disabled:opacity-0"
         >
           <UndoIcon />

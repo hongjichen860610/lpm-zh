@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useCallback, useMemo, useState } from "react";
 import type { DailyUsage, PreviousUsage, UsageBreakdown } from "../../types";
 import { useAppStore } from "../../store/app";
@@ -38,6 +39,7 @@ export function ProjectsPanel({
   onFocus,
   localNames,
 }: ProjectsPanelProps) {
+  const tr = useCoreText();
   const reducedMotion = usePrefersReducedMotion();
   const allProjects = useAppStore((s) => s.projects);
   const selectProject = useAppStore((s) => s.selectProject);
@@ -80,14 +82,14 @@ export function ProjectsPanel({
   return (
     <div className="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--bg-secondary)]">
       <div className="flex items-center justify-between gap-3 px-4 pb-2 pt-3">
-        <h2 className="text-sm font-semibold">Projects</h2>
+        <h2 className="text-sm font-semibold">{tr("workflow:projects")}</h2>
         {showChange && changeLabel && (
-          <span className="truncate text-[11px] text-[var(--text-muted)]">Change {changeLabel}</span>
+          <span className="truncate text-[11px] text-[var(--text-muted)]">{tr("workflow:change")} {changeLabel}</span>
         )}
       </div>
 
       {rows.length === 0 ? (
-        <div className="px-4 pb-5 pt-1 text-[12px] text-[var(--text-muted)]">Nothing {emptyLabel}</div>
+        <div className="px-4 pb-5 pt-1 text-[12px] text-[var(--text-muted)]">{tr("workflow:nothing")} {emptyLabel}</div>
       ) : (
         <>
           <ProjectsColumns
@@ -122,7 +124,7 @@ export function ProjectsPanel({
               onClick={() => setExpanded((value) => !value)}
               className="w-full border-t border-[var(--border)] px-4 py-2 text-[12px] font-medium text-[var(--text-secondary)] transition-colors duration-[120ms] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-[var(--accent-blue)]"
             >
-              {expanded ? "Show less" : `Show all (${rows.length})`}
+              {expanded ? tr("workflow:showLess") : tr("workflow:showAllTotal", { total: rows.length })}
             </button>
           )}
         </>

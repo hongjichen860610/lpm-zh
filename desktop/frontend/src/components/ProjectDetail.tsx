@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { toast } from "../notifications/toast";
 import { ActionsDnd } from "./ActionsDnd";
@@ -135,6 +136,7 @@ export function ProjectDetail({
   onStop,
   onRefresh,
 }: ProjectDetailProps) {
+  const tr = useCoreText();
   const [loading, setLoading] = useState(false);
   // Set only when this project is a folder synced from another Mac; drives the
   // status row above the terminal.
@@ -573,7 +575,7 @@ export function ProjectDetail({
     (op: StructuralOp) => {
       const level = levelOf(structuralSubject(op));
       if (!level) {
-        toast.error("This menu comes from shared settings and can't be changed here");
+        toast.error(tr("projects:shared"));
         return false;
       }
       void applyStructuralOp(project.name, op, level);
@@ -774,7 +776,7 @@ export function ProjectDetail({
         });
         reorderActions(project.name, next);
         showMoveTarget(project.name, target);
-        if (target === "footer" && detailView !== "terminal") toast("Moved to footer");
+        if (target === "footer" && detailView !== "terminal") toast(tr("projects:moved"));
       },
       left: () => {
         if (group) reorderActions(project.name, applyMove(actionsLayout, name, { group, index: idx - 1 }));
@@ -1112,13 +1114,9 @@ export function ProjectDetail({
 
           <ConfirmDialog
             open={actionToDelete !== null}
-            title="Delete action?"
-            body={
-              <>
-                Remove <span className="font-medium text-[var(--text-primary)]">{actionToDelete?.label || actionToDelete?.name}</span> from this project's config. This cannot be undone.
-              </>
-            }
-            confirmLabel="Delete"
+            title={tr("projects:deleteAction")}
+            body={tr("services:removeAction", { name: actionToDelete?.label || actionToDelete?.name || "" })}
+            confirmLabel={tr("projects:delete")}
             variant="destructive"
             disabled={deletingAction}
             onCancel={() => setActionToDelete(null)}
@@ -1158,17 +1156,9 @@ export function ProjectDetail({
 
           <ConfirmDialog
             open={serviceEditor.toDelete !== null}
-            title="Delete service?"
-            body={
-              <>
-                Remove{" "}
-                <span className="font-medium text-[var(--text-primary)]">
-                  {serviceEditor.toDelete?.name}
-                </span>{" "}
-                from this project's config. Any profile that referenced it will be updated.
-              </>
-            }
-            confirmLabel="Delete"
+            title={tr("projects:deleteService")}
+            body={tr("services:removeService", { name: serviceEditor.toDelete?.name || "" })}
+            confirmLabel={tr("projects:delete")}
             variant="destructive"
             disabled={serviceEditor.deleting}
             onCancel={serviceEditor.cancelDelete}
@@ -1203,17 +1193,9 @@ export function ProjectDetail({
 
           <ConfirmDialog
             open={profileEditor.toDelete !== null}
-            title="Delete profile?"
-            body={
-              <>
-                Remove{" "}
-                <span className="font-medium text-[var(--text-primary)]">
-                  {profileEditor.toDelete?.name}
-                </span>{" "}
-                from this project's config. The services it bundled stay.
-              </>
-            }
-            confirmLabel="Delete"
+            title={tr("projects:deleteProfile")}
+            body={tr("services:removeProfile", { name: profileEditor.toDelete?.name || "" })}
+            confirmLabel={tr("projects:delete")}
             variant="destructive"
             disabled={profileEditor.deleting}
             onCancel={profileEditor.cancelDelete}

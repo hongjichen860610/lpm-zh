@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { ActionPicker } from "./ActionPicker";
 import { ShellCommandInput } from "./ShellCommandInput";
 import { InputComposer, type ComposerHistory } from "./InputComposer";
@@ -7,10 +8,10 @@ import { flattenRunnableActions } from "../actionTree";
 import type { ActionInfo, CopyOverride, CopyRunMode } from "../types";
 
 const OPTIONS: { value: CopyRunMode; label: string }[] = [
-  { value: "default", label: "Default" },
-  { value: "none", label: "Nothing" },
-  { value: "action", label: "Action" },
-  { value: "command", label: "Command" },
+  { value: "default", label: "git:default" },
+  { value: "none", label: "git:nothing" },
+  { value: "action", label: "git:action" },
+  { value: "command", label: "git:command" },
 ];
 
 interface CopyRunConfigProps {
@@ -32,10 +33,11 @@ export function CopyRunConfig({
   history,
   aiCwd,
 }: CopyRunConfigProps) {
+  const tr = useCoreText();
   const active: CopyRunMode = override ? override.mode : "default";
   const noActions = flattenRunnableActions(actions).length === 0;
   const options = OPTIONS.map((o) =>
-    o.value === "action" ? { ...o, disabled: noActions } : o,
+    ({ ...o, label: tr(o.label), disabled: o.value === "action" && noActions }),
   );
 
   return (
@@ -67,15 +69,15 @@ export function CopyRunConfig({
 
       {!override ? (
         <p className={`mt-2 ${HELPER_TEXT}`}>
-          Inherits the shared default above.
+          {tr("git:inherited")}
         </p>
       ) : override.mode === "none" ? (
-        <p className={`mt-2 ${HELPER_TEXT}`}>Nothing runs on this copy.</p>
+        <p className={`mt-2 ${HELPER_TEXT}`}>{tr("git:noRun")}</p>
       ) : (
         <InputComposer
           defaultValue={override.prompt}
           onChange={(value) => onPatchOverride({ prompt: value })}
-          placeholder="Prompt for an AI agent (optional)…"
+          placeholder={tr("git:agentPrompt")}
           history={history}
           aiCwd={aiCwd}
         />

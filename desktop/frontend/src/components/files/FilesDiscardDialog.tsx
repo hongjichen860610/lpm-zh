@@ -1,4 +1,4 @@
-import { DISCARD_KEPT_TEXT } from "../../gitDiscardUndo";
+import { useCoreText } from "../../i18n";
 import { ConfirmDialog } from "../ui/ConfirmDialog";
 import type { DiscardTarget } from "./useFileDiscard";
 
@@ -17,29 +17,22 @@ export function FilesDiscardDialog({
   onConfirm,
   zIndexClassName,
 }: FilesDiscardDialogProps) {
+  const tr = useCoreText();
   const count = target?.paths.length ?? 0;
   return (
     <ConfirmDialog
       open={target !== null}
-      title="Discard changes"
+      title={tr("git:discardTitle")}
       variant="destructive"
-      confirmLabel="Discard"
+      confirmLabel={tr("git:discard")}
       disabled={busy}
       zIndexClassName={zIndexClassName}
       body={
         <span>
-          {target?.isDir ? (
-            <>
-              Discard changes to {count} file{count !== 1 ? "s" : ""} in{" "}
-              <span className="font-mono text-[var(--text-primary)]">{target.path}</span>?
-            </>
-          ) : (
-            <>
-              Discard changes to{" "}
-              <span className="font-mono text-[var(--text-primary)]">{target?.path}</span>?
-            </>
-          )}{" "}
-          {DISCARD_KEPT_TEXT}
+          {target?.isDir
+            ? tr("git:discardDir", { count, name: target.path })
+            : tr("git:discardPath", { path: target?.path })}{" "}
+          {tr("git:discardKept")}
         </span>
       }
       onCancel={onCancel}

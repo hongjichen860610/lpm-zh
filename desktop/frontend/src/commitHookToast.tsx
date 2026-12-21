@@ -1,3 +1,4 @@
+import { i18n } from "./i18n";
 import { fixTabs, preferredFixOption, startFix } from "./ciFix";
 import { commitHookPrompt, hookHeadline, retryLabel, type HookFailure } from "./commitHook";
 import { CommitHookOutput } from "./components/CommitHookOutput";
@@ -18,7 +19,7 @@ export function showCommitHookToast(
   const again = { label: retryLabel(failure), onClick: () => retry(false) };
   const fixAction = fix
     ? {
-        label: `Fix with ${fix.label}`,
+        label: i18n.t("git:fix", { agent: fix.label }),
         onClick: () => startFix(projectName, fix, commitHookPrompt(failure, { message, files: paths })),
       }
     : undefined;
@@ -28,6 +29,6 @@ export function showCommitHookToast(
     description: failure.summary ?? undefined,
     content: <CommitHookOutput output={failure.output} />,
     action: fixAction ?? again,
-    actions: [...(fixAction ? [again] : []), { label: "Commit without hooks", onClick: () => retry(true) }],
+    actions: [...(fixAction ? [again] : []), { label: i18n.t("git:skipHooks"), onClick: () => retry(true) }],
   });
 }

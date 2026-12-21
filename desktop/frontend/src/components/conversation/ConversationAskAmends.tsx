@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { PenLine } from "lucide-react";
 import type { AgentDialogOption } from "../../agentDialog";
 
@@ -13,9 +14,10 @@ export function ConversationAskAmends({
   boxes: AgentDialogOption[];
   onPick: (box: AgentDialogOption) => void;
 }) {
+  const tr = useCoreText();
   return (
     <div className="flex flex-wrap items-center gap-1.5">
-      <span className="text-xs text-[var(--text-muted)]">Or answer with a note:</span>
+      <span className="text-xs text-[var(--text-muted)]">{tr("terminal:orAnswerWithANote")}</span>
       {boxes.map((box) => (
         <button key={box.key} type="button" onClick={() => onPick(box)} className={AMEND}>
           <PenLine size={12} aria-hidden="true" className="shrink-0 text-[var(--text-muted)]" />

@@ -1,3 +1,4 @@
+import { i18n, useCoreText } from "../../i18n";
 import { readyLabel, type ServiceReadyState } from "../../serviceReadyState";
 
 const TONE = {
@@ -9,8 +10,22 @@ const TONE = {
 // "Waiting for api", "Starting" or "Not ready" on a service's tab while its
 // ready checks hold it; nothing once it is ready.
 export function ServiceReadyBadge(state: ServiceReadyState) {
+  const tr = useCoreText();
   const label = readyLabel(state);
   if (!label || !state.readiness) return null;
+  if (i18n.language === "zh-CN") {
+    const deps = state.waitingFor ?? [];
+    if (state.readiness === "waiting") {
+      label.text = deps.length === 1 ? tr("services:waitNamed", { name: deps[0] }) : tr("services:waiting");
+      label.title = deps.length ? tr("services:waitDeps", { list: deps.join("、") }) : tr("services:waitingDeps");
+    } else if (state.readiness === "starting") {
+      label.text = tr("services:starting");
+      label.title = tr("services:checkingReady");
+    } else {
+      label.text = tr("services:notReady");
+      label.title = tr("services:notReadyHint", { reason: state.readyError ?? tr("services:reason") });
+    }
+  }
   return (
     <span
       title={label.title}

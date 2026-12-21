@@ -1,3 +1,4 @@
+import { i18n, useCoreText } from "../../i18n";
 import { useState } from "react";
 import { ChevronDown, Play } from "lucide-react";
 import { agentName } from "../../agentHandoff";
@@ -18,13 +19,14 @@ interface TodoPickBarProps {
 function where(picked: Todo[], projectLabel: (name: string) => string): string {
   const names = [...new Set(picked.filter((t) => t.project).map((t) => projectLabel(t.project)))];
   if (names.length === 0) return "";
-  if (names.length <= 2) return `in ${names.join(" and ")}`;
+  if (names.length <= 2) return `in ${names.join(i18n.t("workflow:and"))}`;
   return `in ${names.length} projects`;
 }
 
 // What can be done to the to-dos picked together: run each with the agent in
 // a duplicate of its own project, so they work side by side, or tick them all.
 export function TodoPickBar({ picked, agent, projectLabel, onClear }: TodoPickBarProps) {
+  const tr = useCoreText();
   const [open, setOpen] = useState(false);
   const runnable = picked.filter((t) => t.status === "todo" && t.project);
   const open_ = picked.filter((t) => t.status !== "done");
@@ -42,10 +44,10 @@ export function TodoPickBar({ picked, agent, projectLabel, onClear }: TodoPickBa
   return (
     <div
       role="toolbar"
-      aria-label="Picked to-dos"
+      aria-label={tr("workflow:pickedToDos")}
       className="flex flex-wrap items-center gap-2 rounded-lg border border-[color-mix(in_srgb,var(--accent-blue)_40%,transparent)] bg-[color-mix(in_srgb,var(--accent-blue)_10%,var(--bg-secondary))] px-3 py-2"
     >
-      <span className="text-[13px] font-semibold text-[var(--text-primary)]">{picked.length} selected</span>
+      <span className="text-[13px] font-semibold text-[var(--text-primary)]">{picked.length} {tr("workflow:selected")}</span>
       <span className="min-w-0 truncate text-[12px] text-[var(--text-secondary)]">{where(picked, projectLabel)}</span>
       <span className="flex-1" />
       <TodoAgentMenu
@@ -63,7 +65,7 @@ export function TodoPickBar({ picked, agent, projectLabel, onClear }: TodoPickBa
               onClick={() => setOpen((v) => !v)}
               aria-haspopup="menu"
               aria-expanded={open}
-              title={`Runs with ${agentName(agent)}`}
+              title={tr("workflow:runsWithAgent", { agent: agentName(agent) })}
               className={TODO_SMALL}
             >
               <AgentGlyph agent={agent as AICLI} size={12} />
@@ -81,13 +83,13 @@ export function TodoPickBar({ picked, agent, projectLabel, onClear }: TodoPickBa
         className={TODO_RUN}
       >
         <Play size={11} fill="currentColor" aria-hidden />
-        {runnable.length === 1 ? "Run it in a duplicate" : `Run ${runnable.length}, each in its own duplicate`}
+        {runnable.length === 1 ? tr("workflow:runItInADuplicate") : tr("workflow:runTotalEachInItsOwnDuplicate", { total: runnable.length })}
       </button>
       <button type="button" onClick={tick} disabled={open_.length === 0} className={TODO_SMALL}>
-        Mark done
+        {tr("workflow:markDone")}
       </button>
       <button type="button" onClick={onClear} className={TODO_SMALL}>
-        Clear
+        {tr("workflow:clear")}
       </button>
     </div>
   );

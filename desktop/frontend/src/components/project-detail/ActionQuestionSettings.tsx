@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { Switch } from "../ui/Switch";
 import { PlusIcon, TrashIcon } from "../icons";
 import { newOptionDraft, type InputDraft } from "./actionInputs";
@@ -14,6 +15,7 @@ export function QuestionSettings({
   problem: string | null;
   onPatch: (patch: Partial<InputDraft>) => void;
 }) {
+  const tr = useCoreText();
   const choices = input.type === "radio";
 
   const setOption = (id: string, patch: { label?: string; value?: string }) =>
@@ -27,14 +29,14 @@ export function QuestionSettings({
     <div className="space-y-2.5 pb-1">
       {choices ? (
         <div className="space-y-1.5">
-          <SettingLabel>Choices</SettingLabel>
+          <SettingLabel>{tr("services:choices")}</SettingLabel>
           {input.options.map((option, index) => (
             <div key={option.id} className="flex items-center gap-2">
               <span className="h-2.5 w-2.5 shrink-0 rounded-full border border-[var(--text-muted)]" />
               <input
                 value={option.value}
                 onChange={(e) => setOption(option.id, { value: e.target.value })}
-                placeholder={`Choice ${index + 1}`}
+                placeholder={tr("services:choiceNo", { arg0: index + 1 })}
                 className={FIELD_CLASS}
               />
               <input
@@ -42,7 +44,7 @@ export function QuestionSettings({
                 onChange={(e) =>
                   setOption(option.id, { label: e.target.value })
                 }
-                placeholder="Shown as (optional)"
+                placeholder={tr("services:shownAsOptional")}
                 className={FIELD_CLASS}
               />
               <button
@@ -53,7 +55,7 @@ export function QuestionSettings({
                   })
                 }
                 disabled={input.options.length === 1}
-                aria-label="Remove choice"
+                aria-label={tr("services:removeChoice")}
                 className="shrink-0 rounded-lg p-1.5 text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] disabled:opacity-30"
               >
                 <TrashIcon />
@@ -67,12 +69,12 @@ export function QuestionSettings({
             }
             className="flex items-center gap-1.5 rounded-lg px-1 py-1 text-[11px] font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
           >
-            <PlusIcon /> Add choice
+            <PlusIcon /> {tr("services:addChoice")}
           </button>
         </div>
       ) : (
         <div className="space-y-1.5">
-          <SettingLabel>Hint shown in the box</SettingLabel>
+          <SettingLabel>{tr("services:hintShownInTheBox")}</SettingLabel>
           <input
             value={input.placeholder}
             onChange={(e) => onPatch({ placeholder: e.target.value })}
@@ -83,14 +85,14 @@ export function QuestionSettings({
       )}
 
       <div className="space-y-1.5">
-        <SettingLabel>Starts as</SettingLabel>
+        <SettingLabel>{tr("services:startsAs")}</SettingLabel>
         {choices ? (
           <select
             value={input.default}
             onChange={(e) => onPatch({ default: e.target.value })}
             className={FIELD_CLASS}
           >
-            <option value="">Nothing selected</option>
+            <option value="">{tr("services:nothingSelected")}</option>
             {input.options
               .filter((option) => option.value.trim())
               .map((option) => (
@@ -103,7 +105,7 @@ export function QuestionSettings({
           <input
             value={input.default}
             onChange={(e) => onPatch({ default: e.target.value })}
-            placeholder="Empty"
+            placeholder={tr("services:empty")}
             className={FIELD_CLASS}
           />
         )}
@@ -115,15 +117,15 @@ export function QuestionSettings({
 
       <ToggleRow
         checked={input.required}
-        label="Required"
-        hint="Can't run without an answer."
+        label={tr("services:required")}
+        hint={tr("services:canTRunWithoutAnAnswer")}
         onChange={(value) => onPatch({ required: value })}
       />
       {input.type !== "password" && (
         <ToggleRow
           checked={input.persist}
-          label="Remember the last answer"
-          hint="Starts on whatever was used last time."
+          label={tr("services:rememberTheLastAnswer")}
+          hint={tr("services:startsOnWhateverWasUsedLastTime")}
           onChange={(value) => onPatch({ persist: value })}
         />
       )}

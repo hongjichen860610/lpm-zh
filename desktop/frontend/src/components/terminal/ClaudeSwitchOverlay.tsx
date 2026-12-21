@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { providerMeta } from "../../agentStatus";
 import { useClaudeSwitches } from "../../store/claudeSwitches";
 import { Spinner } from "../settings/Spinner";
@@ -6,6 +7,7 @@ import { Spinner } from "../settings/Spinner";
  *  account, so the stopped session and the new shell starting up underneath
  *  never show: only Claude, back on the account picked. */
 export function ClaudeSwitchOverlay({ tabKey }: { tabKey: string }) {
+  const tr = useCoreText();
   const accountLabel = useClaudeSwitches((s) => s.switches[tabKey]?.to);
   if (accountLabel === undefined) return null;
   return (
@@ -14,7 +16,7 @@ export function ClaudeSwitchOverlay({ tabKey }: { tabKey: string }) {
         <span className="flex" style={{ color: providerMeta("claude").color }}>
           <Spinner size={13} />
         </span>
-        Continuing on {accountLabel}…
+        {tr("terminal:continuingOn")} {accountLabel}…
       </span>
     </div>
   );

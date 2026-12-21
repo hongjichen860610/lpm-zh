@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { PencilIcon, RefreshIcon, StopIcon } from "../icons";
 import { Tooltip } from "../ui/Tooltip";
 import { FoldRepeatsToggle } from "./FoldRepeatsToggle";
@@ -22,6 +23,7 @@ const BUTTON =
 // The right end of a service's bar, on its own pane and on its column in the
 // All view: where it listens, and restart/stop/edit without leaving the view.
 export function ServiceColumnActions({ projectName, paneId, name, sessionKey, ports, configuredPort, exited, onRestart, onStop, onEdit }: ServiceColumnActionsProps) {
+  const tr = useCoreText();
   return (
     <>
       <FoldRepeatsToggle sessionKey={sessionKey} />
@@ -35,21 +37,21 @@ export function ServiceColumnActions({ projectName, paneId, name, sessionKey, po
           className="mr-1 font-normal"
         />
       )}
-      <Tooltip content={`Restart ${name}`} side="bottom" align="end">
-        <button type="button" onClick={onRestart} aria-label={`Restart ${name}`} className={BUTTON}>
+      <Tooltip content={tr("services:RestartNamed", { name })} side="bottom" align="end">
+        <button type="button" onClick={onRestart} aria-label={tr("services:RestartNamed", { name })} className={BUTTON}>
           <RefreshIcon />
         </button>
       </Tooltip>
       {!exited && (
-        <Tooltip content={`Stop ${name}`} side="bottom" align="end">
-          <button type="button" onClick={onStop} aria-label={`Stop ${name}`} className={BUTTON}>
+        <Tooltip content={tr("services:StopNamed", { name })} side="bottom" align="end">
+          <button type="button" onClick={onStop} aria-label={tr("services:StopNamed", { name })} className={BUTTON}>
             <StopIcon />
           </button>
         </Tooltip>
       )}
       {onEdit && (
-        <Tooltip content={`Edit ${name}`} side="bottom" align="end">
-          <button type="button" onClick={onEdit} aria-label={`Edit ${name}`} className={BUTTON}>
+        <Tooltip content={tr("services:EditNamed", { name })} side="bottom" align="end">
+          <button type="button" onClick={onEdit} aria-label={tr("services:EditNamed", { name })} className={BUTTON}>
             <PencilIcon />
           </button>
         </Tooltip>

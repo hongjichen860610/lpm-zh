@@ -1,3 +1,4 @@
+import { i18n } from "../../i18n";
 import { useRef, useState } from "react";
 import { prWords } from "../../gitForge";
 import { useArmedMerge } from "../../hooks/useArmedMerge";
@@ -10,8 +11,8 @@ import { ContextMenuShell } from "../ui/ContextMenuShell";
 import { choiceClass } from "./boardChoice";
 
 function mergeWord(armed: boolean, pending: boolean): string {
-  if (armed) return "Merges when green";
-  return pending ? "Merge when green" : "Merge";
+  if (armed) return i18n.t("workflow:mergesWhenGreen");
+  return pending ? i18n.t("workflow:mergeWhenGreen") : i18n.t("workflow:merge");
 }
 
 /** An open pull request's next step: how its checks stand, and the footer's

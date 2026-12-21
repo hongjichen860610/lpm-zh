@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import {
   DndContext,
   DragOverlay,
@@ -11,7 +12,7 @@ import {
 } from "@dnd-kit/core";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useDragBodyAttribute } from "../hooks/useDragBodyAttribute";
-import { detailInfo, type LayoutDetail } from "../layoutDetail";
+import { type LayoutDetail } from "../layoutDetail";
 import type { LayoutLine } from "../layoutLines";
 import {
   TRAY_ZONE,
@@ -57,6 +58,7 @@ export function RowLayoutEditor<D extends LayoutDetail>({
   valueOf,
   renderStage,
 }: RowLayoutEditorProps<D>) {
+  const tr = useCoreText();
   const committed = useMemo(() => itemsFromLines(lines, all), [lines, all]);
   // A drop stays drawn until the saved layout comes back, so nothing jumps
   // back for the moment the save takes.
@@ -147,11 +149,11 @@ export function RowLayoutEditor<D extends LayoutDetail>({
       <div ref={rootRef} className="contents">
         <section className="flex flex-col gap-2">
           <div className="flex items-baseline gap-2.5">
-            <h3 className={SECTION_LABEL}>Layout</h3>
+            <h3 className={SECTION_LABEL}>{tr("navigation:layout")}</h3>
             <span className={HINT}>
               {picked
-                ? `Press + where ${detailInfo(picked).label} should go`
-                : "Hover a detail to move it or hide it"}
+                ? tr("navigation:pressPlus", { field: tr("navigation:field_" + picked) })
+                : tr("navigation:hoverField")}
             </span>
           </div>
           {renderStage({
@@ -166,8 +168,8 @@ export function RowLayoutEditor<D extends LayoutDetail>({
         </section>
         <section className="flex flex-col gap-2">
           <div className="flex items-baseline gap-2.5">
-            <h3 className={SECTION_LABEL}>Details</h3>
-            <span className={HINT}>Not on the {noun} yet. Drag one onto it.</span>
+            <h3 className={SECTION_LABEL}>{tr("navigation:details")}</h3>
+            <span className={HINT}>{tr("navigation:unusedFields", { noun: tr("navigation:noun_" + noun) })}</span>
           </div>
           <RowLayoutTray
             details={items[TRAY_ZONE] ?? []}

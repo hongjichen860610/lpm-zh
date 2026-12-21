@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import type { HistoryCommit } from "../gitHistory";
 import { BranchCommitRow } from "./BranchCommitRow";
 import { HistoryIcon } from "./icons";
@@ -12,6 +13,7 @@ interface BranchCommitCardProps {
 
 /** What resting on the branch button shows: its last commits. */
 export function BranchCommitCard({ commits, onOpen, onViewHistory, onUndo }: BranchCommitCardProps) {
+  const tr = useCoreText();
   return (
     <span className="flex w-[340px] max-w-full flex-col gap-1 leading-snug">
       {commits.map((commit, i) => (
@@ -30,7 +32,7 @@ export function BranchCommitCard({ commits, onOpen, onViewHistory, onUndo }: Bra
           className="-mx-2 flex items-center gap-1.5 rounded-md px-2 py-1 text-[11px] font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] [&>svg]:h-3 [&>svg]:w-3"
         >
           <HistoryIcon />
-          View history
+          {tr("git:viewHistory")}
         </button>
       </span>
     </span>

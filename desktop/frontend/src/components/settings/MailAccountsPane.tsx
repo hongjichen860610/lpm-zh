@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useState } from "react";
 import { rowProps } from "../../settings-registry";
 import { SettingsSection } from "../SettingsSection";
@@ -10,6 +11,7 @@ import { useMailAccounts } from "./useMailAccounts";
 // Settings › Mail accounts: the Gmail accounts an automation's "An email
 // arrives" event listens to, on the machine Settings shows.
 export function MailAccountsPane() {
+  const tr = useCoreText();
   const { commands } = useSettingsTarget();
   const { accounts, refresh } = useMailAccounts(commands.mail);
   const [adding, setAdding] = useState(false);
@@ -20,16 +22,16 @@ export function MailAccountsPane() {
     <SettingsSection
       id={row.id}
       title="Gmail"
-      description="An automation can start when an email arrives. lpm signs in to Gmail itself, so there's nothing to install. It only reads, leaving mail unread, and listens only while an automation uses the account."
+      description={tr("advanced:anAutomationCanStartWhenAnEmail")}
       actions={
         accounts && !none && !adding ? (
           <button type="button" onClick={() => setAdding(true)} className={BTN_SECONDARY}>
-            Add account
+            {tr("advanced:addAccount")}
           </button>
         ) : undefined
       }
     >
-      {accounts === null && <p className="px-4 py-3 text-[12px] text-[var(--text-muted)]">Checking…</p>}
+      {accounts === null && <p className="px-4 py-3 text-[12px] text-[var(--text-muted)]">{tr("advanced:checking")}</p>}
       {accounts?.map((account) => (
         <MailAccountRow
           key={account.id}

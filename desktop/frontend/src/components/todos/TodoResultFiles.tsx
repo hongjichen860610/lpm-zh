@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { count } from "../../count";
 import { joinAbs } from "../../path";
 import { openFileViewer } from "../../store/fileViewer";
@@ -9,7 +10,8 @@ const COUNTS = "shrink-0 font-mono text-[11px] font-semibold";
 // The files left changed where the to-do ran, the most changed first, each
 // opening on its diff.
 export function TodoResultFiles({ files, root }: { files: FileLines[]; root: string }) {
-  if (files.length === 0) return <p className="text-[12px] text-[var(--text-muted)]">No uncommitted changes.</p>;
+  const tr = useCoreText();
+  if (files.length === 0) return <p className="text-[12px] text-[var(--text-muted)]">{tr("workflow:noUncommittedChanges")}</p>;
   const { shown, more } = shownFiles(files);
   const total = lineTotals(files);
   const openDiff = (path: string) =>
@@ -17,7 +19,7 @@ export function TodoResultFiles({ files, root }: { files: FileLines[]; root: str
   return (
     <div className="flex flex-col gap-1">
       <div className="flex items-baseline gap-2 text-[11.5px] text-[var(--text-muted)]">
-        <span className="flex-1">Uncommitted · {count(files.length, "file", "files")}</span>
+        <span className="flex-1">{tr("workflow:uncommitted")} {count(files.length, "file", "files")}</span>
         <LineCounts added={total.added} removed={total.removed} className={COUNTS} />
       </div>
       <ul className="overflow-hidden rounded-md border border-[var(--border)] bg-[var(--bg-primary)]">
@@ -27,7 +29,7 @@ export function TodoResultFiles({ files, root }: { files: FileLines[]; root: str
             <li key={file.path} className="border-t border-[var(--border)] first:border-t-0">
               <button
                 type="button"
-                title={`What changed in ${file.path}`}
+                title={tr("workflow:whatChangedInPath", { path: file.path })}
                 onClick={() => openDiff(file.path)}
                 className="flex h-7 w-full min-w-0 items-center gap-2 px-2.5 text-left hover:bg-[var(--bg-hover)]"
               >
@@ -44,7 +46,7 @@ export function TodoResultFiles({ files, root }: { files: FileLines[]; root: str
             </li>
           );
         })}
-        {more > 0 && <li className="border-t border-[var(--border)] px-2.5 py-1 text-[11.5px] text-[var(--text-muted)]">… {more} more</li>}
+        {more > 0 && <li className="border-t border-[var(--border)] px-2.5 py-1 text-[11.5px] text-[var(--text-muted)]">… {more} {tr("workflow:more")}</li>}
       </ul>
     </div>
   );

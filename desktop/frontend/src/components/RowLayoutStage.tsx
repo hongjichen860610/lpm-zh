@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { ChevronDown } from "lucide-react";
 import { MAX_LINES } from "../layoutLines";
 import type { LayoutStageProps } from "../rowLayoutDnd";
@@ -32,6 +33,7 @@ export function RowLayoutStage({
   onAddLine,
   ...stage
 }: RowLayoutStageProps) {
+  const tr = useCoreText();
   const multi = lineCount > 1;
 
   const contentOf = (detail: RowDetail, right: boolean) =>
@@ -84,7 +86,7 @@ export function RowLayoutStage({
           {Array.from({ length: lineCount }, (_, i) =>
             i === 0 ? (
               <span key={i} data-row-line className="group/line flex h-5 min-w-0 items-center gap-3">
-                <span className="min-w-0 truncate" title="The dot and the name always start the row">
+                <span className="min-w-0 truncate" title={tr("navigation:fixedName")}>
                   {sample.name}
                 </span>
                 <span className="flex min-w-0 flex-1 items-center self-stretch text-[11px] text-[var(--text-muted)]">
@@ -93,7 +95,7 @@ export function RowLayoutStage({
                 {sample.builtIns.agents && (
                   <span
                     className="flex w-5 shrink-0 justify-end text-[var(--text-muted)] opacity-60"
-                    title="The agent arrow always ends line 1"
+                    title={tr("navigation:fixedArrow")}
                   >
                     <ChevronDown size={12} aria-hidden="true" />
                   </span>

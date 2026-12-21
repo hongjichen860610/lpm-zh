@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useNow } from "../hooks/useNow";
 import { promptPreview } from "../sendLater/preview";
@@ -23,6 +24,7 @@ const DOT_ROOM = 18;
 // the Send later line: now at the left, tomorrow morning at the right. Each dot
 // opens a card to send it now, change it or cancel it.
 export function SendLaterStrip({ historyKey }: { historyKey: string }) {
+  const tr = useCoreText();
   const all = useSendLater((s) => s.items);
   const holds = useSendLater((s) => s.holds);
   const items = useMemo(() => all.filter((i) => i.historyKey === historyKey && !isQueued(i)), [all, historyKey]);
@@ -59,7 +61,7 @@ export function SendLaterStrip({ historyKey }: { historyKey: string }) {
 
   return (
     <div className="flex items-center gap-2 px-3.5 pb-0.5 pt-0.5 text-[10.5px] leading-none">
-      <span className="shrink-0 text-[var(--composer-fg-muted)]">Now</span>
+      <span className="shrink-0 text-[var(--composer-fg-muted)]">{tr("terminal:now")}</span>
       <div ref={lineRef} className="relative h-5 min-w-0 flex-1">
         <span aria-hidden className="absolute left-0 right-0 top-1/2 h-px bg-[var(--composer-border)]" />
         {groups.map((group, i) => {

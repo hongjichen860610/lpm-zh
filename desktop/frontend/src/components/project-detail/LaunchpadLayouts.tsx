@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useProjectLayouts } from "../../hooks/useSavedLayouts";
 import type { SavedLayoutNode } from "../../savedLayouts";
 import { LayoutThumb } from "../terminal/LayoutThumb";
@@ -13,11 +14,12 @@ export function LaunchpadLayouts({
   projectName: string;
   onOpen: (root: SavedLayoutNode) => void;
 }) {
+  const tr = useCoreText();
   const { layouts, defaultId } = useProjectLayouts(projectName);
   if (layouts.length === 0) return null;
   return (
     <div className="flex flex-col gap-1.5">
-      <span className={`${LAUNCHPAD_CAPTION} px-2.5`}>Layouts</span>
+      <span className={`${LAUNCHPAD_CAPTION} px-2.5`}>{tr("agents:layouts")}</span>
       <div className="flex flex-wrap gap-1.5 px-1.5">
         {layouts.map((layout) => (
           <button
@@ -28,7 +30,7 @@ export function LaunchpadLayouts({
           >
             <LayoutThumb node={layout.root} />
             <span className="truncate">{layout.name}</span>
-            {layout.id === defaultId && <span className="text-[11px] text-[var(--text-muted)]">Default</span>}
+            {layout.id === defaultId && <span className="text-[11px] text-[var(--text-muted)]">{tr("agents:default")}</span>}
           </button>
         ))}
       </div>

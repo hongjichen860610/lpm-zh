@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { AgentSessionRef } from "../../agentSession";
 import type { ComposerValue } from "../../composerValue";
@@ -104,6 +105,7 @@ export function ConversationView({
   onShowTerminal,
   forks,
 }: ConversationViewProps) {
+  const tr = useCoreText();
   const { provider, sessionId } = session;
   const live = status?.state === "working" || status?.state === "needs-you";
   const feed = useConversationFeed(projectName, session, { active, live });
@@ -284,7 +286,7 @@ export function ConversationView({
       <ConversationStateProvider value={state}>
         <section
           ref={shell}
-          aria-label="Chat"
+          aria-label={tr("terminal:chat")}
           onKeyDown={(event) => {
             if (event.key !== "Escape" || !agentOpen || event.defaultPrevented) return;
             event.preventDefault();
@@ -316,7 +318,7 @@ export function ConversationView({
             className={`min-h-0 flex-1 overflow-y-auto outline-none [overflow-anchor:none] ${agentOpen ? "invisible" : ""}`}
           >
             {!list.loaded ? (
-              <ConversationLoading error={list.error} title="Couldn't load the conversation" zoom={zoom.zoom} />
+              <ConversationLoading error={list.error} title={tr("terminal:couldnTLoadTheConversation")} zoom={zoom.zoom} />
             ) : unstarted ? (
               <div className={PLACEHOLDER} style={{ zoom: zoom.zoom }}>
                 <ConversationStart terminalId={terminalId} agent={provider} active={active} onShowTerminal={onShowTerminal} />

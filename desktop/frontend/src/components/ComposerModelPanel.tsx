@@ -1,3 +1,4 @@
+import { effortText as localizedEffort, useCoreText } from "../i18n";
 import { useState, type CSSProperties, type MouseEvent, type Ref } from "react";
 import { ChevronRight } from "lucide-react";
 import { effortBlurb, levelLayout, levelStep, menuEffect } from "../agentModelMenu";
@@ -58,6 +59,7 @@ export function ComposerModelPanel({
   onChooseLevel,
   onCommit,
 }: ComposerModelPanelProps) {
+  const tr = useCoreText();
   // A level under the pointer, described in place of the picked one.
   const [hoverEffort, setHoverEffort] = useState<string | null>(null);
   const described = hoverEffort ?? effort;
@@ -67,7 +69,7 @@ export function ComposerModelPanel({
   const blurb = described ? effortBlurb(cli, described) : "";
   const layout = levelLayout(levels);
   const runningModel = pick.model ? name || modelLabel(cli, pick.model) : "";
-  const running = [runningModel, pick.effort ? effortLabel(cli, pick.model, pick.effort) : ""]
+  const running = [runningModel, pick.effort ? localizedEffort(pick.effort, effortLabel(cli, pick.model, pick.effort)) : ""]
     .filter(Boolean)
     .join(" · ");
   const renderRow = (m: AIModelOption) => (
@@ -90,7 +92,7 @@ export function ComposerModelPanel({
       className="z-[80] flex flex-col overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--bg-primary)] shadow-xl"
     >
       <Caption
-        label="Model"
+        label={tr("agents:model")}
         // Nothing read back yet — a terminal that hasn't drawn its banner or
         // status line, or whose scrollback has outrun both — so say that rather
         // than show unchecked rows that read as "none set".
@@ -110,14 +112,14 @@ export function ComposerModelPanel({
               className="mx-1 flex w-[calc(100%-8px)] items-center gap-2 rounded-md px-2 py-[5px] text-left text-[12px] leading-4 text-[var(--text-muted)] transition-colors duration-75 hover:bg-[var(--bg-hover)] hover:text-[var(--text-secondary)]"
             >
               <ChevronRight size={11} strokeWidth={2} className="-mx-0.5 shrink-0" />
-              <span className="flex-1">More models</span>
+              <span className="flex-1">{tr("agents:more")}</span>
               <span className="tabular-nums">{rest.length}</span>
             </button>
           ))}
       </div>
 
       <div className="border-t border-[var(--border)] pb-2">
-        <Caption label="Level" trailing={effort ? effortLabel(cli, model, effort) : undefined} />
+        <Caption label={tr("agents:level")} trailing={effort ? localizedEffort(effort, effortLabel(cli, model, effort)) : undefined} />
         <ComposerLevelTrack
           idPrefix={`${rowId}-effort`}
           auto={layout.auto}
@@ -138,16 +140,16 @@ export function ComposerModelPanel({
             <>
               {previewing && (
                 <span className="mr-1.5 rounded bg-[var(--bg-active)] px-1 py-px align-[1px] text-[9px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-                  Preview
+                  {tr("agents:preview")}
                 </span>
               )}
               <span className="font-medium text-[var(--text-primary)]">
-                {effortLabel(cli, model, described)}
+                {localizedEffort(described, effortLabel(cli, model, described))}
               </span>
               {blurb && ` — ${blurb}`}
             </>
           ) : (
-            <span className="text-[var(--text-muted)]">Pick a level for {modelLabel(cli, model)}</span>
+            <span className="text-[var(--text-muted)]">{tr("agents:pickLevel", { model: modelLabel(cli, model) })}</span>
           )}
         </p>
         {layout.modes.length > 0 && (
@@ -186,7 +188,7 @@ export function ComposerModelPanel({
                 onClick={onCommit}
                 className="h-6 shrink-0 rounded-md bg-[var(--text-primary)] px-2.5 text-[11px] font-medium text-[var(--bg-primary)] transition-opacity hover:opacity-85"
               >
-                Switch
+                {tr("services:switch")}
               </button>
             </>
           ) : (
@@ -194,13 +196,13 @@ export function ComposerModelPanel({
               <span className="min-w-0 flex-1 truncate text-[var(--text-muted)]">
                 {running ? (
                   <>
-                    Running <span className="text-[var(--text-secondary)]">{running}</span>
+                    {tr("agents:running")} <span className="text-[var(--text-secondary)]">{running}</span>
                   </>
                 ) : (
-                  "Pick a model, then its level"
+                  tr("agents:pick")
                 )}
               </span>
-              <span className="shrink-0 text-[10.5px] text-[var(--text-muted)]">↑↓ model · ←→ level</span>
+              <span className="shrink-0 text-[10.5px] text-[var(--text-muted)]">{tr("services:modelLevel")}</span>
             </>
           )}
         </div>
@@ -209,7 +211,7 @@ export function ComposerModelPanel({
           // ~/.codex/config.toml — so a pick here moves every later codex
           // session too, not just this terminal. Worth saying out loud.
           <p className="text-[10.5px] leading-[14px] text-[var(--text-muted)]">
-            Codex saves this as your default for new sessions too.
+            {tr("agents:codexHint")}
           </p>
         )}
       </div>

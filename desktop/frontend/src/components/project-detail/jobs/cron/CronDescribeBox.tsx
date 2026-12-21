@@ -1,3 +1,4 @@
+import { useCoreText } from "../../../../i18n";
 import { useEffect, useState } from "react";
 import { SparkleIcon } from "../../../icons";
 import { AIPickerButton } from "../../../ui/AIPickerButton";
@@ -26,6 +27,7 @@ export function CronDescribeBox({
   onChange: (cron: string) => void;
   ai: CronAIContext;
 }) {
+  const tr = useCoreText();
   const [text, setText] = useState("");
   const [error, setError] = useState("");
   const [done, setDone] = useState<{ cron: string; prev: string } | null>(null);
@@ -65,15 +67,15 @@ export function CronDescribeBox({
       setDone({ cron: reply.cron, prev });
       onChange(reply.cron);
     } catch (err) {
-      if (!isCanceledError(err)) setError(`Couldn't convert it: ${String(err)}`);
+      if (!isCanceledError(err)) setError(tr("workflow:couldnTConvertItError", { error: String(err) }));
     }
   };
 
   const hint = gen.generating
-    ? `Asking ${picker.cliLabel}…`
+    ? tr("workflow:askingCli", { cli: picker.cliLabel })
     : checked && !picker.anyAvailable
-      ? "No AI CLI found to convert with"
-      : `${picker.cliLabel} turns this into a cron line · ${enterHint({ meta: true })}`;
+      ? tr("workflow:noAiCliFoundToConvertWith")
+      : tr("workflow:cliTurnsThisIntoACronLine", { cli: picker.cliLabel, keys: enterHint({ meta: true }) });
   const applied = done && normalizeCron(value) === done.cron ? done : null;
 
   return (
@@ -83,7 +85,7 @@ export function CronDescribeBox({
           htmlFor="cron-describe"
           className="whitespace-nowrap text-[11px] font-medium uppercase tracking-[0.08em] text-[var(--text-muted)]"
         >
-          Or describe it
+          {tr("workflow:orDescribeIt")}
         </label>
         <span className="h-px flex-1 bg-[var(--border)]/70" />
       </div>
@@ -113,7 +115,7 @@ export function CronDescribeBox({
                 void convert();
               }
             }}
-            placeholder="every weekday at 9:30 and again at 5:30pm"
+            placeholder={tr("workflow:everyWeekdayAt930AndAgain")}
             className="min-w-0 flex-1 resize-none border-none bg-transparent text-[13.5px] leading-6 text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] disabled:opacity-60"
           />
         </div>
@@ -125,9 +127,9 @@ export function CronDescribeBox({
               onCancel={gen.cancel}
               generating={gen.generating}
               disabled={!canConvert}
-              title={`Convert with ${picker.cliLabel}`}
-              label="Convert to cron"
-              generatingLabel="Converting…"
+              title={tr("workflow:convertWithCli", { cli: picker.cliLabel })}
+              label={tr("workflow:convertToCron")}
+              generatingLabel={tr("workflow:converting")}
               aiCLIs={picker.aiCLIs}
               selectedCLI={picker.selectedCLI}
               selectedModel={picker.selectedModel}
@@ -145,11 +147,11 @@ export function CronDescribeBox({
         <p className="mt-2 px-1 text-[12px] leading-snug text-[var(--text-secondary)]">
           {applied ? (
             <>
-              Set the cron line to{" "}
+              {tr("workflow:setTheCronLineTo")}{" "}
               <code className="rounded bg-[var(--bg-secondary)] px-1.5 py-0.5 font-mono text-[var(--text-primary)]">
                 {applied.cron}
               </code>
-              . Check the sentence above.{" "}
+              {tr("workflow:checkTheSentenceAbove")}{" "}
               <button
                 type="button"
                 onClick={() => {
@@ -158,7 +160,7 @@ export function CronDescribeBox({
                 }}
                 className="font-medium text-[var(--accent-cyan-text)] hover:underline"
               >
-                Undo
+                {tr("workflow:undo")}
               </button>
             </>
           ) : (

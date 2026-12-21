@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { Clock } from "lucide-react";
 import type { ReactNode } from "react";
 import { MACHINE } from "../../machineWords";
@@ -11,6 +12,7 @@ import { Toggle } from "../ui/Toggle";
 // Settings › General › Updates: this machine installs its own updates while nobody
 // is using it. Off unless chosen, since the install restarts lpm.
 export function IdleUpdateRow() {
+  const tr = useCoreText();
   const enabled = useSettingsStore((s) => s.installUpdatesWhenIdle ?? false);
   const update = useSettingsStore((s) => s.update);
   const info = useUpdateCheck((s) => s.info);
@@ -21,11 +23,11 @@ export function IdleUpdateRow() {
     next = (
       <p className="mt-0.5 flex items-center gap-1 text-[11px] text-[var(--accent-green-text)]">
         <Clock size={11} className="shrink-0" />
-        {info.latestVersion} installs the next time you're away
+        {info.latestVersion} {tr("advanced:installsTheNextTimeYouReAway")}
       </p>
     );
   } else if (enabled && info && !info.updateAvail) {
-    next = <p className="mt-0.5 text-[11px] text-[var(--text-muted)]">Looks for a new version every hour</p>;
+    next = <p className="mt-0.5 text-[11px] text-[var(--text-muted)]">{tr("advanced:looksForANewVersionEveryHour")}</p>;
   }
 
   return (
@@ -34,19 +36,19 @@ export function IdleUpdateRow() {
       below={next}
       details={
         <>
-          <p>lpm looks for a new version every hour and installs it once:</p>
+          <p>{tr("advanced:lpmLooksForANewVersionEvery")}</p>
           <ul className="list-disc space-y-0.5 pl-4">
-            <li>nobody has used {MACHINE.thisMachine} for 10 minutes</li>
-            <li>no agent is working or waiting for you</li>
-            <li>no action is running</li>
-            <li>every terminal is back at its prompt</li>
+            <li>{tr("advanced:nobodyHasUsed")} {MACHINE.thisMachine} {tr("advanced:for10Minutes")}</li>
+            <li>{tr("advanced:noAgentIsWorkingOrWaitingFor")}</li>
+            <li>{tr("advanced:noActionIsRunning")}</li>
+            <li>{tr("advanced:everyTerminalIsBackAtItsPrompt")}</li>
           </ul>
-          <p>Installing restarts lpm. Agents reopen in their conversations, and services keep running.</p>
+          <p>{tr("advanced:installingRestartsLpmAgentsReopenInTheir")}</p>
         </>
       }
     >
       <Toggle
-        aria-label="Install updates automatically"
+        aria-label={tr("advanced:installUpdatesAutomatically")}
         enabled={enabled}
         onChange={(v) => void update({ installUpdatesWhenIdle: v || undefined })}
       />

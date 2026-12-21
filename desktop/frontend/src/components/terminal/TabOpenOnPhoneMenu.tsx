@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useEffect, useState } from "react";
 import { Smartphone } from "lucide-react";
 import { RemoteOpenOnPhone, RemoteTabPhones } from "../../../bridge/commands";
@@ -22,6 +23,7 @@ interface TabOpenOnPhoneMenuProps {
  *  phone is paired with the tab's computer, and in the Terminals view, which no
  *  phone lists. */
 export function TabOpenOnPhoneMenu({ projectName, terminalId, onClose }: TabOpenOnPhoneMenuProps) {
+  const tr = useCoreText();
   const [phones, setPhones] = useState<Phone[]>([]);
   useEffect(() => {
     if (projectName === GLOBAL_TERMINALS_KEY) return;
@@ -48,7 +50,7 @@ export function TabOpenOnPhoneMenu({ projectName, terminalId, onClose }: TabOpen
     return <ContextMenuItem label={`Open on ${phones[0].name}`} icon={icon} onClick={() => open(phones[0])} />;
   }
   return (
-    <ContextMenuSubmenu label="Open on" icon={icon}>
+    <ContextMenuSubmenu label={tr("terminal:openOn")} icon={icon}>
       <div className="min-w-48">
         {phones.map((phone) => (
           <ContextMenuItem key={phone.id} label={phone.name} onClick={() => open(phone)} />

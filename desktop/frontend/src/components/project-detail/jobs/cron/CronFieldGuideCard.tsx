@@ -1,3 +1,4 @@
+import { useCoreText } from "../../../../i18n";
 import { CRON_FIELD_GUIDE } from "../../../../cronDescribe";
 import type { CronField } from "../../../../cronExpr";
 
@@ -10,6 +11,7 @@ export function CronFieldGuideCard({
   field: CronField;
   onUse: (token: string) => void;
 }) {
+  const tr = useCoreText();
   const guide = CRON_FIELD_GUIDE[field];
   return (
     <div className="rounded-xl bg-[var(--bg-secondary)]/40 px-4 py-3">
@@ -24,7 +26,7 @@ export function CronFieldGuideCard({
           <button
             type="button"
             onClick={() => onUse(ex.token)}
-            title={`Use ${ex.token}`}
+            title={tr("workflow:useToken", { token: ex.token })}
             className="-mx-2 flex w-[calc(100%+1rem)] items-baseline gap-3 rounded-md px-2 py-1 text-left text-[13px] transition-colors hover:bg-[var(--bg-hover)]"
           >
             <code className="w-14 shrink-0 font-mono text-[var(--accent-cyan-text)]">{ex.token}</code>

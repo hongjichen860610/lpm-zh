@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { Modal } from "./ui/Modal";
 import { folderKeepText } from "../removalGroups";
 
@@ -21,6 +22,7 @@ export function DeleteFolderDialog({
   onCancel,
   onConfirm,
 }: DeleteFolderDialogProps) {
+  const tr = useCoreText();
   return (
     <Modal
       open={open}
@@ -29,7 +31,7 @@ export function DeleteFolderDialog({
       contentClassName="w-[420px] max-w-[calc(100vw-32px)] rounded-xl border border-[var(--border)] bg-[var(--bg-primary)] p-6 shadow-xl"
     >
       <h3 className="break-words text-base font-semibold text-[var(--text-primary)]">
-        Delete the {folderName} folder?
+        {tr("git:deleteThe")} {folderName} {tr("git:folder")}
       </h3>
       <p className="mt-2 text-sm text-[var(--text-secondary)]">{folderKeepText(projectCount)}</p>
       <div className="mt-5 flex items-center gap-2">
@@ -38,7 +40,7 @@ export function DeleteFolderDialog({
             onClick={onDeleteProjects}
             className="rounded-lg border border-[color-mix(in_srgb,var(--accent-red)_50%,transparent)] px-3 py-2 text-sm font-medium text-[var(--accent-red-text)] transition-colors hover:bg-[color-mix(in_srgb,var(--accent-red)_10%,transparent)]"
           >
-            Delete projects too…
+            {tr("git:deleteAlso")}
           </button>
         )}
         <div className="ml-auto flex gap-2">
@@ -46,14 +48,14 @@ export function DeleteFolderDialog({
             onClick={onCancel}
             className="rounded-lg border border-[var(--border)] px-4 py-2 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)]"
           >
-            Cancel
+            {tr("git:cancel")}
           </button>
           <button
             autoFocus
             onClick={onConfirm}
             className="rounded-lg bg-[var(--text-primary)] px-4 py-2 text-sm font-medium text-[var(--bg-primary)] transition-all hover:opacity-90"
           >
-            Delete folder
+            {tr("git:deleteFolder")}
           </button>
         </div>
       </div>

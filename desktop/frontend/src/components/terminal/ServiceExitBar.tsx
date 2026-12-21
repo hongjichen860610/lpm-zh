@@ -1,3 +1,4 @@
+import { i18n, useCoreText } from "../../i18n";
 import { PlayIcon, RefreshIcon, StopIcon } from "../icons";
 import { useNow } from "../../hooks/useNow";
 import { serviceCrashed, serviceExitText } from "../../serviceExit";
@@ -42,12 +43,17 @@ export function ServiceExitBar({
   visible,
   onRestart,
 }: ServiceExitBarProps) {
+  const tr = useCoreText();
+  const exitLabel = i18n.language === "en" ? serviceExitText({ exitCode })
+    : exitCode == null ? tr("services:stopped")
+    : exitCode === 0 ? tr("services:exited") : tr("services:exitStatus", { code: exitCode });
   const crashed = serviceCrashed({ exited: true, exitCode });
   const errors = useServiceLogs((s) => s.counts[sessionKey]?.errors ?? 0);
   const filtered = useServiceLogs((s) => s.filter[sessionKey] === "error");
   const setFilter = useServiceLogs((s) => s.setFilter);
   const stopRestarting = useAppStore((s) => s.stopRestartingService);
   const now = useNow(visible && !!restarting, 1000);
+  const left = restarting ? Math.min(restarting.wait, Math.ceil((restarting.at - now) / 1000)) : 0;
   const tone = TONE[restarting ? "restarting" : crashed ? "crashed" : "ended"];
   return (
     <div
@@ -56,13 +62,16 @@ export function ServiceExitBar({
     >
       <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${tone.dot}`} />
       <span className={`min-w-0 flex-1 truncate ${tone.text}`}>
-        <span className="font-mono">{name}</span> {serviceExitText({ exitCode })}
-        {restarting && <span aria-live="off">. {restartingText(restarting, now)}</span>}
-        {gaveUpAfter && `. lpm started it again ${gaveUpAfter} times and it kept crashing`}
+        <span className="font-mono">{name}</span> {exitLabel}
+        {restarting && <span aria-live="off">. {i18n.language === "en" ? restartingText(restarting, now) : tr("services:retrying", {
+          when: left > 0 ? tr("services:retryDelay", { seconds: left }) : "",
+          attempt: restarting.try, total: restarting.of,
+        })}</span>}
+        {gaveUpAfter && tr("services:gaveUp", { gaveUpAfter })}
       </span>
       {crashed && errors > 0 && !filtered && (
         <button type="button" onClick={() => setFilter(sessionKey, "error")} className={BAR_BUTTON}>
-          Show errors
+          {tr("services:showErrors")}
           <span className="tabular-nums text-[var(--accent-red-text)]">{errors > 99 ? "99+" : errors}</span>
         </button>
       )}
@@ -70,7 +79,7 @@ export function ServiceExitBar({
         <FixWithAgentButton
           projectName={projectName}
           prompt={() => serviceCrashPrompt(name, cmd, exitCode, paneSessionText(sessionKey))}
-          description={`Opens a new tab with ${name}'s errors`}
+          description={tr("services:exitTab", { name })}
           side="top"
           className={BAR_BUTTON}
         />
@@ -78,12 +87,12 @@ export function ServiceExitBar({
       {restarting && (
         <button type="button" onClick={() => void stopRestarting(projectName, name)} className={BAR_BUTTON}>
           <StopIcon />
-          Stop trying
+          {tr("services:stopTrying")}
         </button>
       )}
       <button type="button" onClick={onRestart} className={BAR_BUTTON}>
         {restarting ? <PlayIcon /> : <RefreshIcon />}
-        {restarting ? "Start now" : "Restart"}
+        {restarting ? tr("services:startNow") : tr("services:restart")}
       </button>
     </div>
   );

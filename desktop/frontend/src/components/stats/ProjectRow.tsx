@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { ArrowUpRight, Crosshair } from "lucide-react";
 import { formatPercent } from "../../agentUsageFormat";
 import { ChangeValue } from "./ChangeValue";
@@ -33,6 +34,7 @@ export function ProjectRow({
   onFocus,
   onOpen,
 }: ProjectRowProps) {
+  const tr = useCoreText();
   return (
     <div
       className={`group flex min-h-9 items-center gap-3 px-4 py-1.5 text-[12px] transition-colors duration-[120ms] ${
@@ -69,10 +71,10 @@ export function ProjectRow({
         <span className="absolute inset-0 flex items-center justify-end gap-1 opacity-0 transition-opacity duration-[120ms] group-focus-within:opacity-100 group-hover:opacity-100">
           <button type="button" onClick={onFocus} aria-pressed={focused} className={ACTION}>
             <Crosshair size={11} />
-            {focused ? "Unfocus" : "Focus"}
+            {focused ? tr("workflow:unfocus") : tr("workflow:focus")}
           </button>
           {canOpen && (
-            <button type="button" onClick={onOpen} aria-label={`Open ${name}`} className={ACTION}>
+            <button type="button" onClick={onOpen} aria-label={tr("workflow:openName", { name })} className={ACTION}>
               <ArrowUpRight size={12} />
             </button>
           )}

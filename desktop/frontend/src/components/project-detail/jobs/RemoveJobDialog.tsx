@@ -1,3 +1,4 @@
+import { useCoreText } from "../../../i18n";
 import { useEffect, useState } from "react";
 import { ConfirmDialog } from "../../ui/ConfirmDialog";
 import { displayNameForProjectName } from "../../ProjectNameDisplay";
@@ -21,6 +22,7 @@ export function RemoveJobDialog({
   onCancel,
   onConfirm,
 }: RemoveJobDialogProps) {
+  const tr = useCoreText();
   const [deleteCopies, setDeleteCopies] = useState(false);
   useEffect(() => setDeleteCopies(false), [removing]);
   const removeScope = removing
@@ -31,19 +33,18 @@ export function RemoveJobDialog({
   return (
     <ConfirmDialog
       open={removing !== null}
-      title="Remove automation?"
+      title={tr("workflow:removeAutomationAlt")}
       body={
         <>
-          Remove{" "}
+          {tr("workflow:remove")}{" "}
           <span className="font-medium text-[var(--text-primary)]">
             {removing?.job.label || removing?.job.id}
           </span>
-          {removeScope ? ` ${removeScope}` : ""}, along with its run history.
-          This cannot be undone.
+          {removeScope ? ` ${removeScope}` : ""}{tr("workflow:alongWithItsRunHistoryThisCannot")}
           {removing?.job.duplicate && (
             <label
               title={
-                running ? "A run is in progress — stop it first" : undefined
+                running ? tr("workflow:aRunIsInProgressStopIt") : undefined
               }
               className={`mt-3 flex items-center gap-1.5 text-[12px] text-[var(--text-secondary)] ${
                 running
@@ -58,12 +59,12 @@ export function RemoveJobDialog({
                 onChange={(e) => setDeleteCopies(e.target.checked)}
                 className="accent-[var(--accent-blue)] h-3 w-3"
               />
-              Also remove the copies its runs created
+              {tr("workflow:alsoRemoveTheCopiesItsRunsCreated")}
             </label>
           )}
         </>
       }
-      confirmLabel="Remove"
+      confirmLabel={tr("workflow:remove")}
       variant="destructive"
       onCancel={onCancel}
       onConfirm={() => onConfirm(deleteCopies && !running)}

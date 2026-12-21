@@ -1,6 +1,7 @@
+import { useCoreText } from "../../i18n";
 import { useState } from "react";
 import { isMac } from "../../platform";
-import { rowProps, TAB_TITLES } from "../../settings-registry";
+import { rowProps } from "../../settings-registry";
 import type { View } from "../../store/app";
 import { ComposerActionsModal } from "../ComposerActionsModal";
 import { SettingsRow } from "../SettingsRow";
@@ -22,6 +23,7 @@ const NOTE = "mt-1 text-[11px] text-[var(--text-muted)]";
 // you write to them, how they sit in the sidebar, and what lpm adds to each
 // agent CLI.
 export function AgentsPane({ onNavigate }: { onNavigate: (view: View) => void }) {
+  const tr = useCoreText();
   const shows = useRowReach();
   const { settings, update, commands } = useSettingsTarget();
   const [editingActions, setEditingActions] = useState(false);
@@ -31,11 +33,11 @@ export function AgentsPane({ onNavigate }: { onNavigate: (view: View) => void })
 
   return (
     <>
-      <SettingsSection title="Starting agents">
+      <SettingsSection title={tr("advanced:startingAgents")}>
         {shows("terminal.pickAgentOnNewTab") && (
           <SettingsRow {...rowProps("terminal.pickAgentOnNewTab")}>
             <Toggle
-              aria-label="Pick an agent for new tabs"
+              aria-label={tr("advanced:pickAnAgentForNewTabs")}
               enabled={settings.pickAgentOnNewTab ?? false}
               onChange={(v) => void update({ pickAgentOnNewTab: v })}
             />
@@ -43,7 +45,7 @@ export function AgentsPane({ onNavigate }: { onNavigate: (view: View) => void })
         )}
         <SettingsRow {...rowProps("agents.keepRunning")}>
           <Toggle
-            aria-label="Keep agents running when lpm quits"
+            aria-label={tr("advanced:keepAgentsRunningWhenLpmQuits")}
             enabled={settings.keepTerminalsRunning ?? true}
             onChange={(v) => void update({ keepTerminalsRunning: v })}
           />
@@ -51,17 +53,17 @@ export function AgentsPane({ onNavigate }: { onNavigate: (view: View) => void })
       </SettingsSection>
 
       {shows("git.aiModel") && (
-        <SettingsSection title="AI writing">
+        <SettingsSection title={tr("advanced:aiWriting")}>
           <AIModelSettingsRow />
         </SettingsSection>
       )}
 
       {messageInput && (
-        <SettingsSection title="Message input">
+        <SettingsSection title={tr("advanced:messageInput")}>
           {shows("terminal.input") && (
             <SettingsRow {...rowProps("terminal.input")}>
               <Toggle
-                aria-label="Show the message input"
+                aria-label={tr("advanced:showTheMessageInput")}
                 enabled={settings.composerOpen ?? true}
                 onChange={(v) => void update({ composerOpen: v })}
               />
@@ -70,7 +72,7 @@ export function AgentsPane({ onNavigate }: { onNavigate: (view: View) => void })
           {shows("terminal.autoCloseComposer") && (
             <SettingsRow {...rowProps("terminal.autoCloseComposer")}>
               <Toggle
-                aria-label="Close a draft once it's sent"
+                aria-label={tr("advanced:closeADraftOnceItSSent")}
                 enabled={settings.autoCloseComposerOnSend ?? true}
                 onChange={(v) => void update({ autoCloseComposerOnSend: v })}
               />
@@ -79,7 +81,7 @@ export function AgentsPane({ onNavigate }: { onNavigate: (view: View) => void })
           {shows("agents.quickActions") && (
             <SettingsRow {...rowProps("agents.quickActions")}>
               <button onClick={() => setEditingActions(true)} className={BTN_SECONDARY}>
-                Edit…
+                {tr("advanced:edit")}
               </button>
             </SettingsRow>
           )}
@@ -100,16 +102,16 @@ export function AgentsPane({ onNavigate }: { onNavigate: (view: View) => void })
                   {shows("accounts.readClaudeUsage") && (
                     <p className={NOTE}>
                       <SettingsLink tab="accounts" row="accounts.readClaudeUsage">
-                        Read Claude usage
+                        {tr("advanced:readClaudeUsage")}
                       </SettingsLink>{" "}
-                      adds lpm to this line too.
+                      {tr("advanced:addsLpmToThisLineToo")}
                     </p>
                   )}
                 </>
               }
             >
               <button onClick={() => onNavigate("claude-statusline")} className={BTN_SECONDARY}>
-                Customize…
+                {tr("advanced:customize")}
               </button>
             </SettingsRow>
           )}
@@ -124,30 +126,30 @@ export function AgentsPane({ onNavigate }: { onNavigate: (view: View) => void })
             below={<StatusLineRowPreview agent="codex" statusLine={commands.statusLine} />}
           >
             <button onClick={() => onNavigate("codex-statusline")} className={BTN_SECONDARY}>
-              Customize…
+              {tr("advanced:customize")}
             </button>
           </SettingsRow>
         </SettingsSection>
       )}
 
       {shows("general.agentTools") && (
-        <SettingsSection title="lpm for your agents">
+        <SettingsSection title={tr("advanced:lpmForYourAgents")}>
           <AgentToolsRow />
         </SettingsSection>
       )}
 
       {shows("ai.accounts") && (
         <p className="mt-6 px-0.5 text-[11px] leading-relaxed text-[var(--text-muted)]">
-          Claude accounts and plan limits are in{" "}
+          {tr("advanced:claudeAccountsAndPlanLimitsAreIn")}{" "}
           <SettingsLink tab="accounts" row="ai.accounts">
-            {TAB_TITLES.accounts}
+            {tr("settings:tabs.accounts")}
           </SettingsLink>
           .
         </p>
       )}
 
       {shows("agents.quickActions") && (
-        <ComposerActionsModal open={editingActions} onClose={() => setEditingActions(false)} title="Quick actions" />
+        <ComposerActionsModal open={editingActions} onClose={() => setEditingActions(false)} title={tr("advanced:quickActions")} />
       )}
     </>
   );

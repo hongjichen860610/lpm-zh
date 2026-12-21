@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useRef, useState } from "react";
 import { LoaderCircle } from "lucide-react";
 import { MoreHorizontalIcon } from "../icons";
@@ -35,11 +36,12 @@ interface ArchiveRowProps {
 const KINDS_SHOWN = 2;
 
 function SizeCell({ size }: { size: ProjectSize | null | undefined }) {
+  const tr = useCoreText();
   if (size === undefined) {
     return (
       <span className="flex items-center gap-1.5 text-[var(--text-muted)]">
         <LoaderCircle size={12} className="animate-spin" aria-hidden />
-        <span className="sr-only">Measuring</span>
+        <span className="sr-only">{tr("workflow:measuring")}</span>
       </span>
     );
   }
@@ -47,7 +49,7 @@ function SizeCell({ size }: { size: ProjectSize | null | undefined }) {
   const rebuildable = rebuildableBytes(size);
   const kinds = rebuildableKinds([size]);
   const named = kinds.slice(0, KINDS_SHOWN).map((k) => `${formatBytes(k.bytes)} ${k.path}`);
-  if (kinds.length > KINDS_SHOWN) named.push(`+${kinds.length - KINDS_SHOWN} more`);
+  if (kinds.length > KINDS_SHOWN) named.push(tr("workflow:totalMoreAlt", { total: kinds.length - KINDS_SHOWN }));
   return (
     <span className="min-w-0">
       <span className="block tabular-nums text-[var(--text-primary)]">{formatBytes(size.bytes)}</span>
@@ -56,7 +58,7 @@ function SizeCell({ size }: { size: ProjectSize | null | undefined }) {
           <span
             className="mt-1 block h-1 overflow-hidden rounded-full bg-[var(--bg-active)]"
             role="img"
-            aria-label={`${formatBytes(rebuildable)} of it can be rebuilt`}
+            aria-label={tr("workflow:sizeOfItCanBeRebuilt", { size: formatBytes(rebuildable) })}
           >
             <span
               className="block h-full rounded-full bg-[var(--accent-cyan)]"
@@ -84,13 +86,14 @@ export function ArchiveRow({
   onRemove,
   onTrash,
 }: ArchiveRowProps) {
+  const tr = useCoreText();
   const [menuOpen, setMenuOpen] = useState(false);
   const moreRef = useRef<HTMLButtonElement>(null);
   const archivedSecs = Math.floor(p.archivedAt / 1000);
   const where = [
     stripMarker(p.root),
     machineName,
-    p.copies > 0 ? `with ${copiesWord(p.copies)}` : "",
+    p.copies > 0 ? tr("workflow:withCopies", { copies: copiesWord(p.copies) }) : "",
   ].filter(Boolean);
 
   return (
@@ -103,7 +106,7 @@ export function ArchiveRow({
         type="checkbox"
         checked={selected}
         onChange={onToggle}
-        aria-label={`Select ${p.label}`}
+        aria-label={tr("workflow:selectName", { name: p.label })}
         className="h-3.5 w-3.5 accent-[var(--accent-cyan)]"
       />
       <span className="min-w-0">
@@ -121,7 +124,7 @@ export function ArchiveRow({
       <SizeCell size={size} />
       <span>
         {p.automations > 0 ? (
-          <StatusChip tone="attention">{p.automations} paused</StatusChip>
+          <StatusChip tone="attention">{p.automations} {tr("workflow:paused")}</StatusChip>
         ) : (
           <span className="text-[var(--text-muted)]">—</span>
         )}
@@ -131,18 +134,18 @@ export function ArchiveRow({
           type="button"
           onClick={onOpen}
           className={PORT_ACTION}
-          title="Open it without unarchiving. Its automations stay paused."
+          title={tr("workflow:openItWithoutUnarchivingItsAutomationsStay")}
         >
-          Open
+          {tr("workflow:open")}
         </button>
         <button type="button" onClick={onUnarchive} className={PORT_ACTION}>
-          Unarchive
+          {tr("workflow:unarchive")}
         </button>
         <button
           ref={moreRef}
           type="button"
           onClick={() => setMenuOpen((open) => !open)}
-          aria-label={`More for ${p.label}`}
+          aria-label={tr("workflow:moreForName", { name: p.label })}
           aria-haspopup="menu"
           aria-expanded={menuOpen}
           className={`${PORT_ACTION} w-7 justify-center px-0 ${menuOpen ? "bg-[var(--bg-active)] text-[var(--text-primary)]" : ""}`}

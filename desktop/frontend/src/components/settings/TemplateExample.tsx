@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { ArrowRight } from "lucide-react";
 
 const FILE = "min-w-0 overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--bg-secondary)]/60 text-left";
@@ -8,6 +9,7 @@ const KEY = "text-[var(--text-primary)]";
 // What a template is, shown rather than told: one file of shared actions, and a
 // project's config taking them in.
 export function TemplateExample() {
+  const tr = useCoreText();
   return (
     <div aria-hidden className="mt-5 w-full max-w-xl">
       <div className="grid grid-cols-[1fr_auto_1fr] items-stretch gap-2">
@@ -28,8 +30,7 @@ export function TemplateExample() {
         </div>
       </div>
       <p className="mt-2 text-[12px] text-[var(--text-muted)]">
-        Both live in <code className="font-mono text-[var(--text-secondary)]">~/.lpm</code>. A project takes a template in
-        with <code className="font-mono text-[var(--text-secondary)]">extends</code>.
+        {tr("advanced:bothLiveIn")} <code className="font-mono text-[var(--text-secondary)]">~/.lpm</code>{tr("advanced:aProjectTakesATemplateInWith")} <code className="font-mono text-[var(--text-secondary)]">extends</code>.
       </p>
     </div>
   );

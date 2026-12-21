@@ -1,12 +1,14 @@
+import { useCoreText } from "../../i18n";
 import { FAINT_FILL, SURFACE } from "./conversationScope";
 
 // The shape of a conversation while it loads, from the bottom where its newest
 // entries will land, so nothing jumps when they do.
 export function ConversationSkeleton() {
+  const tr = useCoreText();
   return (
     <div
       role="status"
-      aria-label="Loading the conversation"
+      aria-label={tr("terminal:loadingTheConversation")}
       className="conversation-wait-in flex h-full flex-col justify-end pb-6 pt-4"
     >
       <div className="flex flex-col gap-2.5 motion-safe:animate-pulse">

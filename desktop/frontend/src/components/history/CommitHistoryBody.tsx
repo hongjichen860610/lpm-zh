@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useMemo, useState } from "react";
 import { buildGraph } from "../../gitGraph";
 import { remoteBoundary } from "../../gitHistory";
@@ -20,6 +21,7 @@ interface CommitHistoryBodyProps {
 
 /** What the History modal holds, mounted only while it is open. */
 export function CommitHistoryBody({ projectPath, branch, initialHash = null, onClose }: CommitHistoryBodyProps) {
+  const tr = useCoreText();
   const history = useCommitHistory(projectPath);
   const ci = useCommitCi(projectPath);
   const discarded = useDiscardedCopies(projectPath);
@@ -36,7 +38,7 @@ export function CommitHistoryBody({ projectPath, branch, initialHash = null, onC
   return (
     <>
       <div className="flex shrink-0 items-center gap-3 border-b border-[var(--border)] px-4 py-3">
-        <h2 className="text-[14px] font-medium text-[var(--text-primary)]">History</h2>
+        <h2 className="text-[14px] font-medium text-[var(--text-primary)]">{tr("git:history")}</h2>
         {branch && (
           <span className="flex min-w-0 items-center gap-1.5 font-mono text-[12px] text-[var(--text-secondary)]">
             <SourceControlIcon size={12} />
@@ -46,13 +48,13 @@ export function CommitHistoryBody({ projectPath, branch, initialHash = null, onC
         {unpushed > 0 && (
           <span className="shrink-0 text-[12px] text-[var(--accent-cyan)]">
             {unpushed}
-            {history.hasMore && unpushed === commits.length ? "+" : ""} not pushed
+            {history.hasMore && unpushed === commits.length ? "+" : ""} {tr("git:unpushed")}
           </span>
         )}
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close"
+          aria-label={tr("git:close")}
           className="ml-auto flex h-7 w-7 items-center justify-center rounded-md text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
         >
           <XIcon />
@@ -69,7 +71,7 @@ export function CommitHistoryBody({ projectPath, branch, initialHash = null, onC
             <div className="px-2 py-2 text-[12px] text-[var(--accent-red-text)]">{history.error}</div>
           )}
           {!history.loading && !history.error && commits.length === 0 && (
-            <div className="px-2 py-2 text-[12px] text-[var(--text-muted)]">No commits on this branch yet.</div>
+            <div className="px-2 py-2 text-[12px] text-[var(--text-muted)]">{tr("git:emptyHistory")}</div>
           )}
           {commits.map((commit, i) => (
             <div key={commit.hash}>
@@ -78,7 +80,7 @@ export function CommitHistoryBody({ projectPath, branch, initialHash = null, onC
                   <HistoryGraphGap lines={graph.rows[i - 1].bottom} lanes={lanes} hover={hoverBranch} />
                   <div className="flex flex-1 items-center gap-2 text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
                     <span className="h-px flex-1 bg-[var(--border)]" />
-                    Pushed
+                    {tr("git:pushed")}
                     <span className="h-px flex-1 bg-[var(--border)]" />
                   </div>
                 </div>
@@ -102,7 +104,7 @@ export function CommitHistoryBody({ projectPath, branch, initialHash = null, onC
               disabled={history.loading}
               className="mx-auto mt-2 block rounded-md px-3 py-1 text-[12px] text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] disabled:opacity-50"
             >
-              {history.loading ? "Loading…" : "Load older commits"}
+              {history.loading ? tr("git:loading") : tr("git:older")}
             </button>
           )}
         </div>

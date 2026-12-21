@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useState, type ReactNode } from "react";
 import { FileCode2 } from "lucide-react";
 import { AddRepoSetup } from "../../../bridge/commands";
@@ -18,6 +19,7 @@ interface RepoSetupBarProps {
 // lists, and adds them only once the user says so, since they're the repo's own
 // commands.
 export function RepoSetupBar({ projectName, services, otherwise = null }: RepoSetupBarProps) {
+  const tr = useCoreText();
   const servicesKey = services.map((s) => `${s.name}=${s.configCmd ?? s.cmd}@${s.cwd}`).join("\n");
   const { offer, settled, notNow, clear } = useRepoSetupOffer(projectName, servicesKey);
   const [reviewing, setReviewing] = useState(false);
@@ -31,9 +33,9 @@ export function RepoSetupBar({ projectName, services, otherwise = null }: RepoSe
     try {
       const added = await AddRepoSetup(projectName);
       clear();
-      if (added.length) toast.success(`Added ${added.length} ${added.length === 1 ? "service" : "services"} from ${offer.file}: ${added.join(", ")}`);
+      if (added.length) toast.success(tr("git:addServices", { count: added.length, file: offer.file, names: added.join(", ") }));
     } catch (err) {
-      toast.error(`Couldn't add the services from ${offer.file}`, { description: String(err) });
+      toast.error(tr("git:addServicesFailed", { file: offer.file }), { description: String(err) });
     } finally {
       setAdding(false);
     }
@@ -44,15 +46,15 @@ export function RepoSetupBar({ projectName, services, otherwise = null }: RepoSe
       <div className="flex items-center gap-2.5">
         <FileCode2 size={13} className="shrink-0 text-[var(--accent-cyan)]" />
         <span className="min-w-0 flex-1 truncate text-[var(--text-secondary)]">
-          This folder has {offer.tool}'s <span className="font-mono">{offer.file}</span>. Add{" "}
-          {count === 1 ? "the service" : `the ${count} services`} it runs?
+          {tr("git:foundFolder")} {offer.tool}'s <span className="font-mono">{offer.file}</span>{tr("git:addFrom")}{" "}
+          {count === 1 ? tr("git:service") : tr("git:services", { number: count })} {tr("git:runsServices")}
         </span>
         <BarButton aria-expanded={reviewing} onClick={() => setReviewing((v) => !v)}>
-          {reviewing ? "Hide" : "Review"}
+          {reviewing ? tr("git:hide") : tr("git:review")}
         </BarButton>
-        <BarButton onClick={notNow}>Not now</BarButton>
+        <BarButton onClick={notNow}>{tr("git:notNow")}</BarButton>
         <BarButton strong disabled={adding} onClick={() => void add()}>
-          Add {count} {noun}
+          {tr("git:add")} {count} {noun}
         </BarButton>
       </div>
       {reviewing && (
@@ -63,7 +65,7 @@ export function RepoSetupBar({ projectName, services, otherwise = null }: RepoSe
               <dd className="min-w-0 break-all font-mono text-[11.5px] text-[var(--text-secondary)]">
                 {service.cmd}
                 {service.cwd && <span className="text-[var(--text-muted)]"> in {service.cwd}/</span>}
-                {service.port !== null && <span className="text-[var(--text-muted)]"> · port {service.port}</span>}
+                {service.port !== null && <span className="text-[var(--text-muted)]"> {tr("git:port")} {service.port}</span>}
               </dd>
             </div>
           ))}

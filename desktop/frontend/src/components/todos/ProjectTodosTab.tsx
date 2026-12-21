@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useState } from "react";
 import { ExternalLink } from "lucide-react";
 import { openTodosView, useTodos } from "../../store/todos";
@@ -17,6 +18,7 @@ interface ProjectTodosTabProps {
 // A project's to-dos in a tab of its own, beside its agents, with one switch
 // to every project's.
 export function ProjectTodosTab({ projectName, projectLabel }: ProjectTodosTabProps) {
+  const tr = useCoreText();
   const items = useTodos((s) => s.items);
   const { label } = useTodoProjects();
   const [all, setAll] = useState(false);
@@ -30,25 +32,25 @@ export function ProjectTodosTab({ projectName, projectLabel }: ProjectTodosTabPr
         <SegmentedControl
           value={all ? "all" : "project"}
           onChange={(v) => setAll(v === "all")}
-          ariaLabel="Which to-dos"
+          ariaLabel={tr("workflow:whichToDos")}
           className="min-w-0 flex-1"
           fullWidth
           options={[
             { value: "project", label: `${projectLabel} · ${openCount(items, own)}` },
-            { value: "all", label: `All projects · ${openCount(items)}` },
+            { value: "all", label: tr("workflow:allProjectsTotal", { total: openCount(items) }) },
           ]}
         />
         <button
           type="button"
           onClick={() => openTodosView()}
-          title="Open the To-dos page"
-          aria-label="Open the To-dos page"
+          title={tr("workflow:openTheToDosPage")}
+          aria-label={tr("workflow:openTheToDosPage")}
           className={ICON_ACTION}
         >
           <ExternalLink size={13} />
         </button>
       </div>
-      <TodoAddRow project={projectName} placeholder={`New to-do for ${projectLabel}`} focusRequest={addFocus} />
+      <TodoAddRow project={projectName} placeholder={tr("workflow:newToDoForProject", { project: projectLabel })} focusRequest={addFocus} />
       <TodoList
         todos={items}
         scope={scope}

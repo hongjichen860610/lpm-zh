@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { Copy, X } from "lucide-react";
 import { PROPOSAL_LABEL, type ProposalState } from "../../conversation/proposal";
 import { copyToClipboard } from "../../copyToClipboard";
@@ -17,6 +18,7 @@ export function ConversationProposalDocument({
   state: ProposalState;
   onClose: () => void;
 }) {
+  const tr = useCoreText();
   return (
     <Modal
       open
@@ -26,12 +28,12 @@ export function ConversationProposalDocument({
     >
       <div className="flex min-h-0 flex-col">
         <header className="flex items-center gap-2 border-b border-[var(--border)] px-5 py-3 text-[13px]">
-          <span className="font-semibold">Proposed plan</span>
+          <span className="font-semibold">{tr("terminal:proposedPlan")}</span>
           <span className="min-w-0 flex-1 truncate text-[var(--text-muted)]">{PROPOSAL_LABEL[state]}</span>
-          <button type="button" aria-label="Copy plan" title="Copy" onClick={() => void copyToClipboard(plan)} className={ACTION}>
+          <button type="button" aria-label={tr("terminal:copyPlan")} title={tr("terminal:copy")} onClick={() => void copyToClipboard(plan)} className={ACTION}>
             <Copy size={14} aria-hidden="true" />
           </button>
-          <button type="button" aria-label="Close" title="Close (Esc)" onClick={onClose} className={ACTION}>
+          <button type="button" aria-label={tr("terminal:close")} title={tr("terminal:closeEsc")} onClick={onClose} className={ACTION}>
             <X size={15} aria-hidden="true" />
           </button>
         </header>

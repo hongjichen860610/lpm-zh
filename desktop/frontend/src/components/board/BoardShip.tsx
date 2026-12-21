@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useEffect, useState } from "react";
 import { canOpenPr } from "../../boardLanes";
 import { forgeWords, useGitHost } from "../../gitForge";
@@ -25,6 +26,7 @@ interface BoardShipProps {
  *  no agent to write the messages, or nowhere to open a pull request, it only
  *  commits, in the dialog that has its own button for it. */
 export function BoardShip({ project, projectLabel, open, onClose }: BoardShipProps) {
+  const tr = useCoreText();
   const ai = useAIPicker(true, project.name);
   const opensPr = useOriginStatus((s) => canOpenPr(s.entries[project.root]?.status));
   const sinceBranch = useRowFetchLayout().changesSince === "branch";
@@ -43,9 +45,9 @@ export function BoardShip({ project, projectLabel, open, onClose }: BoardShipPro
     <>
       <ConfirmDialog
         open={way === "pr" && !confirmed}
-        title={`Open a ${words.noun}?`}
-        body={`The changes in ${projectLabel} will be committed and pushed, and a ${words.noun} opened for them. AI writes the messages.`}
-        confirmLabel={`Commit & open ${words.short}`}
+        title={tr("workflow:openAKind", { kind: words.noun })}
+        body={tr("workflow:theChangesInNameWillBeCommitted", { name: projectLabel, kind: words.noun })}
+        confirmLabel={tr("workflow:commitOpenKind", { kind: words.short })}
         widthClassName="w-[380px]"
         onCancel={onClose}
         onConfirm={() => setConfirmed(true)}

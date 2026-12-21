@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useContext } from "react";
 import { agentMeta, hasChat } from "../../conversation/agentsTray";
 import { plainText } from "../../conversation/plainText";
@@ -12,6 +13,7 @@ import { useKept } from "./useKept";
 // it found. While it works, how long it has been at it, its steps so far and
 // the newest of them, where the agent says.
 export function ConversationAgentBody({ item }: { item: ToolItem }) {
+  const tr = useCoreText();
   const live = useConversationState((state) => state.live);
   const revealed = useConversationState((state) => state.revealed);
   const openAgent = useContext(ConversationScopeContext)?.openAgent;
@@ -40,11 +42,11 @@ export function ConversationAgentBody({ item }: { item: ToolItem }) {
       )}
       <div className="flex items-center gap-4">
         <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className={LINK_BUTTON}>
-          {`${open ? "Hide" : "Show"} ${report ? "the full report" : "details"}`}
+          {tr(report ? (open ? "terminal:hideReport" : "terminal:showReport") : (open ? "terminal:hideDetails" : "terminal:showDetails"))}
         </button>
         {openAgent && hasChat(item) && (
           <button type="button" onClick={() => openAgent(item.id)} className={LINK_BUTTON}>
-            Open its chat
+            {tr("terminal:openItsChat")}
           </button>
         )}
       </div>

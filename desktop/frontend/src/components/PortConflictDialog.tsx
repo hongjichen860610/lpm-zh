@@ -1,9 +1,11 @@
+import { useCoreText } from "../i18n";
 import { useAppStore } from "../store/app";
 import { openPortsView } from "./ports/portsActions";
 import { Modal } from "./ui/Modal";
 import { PortConflictOwnPorts } from "./PortConflictOwnPorts";
 
 export function PortConflictDialog() {
+  const tr = useCoreText();
   const portConflict = useAppStore((s) => s.portConflict);
   const busy = useAppStore((s) => s.resolvingPortConflict);
   const onCancel = useAppStore((s) => s.cancelPortConflict);
@@ -12,8 +14,8 @@ export function PortConflictDialog() {
   if (!portConflict) return null;
 
   const { title, conflicts } = portConflict;
+  const match = /^Cannot (start|run) "([\s\S]*)"$/.exec(title);
   const hasUnknown = conflicts.some((c) => !c.lpmProject && c.pid <= 0);
-  const plural = conflicts.length > 1;
 
   return (
     <Modal
@@ -25,12 +27,12 @@ export function PortConflictDialog() {
     >
       <div className="px-6 pt-6 pb-5">
         <h2 className="text-base font-semibold text-[var(--text-primary)]">
-          {title}
+          {match ? tr(match[1] === "start" ? "services:cannotStart" : "services:cannotRun", { name: match[2] }) : title}
         </h2>
         <p className="mt-1 text-sm text-[var(--text-secondary)]">
           {hasUnknown
-            ? "Some ports are held by processes we couldn't identify. Free them manually before continuing."
-            : `Stop the ${plural ? "holders" : "holder"} below to start the project.`}
+            ? tr("services:somePortsAreHeldByProcessesWe")
+            : tr("services:stopHolders", { count: conflicts.length })}
         </p>
 
         <div className="mt-5 max-h-[280px] space-y-1.5 overflow-y-auto">
@@ -48,7 +50,7 @@ export function PortConflictDialog() {
                 </span>
               </div>
               <p className="mt-0.5 text-xs">
-                <span className="text-[var(--text-muted)]">used by </span>
+                <span className="text-[var(--text-muted)]">{tr("services:usedBy")} </span>
                 <span className="text-[var(--text-secondary)]">
                   {c.description}
                 </span>
@@ -68,21 +70,21 @@ export function PortConflictDialog() {
           disabled={busy}
           className="mr-auto rounded-lg px-2 py-1.5 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] disabled:opacity-40"
         >
-          See all ports
+          {tr("services:seeAllPorts")}
         </button>
         <button
           onClick={onCancel}
           disabled={busy}
           className="rounded-lg border border-[var(--border)] px-3.5 py-1.5 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] disabled:opacity-40"
         >
-          Cancel
+          {tr("services:cancel")}
         </button>
         <button
           onClick={onConfirm}
           disabled={busy || hasUnknown}
           className="rounded-lg bg-[var(--accent-red)] px-3.5 py-1.5 text-sm font-medium text-white shadow-sm transition-all hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
         >
-          {busy ? "Stopping…" : "Stop & start"}
+          {busy ? tr("services:stopping") : tr("services:stopStart")}
         </button>
       </div>
     </Modal>

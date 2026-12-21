@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { computeProjectStatus, rowNameClass } from "../agentStatus";
 import { useAppStore } from "../store/app";
 import { findParentProject, ProjectNameDisplay, projectDisplayName } from "./ProjectNameDisplay";
@@ -7,6 +8,7 @@ import { ROW_BASE_CLASS } from "./sidebarRowClass";
 /** The archived project open for now, under the project list until something
  *  else is shown. It stays archived: this window is the only place that lists it. */
 export function SidebarArchivedOpen({ width }: { width: number }) {
+  const tr = useCoreText();
   const project = useAppStore((s) => s.projects.find((p) => p.archived));
   const selected = useAppStore((s) => s.view === "projects" && s.selected === project?.name);
   const selectProject = useAppStore((s) => s.selectProject);
@@ -17,9 +19,9 @@ export function SidebarArchivedOpen({ width }: { width: number }) {
   const name = <ProjectNameDisplay project={project} parent={parent} />;
 
   return (
-    <section aria-label="From the Archive" style={{ minWidth: width }}>
+    <section aria-label={tr("workflow:fromTheArchive")} style={{ minWidth: width }}>
       <h2 className="pb-0.5 pl-[10px] pt-3 text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">
-        From the Archive
+        {tr("workflow:fromTheArchive")}
       </h2>
       <button
         type="button"

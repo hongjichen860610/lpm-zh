@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import type { AgentDialog, AgentDialogOption } from "../agentDialog";
 import { AgentAskOptions } from "./AgentAskOptions";
 
@@ -20,6 +21,7 @@ interface SidebarAgentAskCardProps {
 /** What a waiting agent asks, under its sidebar row, with its own choices to
  *  answer from there. */
 export function SidebarAgentAskCard({ dialog, lead, waiting, stuck, onPick, onOpen }: SidebarAgentAskCardProps) {
+  const tr = useCoreText();
   return (
     <div className={`${lead} pb-1.5 pr-2`}>
       <div className="ml-4 flex flex-col gap-1.5 rounded-md border border-[var(--accent-amber)]/30 bg-[var(--accent-amber)]/[0.06] px-2 py-1.5">
@@ -37,14 +39,14 @@ export function SidebarAgentAskCard({ dialog, lead, waiting, stuck, onPick, onOp
             {detail}
           </div>
         ))}
-        <div className="flex flex-col gap-0.5" role="group" aria-label="Answers">
+        <div className="flex flex-col gap-0.5" role="group" aria-label={tr("terminal:answers")}>
           <AgentAskOptions dialog={dialog} disabled={waiting} onPick={onPick} className={optionClass} />
         </div>
         {stuck && (
           <div className="text-[10.5px] leading-snug text-[var(--text-muted)]">
-            That didn't reach the agent.{" "}
+            {tr("terminal:thatDidnTReachTheAgent")}{" "}
             <button type="button" onClick={onOpen} className="underline underline-offset-2 hover:text-[var(--text-primary)]">
-              Answer in the terminal
+              {tr("terminal:answerInTheTerminal")}
             </button>
           </div>
         )}

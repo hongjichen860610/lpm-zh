@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useDroppable } from "@dnd-kit/core";
 import type { LayoutDetail } from "../layoutDetail";
 import { TRAY_ZONE } from "../rowLayoutDnd";
@@ -31,6 +32,7 @@ export function RowLayoutTray<D extends LayoutDetail>({
   onPick,
   onHidePicked,
 }: RowLayoutTrayProps<D>) {
+  const tr = useCoreText();
   const { setNodeRef } = useDroppable({ id: TRAY_ZONE });
   const groups = allGroups.map((g) => ({ ...g, details: g.details.filter((d) => details.includes(d)) })).filter(
     (g) => g.details.length > 0,
@@ -40,7 +42,7 @@ export function RowLayoutTray<D extends LayoutDetail>({
     <div
       ref={setNodeRef}
       role="group"
-      aria-label="Hidden details"
+      aria-label={tr("navigation:hidden")}
       className={`rounded-xl border px-3.5 py-1 transition-[border-color,background-color] ${
         over
           ? "border-[var(--accent-cyan)] bg-[var(--accent-cyan)]/8"
@@ -54,7 +56,7 @@ export function RowLayoutTray<D extends LayoutDetail>({
           key={g.label}
           className="flex min-h-[42px] items-center gap-3 border-b border-[var(--border)]/60 last:border-b-0"
         >
-          <span className="w-16 shrink-0 text-[11px] font-semibold text-[var(--text-muted)]">{g.label}</span>
+          <span className="w-16 shrink-0 text-[11px] font-semibold text-[var(--text-muted)]">{tr("navigation:group_" + g.label, { defaultValue: g.label })}</span>
           <div className="flex flex-wrap gap-1.5 py-1.5">
             {g.details.map((detail) => (
               <RowLayoutChip
@@ -70,7 +72,7 @@ export function RowLayoutTray<D extends LayoutDetail>({
       ))}
       {groups.length === 0 && (
         <p className="flex min-h-[42px] items-center text-[12px] text-[var(--text-muted)]">
-          Every detail is on the {noun}. Drag one back here to hide it.
+          {tr("navigation:allShown", { noun: tr("navigation:noun_" + noun) })}
         </p>
       )}
       {canHidePicked && (
@@ -80,7 +82,7 @@ export function RowLayoutTray<D extends LayoutDetail>({
             onClick={onHidePicked}
             className="h-6 rounded-md border border-dashed border-[var(--accent-cyan)] bg-[var(--accent-cyan)]/8 px-2 text-[11.5px] font-semibold text-[var(--accent-cyan-text)] outline-none focus-visible:ring-1 focus-visible:ring-[var(--accent-cyan)]"
           >
-            Hide it
+            {tr("navigation:hideIt")}
           </button>
         </div>
       )}

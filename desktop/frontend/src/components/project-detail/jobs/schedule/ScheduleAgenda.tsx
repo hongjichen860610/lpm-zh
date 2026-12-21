@@ -1,3 +1,4 @@
+import { i18n, useCoreText } from "../../../../i18n";
 import { Fragment } from "react";
 import { StopIcon } from "../../../icons";
 import { formatRunningFor, formatSchedule, type JobInfo } from "../../../../jobsFormat";
@@ -48,8 +49,8 @@ function dayStart(atSecs: number): number {
 
 function dayLabel(atSecs: number, now: number): string {
   const days = Math.round((dayStart(atSecs) - dayStart(now)) / 86400000);
-  if (days === 0) return "Today";
-  if (days === 1) return "Tomorrow";
+  if (days === 0) return i18n.t("workflow:today");
+  if (days === 1) return i18n.t("workflow:tomorrow");
   return DAY_STAMP.format(new Date(atSecs * 1000));
 }
 
@@ -62,6 +63,7 @@ export function ScheduleAgenda({
   onOpen,
   onStop,
 }: ScheduleAgendaProps) {
+  const tr = useCoreText();
   const groups: { key: number; label: string; items: JobOccurrence[] }[] = [];
   for (const occ of ahead) {
     const key = dayStart(occ.at);
@@ -76,7 +78,7 @@ export function ScheduleAgenda({
   return (
     <section className={PANEL}>
       <h3 className={HEADING}>
-        Now
+        {tr("workflow:now")}
         {running.length > 0 && (
           <span className={HEADING_COUNT}>
             {running.length} {running.length === 1 ? "run" : "runs"}
@@ -85,21 +87,21 @@ export function ScheduleAgenda({
       </h3>
 
       {running.length === 0 ? (
-        <p className={QUIET}>Nothing running right now.</p>
+        <p className={QUIET}>{tr("workflow:nothingRunningRightNow")}</p>
       ) : (
         running.map((job) => (
           <div key={`run/${job.id}/${job.runningSince ?? 0}`} className={ROW}>
             <button
               type="button"
               onClick={() => onOpen(job)}
-              title={`${jobName(job)} — open`}
+              title={tr("workflow:nameOpen", { name: jobName(job) })}
               className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
             >
               <span className={WHEN}>
                 <span className={WHEN_TIME}>
                   {job.runningSince !== undefined ? formatClock(job.runningSince) : "—"}
                 </span>
-                <span className={WHEN_SUB}>started</span>
+                <span className={WHEN_SUB}>{tr("workflow:started")}</span>
               </span>
               <span className="min-w-0 flex-1">
                 <span className="flex min-w-0 items-baseline gap-1.5">
@@ -121,8 +123,8 @@ export function ScheduleAgenda({
             <button
               type="button"
               onClick={() => onStop(job)}
-              title="Stop"
-              aria-label={`Stop ${jobName(job)}`}
+              title={tr("workflow:stop")}
+              aria-label={tr("workflow:stopName", { name: jobName(job) })}
               className="shrink-0 rounded-md p-1.5 text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--accent-red-text)]"
             >
               <StopIcon />
@@ -132,7 +134,7 @@ export function ScheduleAgenda({
       )}
 
       <h3 className={`${HEADING} border-t border-[var(--border)]`}>
-        Next {horizonHours} hours
+        {tr("workflow:next")} {horizonHours} {tr("workflow:hoursAlt")}
         {ahead.length > 0 && (
           <span className={HEADING_COUNT}>
             {ahead.length} {ahead.length === 1 ? "run" : "runs"}
@@ -141,7 +143,7 @@ export function ScheduleAgenda({
       </h3>
 
       {ahead.length === 0 ? (
-        <p className={QUIET}>Nothing due in the next {horizonHours} hours.</p>
+        <p className={QUIET}>{tr("workflow:nothingDueInTheNext")} {horizonHours} {tr("workflow:hoursAltAlt")}</p>
       ) : (
         groups.map((group) => (
           <Fragment key={group.key}>

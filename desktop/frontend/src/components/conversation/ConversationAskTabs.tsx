@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { Check, Square, SquareCheck } from "lucide-react";
 import type { AgentDialogTab } from "../../agentDialogForm";
 
@@ -9,9 +10,10 @@ const OFF =
 // A form's questions, a tab each, then Submit: the one on screen in the card's
 // amber, a ticked box on those answered. A click moves the form there.
 export function ConversationAskTabs({ tabs, onPick }: { tabs: AgentDialogTab[]; onPick: (index: number) => void }) {
+  const tr = useCoreText();
   const last = tabs.length - 1;
   return (
-    <div role="tablist" aria-label="Questions" className="flex flex-wrap gap-1">
+    <div role="tablist" aria-label={tr("terminal:questions")} className="flex flex-wrap gap-1">
       {tabs.map((tab, i) => {
         const Icon = i === last ? Check : tab.done ? SquareCheck : Square;
         return (

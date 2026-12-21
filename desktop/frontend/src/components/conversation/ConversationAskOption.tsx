@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { Check, CornerDownLeft, MessageSquare, PenLine, Square, SquareCheck } from "lucide-react";
 import { keyLabel, SUBMIT_KEY, toggles, type AgentDialogOption } from "../../agentDialog";
 import { optionText } from "../../conversation/ask";
@@ -40,6 +41,7 @@ export function ConversationAskOption({
   listed: boolean;
   onPick: (option: AgentDialogOption) => void;
 }) {
+  const tr = useCoreText();
   const { label, recommended } = optionText(option);
   const ticks = toggles(option);
   const boxed = ticks || (!!option.input && option.checked !== undefined);
@@ -51,9 +53,9 @@ export function ConversationAskOption({
   const key = <kbd className={`${KEY_CAP} ${on ? CAP_ON : CAP_OFF}`}>{keyLabel(option)}</kbd>;
   const badge = (
     <>
-      {recommended && <span className={BADGE}>Recommended</span>}
+      {recommended && <span className={BADGE}>{tr("terminal:recommended")}</span>}
       {option.chosen && (
-        <Check size={14} role="img" aria-label="Your answer" className="shrink-0 text-[var(--accent-green-text)]" />
+        <Check size={14} role="img" aria-label={tr("terminal:yourAnswer")} className="shrink-0 text-[var(--accent-green-text)]" />
       )}
     </>
   );

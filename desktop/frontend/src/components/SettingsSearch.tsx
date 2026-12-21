@@ -1,3 +1,4 @@
+import { useSettingsText } from "../i18n";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Search } from "lucide-react";
 import type { SettingsSearchEntry } from "../settings-registry";
@@ -19,6 +20,7 @@ export function SettingsSearch({
   hints,
   onActivate,
 }: SettingsSearchProps) {
+  const t = useSettingsText();
   const active = query.trim() !== "";
   const [selected, setSelected] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -66,7 +68,7 @@ export function SettingsSearch({
           value={query}
           onChange={(e) => onQueryChange(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder="Search settings"
+          placeholder={t("search")}
           spellCheck={false}
           className="w-full rounded-md border border-[var(--border)] bg-[var(--bg-primary)] py-1.5 pl-8 pr-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none focus:border-[var(--text-primary)]/40"
         />

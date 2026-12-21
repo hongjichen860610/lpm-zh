@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { Users } from "lucide-react";
 import { plainText } from "../../conversation/plainText";
 import { teammateAccent, teammateName } from "../../conversation/teammates";
@@ -17,6 +18,7 @@ const FOLD_CHARS = 280;
 // what it wrote. It isn't the person's, so it sits in the agent's column, and
 // there's nothing to edit or rewind to.
 export function ConversationTeammate({ id, message, at }: { id: string; message: TeammateMessage; at?: number }) {
+  const tr = useCoreText();
   const [open, toggle] = useFold(`teammate:${id}`);
   const accent = teammateAccent(message);
   const name = teammateName(message);
@@ -46,7 +48,7 @@ export function ConversationTeammate({ id, message, at }: { id: string; message:
       {text && (!long || open) && <ConversationTeammateBody text={text} failed={failed} className="-my-1 min-w-0" />}
       {long && (
         <button type="button" aria-expanded={open} onClick={toggle} className={`self-start ${LINK_BUTTON}`}>
-          {open ? "Show less" : "Show all"}
+          {open ? "Show less" : tr("terminal:showAll")}
         </button>
       )}
     </section>

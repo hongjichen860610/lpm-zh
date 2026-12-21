@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useState } from "react";
 import { TerminalIcon } from "./icons";
 import { TerminalClaimControl } from "../../bridge/commands";
@@ -15,6 +16,7 @@ export function TerminalHandoffPlaceholder({
   terminalId: string;
   ownerLabel: string;
 }) {
+  const tr = useCoreText();
   const [taking, setTaking] = useState(false);
   const takeControl = () => {
     setTaking(true);
@@ -29,11 +31,10 @@ export function TerminalHandoffPlaceholder({
       </div>
       <div className="flex flex-col gap-1">
         <div className="text-sm font-medium text-[var(--text-primary)]">
-          Active in {ownerLabel}
+          {tr("terminal:activeIn")} {ownerLabel}
         </div>
         <div className="max-w-xs text-xs text-[var(--text-muted)]">
-          This terminal is shown and controlled elsewhere. Take control to
-          move it here.
+          {tr("terminal:thisTerminalIsShownAndControlledElsewhere")}
         </div>
       </div>
       <button

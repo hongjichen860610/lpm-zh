@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useEffect } from "react";
 import { Minus, Plus, Settings } from "lucide-react";
 import { useShallow } from "zustand/react/shallow";
@@ -47,6 +48,7 @@ function openReadAloudSettings(row: SettingsRowId) {
 // switching loses nothing; while this reply is read, another engine goes on
 // from the sentence being heard. Only mounted while it shows.
 export function ReadAloudCard({ reading, onRead }: { reading: boolean; onRead: () => void }) {
+  const tr = useCoreText();
   const settings = useSettingsStore(useShallow(settingsOf));
   const models = useSpeechModels(LOCAL_COMMANDS.speech);
   const { keys } = useSpeechKeys(LOCAL_COMMANDS.generate);
@@ -87,14 +89,14 @@ export function ReadAloudCard({ reading, onRead }: { reading: boolean; onRead: (
         </span>
         <button
           type="button"
-          aria-label="Read aloud settings"
+          aria-label={tr("terminal:readAloudSettings")}
           onClick={() => openReadAloudSettings("tts.engine")}
           className={ICON_BUTTON}
         >
           <Settings size={13} aria-hidden />
         </button>
       </span>
-      <span role="radiogroup" aria-label="Engine" className="flex flex-col">
+      <span role="radiogroup" aria-label={tr("terminal:engine")} className="flex flex-col">
         {engines.map((engine) => (
           <ReadAloudEngineRow
             key={engine.id}
@@ -107,15 +109,15 @@ export function ReadAloudCard({ reading, onRead }: { reading: boolean; onRead: (
       </span>
       <span aria-hidden className="mx-1 my-1 block h-px bg-[var(--border)]" />
       <span className="flex h-[30px] items-center justify-between pl-2 pr-0.5">
-        <span className="text-[11.5px] text-[var(--text-muted)]">Speed</span>
-        <span role="group" aria-label="Speed" className="flex items-center gap-0.5">
-          <button type="button" aria-label="Slower" disabled={slower === null} onClick={() => setSpeed(slower)} className={ICON_BUTTON}>
+        <span className="text-[11.5px] text-[var(--text-muted)]">{tr("terminal:speed")}</span>
+        <span role="group" aria-label={tr("terminal:speed")} className="flex items-center gap-0.5">
+          <button type="button" aria-label={tr("terminal:slower")} disabled={slower === null} onClick={() => setSpeed(slower)} className={ICON_BUTTON}>
             <Minus size={13} aria-hidden />
           </button>
           <span aria-live="polite" className="min-w-[44px] text-center text-[12.5px] font-medium tabular-nums">
             {speed}×
           </span>
-          <button type="button" aria-label="Faster" disabled={faster === null} onClick={() => setSpeed(faster)} className={ICON_BUTTON}>
+          <button type="button" aria-label={tr("terminal:faster")} disabled={faster === null} onClick={() => setSpeed(faster)} className={ICON_BUTTON}>
             <Plus size={13} aria-hidden />
           </button>
         </span>

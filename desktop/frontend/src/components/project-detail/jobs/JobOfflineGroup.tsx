@@ -1,3 +1,4 @@
+import { useCoreText } from "../../../i18n";
 import { ClockIcon } from "../../icons";
 import { peerDownCopy, peerStatus } from "../../../peer/peerStatus";
 import { isLinuxHost } from "../../../peer/platform";
@@ -20,6 +21,7 @@ interface JobOfflineGroupProps {
 // greyed, under what's going on with it, so they don't read as deleted. Nothing
 // here can run or change until it's back.
 export function JobOfflineGroup({ slug, alias, peer, jobs, scopeLabelFor, zoom }: JobOfflineGroupProps) {
+  const tr = useCoreText();
   const status = peer ? peerStatus(peer) : null;
   const down = peerDownCopy(alias, status);
   const why = `${down.title} · ${down.detail}`;
@@ -50,7 +52,7 @@ export function JobOfflineGroup({ slug, alias, peer, jobs, scopeLabelFor, zoom }
           const meta = [
             scopeLabelFor(job),
             job.valid && job.schedule ? formatSchedule(job.schedule) : "",
-            job.lastRunAt ? `ran ${relativeAgo(job.lastRunAt)}` : "",
+            job.lastRunAt ? tr("workflow:ranTime", { time: relativeAgo(job.lastRunAt) }) : "",
           ]
             .filter(Boolean)
             .join(" · ");

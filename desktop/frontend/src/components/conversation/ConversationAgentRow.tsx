@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { memo, useContext } from "react";
 import { count } from "../../count";
 import { capitalized } from "../../generate";
@@ -13,6 +14,7 @@ import { useKept } from "./useKept";
 // and while it works the step it's on, once it's back how many it took. It
 // opens to what it was asked and what it found.
 export const ConversationAgentRow = memo(function ConversationAgentRow({ item }: { item: ToolItem }) {
+  const tr = useCoreText();
   const live = useConversationState((state) => state.live);
   const openAgent = useContext(ConversationScopeContext)?.openAgent;
   const [open, setOpen] = useKept(`agent:${item.id}`);
@@ -31,10 +33,10 @@ export const ConversationAgentRow = memo(function ConversationAgentRow({ item }:
             <button
               type="button"
               onClick={() => openAgent(item.id)}
-              title="Open this agent's chat"
+              title={tr("terminal:openAgentChat")}
               className="ml-1 h-6 shrink-0 rounded-md px-2 text-xs text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
             >
-              Open chat
+              {tr("terminal:openChat")}
             </button>
           )
         }

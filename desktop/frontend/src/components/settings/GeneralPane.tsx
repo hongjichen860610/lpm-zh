@@ -1,3 +1,5 @@
+import { useSettingsText } from "../../i18n";
+import { LanguageRow } from "./LanguageRow";
 import { Monitor, Moon, Sun } from "lucide-react";
 import { rowProps } from "../../settings-registry";
 import { SettingsRow } from "../SettingsRow";
@@ -16,25 +18,27 @@ import { SegmentButton } from "./SegmentButton";
 import { useRowReach, useSettingsTarget } from "./settingsTarget";
 
 const THEMES = [
-  { theme: "light", label: "Light", Icon: Sun },
-  { theme: "dark", label: "Dark", Icon: Moon },
-  { theme: "system", label: "System", Icon: Monitor },
+  { theme: "light", label: "light", Icon: Sun },
+  { theme: "dark", label: "dark", Icon: Moon },
+  { theme: "system", label: "auto", Icon: Monitor },
 ] as const;
 
 export function GeneralPane() {
   const { machine, settings, update } = useSettingsTarget();
+  const t = useSettingsText();
   const shows = useRowReach();
 
   return (
     <>
       {shows("general.theme") && (
-        <SettingsSection title="Look and feel">
-          <SettingsRow {...rowProps("general.theme")}>
+        <SettingsSection title={t("appearance")}>
+          {shows("general.language") && <LanguageRow />}
+          <SettingsRow {...rowProps("general.theme")} label={t("theme")} description={t("themeHint")}>
             <div className="flex rounded-lg border border-[var(--border)] bg-[var(--bg-primary)] p-0.5">
               {THEMES.map(({ theme, label, Icon }) => (
                 <SegmentButton
                   key={theme}
-                  label={label}
+                  label={t(label)}
                   icon={<Icon size={12} strokeWidth={2} />}
                   active={settings.theme === theme}
                   onClick={() => void update({ theme })}
@@ -48,11 +52,11 @@ export function GeneralPane() {
 
       <OpenAtLoginSection />
 
-      <SettingsSection title="Projects">
+      <SettingsSection title={t("projects")}>
         {shows("general.doubleClick") && (
           <SettingsRow {...rowProps("general.doubleClick")}>
             <Toggle
-              aria-label="Double-click to start/stop"
+              aria-label={t("double")}
               enabled={settings.doubleClickToToggle}
               onChange={(v) => void update({ doubleClickToToggle: v })}
             />
@@ -61,7 +65,7 @@ export function GeneralPane() {
         {machine.kind === "local" && shows("general.sidebarRows") && (
           <SettingsRow {...rowProps("general.sidebarRows")}>
             <button type="button" className={BTN_SECONDARY_SM} onClick={openRowLayoutDialog}>
-              Customize…
+              {t("customize")}
             </button>
           </SettingsRow>
         )}

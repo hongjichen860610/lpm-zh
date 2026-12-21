@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Check, ChevronDown, CircleAlert, CircleStop, Copy, Loader2, RotateCcw, Square, X } from "lucide-react";
 import { AnsiLine } from "../AnsiLine";
@@ -53,6 +54,7 @@ export function ActionRunCard({
   large = false,
   fix,
 }: ActionRunCardProps) {
+  const tr = useCoreText();
   const { lines, done, dropped, endedAt } = useSyncExternalStore(run.subscribe, run.snapshot);
   const now = useSecondsClock(done !== null);
   const [place, setPlace] = useState<RunCardPlacement | null>(null);
@@ -122,10 +124,10 @@ export function ActionRunCard({
   const state = runState(done);
   const took = runDuration((done ? (endedAt ?? now) : now) - startedAt);
   const status = {
-    running: `Running · ${took}`,
-    passed: `Finished in ${took}`,
-    stopped: `Stopped after ${took}`,
-    failed: `Failed after ${took}`,
+    running: tr("services:runDuration", { took }),
+    passed: tr("services:passDuration", { took }),
+    stopped: tr("services:stopDuration", { took }),
+    failed: tr("services:failDuration", { took }),
   }[state];
 
   return (
@@ -155,7 +157,7 @@ export function ActionRunCard({
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close"
+          aria-label={tr("services:close")}
           className="ml-auto shrink-0 rounded-md p-1 text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
         >
           <X size={13} />
@@ -173,10 +175,10 @@ export function ActionRunCard({
         } ${expanded ? (large ? "max-h-[70vh]" : "max-h-[50vh]") : large ? "max-h-80" : "max-h-36"}`}
       >
         {dropped ? (
-          <div className="text-[var(--text-muted)]">{dropped.toLocaleString()} earlier lines not shown</div>
+          <div className="text-[var(--text-muted)]">{dropped.toLocaleString()} {tr("services:earlierLinesNotShown")}</div>
         ) : null}
         {lines.length === 0 ? (
-          <span className="text-[var(--text-muted)]">{state === "running" ? "Waiting for output…" : "No output"}</span>
+          <span className="text-[var(--text-muted)]">{state === "running" ? tr("services:waitingForOutput") : tr("services:noOutput")}</span>
         ) : (
           output
         )}
@@ -186,7 +188,7 @@ export function ActionRunCard({
           <FixWithAgentButton
             projectName={fix.projectName}
             prompt={() => actionFailurePrompt({ label, cmd: fix.cmd, error: done?.error, lines })}
-            description="Opens a new tab with this run's output"
+            description={tr("services:opensANewTabWithThisRun")}
             align="start"
             className={SMALL_BUTTON}
           />
@@ -194,17 +196,17 @@ export function ActionRunCard({
         {onStop && state === "running" ? (
           <button type="button" onClick={onStop} className={SMALL_BUTTON}>
             <Square size={11} />
-            Stop
+            {tr("services:stop")}
           </button>
         ) : (
           <button type="button" onClick={onRunAgain} disabled={state === "running"} className={SMALL_BUTTON}>
             <RotateCcw size={12} />
-            Run again
+            {tr("services:runAgain")}
           </button>
         )}
         <button type="button" onClick={copyOutput} disabled={lines.length === 0} className={SMALL_BUTTON}>
           {copied ? <Check size={12} className="text-[var(--accent-green)]" /> : <Copy size={12} />}
-          {copied ? "Copied" : "Copy output"}
+          {copied ? tr("services:copied") : tr("services:copyOutput")}
         </button>
         <button
           type="button"
@@ -212,7 +214,7 @@ export function ActionRunCard({
           aria-expanded={expanded}
           className="ml-auto inline-flex items-center gap-0.5 rounded-md px-1.5 py-1 text-[11px] text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
         >
-          {expanded ? "Show less" : "Show more"}
+          {expanded ? tr("services:showLess") : tr("services:showMore")}
           <ChevronDown size={12} className={`transition-transform ${expanded ? "rotate-180" : ""}`} />
         </button>
       </div>

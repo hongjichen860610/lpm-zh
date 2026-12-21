@@ -1,3 +1,4 @@
+import { i18n, useCoreText } from "../../i18n";
 import { useState, type ReactNode } from "react";
 import { openReleasePage, UPDATES_INSTALL_IN_APP } from "../../releasePage";
 import { relativeAgo } from "../../relativeTime";
@@ -11,15 +12,16 @@ import { Spinner } from "./Spinner";
 import { UpdateSplitButton } from "./UpdateSplitButton";
 
 function installDescription({ phase, progress, cancelling }: UpdateInstallState): string {
-  if (cancelling) return "Cancelling update...";
-  if (phase === "installing") return "Installing. lpm restarts in a moment.";
-  return phase === "downloading" && progress >= 0 ? `Downloading... ${progress}%` : "Downloading...";
+  if (cancelling) return i18n.t("advanced:cancellingUpdate");
+  if (phase === "installing") return i18n.t("advanced:installingLpmRestartsInAMoment");
+  return phase === "downloading" && progress >= 0 ? i18n.t("advanced:downloadingProgress", { progress }) : i18n.t("advanced:downloading");
 }
 
 const LINK = "font-medium text-[var(--accent-green-text)] hover:underline";
 
 // Settings › General › Updates: the lpm this Mac runs, and what's next for it.
 export function UpdateStatusRow({ version, update }: { version: string; update: UpdateInstall }) {
+  const tr = useCoreText();
   const info = useUpdateCheck((s) => s.info);
   const checkedAt = useUpdateCheck((s) => s.checkedAt);
   const [checking, setChecking] = useState(false);
@@ -42,7 +44,7 @@ export function UpdateStatusRow({ version, update }: { version: string; update: 
   const error = update.error || checkError;
   const checkButton = (
     <button onClick={() => void check()} className={BTN_SECONDARY}>
-      Check now
+      {tr("settings:check")}
     </button>
   );
   const updateButton = UPDATES_INSTALL_IN_APP ? (
@@ -52,7 +54,7 @@ export function UpdateStatusRow({ version, update }: { version: string; update: 
       onClick={() => openReleasePage(latest)}
       className="rounded-md bg-[var(--accent-green)] px-3 py-1.5 text-xs font-medium text-white transition-opacity hover:opacity-90"
     >
-      Download
+      {tr("services:download")}
     </button>
   );
 
@@ -60,7 +62,7 @@ export function UpdateStatusRow({ version, update }: { version: string; update: 
   let control: ReactNode = null;
   let below: ReactNode = null;
   if (version === "dev") {
-    description = "Updates aren't available in development builds";
+    description = tr("settings:notAvailable");
   } else if (update.active) {
     description = installDescription(update);
     control = (
@@ -69,7 +71,7 @@ export function UpdateStatusRow({ version, update }: { version: string; update: 
         disabled={update.cancelling || update.phase === "installing"}
         className={BTN_SECONDARY}
       >
-        {update.phase === "installing" ? <Spinner /> : "Cancel"}
+        {update.phase === "installing" ? <Spinner /> : tr("settings:cancel")}
       </button>
     );
     if (update.phase === "downloading" && update.progress >= 0) {
@@ -88,18 +90,18 @@ export function UpdateStatusRow({ version, update }: { version: string; update: 
     control = (
       <>
         <button onClick={update.request} className={BTN_SECONDARY}>
-          Update now
+          {tr("settings:updateNow")}
         </button>
         <button
           onClick={update.cancelScheduled}
           className="rounded-md px-2 py-1.5 text-xs font-medium text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]"
         >
-          Cancel
+          {tr("settings:cancel")}
         </button>
       </>
     );
   } else if (checking) {
-    description = "Checking...";
+    description = tr("settings:checking");
     control = (
       <button disabled className={BTN_SECONDARY}>
         <Spinner />
@@ -111,18 +113,18 @@ export function UpdateStatusRow({ version, update }: { version: string; update: 
   } else if (latest) {
     description = (
       <>
-        {latest} is available ·{" "}
+        {tr("settings:available", { version: latest })} ·{" "}
         <button onClick={() => openReleasePage(latest)} className={LINK}>
-          What's new
+          {tr("settings:changes")}
         </button>
       </>
     );
     control = updateButton;
   } else if (info) {
-    description = checkedAt ? `Up to date · checked ${relativeAgo(checkedAt)}` : "Up to date";
+    description = checkedAt ? tr("settings:lastCheck", { when: relativeAgo(checkedAt) }) : tr("settings:current");
     control = checkButton;
   } else {
-    description = "Check for new versions";
+    description = tr("settings:checkNew");
     control = checkButton;
   }
 

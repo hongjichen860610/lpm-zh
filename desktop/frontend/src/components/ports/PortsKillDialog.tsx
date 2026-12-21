@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { ConfirmDialog } from "../ui/ConfirmDialog";
 import { isOutside, type ListeningPort } from "./portsModel";
 import { systemHolder } from "./systemHolders";
@@ -9,29 +10,29 @@ interface PortsKillDialogProps {
 }
 
 export function PortsKillDialog({ port, onCancel, onConfirm }: PortsKillDialogProps) {
-  const name = port?.process || "the process";
-  const where = port && !isOutside(port) ? ` in ${port.projectLabel || port.project}'s terminal` : "";
+  const tr = useCoreText();
+  const name = port?.process || tr("services:theProcess");
+  const where = port && !isOutside(port) ? tr("services:terminalWhere", { project: port.projectLabel || port.project }) : "";
   const system = port ? systemHolder(port) : null;
   return (
     <ConfirmDialog
       open={!!port}
-      title={port ? `End ${name} on :${port.port}?` : undefined}
+      title={port ? tr("services:killTitle", { name, port: port.port }) : undefined}
       body={
         port && (
           <>
-            {name} (PID {port.pid}){where} holds this port. Ending it frees the port, and anything
-            it hasn't saved is lost.
+            {name} (PID {port.pid}){where} {tr("services:holdsThisPortEndingItFreesThe")}
             {system && (
               <>
                 {" "}
-                It's part of the system, which usually starts it again within seconds.
+                {tr("services:itSPartOfTheSystemWhich")}
                 {system.fix && ` ${system.fix(port.port)}`}
               </>
             )}
           </>
         )
       }
-      confirmLabel="Kill"
+      confirmLabel={tr("services:kill")}
       variant="destructive"
       onCancel={onCancel}
       onConfirm={() => port && onConfirm(port)}

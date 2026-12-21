@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import type { AgentDialog } from "../../agentDialog";
 import { useAgentAnswer } from "../../hooks/useAgentAnswer";
 import { AgentAskOptions } from "../AgentAskOptions";
@@ -13,6 +14,7 @@ interface BoardCardAskProps {
 /** What a card's agent asks, what it's about, and every choice it offers. An
  *  MCP server's form is filled in from its chat. */
 export function BoardCardAsk({ terminalId, dialog, onOpen }: BoardCardAskProps) {
+  const tr = useCoreText();
   const { answer, waiting, stuck } = useAgentAnswer(terminalId, dialog, onOpen);
   return (
     <div className="flex flex-col gap-1.5 border-t border-[var(--border)] px-3 py-2">
@@ -30,10 +32,10 @@ export function BoardCardAsk({ terminalId, dialog, onOpen }: BoardCardAskProps) 
           {detail}
         </div>
       ))}
-      <div className="flex flex-wrap gap-1" role="group" aria-label="Answers" onClick={(e) => e.stopPropagation()}>
+      <div className="flex flex-wrap gap-1" role="group" aria-label={tr("workflow:answers")} onClick={(e) => e.stopPropagation()}>
         {dialog.mcpForm && (
           <button type="button" onClick={onOpen} className={choiceClass(true)}>
-            Fill in the form
+            {tr("workflow:fillInTheForm")}
           </button>
         )}
         <AgentAskOptions
@@ -45,7 +47,7 @@ export function BoardCardAsk({ terminalId, dialog, onOpen }: BoardCardAskProps) 
       </div>
       {stuck && (
         <div className="text-[10.5px] leading-snug text-[var(--text-muted)]">
-          That didn't reach the agent. Open its chat to answer there.
+          {tr("workflow:thatDidnTReachTheAgentOpen")}
         </div>
       )}
     </div>

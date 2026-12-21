@@ -1,6 +1,6 @@
+import { i18n } from "./i18n";
 import type { ProjectInfo } from "./types";
 import type { UnsavedWork } from "./unsavedWork";
-import { count } from "./count";
 
 export interface RemovalGroups {
   // Copies and worktrees: their folder goes with them.
@@ -17,21 +17,19 @@ export function partitionRemoval(projects: ProjectInfo[]): RemovalGroups {
 }
 
 export function removalTitle(total: number): string {
-  return `Delete ${count(total, "project", "projects")}?`;
+  return i18n.t("git:removalTitle", { count: total, number: total.toLocaleString() });
 }
 
 export function removalSummary({ deleted, kept }: RemovalGroups): string {
   const parts: string[] = [];
   if (deleted.length > 0) {
     parts.push(
-      `${count(deleted.length, "folder", "folders")} ${deleted.length === 1 ? "is" : "are"} deleted from disk.`,
+      i18n.t("git:removedFolder", { count: deleted.length, number: deleted.length.toLocaleString() }),
     );
   }
   if (kept.length > 0) {
     parts.push(
-      kept.length === 1
-        ? "1 entry leaves lpm and keeps its folder."
-        : `${kept.length} entries leave lpm and keep their folders.`,
+      i18n.t("git:keptEntry", { count: kept.length, number: kept.length.toLocaleString() }),
     );
   }
   return parts.join(" ");
@@ -43,12 +41,12 @@ export const removalConfirmPhrase = (total: number) => `delete ${total}`;
 export function unsavedWorkPills(work: UnsavedWork): string[] {
   const pills: string[] = [];
   const uncommitted = work.changed + work.untracked;
-  if (uncommitted > 0) pills.push(count(uncommitted, "uncommitted file", "uncommitted files"));
+  if (uncommitted > 0) pills.push(i18n.t("git:uncommittedFile", { count: uncommitted, number: uncommitted.toLocaleString() }));
   if (work.unpushed > 0) {
     pills.push(
       work.base
-        ? `${count(work.unpushed, "commit", "commits")} not on ${work.base}`
-        : count(work.unpushed, "unpushed commit", "unpushed commits"),
+        ? i18n.t("git:commitNotOn", { count: work.unpushed, number: work.unpushed.toLocaleString(), base: work.base })
+        : i18n.t("git:unpushedCommit", { count: work.unpushed, number: work.unpushed.toLocaleString() }),
     );
   }
   return pills;
@@ -56,11 +54,9 @@ export function unsavedWorkPills(work: UnsavedWork): string[] {
 
 // What deleting a folder but not its projects does.
 export function folderKeepText(projects: number): string {
-  if (projects === 0) return "It's empty. Nothing on disk changes.";
-  const moves =
-    projects === 1 ? "Its 1 project moves" : `Its ${projects} projects move`;
-  return `${moves} out of the folder. Nothing on disk changes.`;
+  if (projects === 0) return i18n.t("git:folderEmpty");
+  return i18n.t("git:folderMove", { count: projects, number: projects.toLocaleString() });
 }
 
 export const deleteWithProjectsLabel = (projects: number) =>
-  `Delete folder and its ${count(projects, "project", "projects")}…`;
+  i18n.t("git:deleteFolderProjects", { count: projects, number: projects.toLocaleString() });

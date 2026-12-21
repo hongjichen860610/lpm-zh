@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useMemo, useRef, useState } from "react";
 import type { AgentSessionRef } from "../../agentSession";
 import { providerMeta } from "../../agentStatus";
@@ -56,6 +57,7 @@ export function AgentConversationView({
   actions,
   onBack,
 }: AgentConversationViewProps) {
+  const tr = useCoreText();
   const working = agent.state === "working";
   const { provider, sessionId, forkedFrom } = session;
   const shown = useMemo<AgentSessionRef>(
@@ -120,7 +122,7 @@ export function AgentConversationView({
                 className="min-h-0 flex-1 overflow-y-auto outline-none [overflow-anchor:none]"
               >
                 {!list.loaded ? (
-                  <ConversationLoading error={list.error} title="Couldn't load this agent's chat" zoom={zoom} />
+                  <ConversationLoading error={list.error} title={tr("terminal:couldnTLoadThisAgentSChat")} zoom={zoom} />
                 ) : (
                   <ConversationRows
                     scroller={scroller}

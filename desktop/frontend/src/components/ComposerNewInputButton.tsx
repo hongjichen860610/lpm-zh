@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import type { ComposerToolVariant } from "../composerTools";
 import { COMPOSER_TOOLTIP_DELAY_MS } from "../composerText";
 import { COMPOSER_TOOL_BUTTON_CLASS } from "./composerToolStyles";
@@ -16,12 +17,13 @@ const SHORTCUT = chordLabel({ key: "t", meta: true, shift: true });
 // Opens another prompt tab in the composer, so a second draft can be written
 // without losing the first.
 export function ComposerNewInputButton({ variant = "button", onClick }: ComposerNewInputButtonProps) {
+  const tr = useCoreText();
   if (variant === "row") {
-    return <ContextMenuItem label="New prompt" shortcut={SHORTCUT} icon={<PlusIcon />} onClick={onClick} />;
+    return <ContextMenuItem label={tr("terminal:newPrompt")} shortcut={SHORTCUT} icon={<PlusIcon />} onClick={onClick} />;
   }
   return (
     <Tooltip content={`New prompt  ·  ${SHORTCUT}`} delay={COMPOSER_TOOLTIP_DELAY_MS}>
-      <button type="button" onClick={onClick} aria-label="New input" className={COMPOSER_TOOL_BUTTON_CLASS}>
+      <button type="button" onClick={onClick} aria-label={tr("terminal:newInput")} className={COMPOSER_TOOL_BUTTON_CLASS}>
         <PlusIcon />
       </button>
     </Tooltip>

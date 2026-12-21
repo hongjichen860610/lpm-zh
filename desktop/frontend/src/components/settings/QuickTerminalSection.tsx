@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useEffect, useState } from "react";
 import { QuickTerminalStatus as GetQuickTerminalStatus, SetQuickTerminal } from "../../../bridge/commands";
 import {
@@ -21,6 +22,7 @@ const IDLE: QuickTerminalStatus = { registered: false, problem: null };
 // Settings › Shortcuts › From any app: the quick terminal's switch and key. The
 // key is only saved as on once this computer has actually registered it.
 export function QuickTerminalSection() {
+  const tr = useCoreText();
   const { machine, settings, update } = useSettingsTarget();
   const [status, setStatus] = useState<QuickTerminalStatus>(IDLE);
   const [busy, setBusy] = useState(false);
@@ -57,7 +59,7 @@ export function QuickTerminalSection() {
   };
 
   return (
-    <SettingsSection title="From any app">
+    <SettingsSection title={tr("advanced:fromAnyApp")}>
       <SettingsRow
         {...rowProps("shortcut.quickTerminal")}
         below={
@@ -68,9 +70,9 @@ export function QuickTerminalSection() {
           )
         }
       >
-        <Toggle aria-label="Quick terminal" enabled={enabled} disabled={busy} onChange={(on) => void apply(on, key)} />
+        <Toggle aria-label={tr("advanced:quickTerminal")} enabled={enabled} disabled={busy} onChange={(on) => void apply(on, key)} />
       </SettingsRow>
-      <SettingsRow nested label="Key" description={globalKeyRequirement().replace(/\.$/, "")}>
+      <SettingsRow nested label={tr("advanced:key")} description={globalKeyRequirement().replace(/\.$/, "")}>
         <div className="flex items-start gap-2">
           {key !== fallback && <ShortcutResetButton onClick={() => changeKey(fallback)} />}
           {/* Read by physical key and needing two of Ctrl/⌃, Alt/⌥ and ⌘/Win, so

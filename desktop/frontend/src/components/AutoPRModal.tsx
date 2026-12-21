@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useEffect, useRef, useState } from "react";
 import { AlertCircle, Sparkles } from "lucide-react";
 import { Modal } from "./ui/Modal";
@@ -77,6 +78,7 @@ export function AutoPRModal({
   onClose,
   onChanged,
 }: AutoPRModalProps) {
+  const tr = useCoreText();
   const host = useGitHost(projectPath, open);
   const words = forgeWords(host?.kind);
   const gen = useAIGeneration(projectName);
@@ -275,17 +277,16 @@ export function AutoPRModal({
         </div>
         <div className="min-w-0 flex-1">
           <h3 className="text-[15px] font-semibold leading-tight text-[var(--text-primary)]">
-            Auto Create {words.short}
+            {tr("git:autoCreate")} {words.short}
           </h3>
           <p className="mt-1 text-[12px] leading-snug text-[var(--text-muted)]">
-            AI names the branch, writes the commit and {words.noun}, then opens
-            it on {siteName(host)}.
+            {tr("git:autoPRIntro")} {tr(words.kind === "gitlab" ? "git:mrnoun" : "git:prnoun")}{tr("git:autoPREnd")} {siteName(host)}.
           </p>
         </div>
         <button
           onClick={closeModal}
           disabled={switching}
-          aria-label="Close"
+          aria-label={tr("git:close")}
           className="-mr-1 -mt-1 shrink-0 rounded-md p-1 text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] disabled:opacity-40"
         >
           <XIcon />
@@ -307,7 +308,7 @@ export function AutoPRModal({
             onBusyChange={setSwitching}
           />
         ) : (
-          <AutoPRStepList steps={steps} repoState={repoState} noun={words.noun} />
+          <AutoPRStepList steps={steps} repoState={repoState} noun={tr(words.kind === "gitlab" ? "git:mrnoun" : "git:prnoun")} />
         )}
       </div>
 
@@ -316,7 +317,7 @@ export function AutoPRModal({
           <AILimitStrip
             stop={stop}
             projectName={projectName}
-            verb="Run it"
+            verb={tr("git:runIt")}
             installed={{}}
             onRetry={(r) => void start(r)}
             onDismiss={() => setStop(null)}
@@ -330,7 +331,7 @@ export function AutoPRModal({
         )}
         <div className="flex items-center justify-between">
           <span className="flex items-center gap-3 text-[11px] text-[var(--text-muted)]">
-            {phase === "canceled" && <span>Canceled</span>}
+            {phase === "canceled" && <span>{tr("git:canceled")}</span>}
             {phase !== "done" && (
               <button
                 onClick={() => {
@@ -339,7 +340,7 @@ export function AutoPRModal({
                 }}
                 className="text-[11px] text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]"
               >
-                Edit AI Instructions
+                {tr("git:editInstructions")}
               </button>
             )}
           </span>
@@ -350,7 +351,7 @@ export function AutoPRModal({
                 disabled={canceling}
                 className="rounded-lg px-3.5 py-1.5 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] disabled:opacity-40"
               >
-                {canceling ? "Canceling…" : "Cancel"}
+                {canceling ? tr("git:canceling") : tr("git:cancel")}
               </button>
             ) : (
               <button
@@ -358,7 +359,7 @@ export function AutoPRModal({
                 disabled={switching}
                 className="rounded-lg px-3.5 py-1.5 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] disabled:opacity-40"
               >
-                Close
+                {tr("git:close")}
               </button>
             )}
             {(phase === "failed" || phase === "canceled") && (
@@ -366,7 +367,7 @@ export function AutoPRModal({
                 onClick={() => void start()}
                 className="rounded-lg bg-[var(--text-primary)] px-4 py-1.5 text-sm font-medium text-[var(--bg-primary)] transition-all hover:opacity-90"
               >
-                Run again
+                {tr("git:runAgain")}
               </button>
             )}
           </div>

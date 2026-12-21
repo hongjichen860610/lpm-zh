@@ -1,3 +1,4 @@
+import { i18n } from "../i18n";
 import { useEffect, useState } from "react";
 import { SetWorktreeFiles, WorktreeFiles } from "../../bridge/commands";
 import { toast } from "../notifications/toast";
@@ -46,7 +47,7 @@ export function useWorktreeFiles(projectName: string) {
     const copy = nextMode === "copy" ? paths : [];
     const link = nextMode === "link" ? paths : [];
     SetWorktreeFiles(projectName, copy, link).catch((err: unknown) =>
-      toast.error(`Couldn't save which files worktrees bring: ${String(err)}`),
+      toast.error(i18n.t("git:ignoredError", { error: String(err) })),
     );
   };
 

@@ -1,8 +1,9 @@
+import { useCoreText } from "../i18n";
 import { Archive, Pin, PinOff, Settings2 } from "lucide-react";
 import { useRef, type KeyboardEvent, type MouseEvent } from "react";
 import { ARCHIVE_AGENT_CHORD } from "../agentArchive";
 import { PAUSED_TONE, pauseTooltip } from "../agentPause";
-import { AGENT_STATE_LABEL, AGENT_STATE_TONE } from "../agentStatus";
+import { AGENT_STATE_TONE } from "../agentStatus";
 import { chordLabel } from "../keys";
 import { PINNED_QUIET, type SidebarAgentRow } from "../sidebarAgents";
 import { useIsReading } from "../tts/readingTab";
@@ -79,6 +80,7 @@ export function SidebarAgentLine({
   onUnpin,
   settingsOpen = false,
 }: SidebarAgentLineProps) {
+  const tr = useCoreText();
   const rowRef = useRef<HTMLDivElement>(null);
   const seen = agent.seenAt !== undefined;
   // With a settings button beside it, Archive shows on every row and says why
@@ -90,7 +92,7 @@ export function SidebarAgentLine({
   const reading = useIsReading(agent.terminalId);
   const hasEnd = showsArchive || reading;
   const givesWay = hasEnd ? GIVES_WAY : undefined;
-  const state = `${AGENT_STATE_LABEL[agent.state]}${seen ? ", seen" : ""}`;
+  const state = `${tr("terminal:state_" + agent.state)}${seen ? tr("terminal:seen") : ""}`;
   const title = agent.pause
     ? pauseTooltip(agent.pause, agent.since, `${agent.provider} in ${where}`, agent.provider)
     : `${quiet ? quiet.title : state} — ${agent.provider} in ${where}`;
@@ -184,10 +186,10 @@ export function SidebarAgentLine({
               }}
               onPointerDown={stopPointer}
               className={`${END_BUTTON_CLASS} ${settingsOpen ? END_BUTTON_OPEN : ""}`}
-              aria-label={`Agent settings for ${agent.title}`}
+              aria-label={tr("terminal:agentSettingsFor", { title: agent.title })}
               aria-haspopup="dialog"
               aria-expanded={settingsOpen}
-              title="Agent settings"
+              title={tr("terminal:agentSettings")}
             >
               <Settings2 size={12} />
             </button>
@@ -203,9 +205,9 @@ export function SidebarAgentLine({
               onPointerDown={stopPointer}
               className={END_BUTTON_CLASS}
               aria-disabled={onUnpin || onArchive ? undefined : true}
-              aria-label={`${onUnpin ? "Unpin" : "Archive"} ${agent.title}`}
+              aria-label={`${onUnpin ? tr("terminal:unpin") : tr("terminal:archive")} ${agent.title}`}
               title={
-                onUnpin ? "Unpin tab" : onArchive ? `Archive (${chordLabel(ARCHIVE_AGENT_CHORD)})` : archiveBlocked(agent)
+                onUnpin ? tr("terminal:unpinTab") : onArchive ? `Archive (${chordLabel(ARCHIVE_AGENT_CHORD)})` : archiveBlocked(agent)
               }
             >
               {onUnpin ? <PinOff size={12} /> : <Archive size={12} />}

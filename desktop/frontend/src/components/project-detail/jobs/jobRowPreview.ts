@@ -1,3 +1,4 @@
+import { i18n } from "../../../i18n";
 import { askSummary, waitingAsks, WAITING_LABEL } from "../../../jobAsk";
 import {
   formatDuration,
@@ -47,9 +48,9 @@ export function jobRowChip(job: JobInfo, preview: JobPreview): JobRowChip | null
   if (job.valid && !job.enabled) return null;
   if (jobNeedsAnswer(job)) {
     const count = waitingAsks(job).length;
-    return { label: count > 1 ? `${count} questions` : "Needs you", tone: "attention" };
+    return { label: count > 1 ? `${count} questions` : i18n.t("workflow:needsYou"), tone: "attention" };
   }
-  if (preview.tone === "error") return { label: job.valid ? "Failed" : "Can't run", tone: "danger" };
+  if (preview.tone === "error") return { label: job.valid ? i18n.t("workflow:failed") : i18n.t("workflow:canTRun"), tone: "danger" };
   return null;
 }
 
@@ -57,11 +58,11 @@ export function jobRowChip(job: JobInfo, preview: JobPreview): JobRowChip | null
 // recorded a reason; older machines only send the result.
 function failedPreview(job: JobInfo): JobPreview {
   const label = jobResultLabel(job.lastResult);
-  const ran = job.lastDurationSecs ? ` after ${formatDuration(job.lastDurationSecs)}` : "";
+  const ran = job.lastDurationSecs ? i18n.t("workflow:afterDuration", { duration: formatDuration(job.lastDurationSecs) }) : "";
   const note = jobOutputSnippet(job.lastNote, FAILURE_NOTE_CHARS);
   return {
     prefix: "",
-    text: note ? `${label}${ran} · ${note}` : `${label}${ran}. Open it to see what happened.`,
+    text: note ? `${label}${ran} · ${note}` : i18n.t("workflow:labelRanOpenItToSeeWhat", { label, ran }),
     tone: "error",
   };
 }
@@ -72,7 +73,7 @@ export function jobRowPreview(job: JobInfo, runningText: string): JobPreview {
   if (!job.valid) {
     return {
       prefix: "",
-      text: job.error || "This job can't run — open it to fix its settings.",
+      text: job.error || i18n.t("workflow:thisJobCanTRunOpenIt"),
       tone: "error",
     };
   }
@@ -94,8 +95,8 @@ export function jobRowPreview(job: JobInfo, runningText: string): JobPreview {
   const snippet = jobOutputSnippet(job.lastMessage, 320);
   const description = job.description?.replace(/\s+/g, " ").trim() ?? "";
   return {
-    prefix: unread > 1 ? `${unread > 9 ? "9+" : unread} new · ` : "",
-    text: snippet || description || jobResultLabel(job.lastResult) || "No runs yet",
+    prefix: unread > 1 ? i18n.t("workflow:totalNew", { total: unread > 9 ? "9+" : unread }) : "",
+    text: snippet || description || jobResultLabel(job.lastResult) || i18n.t("workflow:noRunsYetAlt"),
     tone: unread > 0 ? "unread" : "muted",
   };
 }

@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import {
   useCallback,
   useEffect,
@@ -98,7 +99,7 @@ import { TerminalDropOverlay } from "./terminal/TerminalDropOverlay";
 import { readBackendImage, readPasteContent, unlessNativePaste } from "./terminal/clipboardRead";
 import { TERMINAL_FONT_FAMILY, composerFontSize } from "./terminal-utils";
 import { basename, joinAbs } from "../path";
-import { composerPlaceholder } from "../composerText";
+import { inputHint } from "../i18n/composer";
 import { useConversationAsked } from "../store/conversationAsked";
 import {
   caretEdges,
@@ -311,7 +312,7 @@ interface TerminalComposerProps {
 // A message that is nothing but a "/fragment" being typed.
 const WHOLE_SLASH = /^\s*\/[A-Za-z0-9:_-]*\s*$/;
 
-const SHARED_TEXT_ONLY = "Only text can be sent to a shared tab.";
+
 
 // How many trailing lines of a service's pane to pull into the draft when its
 // "@" mention is picked — enough to carry a stack trace, capped so a chatty
@@ -383,6 +384,7 @@ function sameTabView(a: ComposerTabView[], b: ComposerTabView[]): boolean {
 }
 
 export function TerminalComposer({ terminalId, historyKey, projectName, shown, focused, targetLabel, agent, agentStarted, terminals, session, cwd, launchCmd, actionName, fontSize, canFork, onFork, canForkCopy, onForkCopy, onSubmit, onFocusTerminal, inChat = false, agentAsks = () => !!readAgentDialog(terminalId), agentWaiting = false, agentWorking = false, onRunInDuplicates, onOpenMemorySession, memory, onDetachMemory, guest = false, launch }: TerminalComposerProps) {
+  const tr = useCoreText();
   // A remote (peer) terminal runs on another machine, so an attachment is
   // uploaded to the host at attach time and the chip holds the host-valid path
   // that comes back — images via UploadClipboardImageForTerminal, any other file
@@ -549,7 +551,7 @@ export function TerminalComposer({ terminalId, historyKey, projectName, shown, f
     () => [
       {
         kind: "memory-save",
-        label: "Remember this conversation",
+        label: tr("terminal:rememberThisConversation"),
         insert: "",
       },
       ...memorySessions,
@@ -568,7 +570,7 @@ export function TerminalComposer({ terminalId, historyKey, projectName, shown, f
         ? [
             {
               kind: "memory",
-              label: "Memory",
+              label: tr("terminal:memory"),
               insert: "memory",
               detail:
                 memorySessions.length > 0
@@ -1100,9 +1102,9 @@ export function TerminalComposer({ terminalId, historyKey, projectName, shown, f
       const ok = chips.filter((c): c is HTMLSpanElement => c !== null);
       insertItems(ok);
       const failed = attempted - ok.length;
-      if (failed > 0 && guest) toast.error(SHARED_TEXT_ONLY);
+      if (failed > 0 && guest) toast.error(tr("terminal:sharedOnly"));
       else if (failed > 0)
-        toast.error(failed === 1 ? "Couldn't add attachment" : `Couldn't add ${failed} attachments`);
+        toast.error(failed === 1 ? tr("terminal:attachFailed") : tr("terminal:attachFailures", { failed }));
     },
     [guest, insertItems],
   );
@@ -1128,7 +1130,7 @@ export function TerminalComposer({ terminalId, historyKey, projectName, shown, f
   const addPeerLocalFiles = useCallback(
     async (paths: string[]) => {
       if (guest) {
-        toast.error(SHARED_TEXT_ONLY);
+        toast.error(tr("terminal:sharedOnly"));
         return;
       }
       const reasons: string[] = [];
@@ -1579,8 +1581,8 @@ export function TerminalComposer({ terminalId, historyKey, projectName, shown, f
     parkPrompt(async (value, images) => {
       const todo = await addTodo(projectName, promptWithImagePaths(value, images));
       return () =>
-        toast.success(`Saved to ${todoProjectLabel}'s to-dos`, {
-          action: { label: "Open", onClick: () => openTodosView(todo.id) },
+        toast.success(tr("terminal:todoSaved", { todoProjectLabel }), {
+          action: { label: tr("terminal:open"), onClick: () => openTodosView(todo.id) },
         });
     }, (e) => `Couldn't save the to-do: ${e instanceof Error ? e.message : String(e)}`);
 
@@ -1740,7 +1742,7 @@ export function TerminalComposer({ terminalId, historyKey, projectName, shown, f
       finishSend(sentId, editor);
       setSendTarget(null);
       toast.success(sentToastText(row, mode), {
-        action: { label: "Open", onClick: () => openSentTarget(row) },
+        action: { label: tr("terminal:open"), onClick: () => openSentTarget(row) },
       });
     } catch (err) {
       toast.error(`Couldn't reach ${row.label}: ${String(err)}`);
@@ -2140,7 +2142,7 @@ export function TerminalComposer({ terminalId, historyKey, projectName, shown, f
       await DeleteMemorySession(projectName, item.insert);
       reloadMemorySessions();
     } catch (err) {
-      toast.error(`Delete memory: ${String(err)}`);
+      toast.error(tr("terminal:memDelete", { arg0: String(err) }));
     }
   };
 
@@ -2151,7 +2153,7 @@ export function TerminalComposer({ terminalId, historyKey, projectName, shown, f
       await RenameMemorySession(projectName, item.insert, name);
       reloadMemorySessions();
     } catch (err) {
-      toast.error(`Rename memory: ${String(err)}`);
+      toast.error(tr("terminal:memRename", { arg0: String(err) }));
     }
     editorRef.current?.focus();
   };
@@ -2187,7 +2189,7 @@ export function TerminalComposer({ terminalId, historyKey, projectName, shown, f
   // so nothing dangles. Shared by the service- and terminal-log mentions.
   const injectLog = (editor: HTMLDivElement, label: string, chip: Captured | null) => {
     if (chip) rememberAsChip(chip);
-    else toast.error(`No logs for ${label}`);
+    else toast.error(tr("terminal:noLogs", { label }));
     injectCaptured(editor, chip?.text ?? "");
   };
 
@@ -2770,7 +2772,7 @@ export function TerminalComposer({ terminalId, historyKey, projectName, shown, f
                   : "border border-[var(--composer-border)] focus-within:border-[var(--composer-border-focus)]"
         }`}
       >
-        {dragOver && <TerminalDropOverlay compact label="Drop files to add" />}
+        {dragOver && <TerminalDropOverlay compact label={tr("terminal:dropFilesToAdd")} />}
         {launch?.header}
         <ComposerReadAloudBar docked={shown && focused && !launching} />
         <div className="relative">
@@ -2782,7 +2784,7 @@ export function TerminalComposer({ terminalId, historyKey, projectName, shown, f
           data-text-scope=""
           role="textbox"
           aria-multiline="true"
-          aria-label={`Send to ${targetLabel}`}
+          aria-label={tr("terminal:sendTarget", { targetLabel })}
           spellCheck={false}
           autoCorrect="off"
           autoCapitalize="off"
@@ -2831,10 +2833,10 @@ export function TerminalComposer({ terminalId, historyKey, projectName, shown, f
             {askAnswer.target
               ? askAnswerPlaceholder(agent, askAnswer.target.option)
               : forwardTo !== undefined
-                ? `Message ${forwardTo}…`
+                ? tr("terminal:forwardMsg", { forwardTo })
                 : launch && !answer.kind
                   ? launch.placeholder
-                  : composerPlaceholder({ label: targetLabel, agent, started: agentStarted, answer: answer.kind, asked, midTurn })}
+                  : inputHint({ label: targetLabel, agent, started: agentStarted, answer: answer.kind, asked, midTurn }, tr)}
           </div>
         )}
         </div>
@@ -2915,7 +2917,7 @@ export function TerminalComposer({ terminalId, historyKey, projectName, shown, f
             // A video or an image is asked of this tab's agent, not kept for later.
             saveTodo: !prompting || answer.kind
               ? undefined
-              : { run: () => void saveAsTodo(), hint: `For later, in ${todoProjectLabel}'s to-dos` },
+              : { run: () => void saveAsTodo(), hint: tr("terminal:todoHint", { todoProjectLabel }) },
             sendWhenDone: canQueue
               ? { run: () => void sendLater.sendWhenDone(), hint: sendLater.whenDoneHint }
               : undefined,
@@ -3014,7 +3016,7 @@ export function TerminalComposer({ terminalId, historyKey, projectName, shown, f
           anchorRect={mentionRect}
           onSelect={insertMention}
           onHoverIndex={setMentionIndex}
-          footer={mentionMode === "cmdArg" ? "Type a new name or leave blank to create a new memory" : undefined}
+          footer={mentionMode === "cmdArg" ? tr("terminal:typeANewNameOrLeaveBlank") : undefined}
           projectName={projectName}
         />
       )}

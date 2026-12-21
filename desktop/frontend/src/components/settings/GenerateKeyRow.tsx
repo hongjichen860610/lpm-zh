@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import type { GenerateProvider } from "../../generate";
 import { forgetSpeechVoices } from "../../hooks/useSpeechVoices";
 import { rowProps, type SettingsRowId } from "../../settings-registry";
@@ -20,15 +21,16 @@ export function GenerateKeyRow({
   saved: boolean | null;
   onChange: () => void;
 }) {
+  const tr = useCoreText();
   const { machine, commands } = useSettingsTarget();
   const row = rowProps(id);
-  const where = machine.kind === "local" ? "this computer" : machine.name;
+  const where = machine.kind === "local" ? tr("advanced:thisComputer") : machine.name;
   const changed = () => {
     forgetSpeechVoices(commands.speech, provider);
     onChange();
   };
   const description =
-    saved === null ? "Checking…" : saved ? `${row.description}. Saved on ${where}` : row.description;
+    saved === null ? tr("advanced:checking") : saved ? tr("advanced:descriptionSavedOnWhere", { description: row.description, where }) : row.description;
 
   return (
     <SettingsRow
@@ -40,7 +42,7 @@ export function GenerateKeyRow({
       <OpenAIKeyField
         saved={saved}
         placeholder={placeholder}
-        label={`${row.label} API key`}
+        label={tr("advanced:labelApiKey", { label: row.label })}
         onSave={(key) => commands.generate.setKey(provider, key).then(changed)}
         onClear={() => commands.generate.clearKey(provider).then(changed)}
       />

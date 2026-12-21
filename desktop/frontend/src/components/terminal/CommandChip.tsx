@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Check, Copy, Play, SquareTerminal, TriangleAlert } from "lucide-react";
@@ -26,6 +27,7 @@ const SEPARATOR = "h-3.5 w-px shrink-0 bg-[var(--border)]";
 // Next to a command in a terminal's output: run it with its output in a card,
 // run it in a new tab, or copy it. A risky command asks once more first.
 export function CommandChip({ target, onRun, onRunInNewTab }: CommandChipProps) {
+  const tr = useCoreText();
   const ref = useRef<HTMLDivElement>(null);
   const [place, setPlace] = useState<{ left: number; top: number } | null>(null);
   const [armed, setArmed] = useState<Where | null>(target.armed ? "here" : null);
@@ -85,7 +87,7 @@ export function CommandChip({ target, onRun, onRunInNewTab }: CommandChipProps) 
             {armed === "here" ? "Run anyway" : "Run in new tab anyway"}
           </button>
           <button type="button" onClick={() => setArmed(null)} className={BUTTON}>
-            Cancel
+            {tr("terminal:cancel")}
           </button>
         </>
       ) : (
@@ -100,15 +102,15 @@ export function CommandChip({ target, onRun, onRunInNewTab }: CommandChipProps) 
               size={10}
               className={target.risk ? "fill-[var(--accent-amber)] text-[var(--accent-amber)]" : "fill-[var(--accent-green)] text-[var(--accent-green)]"}
             />
-            Run
+            {tr("terminal:run")}
           </button>
           <span className={SEPARATOR} />
           <button type="button" onClick={() => go("tab")} className={BUTTON}>
             <SquareTerminal size={12} className="text-[var(--text-muted)]" />
-            Run in new tab
+            {tr("terminal:runInNewTab")}
           </button>
           <span className={SEPARATOR} />
-          <button type="button" onClick={copy} aria-label="Copy the command" title="Copy the command" className={`${BUTTON} px-1.5`}>
+          <button type="button" onClick={copy} aria-label={tr("terminal:copyTheCommand")} title={tr("terminal:copyTheCommand")} className={`${BUTTON} px-1.5`}>
             {copied ? <Check size={12} className="text-[var(--accent-green)]" /> : <Copy size={12} className="text-[var(--text-muted)]" />}
           </button>
         </>

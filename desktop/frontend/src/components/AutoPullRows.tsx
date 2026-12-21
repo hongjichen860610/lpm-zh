@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { groupCommits, groupMove, type AutoPullGroup } from "../autoPullGroups";
 
 interface AutoPullRowsProps {
@@ -7,6 +8,7 @@ interface AutoPullRowsProps {
 
 /** One line per pull, its copies folded together: what came in, and its own Undo. */
 export function AutoPullRows({ groups, onUndo }: AutoPullRowsProps) {
+  const tr = useCoreText();
   return (
     <ul className="-mx-1 flex flex-col">
       {groups.map((group) => (
@@ -18,7 +20,7 @@ export function AutoPullRows({ groups, onUndo }: AutoPullRowsProps) {
             </div>
           </div>
           <button type="button" className="toast-button" onClick={() => onUndo(group)}>
-            Undo
+            {tr("git:undo")}
           </button>
         </li>
       ))}

@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { List, Loader2 } from "lucide-react";
@@ -25,6 +26,7 @@ export function ConversationPinsBar({
   place: RefObject<ConversationRowsPlace | null>;
   zoom: number;
 }) {
+  const tr = useCoreText();
   const { placed, finding, goTo, unpin } = pins;
   const bar = useRef<HTMLDivElement>(null);
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
@@ -63,14 +65,14 @@ export function ConversationPinsBar({
     <div
       ref={bar}
       role="region"
-      aria-label="Pinned messages"
+      aria-label={tr("terminal:pinnedMessages")}
       className={`relative z-20 shrink-0 border-b bg-[var(--terminal-bg)] ${HAIRLINE}`}
     >
       <div className={`${COLUMN} flex items-center gap-2`} style={{ zoom }}>
         <button
           type="button"
           onClick={() => goTo(pin.id)}
-          title="Go to this pin"
+          title={tr("terminal:goToThisPin")}
           aria-label={`Go to pin ${count}: ${pin.label}`}
           aria-busy={finding !== null}
           className="group flex h-12 min-w-0 flex-1 items-center gap-3 text-left outline-none"
@@ -91,14 +93,14 @@ export function ConversationPinsBar({
           </span>
         </button>
         {finding ? (
-          <Loader2 size={13} aria-label="Finding the message" className="shrink-0 animate-spin text-[var(--text-muted)]" />
+          <Loader2 size={13} aria-label={tr("terminal:findingTheMessage")} className="shrink-0 animate-spin text-[var(--text-muted)]" />
         ) : (
           placed.length > 1 && <span className="shrink-0 text-xs tabular-nums text-[var(--text-muted)]">{count}</span>
         )}
         <button
           type="button"
-          aria-label="All pins"
-          title="All pins"
+          aria-label={tr("terminal:allPins")}
+          title={tr("terminal:allPins")}
           aria-haspopup="menu"
           aria-expanded={anchor !== null}
           onClick={(e) => setAnchor(anchor ? null : e.currentTarget)}

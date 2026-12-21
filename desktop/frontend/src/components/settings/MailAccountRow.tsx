@@ -1,17 +1,19 @@
+import { i18n, useCoreText } from "../../i18n";
 import { useState } from "react";
 import { toast } from "../../notifications/toast";
 import { BTN_SECONDARY } from "../ui/buttons";
 import type { MailAccount } from "./mailCommands";
 
 const STATES: Record<MailAccount["state"], { dot: string; text: string }> = {
-  listening: { dot: "bg-[var(--accent-green)]", text: "Listening for new mail" },
-  connecting: { dot: "animate-pulse bg-[var(--accent-amber)]", text: "Connecting…" },
-  off: { dot: "bg-[var(--text-muted)]", text: "Not listening: no automation here uses it" },
-  problem: { dot: "bg-[var(--accent-red)]", text: "Can't listen" },
+  listening: { dot: "bg-[var(--accent-green)]", get text() { return i18n.t("advanced:listeningForNewMail"); } },
+  connecting: { dot: "animate-pulse bg-[var(--accent-amber)]", get text() { return i18n.t("advanced:connecting"); } },
+  off: { dot: "bg-[var(--text-muted)]", get text() { return i18n.t("advanced:notListeningNoAutomationHereUsesIt"); } },
+  problem: { dot: "bg-[var(--accent-red)]", get text() { return i18n.t("advanced:canTListen"); } },
 };
 
 // One connected account: whether lpm is listening to it now, and why not.
 export function MailAccountRow({ account, onRemove }: { account: MailAccount; onRemove: () => Promise<void> }) {
+  const tr = useCoreText();
   const [busy, setBusy] = useState(false);
   const state = STATES[account.state] ?? STATES.off;
   const remove = async () => {
@@ -19,7 +21,7 @@ export function MailAccountRow({ account, onRemove }: { account: MailAccount; on
     try {
       await onRemove();
     } catch (err) {
-      toast.error("Couldn't remove the account", { description: String(err) });
+      toast.error(tr("advanced:couldnTRemoveTheAccount"), { description: String(err) });
       setBusy(false);
     }
   };
@@ -39,7 +41,7 @@ export function MailAccountRow({ account, onRemove }: { account: MailAccount; on
         )}
       </div>
       <button type="button" onClick={() => void remove()} disabled={busy} className={BTN_SECONDARY}>
-        Remove
+        {tr("advanced:remove")}
       </button>
     </div>
   );

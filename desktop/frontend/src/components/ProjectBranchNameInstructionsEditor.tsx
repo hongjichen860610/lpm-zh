@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useCallback } from "react";
 import {
   ReadProjectInstructions,
@@ -9,12 +10,14 @@ import { DEFAULT_BRANCH_NAME_INSTRUCTIONS } from "../aiInstructions";
 export function ProjectBranchNameInstructionsEditor({
   projectName,
   onBack,
-  backTitle = "AI instructions",
+  backTitle: providedBacktitle,
 }: {
   projectName: string;
   onBack: () => void;
   backTitle?: string;
 }) {
+  const tr = useCoreText();
+  const backTitle = providedBacktitle ?? tr("git:aiInstructions");
   const load = useCallback(
     () => ReadProjectInstructions(projectName, "branch-name"),
     [projectName],
@@ -27,8 +30,8 @@ export function ProjectBranchNameInstructionsEditor({
 
   return (
     <InstructionsEditor
-      title="Branch name instructions"
-      description="Custom instructions for this project's AI branch names. Leave blank to use the global default."
+      title={tr("git:branchInstructions")}
+      description={tr("git:customBranch")}
       defaultText={DEFAULT_BRANCH_NAME_INSTRUCTIONS}
       resetClears
       load={load}

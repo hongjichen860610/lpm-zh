@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { ExternalLink } from "lucide-react";
 import { CopyIcon, GlobeIcon } from "../icons";
 import { ContextMenuItem, type ContextMenuAuxAction } from "../ui/ContextMenuItem";
@@ -28,7 +29,8 @@ const portLabel = (port: number) => (
 // A project's web servers in a menu: each opens in lpm's Browser tab, with the
 // default browser as a button at the row's end, and each address can be copied.
 export function PortLinkMenuItems({ projectName, links, paneId, emptyHint, onClose }: PortLinkMenuItemsProps) {
-  const openLabel = BROWSER_IN_APP ? "Open in lpm" : "Open in browser";
+  const tr = useCoreText();
+  const openLabel = BROWSER_IN_APP ? tr("services:openInLpm") : tr("services:openInBrowser");
   const done = (run: () => void) => () => {
     run();
     onClose();
@@ -41,7 +43,7 @@ export function PortLinkMenuItems({ projectName, links, paneId, emptyHint, onClo
   const outside = (link: PortLink): ContextMenuAuxAction | undefined =>
     BROWSER_IN_APP
       ? {
-          label: "Open in default browser",
+          label: tr("services:openInDefaultBrowser"),
           icon: <ExternalLink size={12} />,
           onClick: done(() => void openProjectPort(projectName, link.port)),
         }
@@ -65,7 +67,7 @@ export function PortLinkMenuItems({ projectName, links, paneId, emptyHint, onClo
             onClick={openHere(link)}
           />
         )}
-        <ContextMenuItem label="Copy URL" icon={<CopyIcon />} onClick={copy(link)} />
+        <ContextMenuItem label={tr("services:copyURL")} icon={<CopyIcon />} onClick={copy(link)} />
       </>
     );
   }
@@ -84,7 +86,7 @@ export function PortLinkMenuItems({ projectName, links, paneId, emptyHint, onClo
           ))}
         </ContextMenuSubmenu>
       )}
-      <ContextMenuSubmenu label="Copy URL" icon={<CopyIcon />}>
+      <ContextMenuSubmenu label={tr("services:copyURL")} icon={<CopyIcon />}>
         {links.map((link) => (
           <ContextMenuItem
             key={`${link.service ?? ""}:${link.port}`}

@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { changeAt } from "../../conversation/preview";
 import type { ToolItem } from "../../conversation/types";
 import { ConversationPart } from "./ConversationPart";
@@ -10,6 +11,7 @@ const PREVIEW_LINES = 6;
 // The diff of the newest edit in the turn the agent is working on, under its
 // row: its first lines, the rest on asking, and the way to the whole diff.
 export function ConversationEditPreview({ item }: { item: ToolItem }) {
+  const tr = useCoreText();
   const { openDiff } = useConversationScope();
   const { parts } = useStepParts(item);
   const [whole, setWhole] = useKept(`preview:${item.id}`);
@@ -24,12 +26,12 @@ export function ConversationEditPreview({ item }: { item: ToolItem }) {
       <div className="flex items-center gap-3">
         {folds && (
           <button type="button" onClick={() => setWhole(true)} className={LINK_BUTTON}>
-            Show all {lines.length} lines
+            {tr("terminal:showAll")} {lines.length} {tr("terminal:linesMore")}
           </button>
         )}
         {item.path && (
           <button type="button" onClick={() => openDiff(item.path!)} className={LINK_BUTTON}>
-            Open diff
+            {tr("terminal:openDiff")}
           </button>
         )}
       </div>

@@ -1,3 +1,4 @@
+import { useCoreText } from "../../../i18n";
 import { useState } from "react";
 import { ChevronLeft, ChevronRight, Ellipsis, X } from "lucide-react";
 import { useViewerArrows } from "../../../hooks/useViewerArrows";
@@ -32,6 +33,7 @@ export function MediaViewer({
   onStep: (index: number) => void;
   onClose: () => void;
 }) {
+  const tr = useCoreText();
   const [menu, setMenu] = useState<HTMLElement | null>(null);
   const item = items[index];
   const step = (by: -1 | 1) => {
@@ -43,7 +45,7 @@ export function MediaViewer({
   const shown = src(item.path);
   const actions: ConversationMenuItem[] = [
     ...(item.kind === "image" && shown ? [{ label: "Copy image", onClick: () => void copyImage(shown).catch(() => {}) }] : []),
-    { label: "Copy path", onClick: () => void copyAbsolutePath(item.path) },
+    { label: tr("terminal:copyPath"), onClick: () => void copyAbsolutePath(item.path) },
     ...(isPeerMarked(item.path) ? [] : [{ label: revealLabel(), onClick: () => void revealInFinder(item.path) }]),
   ];
 
@@ -65,7 +67,7 @@ export function MediaViewer({
           <div className="ml-auto flex gap-1">
             <button
               type="button"
-              aria-label="More"
+              aria-label={tr("terminal:more")}
               aria-haspopup="menu"
               aria-expanded={menu !== null}
               onClick={(e) => setMenu(menu ? null : e.currentTarget)}
@@ -73,13 +75,13 @@ export function MediaViewer({
             >
               <Ellipsis size={16} />
             </button>
-            <button type="button" aria-label="Close" title="Close (Esc)" onClick={onClose} className={ICON}>
+            <button type="button" aria-label={tr("terminal:close")} title={tr("terminal:closeEsc")} onClick={onClose} className={ICON}>
               <X size={17} />
             </button>
           </div>
         </div>
         <div className="flex min-h-0 flex-1 items-center justify-between gap-4 px-4">
-          <button type="button" aria-label="Previous" title="Previous (←)" disabled={index === 0} onClick={() => step(-1)} className={ICON}>
+          <button type="button" aria-label={tr("terminal:previous")} title={tr("terminal:previousMore")} disabled={index === 0} onClick={() => step(-1)} className={ICON}>
             <ChevronLeft size={20} />
           </button>
           <div className="flex h-full min-w-0 flex-1 items-center justify-center">
@@ -87,8 +89,8 @@ export function MediaViewer({
           </div>
           <button
             type="button"
-            aria-label="Next"
-            title="Next (→)"
+            aria-label={tr("terminal:next")}
+            title={tr("terminal:nextMore")}
             disabled={index === items.length - 1}
             onClick={() => step(1)}
             className={ICON}

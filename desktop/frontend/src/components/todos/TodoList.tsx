@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { ChevronRight } from "lucide-react";
 import { useLastTodoAgent } from "../../hooks/useLastTodoAgent";
@@ -32,6 +33,7 @@ interface TodoListProps {
 // What needs your review first, then what's running, then the next few to do
 // and the rest for later, with the week's done ones folded away at the bottom.
 export function TodoList({ todos, scope, showProjects, projectLabel, selectedId = null, onOpen, empty, onNew, onSearch }: TodoListProps) {
+  const tr = useCoreText();
   const listRef = useRef<HTMLDivElement>(null);
   const [showDone, setShowDone] = useState(false);
   const agent = useLastTodoAgent();
@@ -97,7 +99,7 @@ export function TodoList({ todos, scope, showProjects, projectLabel, selectedId 
         </section>
       ))}
       {done.length > 0 && (
-        <section aria-label="Done this week">
+        <section aria-label={tr("workflow:doneThisWeek")}>
           <button
             type="button"
             aria-expanded={showDone}
@@ -105,7 +107,7 @@ export function TodoList({ todos, scope, showProjects, projectLabel, selectedId 
             className={`${TODO_SECTION} w-full text-left text-[var(--text-muted)] hover:text-[var(--text-secondary)]`}
           >
             <ChevronRight size={12} className={`self-center transition-transform ${showDone ? "rotate-90" : ""}`} />
-            Done this week
+            {tr("workflow:doneThisWeek")}
             <span className="font-normal">{done.length}</span>
           </button>
           {showDone && done.map(row)}

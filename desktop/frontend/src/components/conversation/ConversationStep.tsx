@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { memo, type ReactNode } from "react";
 import { copyToClipboard } from "../../copyToClipboard";
 import { useDetailedChat } from "../../conversation/chatView";
@@ -26,6 +27,7 @@ function stepText(item: ToolItem): string {
 // its mark is red, since most failures are ones the agent gets past. The
 // detailed chat opens an edit to its diff.
 export const ConversationStep = memo(function ConversationStep({ item, aside }: { item: ToolItem; aside?: ReactNode }) {
+  const tr = useCoreText();
   const { openFile } = useConversationScope();
   const live = useConversationState((state) => state.live);
   const previewed = useConversationState((state) => state.preview === item.id);
@@ -43,13 +45,13 @@ export const ConversationStep = memo(function ConversationStep({ item, aside }: 
   const { onContextMenu, menu } = useConversationMenu();
 
   const copy = (text: string) => void copyToClipboard(text);
-  const menuItems: ConversationMenuItem[] = [{ label: "Copy", onClick: () => copy(stepText(item)) }];
-  if (item.what === "run" && item.subject) menuItems.push({ label: "Copy command", onClick: () => copy(item.subject!) });
+  const menuItems: ConversationMenuItem[] = [{ label: tr("terminal:convCopy"), onClick: () => copy(stepText(item)) }];
+  if (item.what === "run" && item.subject) menuItems.push({ label: tr("terminal:convCopyCommand"), onClick: () => copy(item.subject!) });
   if (item.path) {
-    menuItems.push({ label: "Copy path", onClick: () => copy(item.path!) });
-    menuItems.push({ label: "Open file", onClick: () => openFile(item.path!) });
+    menuItems.push({ label: tr("terminal:convCopyPath"), onClick: () => copy(item.path!) });
+    menuItems.push({ label: tr("terminal:convOpenFile"), onClick: () => openFile(item.path!) });
   }
-  if (item.link) menuItems.push({ label: "Copy link", onClick: () => copy(item.link!) });
+  if (item.link) menuItems.push({ label: tr("terminal:convCopyLink"), onClick: () => copy(item.link!) });
   const ends = item.link ? (
     <>
       <ConversationStepLink url={item.link} name={item.subject} />

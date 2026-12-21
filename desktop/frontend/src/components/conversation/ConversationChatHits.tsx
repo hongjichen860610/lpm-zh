@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useEffect } from "react";
 import { Loader2 } from "lucide-react";
 import { CHAT_SEARCH_MIN, type ChatHit, type ChatSearch } from "../../conversation/chatSearch";
@@ -29,18 +30,19 @@ export function ConversationChatHits({
   onSelect: (index: number) => void;
   onOpen: (hit: ChatHit) => void;
 }) {
+  const tr = useCoreText();
   useEffect(() => {
     document.getElementById(chatHitId(listId, selected))?.scrollIntoView({ block: "nearest" });
   }, [listId, selected]);
   const words = query.trim();
   const note = (text: string) => <p className="px-2 py-1.5 text-xs text-[var(--text-muted)]">{text}</p>;
   if (words.length < CHAT_SEARCH_MIN) return note(`Find what was asked and answered in every ${label} chat.`);
-  if (error) return <p className="px-2 py-1.5 text-xs text-[var(--accent-red-text)]">Couldn't search the other chats.</p>;
+  if (error) return <p className="px-2 py-1.5 text-xs text-[var(--accent-red-text)]">{tr("terminal:couldnTSearchTheOtherChats")}</p>;
   if (searching && groups.length === 0) {
     return (
       <p className="flex items-center gap-1.5 px-2 py-1.5 text-xs text-[var(--text-muted)]">
         <Loader2 size={12} className="animate-spin" aria-hidden="true" />
-        Searching {label} chats…
+        {tr("terminal:searching")} {label} {tr("terminal:chats")}
       </p>
     );
   }

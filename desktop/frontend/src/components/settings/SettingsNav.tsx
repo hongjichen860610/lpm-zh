@@ -1,3 +1,4 @@
+import { useSettingsText } from "../../i18n";
 import type { ReactNode } from "react";
 import { ArrowLeft } from "lucide-react";
 import { isMac } from "../../platform";
@@ -41,6 +42,7 @@ export function SettingsNav({
   onNavigate: (view: View) => void;
 }) {
   const searching = query.trim() !== "";
+  const t = useSettingsText();
   const sidebarWidth = useSettingsStore((s) => s.sidebarWidth) || 260;
   return (
     <nav
@@ -62,7 +64,7 @@ export function SettingsNav({
           {isMac ? "esc" : "Esc"}
         </kbd>
       </button>
-      <h1 className="mb-3 px-2 text-lg font-semibold tracking-tight text-[var(--text-primary)]">Settings</h1>
+      <h1 className="mb-3 px-2 text-lg font-semibold tracking-tight text-[var(--text-primary)]">{t("title")}</h1>
       {picker}
       <SettingsSearch
         query={query}
@@ -75,7 +77,8 @@ export function SettingsNav({
         groups.map((group) => (
           <div key={group.title} className="mb-2">
             <div className="mb-1 mt-3 px-2.5 text-[10px] font-medium uppercase tracking-[0.09em] text-[var(--text-muted)]">
-              {group.title}
+              {group.title === "App" ? t("appGroup") : group.title === "Projects & data"
+                ? t("projectsGroup") : group.title === "Devices" ? t("devicesGroup") : group.title}
             </div>
             {group.items.map((item) => {
               const key = item.kind === "view" ? item.view : item.tab;
@@ -103,7 +106,7 @@ export function SettingsNav({
                       }`}
                     />
                   )}
-                  <span className="truncate">{item.label}</span>
+                  <span className="truncate">{t(`tabs.${key}`, { defaultValue: item.label })}</span>
                 </button>
               );
             })}

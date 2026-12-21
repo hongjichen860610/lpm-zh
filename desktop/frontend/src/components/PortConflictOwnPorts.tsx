@@ -1,3 +1,4 @@
+import { i18n, useCoreText } from "../i18n";
 import { SetCopyPorts } from "../../bridge/commands";
 import { COPY_PORT_STEP, fixedHint, portedServices } from "../copyPorts";
 import { toast } from "../notifications/toast";
@@ -12,6 +13,7 @@ const originalOf = (p: ProjectInfo) => stripMarker(p.parentName || p.name);
 // the same project (or the original) hold its ports: give every copy its own
 // ports instead of stopping them.
 export function PortConflictOwnPorts({ prompt }: { prompt: PortConflictPrompt }) {
+  const tr = useCoreText();
   const projects = useAppStore((s) => s.projects);
   const busy = useAppStore((s) => s.resolvingPortConflict);
   const project = projects.find((p) => p.name === prompt.projectName);
@@ -35,20 +37,19 @@ export function PortConflictOwnPorts({ prompt }: { prompt: PortConflictPrompt })
       settlePortConflict(await recheck());
     } catch (err) {
       useAppStore.setState({ resolvingPortConflict: false });
-      toast.error(`Couldn't give ${original}'s copies their own ports: ${String(err)}`);
+      toast.error(tr("services:copyFailed", { original, arg1: String(err) }));
     }
   };
 
   return (
     <div className="mt-3 rounded-lg bg-[var(--bg-secondary)] px-3.5 py-3">
-      <p className="text-sm font-medium text-[var(--text-primary)]">Run both at once</p>
+      <p className="text-sm font-medium text-[var(--text-primary)]">{tr("services:runBothAtOnce")}</p>
       <p className="mt-0.5 text-xs leading-snug text-[var(--text-muted)]">
         {fixed.length > 0 ? (
-          fixed.map((s) => fixedHint(s.port, s.name)).join(" ")
+          fixed.map((s) => i18n.language === "en" ? fixedHint(s.port, s.name) : tr("services:fixedPort", { name: s.name, port: s.port })).join(" ")
         ) : (
           <>
-            Give each copy of {original} its own ports: {name} starts {COPY_PORT_STEP} or more ports up, and the
-            others keep running.
+            {tr("services:ownPorts", { original, name, step: COPY_PORT_STEP })}
           </>
         )}
       </p>
@@ -58,7 +59,7 @@ export function PortConflictOwnPorts({ prompt }: { prompt: PortConflictPrompt })
           disabled={busy}
           className="mt-2.5 rounded-lg bg-[var(--text-primary)] px-3 py-1.5 text-xs font-medium text-[var(--bg-primary)] transition-opacity hover:opacity-90 disabled:opacity-40"
         >
-          Use own ports &amp; start
+          {tr("services:useOwnPortsAmpStart")}
         </button>
       )}
     </div>

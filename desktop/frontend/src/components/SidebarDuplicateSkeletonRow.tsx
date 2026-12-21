@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion";
 import { ROW_BASE_CLASS, ROW_INDENT_CLASS } from "./sidebarRowClass";
 
@@ -22,6 +23,7 @@ export function SidebarDuplicateSkeletonRow({
   worktree,
   indented,
 }: SidebarDuplicateSkeletonRowProps) {
+  const tr = useCoreText();
   const reducedMotion = usePrefersReducedMotion();
   const nameLength = label ? label.length : parentLabel.length + UNLABELLED_SUFFIX;
   const width = `${Math.min(MAX_NAME_CH, Math.max(MIN_NAME_CH, nameLength))}ch`;
@@ -29,8 +31,8 @@ export function SidebarDuplicateSkeletonRow({
   return (
     <div
       role="status"
-      aria-label={`Creating ${worktree ? "worktree" : "duplicate"} of ${parentLabel}`}
-      title={`Creating ${worktree ? "worktree" : "duplicate"}…`}
+      aria-label={tr("git:creatingCopy", { kind: worktree ? tr("git:worktree") : tr("git:duplicateNoun"), parent: parentLabel })}
+      title={tr("git:creatingKind", { kind: worktree ? tr("git:worktree") : tr("git:duplicateNoun") })}
       className={`${ROW_BASE_CLASS} ${indented ? ROW_INDENT_CLASS : ""} ${
         reducedMotion ? "" : "animate-pulse"
       }`}

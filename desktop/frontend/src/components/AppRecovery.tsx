@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useEffect, useState } from "react";
 import {
   GetPlatform,
@@ -25,10 +26,10 @@ type CopyState = "idle" | "copying" | "copied" | "failed";
 type ReportState = "idle" | "sending" | "sent" | "failed";
 
 const REPORT_LABELS: Record<ReportState, string> = {
-  idle: "Send report",
-  sending: "Sending…",
-  sent: "Report sent",
-  failed: "Couldn't send",
+  idle: "advanced:sendReport",
+  sending: "advanced:sendingReport",
+  sent: "advanced:sentReport",
+  failed: "advanced:reportError",
 };
 
 const SECONDARY_BUTTON =
@@ -53,9 +54,10 @@ export function AppRecovery({
   error,
   componentStack,
   onRetry,
-  retryLabel = "Try again",
+  retryLabel,
   onReload,
 }: AppRecoveryProps) {
+  const tr = useCoreText();
   const [copyState, setCopyState] = useState<CopyState>("idle");
   const [reportOffered, setReportOffered] = useState(false);
   const [reportState, setReportState] = useState<ReportState>("idle");
@@ -100,12 +102,12 @@ export function AppRecovery({
 
   const copyLabel =
     copyState === "copying"
-      ? "Copying…"
+      ? tr("advanced:copying")
       : copyState === "copied"
-        ? "Copied"
+        ? tr("advanced:copied")
         : copyState === "failed"
-          ? "Copy failed"
-          : "Copy diagnostics";
+          ? tr("advanced:copyFailed")
+          : tr("advanced:diagnostics");
 
   return (
     <div className="relative flex h-screen w-screen items-center justify-center bg-[var(--bg-primary)] px-6 text-[var(--text-primary)]">
@@ -121,11 +123,10 @@ export function AppRecovery({
           !
         </div>
         <h1 id="app-recovery-title" className="mt-5 text-lg font-semibold">
-          lpm hit a problem
+          {tr("advanced:problem")}
         </h1>
         <p className="mt-2 max-w-md text-sm leading-relaxed text-[var(--text-secondary)]">
-          The app interface stopped unexpectedly. Your services and terminal
-          sessions are still running.
+          {tr("advanced:interfaceStopped")}
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
@@ -133,7 +134,7 @@ export function AppRecovery({
             onClick={onRetry}
             className="rounded-lg bg-[var(--text-primary)] px-4 py-2 text-sm font-medium text-[var(--bg-primary)] transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-blue)]"
           >
-            {retryLabel}
+            {retryLabel ?? tr("advanced:retryRecovery")}
           </button>
           {reportOffered && (
             <button
@@ -142,7 +143,7 @@ export function AppRecovery({
               disabled={reportState === "sending" || reportState === "sent"}
               className={SECONDARY_BUTTON}
             >
-              {REPORT_LABELS[reportState]}
+              {tr(REPORT_LABELS[reportState])}
             </button>
           )}
           <button
@@ -156,7 +157,7 @@ export function AppRecovery({
         </div>
         {reportOffered && (
           <p className="mt-3 max-w-sm text-[11px] leading-relaxed text-[var(--text-muted)]">
-            Send report shares this error and your lpm and OS versions with lpm's developers.
+            {tr("advanced:reportScope")}
           </p>
         )}
         {onReload && (
@@ -165,24 +166,24 @@ export function AppRecovery({
             onClick={onReload}
             className="mt-3 rounded px-2 py-1 text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--accent-blue)]"
           >
-            Reload window
+            {tr("advanced:reloadWindow")}
           </button>
         )}
         <p className="sr-only" aria-live="polite">
           {copyState === "copied"
-            ? "Diagnostics copied to the clipboard"
+            ? tr("advanced:diagnosticsCopied")
             : copyState === "failed"
-              ? "Diagnostics could not be copied"
+              ? tr("advanced:diagnosticsFailed")
               : ""}
           {reportState === "sent"
-            ? "Crash report sent"
+            ? tr("advanced:crashSent")
             : reportState === "failed"
-              ? "The crash report could not be sent"
+              ? tr("advanced:crashFailed")
               : ""}
         </p>
         <details className="mt-6 w-full text-left">
           <summary className="cursor-pointer text-xs text-[var(--text-muted)] hover:text-[var(--text-secondary)]">
-            Error details
+            {tr("advanced:errorDetails")}
           </summary>
           <pre className="mt-2 max-h-36 overflow-auto whitespace-pre-wrap break-words rounded-lg border border-[var(--border)] bg-[var(--bg-primary)] p-3 text-[11px] leading-relaxed text-[var(--text-secondary)] select-text">
             {redactDiagnosticString(normalized.message)}

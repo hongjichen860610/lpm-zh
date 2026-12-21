@@ -1,3 +1,5 @@
+import { settingsPage } from "../i18n/settingsRows";
+import { i18n, useCoreText } from "../i18n";
 import type { SettingsSearchEntry } from "../settings-registry";
 import type { SearchGroup } from "../settingsSearchHits";
 import { SettingsSearchResult } from "./SettingsSearchResult";
@@ -21,13 +23,14 @@ export function SettingsSearchResults({
   onHover,
   onHint,
 }: SettingsSearchResultsProps) {
+  const tr = useCoreText();
   if (groups.length === 0) {
     return (
       <div className="px-2.5 py-3 text-xs">
-        <p className="text-[var(--text-secondary)]">No matches for “{query.trim()}”.</p>
+        <p className="text-[var(--text-secondary)]">{tr("settings:noMatches", { query: query.trim() })}</p>
         {hints.length > 0 && (
           <p className="mt-1 text-[11.5px] text-[var(--text-muted)]">
-            Try{" "}
+            {tr("settings:try")}{" "}
             {hints.map((hint, i) => (
               <span key={hint}>
                 {i > 0 && ", "}
@@ -52,7 +55,7 @@ export function SettingsSearchResults({
       {groups.map((group, g) => (
         <div key={group.page} className="mb-1">
           <div className="mb-0.5 mt-2 px-2.5 text-[10px] font-medium uppercase tracking-[0.09em] text-[var(--text-muted)]">
-            {group.page}
+            {settingsPage(group.page, i18n.language === "zh-CN")}
           </div>
           {group.hits.map((hit, i) => {
             const at = starts[g] + i;

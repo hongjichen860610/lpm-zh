@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { useFilesFocus } from "../../store/filesFocus";
@@ -45,6 +46,7 @@ interface TodoReviewModalProps {
 // still there to act on after. The diffs are editable, so closing with unsaved
 // edits asks first, as the commit's review does.
 export function TodoReviewModal({ projectName, projectRoot, title, onClose }: TodoReviewModalProps) {
+  const tr = useCoreText();
   const tabId = reviewTabId(projectRoot);
   const [dirtyCount, setDirtyCount] = useState(0);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
@@ -61,7 +63,7 @@ export function TodoReviewModal({ projectName, projectRoot, title, onClose }: To
     >
       <div className="flex h-10 shrink-0 items-center gap-2 border-b border-[var(--border)] pl-4 pr-2">
         <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-[var(--text-primary)]">{title}</span>
-        <button type="button" onClick={requestClose} aria-label="Close" className={ICON_ACTION}>
+        <button type="button" onClick={requestClose} aria-label={tr("workflow:close")} className={ICON_ACTION}>
           <X size={14} />
         </button>
       </div>
@@ -78,10 +80,10 @@ export function TodoReviewModal({ projectName, projectRoot, title, onClose }: To
       </div>
       <ConfirmDialog
         open={confirmDiscard}
-        title="Discard unsaved edits?"
+        title={tr("workflow:discardUnsavedEdits")}
         body={`You have unsaved changes in ${dirtyCount} file${dirtyCount === 1 ? "" : "s"}. Closing will discard them.`}
-        cancelLabel="Keep editing"
-        confirmLabel="Discard & close"
+        cancelLabel={tr("workflow:keepEditing")}
+        confirmLabel={tr("workflow:discardClose")}
         variant="destructive"
         onCancel={() => setConfirmDiscard(false)}
         onConfirm={onClose}

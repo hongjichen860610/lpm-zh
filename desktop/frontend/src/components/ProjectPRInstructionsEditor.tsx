@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useCallback } from "react";
 import {
   ReadProjectInstructions,
@@ -9,12 +10,14 @@ import { PageHeader } from "./ui/PageHeader";
 export function ProjectPRInstructionsEditor({
   projectName,
   onBack,
-  backTitle = "AI instructions",
+  backTitle: providedBacktitle,
 }: {
   projectName: string;
   onBack: () => void;
   backTitle?: string;
 }) {
+  const tr = useCoreText();
+  const backTitle = providedBacktitle ?? tr("git:aiInstructions");
   const titleLoad = useCallback(
     () => ReadProjectInstructions(projectName, "pr-title"),
     [projectName],
@@ -36,8 +39,8 @@ export function ProjectPRInstructionsEditor({
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <PageHeader
-        title="PR instructions"
-        description="Custom instructions for this project's AI pull request titles and descriptions. Leave blank to use the global default."
+        title={tr("git:prInstructions")}
+        description={tr("git:customRequest")}
         back={{ label: backTitle, onClick: onBack }}
       />
 

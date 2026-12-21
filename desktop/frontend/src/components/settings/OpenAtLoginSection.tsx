@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useCallback, useEffect, useState } from "react";
 import { LoginItemSet, LoginItemState } from "../../../bridge/commands";
 import { rowProps } from "../../settings-registry";
@@ -15,6 +16,7 @@ interface LoginItem {
 // The OS keeps this switch, and it can be changed there too, so it is read back
 // whenever lpm comes to the front.
 export function OpenAtLoginSection() {
+  const tr = useCoreText();
   const shown = useRowReach()("general.openAtLogin");
   const [state, setState] = useState<LoginItem | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -51,16 +53,16 @@ export function OpenAtLoginSection() {
   } else if (state.needsApproval) {
     below = (
       <p className="mt-1 text-[11px] text-[var(--accent-amber-text)]">
-        Allow lpm in System Settings › General › Login Items to finish
+        {tr("settings:allow")}
       </p>
     );
   }
 
   return (
-    <SettingsSection title="Startup">
+    <SettingsSection title={tr("settings:startup")}>
       <SettingsRow {...rowProps("general.openAtLogin")} below={below}>
         <Toggle
-          aria-label="Open at login"
+          aria-label={tr("settings:login")}
           enabled={state.enabled || state.needsApproval}
           onChange={change}
         />

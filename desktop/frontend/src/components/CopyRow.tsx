@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import type { ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 import { AboutField } from "./AboutField";
@@ -62,6 +63,7 @@ export function CopyRow({
   autoFocus,
   modelSelect,
 }: CopyRowProps) {
+  const tr = useCoreText();
   const showTargets = targets !== undefined && targets.length > 1 && onTargetChange !== undefined;
   return (
     <div className="grid grid-cols-[1rem_1fr_6.5rem] items-center gap-2.5">
@@ -76,7 +78,7 @@ export function CopyRow({
           spellCheck={false}
           autoCapitalize="off"
           autoCorrect="off"
-          placeholder="Auto-named"
+          placeholder={tr("git:autoName")}
           className={`${FIELD_CLASS} h-9 min-w-0 flex-1 px-3`}
         />
         {modelSelect}
@@ -91,7 +93,7 @@ export function CopyRow({
       <button
         type="button"
         onClick={onToggleExpand}
-        title={`Run on this copy — ${summary}`}
+        title={tr("git:runCopy", { summary })}
         className={`flex w-full items-center justify-end gap-1 text-[12px] font-medium transition-colors ${
           override
             ? "text-[var(--accent-cyan)]"
@@ -106,7 +108,7 @@ export function CopyRow({
       </button>
 
       <div className="col-start-2 -mt-1 mb-1">
-        <AboutField value={about} onChange={onAboutChange} ariaLabel={`About copy ${index + 1}`} maxLines={4} />
+        <AboutField value={about} onChange={onAboutChange} ariaLabel={tr("git:aboutCopy", { number: index + 1 })} maxLines={4} />
       </div>
 
       {expanded && (

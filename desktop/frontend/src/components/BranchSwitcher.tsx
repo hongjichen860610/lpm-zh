@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { toast } from "../notifications/toast";
@@ -56,7 +57,7 @@ import { isUnpublished } from "./branchUtils";
 import { shouldFetch, recordFetch } from "../gitFetchThrottle";
 import { toastPullError } from "../gitPullErrors";
 import { toastPushError } from "../gitPushErrors";
-import { DISCARD_KEPT_TEXT, announceDiscard } from "../gitDiscardUndo";
+import { announceDiscard } from "../gitDiscardUndo";
 import { canAmendCommit, canUndoCommit } from "../commitRewrite";
 import { undoCommit } from "../commitUndo";
 import { pulledText, pushedText, syncedText } from "../gitToastText";
@@ -77,6 +78,7 @@ export function BranchSwitcher({
   pullRequest?: PullRequestInfo | null;
   active?: boolean;
 }) {
+  const tr = useCoreText();
   const openPr = pullRequest?.state === "OPEN" ? pullRequest : null;
   const { status, branches, diffStat, refresh } = gitState;
   const recentCommits = useRecentCommits(projectPath, active);
@@ -146,7 +148,7 @@ export function BranchSwitcher({
       await refresh();
       setOpen(false);
     } catch (err) {
-      toast.error(`Checkout ${branch.name}: ${err}`);
+      toast.error(tr("git:checkoutFailed", { name: branch.name, error: err }));
     } finally {
       setBusy(false);
     }
@@ -161,7 +163,7 @@ export function BranchSwitcher({
       setOpen(false);
       setCreating(false);
     } catch (err) {
-      toast.error(`Create ${name}: ${err}`);
+      toast.error(tr("git:createFailed", { name, error: err }));
     } finally {
       setBusy(false);
     }
@@ -205,7 +207,7 @@ export function BranchSwitcher({
       toast.success(pulledText(behind, branch));
     } catch (err) {
       toastPullError(err, {
-        label: "Couldn't pull",
+        label: tr("git:pullFailed"),
         retry: () => void runPull(cfg),
         retryWithAutostash: () => void runPull({ ...cfg, autostash: true }),
       });
@@ -228,7 +230,7 @@ export function BranchSwitcher({
       await refresh();
       toast.success(pushedText(ahead, branch));
     } catch (err) {
-      toastPushError(err, `Couldn't push: ${err}`, {
+      toastPushError(err, tr("git:pushFailed", { error: err }), {
         retry: () => void runPush(cfg),
         pullAndPush: () => void runSync(),
       });
@@ -247,9 +249,9 @@ export function BranchSwitcher({
     try {
       await GitFetchAll(projectPath, fetchFlags(cfg));
       await refresh();
-      toast.success("Fetched");
+      toast.success(tr("git:fetched"));
     } catch (err) {
-      toast.error(`Couldn't fetch: ${err}`, { retry: () => void runFetch(cfg) });
+      toast.error(tr("git:fetchError", { error: err }), { retry: () => void runFetch(cfg) });
     } finally {
       setBusy(false);
     }
@@ -283,7 +285,7 @@ export function BranchSwitcher({
       paths = (files || []).map((f: main.ChangedFile) => f.path);
     } catch (err) {
       const shown = displayNameForProjectName(projectName, useAppStore.getState().projects);
-      toast.error(`${shown}: auto commit failed: ${err}`);
+      toast.error(tr("git:autoFailed", { project: shown, error: err }));
       return;
     }
     if (paths.length === 0) return;
@@ -317,7 +319,7 @@ export function BranchSwitcher({
       await refresh();
       toast.success(syncedText(behind, ahead, branch));
     } catch (err) {
-      toast.error(`Couldn't sync: ${err}`, { retry: () => void runSync() });
+      toast.error(tr("git:syncError", { error: err }), { retry: () => void runSync() });
     } finally {
       setBusy(false);
     }
@@ -333,10 +335,10 @@ export function BranchSwitcher({
     setDiscarding(true);
     try {
       const kept = await GitDiscardAll(projectPath);
-      announceDiscard(projectPath, kept, "Discarded all changes", refresh);
+      announceDiscard(projectPath, kept, tr("git:discardedAll"), refresh);
       refresh();
     } catch (err) {
-      toast.error(`Discard failed: ${err}`);
+      toast.error(tr("git:discardError", { error: err }));
     } finally {
       setDiscarding(false);
       setConfirmDiscardAllOpen(false);
@@ -350,7 +352,7 @@ export function BranchSwitcher({
       await refresh();
       return true;
     } catch (err) {
-      toast.error(`Rename ${b.name}: ${err}`);
+      toast.error(tr("git:renameError", { name: b.name, error: err }));
       return false;
     } finally {
       setBusy(false);
@@ -362,7 +364,7 @@ export function BranchSwitcher({
       await navigator.clipboard.writeText(name);
       return true;
     } catch {
-      toast.error("Copy failed");
+      toast.error(tr("git:copyFailed"));
       return false;
     }
   };
@@ -376,7 +378,7 @@ export function BranchSwitcher({
       await refresh();
       setDeletingBranch(null);
     } catch (err) {
-      toast.error(`Delete ${b.name}: ${err}`);
+      toast.error(tr("git:deleteError", { name: b.name, error: err }));
     } finally {
       setBusy(false);
     }
@@ -391,7 +393,7 @@ export function BranchSwitcher({
       await refresh();
       setRemovingRemote(null);
     } catch (err) {
-      toast.error(`Remove ${b.remote}/${b.name}: ${err}`);
+      toast.error(tr("git:removeError", { remote: b.remote, name: b.name, error: err }));
     } finally {
       setBusy(false);
     }
@@ -407,11 +409,11 @@ export function BranchSwitcher({
         <button
           onClick={runPushDefault}
           disabled={busy}
-          title={busy ? "Pushing…" : "Push this branch to the remote for the first time"}
+          title={busy ? tr("git:pushing") : tr("git:publishHelp")}
           className="flex items-center gap-1 rounded-md border border-[var(--composer-border)] bg-[var(--composer-surface)] px-2.5 py-1 text-[11px] font-medium text-[var(--composer-fg-secondary)] transition-all duration-100 hover:bg-[var(--composer-hover-bg)] hover:text-[var(--composer-fg)] active:scale-[0.97] disabled:opacity-40"
         >
           {busy ? <SyncIcon spinning /> : <UploadIcon size={12} />}
-          Publish
+          {tr("git:publish")}
         </button>
       )}
       {needsSync && (
@@ -419,7 +421,7 @@ export function BranchSwitcher({
           onClick={syncToolbarAction}
           disabled={busy}
           title={
-            busy ? "Syncing…" : `Pull ${status.behind}, push ${status.ahead}`
+            busy ? tr("git:syncing") : tr("git:syncCounts", { behind: status.behind, ahead: status.ahead })
           }
           className="flex items-center gap-1 rounded-md border border-[var(--composer-border)] bg-[var(--composer-surface)] px-2.5 py-1 text-[11px] font-medium text-[var(--composer-fg-secondary)] transition-all duration-100 hover:bg-[var(--composer-hover-bg)] hover:text-[var(--composer-fg)] active:scale-[0.97] disabled:opacity-40"
         >
@@ -490,12 +492,12 @@ export function BranchSwitcher({
           onClick={() => setCommitting(true)}
           disabled={busy || status.uncommitted === 0}
           title={
-            status.uncommitted > 0 ? "Commit changes" : "No changes to commit"
+            status.uncommitted > 0 ? tr("git:commitChanges") : tr("git:noCommit")
           }
           className="flex items-center gap-1 rounded-l-md px-2.5 py-1 text-[11px] font-medium text-[var(--composer-fg-secondary)] transition-all duration-100 hover:bg-[var(--composer-hover-bg)] hover:text-[var(--composer-fg)] active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40"
         >
           <CommitIcon />
-          <span>Commit</span>
+          <span>{tr("git:commit")}</span>
           {status.uncommitted > 0 &&
             (diffStat && diffStat.linesAdded + diffStat.linesRemoved > 0 ? (
               <LineCounts
@@ -614,14 +616,13 @@ export function BranchSwitcher({
       />
       <ConfirmDialog
         open={confirmDiscardAllOpen}
-        title="Discard all changes"
+        title={tr("git:discardAllTitle")}
         variant="destructive"
-        confirmLabel="Discard all"
+        confirmLabel={tr("git:discardAll")}
         disabled={discarding}
         body={
           <>
-            Reset the working tree to HEAD, discarding every uncommitted change
-            (staged, unstaged, and untracked). {DISCARD_KEPT_TEXT}
+            {tr("git:resetWarning")} {tr("git:discardKept")}
           </>
         }
         onCancel={() => setConfirmDiscardAllOpen(false)}
@@ -629,17 +630,17 @@ export function BranchSwitcher({
       />
       <ConfirmDialog
         open={deletingBranch !== null}
-        title="Delete branch"
+        title={tr("git:deleteBranch")}
         variant="destructive"
-        confirmLabel="Delete"
+        confirmLabel={tr("git:delete")}
         disabled={busy}
         body={
           <>
-            Delete local branch{" "}
+            {tr("git:deleteLocal")}{" "}
             <span className="font-medium text-[var(--text-primary)]">
               {deletingBranch?.name}
             </span>
-            ? This removes it even if it has unmerged commits.
+            {tr("git:unmergedWarning")}
           </>
         }
         onCancel={() => setDeletingBranch(null)}
@@ -647,18 +648,16 @@ export function BranchSwitcher({
       />
       <ConfirmDialog
         open={removingRemote !== null}
-        title="Remove branch from list"
-        confirmLabel="Remove"
+        title={tr("git:removeBranch")}
+        confirmLabel={tr("git:remove")}
         disabled={busy}
         body={
           <>
-            Remove{" "}
+            {tr("git:remove")}{" "}
             <span className="font-medium text-[var(--text-primary)]">
               {removingRemote?.remote}/{removingRemote?.name}
             </span>
-            ? This clears the copy lpm keeps locally — it doesn&apos;t change
-            anything on the remote. If the branch still exists there, it will
-            come back the next time you fetch.
+            {tr("git:trackingWarning")}
           </>
         }
         onCancel={() => setRemovingRemote(null)}

@@ -1,3 +1,4 @@
+import { i18n } from "./i18n";
 import { GitRedoCommit, GitUndoCommit } from "../bridge/commands";
 import { filesPhrase, type UndoneCommit } from "./commitRewrite";
 import type { HistoryCommit } from "./gitHistory";
@@ -26,9 +27,9 @@ async function redoCommit(
   try {
     await GitRedoCommit(projectPath, undone.hash);
     if (commitDraft(projectPath)?.message === draft.after) saveCommitDraft(projectPath, draft.before);
-    toast.success("Committed again");
+    toast.success(i18n.t("git:redone"));
   } catch (err: unknown) {
-    toast.error(`Couldn't redo the commit: ${String(err)}`);
+    toast.error(i18n.t("git:redoError", { error: String(err) }));
   } finally {
     onChanged();
   }
@@ -41,7 +42,7 @@ export async function undoCommit(projectPath: string, commit: HistoryCommit, onC
   try {
     undone = await GitUndoCommit(projectPath, commit.hash);
   } catch (err: unknown) {
-    toast.error(`Couldn't undo the commit: ${String(err)}`);
+    toast.error(i18n.t("git:undoError", { error: String(err) }));
     return;
   }
   const before = commitDraft(projectPath)?.message ?? "";
@@ -49,9 +50,9 @@ export async function undoCommit(projectPath: string, commit: HistoryCommit, onC
   saveCommitDraft(projectPath, draft.after);
   onChanged();
   const kept = draft.after !== undone.message;
-  toast.success(`Undid “${commit.subject}”`, {
+  toast.success(i18n.t("git:undone", { subject: commit.subject }), {
     description: `${filesPhrase(undone.files)} back in Commit, with its message${kept ? " above your draft" : ""}.`,
     duration: UNDO_TOAST_MS,
-    action: { label: "Redo", onClick: () => void redoCommit(projectPath, undone, draft, onChanged) },
+    action: { label: i18n.t("git:redo"), onClick: () => void redoCommit(projectPath, undone, draft, onChanged) },
   });
 }

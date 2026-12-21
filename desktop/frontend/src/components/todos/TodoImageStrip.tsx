@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useState } from "react";
 import { todoImageLabel } from "../../todoImages";
 import { ImageLightbox } from "../ImageLightbox";
@@ -5,6 +6,7 @@ import { TodoImageThumb } from "./TodoImageThumb";
 
 // The images a to-do hands its agent, under its prompt: each opens full size.
 export function TodoImageStrip({ paths }: { paths: string[] }) {
+  const tr = useCoreText();
   const [open, setOpen] = useState<number | null>(null);
   if (paths.length === 0) return null;
   return (
@@ -14,7 +16,7 @@ export function TodoImageStrip({ paths }: { paths: string[] }) {
           key={`${i}:${path}`}
           type="button"
           onClick={() => setOpen(i)}
-          aria-label={`Open ${todoImageLabel(i + 1)}`}
+          aria-label={tr("workflow:openLabel", { label: todoImageLabel(i + 1) })}
           className="group flex w-[6.25rem] flex-col gap-1 text-left"
         >
           <span className="relative h-16 w-full overflow-hidden rounded-md border border-[var(--border)] bg-[var(--bg-secondary)] transition-colors group-hover:border-[var(--text-muted)]">

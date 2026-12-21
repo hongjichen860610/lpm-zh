@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import type { ReactNode } from "react";
 import { MockModalShell } from "./ActionDemo";
 import { previewValue, type InputDraft } from "./actionInputs";
@@ -22,6 +23,7 @@ export function QuestionsDemo({
   onCancel: () => void;
   onSubmit: () => void;
 }) {
+  const tr = useCoreText();
   const shown = inputs.slice(0, 3);
   return (
     <MockModalShell width={150}>
@@ -92,7 +94,7 @@ export function QuestionsDemo({
           onClick={onCancel}
           className="rounded px-1.5 py-[1px] text-[7px] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"
         >
-          Cancel
+          {tr("services:cancel")}
         </button>
         <button
           type="button"

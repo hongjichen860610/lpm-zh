@@ -1,5 +1,5 @@
+import { useCoreText } from "../i18n";
 import { useEffect, useState, type ReactNode } from "react";
-import { plural } from "../projectArchive";
 import { relativeAgo } from "../relativeTime";
 import { useAppStore } from "../store/app";
 import { STATUS_DISPLAY } from "./ChangedFilesTree";
@@ -48,7 +48,7 @@ function rows(list: Array<[string, string]>, good?: string): ReactNode {
   );
 }
 
-function fileList(files: DiffFile[], max: number): ReactNode {
+function fileList(tr: ReturnType<typeof useCoreText>, files: DiffFile[], max: number): ReactNode {
   return (
     <div className="flex flex-col gap-0.5 font-mono text-[11.5px] leading-[18px]">
       {files.slice(0, max).map((f) => (
@@ -59,13 +59,14 @@ function fileList(files: DiffFile[], max: number): ReactNode {
         </div>
       ))}
       {files.length > max && (
-        <div className="text-[11px] text-[var(--text-muted)]">and {plural(files.length - max, "more file")}</div>
+        <div className="text-[11px] text-[var(--text-muted)]">{tr("terminal:chipMore", { count: files.length - max })}</div>
       )}
     </div>
   );
 }
 
 export function ComposerChipDetails({ text, spec, full }: ComposerChipDetailsProps) {
+  const tr = useCoreText();
   const body = spec.kind === "paste" || spec.kind === "quote" ? text : blockBody(text);
   const projectName = spec.source?.project;
   const project = useAppStore((s) => (projectName ? s.projects.find((p) => p.name === projectName) : undefined));
@@ -94,11 +95,11 @@ export function ComposerChipDetails({ text, spec, full }: ComposerChipDetailsPro
       const services = project?.running ? project.services.map((s) => s.name).join(", ") : "";
       content = rows(
         [
-          ["Folder", text.slice(1)],
-          ["Branch", root ? (branch ?? "…") : ""],
-          ["Status", project ? (project.running ? `Running${services ? ` · ${services}` : ""}` : "Stopped") : ""],
+          [tr("terminal:folder"), text.slice(1)],
+          [tr("terminal:branch"), root ? (branch ?? "…") : ""],
+          [tr("terminal:status"), project ? (project.running ? `${tr("terminal:running")}${services ? ` · ${services}` : ""}` : tr("terminal:stoppedState")) : ""],
         ],
-        project?.running ? "Status" : undefined,
+        project?.running ? tr("terminal:status") : undefined,
       );
       break;
     }
@@ -106,15 +107,15 @@ export function ComposerChipDetails({ text, spec, full }: ComposerChipDetailsPro
       title = `${spec.label} ${spec.detail ?? ""}`.trim();
       meta = "Another computer";
       content = rows([
-        ["Folder", spec.title?.slice(spec.title.indexOf(":") + 1) ?? ""],
-        ["Reach", "lpm exec --on and lpm cp"],
+        [tr("terminal:folder"), spec.title?.slice(spec.title.indexOf(":") + 1) ?? ""],
+        [tr("terminal:reach"), "lpm exec --on and lpm cp"],
       ]);
       break;
     case "agent":
       meta = "Another tab's agent";
       content = rows([
         ["Agent", spec.detail ?? ""],
-        ["Acts with", "lpm status and lpm when-done"],
+        [tr("terminal:acts"), "lpm status and lpm when-done"],
       ]);
       break;
     case "terminal":
@@ -138,7 +139,7 @@ export function ComposerChipDetails({ text, spec, full }: ComposerChipDetailsPro
           removed={files.reduce((sum, f) => sum + f.removed, 0)}
         />
       );
-      if (!full) content = fileList(files, 6);
+      if (!full) content = fileList(tr, files, 6);
       break;
     }
     case "commit": {
@@ -149,12 +150,12 @@ export function ComposerChipDetails({ text, spec, full }: ComposerChipDetailsPro
       content = full ? (
         <>
           <pre className={`${PRE} whitespace-pre-wrap`}>{info.message}</pre>
-          {files.length > 0 && fileList(files, files.length)}
+          {files.length > 0 && fileList(tr, files, files.length)}
         </>
       ) : (
         rows([
-          ["Author", info.author],
-          ["Changes", files.length ? plural(files.length, "file") : "message only"],
+          [tr("terminal:author"), info.author],
+          [tr("terminal:changes"), files.length ? tr("terminal:chipFiles", { count: files.length }) : tr("terminal:msgOnly")],
         ])
       );
       break;
@@ -163,7 +164,7 @@ export function ComposerChipDetails({ text, spec, full }: ComposerChipDetailsPro
     case "issue": {
       const t = threadInfo(body);
       title = `#${t.number} ${t.title}`;
-      meta = t.comments ? plural(t.comments, "comment") : null;
+      meta = t.comments ? tr("terminal:chipComments", { count: t.comments }) : null;
       if (t.excerpt) {
         content = <pre className={`${full ? PRE_FULL : PRE} whitespace-pre-wrap`}>{full ? t.excerpt : first(t.excerpt, 3)}</pre>;
       }
@@ -188,7 +189,7 @@ export function ComposerChipDetails({ text, spec, full }: ComposerChipDetailsPro
       {content}
       {full && CHIP_KINDS[spec.kind].short && (
         <>
-          <div className="text-[11px] font-medium text-[var(--text-muted)]">Agent gets</div>
+          <div className="text-[11px] font-medium text-[var(--text-muted)]">{tr("terminal:agentGets")}</div>
           <pre className={`${PRE} whitespace-pre-wrap break-all`}>{text}</pre>
         </>
       )}

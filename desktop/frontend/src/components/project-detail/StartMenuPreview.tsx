@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { ChevronDownIcon, PlayIcon } from "../icons";
 import type { ProfileInfo, ServiceInfo } from "../../types";
 
@@ -28,23 +29,24 @@ interface StartMenuPreviewProps {
 export function StartMenuPreview({
   services,
   profiles,
-  caption = "Click any other entry to switch to editing it.",
+  caption,
   asideWidthClass = "lg:w-[340px]",
   onPickService,
   onPickProfile,
 }: StartMenuPreviewProps) {
+  const tr = useCoreText();
   const hasProfilesSection = profiles.length > 0;
   return (
     <aside
       className={`flex min-h-0 flex-col overflow-y-auto border-t border-[var(--border)] bg-[var(--bg-secondary)] px-6 py-6 lg:shrink-0 lg:border-l lg:border-t-0 ${asideWidthClass}`}
     >
       <div className="mb-3 text-[10px] font-medium uppercase tracking-[0.12em] text-[var(--text-muted)]">
-        Preview
+        {tr("services:preview")}
       </div>
       <div className="flex flex-col items-end gap-2">
         <div className="inline-flex">
           <span className="rounded-l-lg bg-[var(--text-primary)] px-3.5 py-1.5 text-xs font-medium text-[var(--bg-primary)]">
-            Start
+            {tr("services:start")}
           </span>
           <span className="flex items-center rounded-r-lg border-l border-[var(--bg-primary)]/20 bg-[var(--text-primary)] px-1.5 py-1.5 text-[var(--bg-primary)]">
             <ChevronDownIcon />
@@ -54,7 +56,7 @@ export function StartMenuPreview({
           {hasProfilesSection && (
             <div className="pt-2 pb-1.5">
               <div className="px-4 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--text-muted)]">
-                Profiles
+                {tr("services:profiles")}
               </div>
               {profiles.map(({ profile, isDraft }, i) => (
                 <PreviewProfileRow
@@ -69,7 +71,7 @@ export function StartMenuPreview({
           {hasProfilesSection && <div className="mx-4 border-t border-[var(--border)]" />}
           <div className="pt-2 pb-1.5">
             <div className="px-4 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--text-muted)]">
-              Services
+              {tr("services:services")}
             </div>
             {services.map(({ service, isDraft }, i) => (
               <PreviewServiceRow
@@ -82,7 +84,7 @@ export function StartMenuPreview({
           </div>
         </div>
       </div>
-      <div className="mt-3 text-[11px] leading-5 text-[var(--text-muted)]">{caption}</div>
+      <div className="mt-3 text-[11px] leading-5 text-[var(--text-muted)]">{caption ?? tr("services:previewHint")}</div>
     </aside>
   );
 }

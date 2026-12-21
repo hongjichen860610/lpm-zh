@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import {
   useEffect,
   useLayoutEffect,
@@ -43,6 +44,7 @@ export function NewTabPopup({
   onResumeSession,
   ...targets
 }: NewTabPopupProps) {
+  const tr = useCoreText();
   const [style, setStyle] = useState<CSSProperties | null>(null);
   const launchpad = useLaunchpad(project, targets);
   const [focusTick, setFocusTick] = useState(0);
@@ -114,7 +116,7 @@ export function NewTabPopup({
     <div
       ref={popupRef}
       role="dialog"
-      aria-label="New tab"
+      aria-label={tr("agents:newTab")}
       style={style}
       onPointerEnter={hover?.onPointerEnter}
       onPointerLeave={hover?.onPointerLeave}

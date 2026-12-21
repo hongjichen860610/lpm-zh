@@ -1,3 +1,4 @@
+import { i18n, useCoreText } from "../i18n";
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { Check, ChevronDown, MonitorSmartphone } from "lucide-react";
@@ -22,8 +23,10 @@ export function CopyMacSelect({
   options,
   value,
   onChange,
-  title = `Which ${MACHINE.noun} this copy is created on`,
+  title: providedTitle,
 }: CopyMacSelectProps) {
+  const tr = useCoreText();
+  const title = providedTitle ?? tr("git:targetMachine", { machine: i18n.language === "zh-CN" ? "电脑" : MACHINE.noun });
   const [open, setOpen] = useState(false);
   const { triggerRef, panelRef, style } = useAnchoredPanel<
     HTMLButtonElement,

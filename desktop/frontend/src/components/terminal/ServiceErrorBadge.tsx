@@ -1,17 +1,18 @@
-import { count } from "../../count";
+import { useCoreText } from "../../i18n";
 import { useServiceLogs } from "../../store/serviceLogs";
 import { Tooltip } from "../ui/Tooltip";
 
 /** How many errors a service has logged since it started, on its tab. A click
  *  shows just those errors. */
 export function ServiceErrorBadge({ sessionKey, onShow }: { sessionKey: string; onShow: () => void }) {
+  const tr = useCoreText();
   const errors = useServiceLogs((s) => s.counts[sessionKey]?.errors ?? 0);
   if (errors === 0) return null;
   return (
-    <Tooltip content={`${count(errors, "error", "errors")} logged. Click to show them.`} side="bottom">
+    <Tooltip content={tr("services:logged", { count: errors })} side="bottom">
       <span
         role="button"
-        aria-label={`Show ${errors} errors`}
+        aria-label={tr("services:showError", { errors })}
         onClick={(e) => {
           e.stopPropagation();
           onShow();

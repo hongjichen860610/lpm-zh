@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useEffect, useRef } from "react";
 
 interface DictationTryFieldProps {
@@ -8,6 +9,7 @@ interface DictationTryFieldProps {
 /** A field to try dictation in from Settings: it takes focus and recording
  *  starts into it straight away. */
 export function DictationTryField({ shortcutLabel, onReady }: DictationTryFieldProps) {
+  const tr = useCoreText();
   const ref = useRef<HTMLInputElement>(null);
   const ready = useRef(onReady);
   ready.current = onReady;
@@ -20,8 +22,8 @@ export function DictationTryField({ shortcutLabel, onReady }: DictationTryFieldP
     <input
       ref={ref}
       type="text"
-      aria-label="Try dictation"
-      placeholder={`Say something, then press ${shortcutLabel ?? "↵"} to insert it`}
+      aria-label={tr("advanced:tryDictation")}
+      placeholder={tr("advanced:saySomethingThenPressKeysToInsert", { keys: shortcutLabel ?? "↵" })}
       className="mt-2.5 w-full rounded-lg border border-[var(--border)] bg-[var(--bg-primary)] px-3 py-2 text-[13px] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] focus:border-[var(--text-muted)]/60"
     />
   );

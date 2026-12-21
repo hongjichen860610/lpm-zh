@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useMemo, useState } from "react";
 import { AudioLines } from "lucide-react";
 import type { ComposerTokenMenu } from "../../hooks/useComposerTokenMenu";
@@ -41,6 +42,7 @@ function openCounts(items: Todo[]): Map<string, number> {
 // prompt, "@" picks the project it's for, and "Next on" the day it waits for.
 // Talk takes one by voice instead.
 export function TodoAddRow({ project, picker, placeholder, focusRequest }: TodoAddRowProps) {
+  const tr = useCoreText();
   const [value, setValue] = useState<ComposerValue>(EMPTY_COMPOSER);
   const [cleared, setCleared] = useState(0);
   const [picked, setPicked] = useState(project);
@@ -60,7 +62,7 @@ export function TodoAddRow({ project, picker, placeholder, focusRequest }: TodoA
     };
     const pool: MentionItem[] = [
       ...picker.projects.map((p) => ({ kind: "project" as const, label: p.label, insert: p.name, detail: detail(p.name), tag: "" })),
-      { kind: "project", label: INBOX, insert: "", detail: "Pick a project later", tag: "" },
+      { kind: "project", label: INBOX, insert: "", detail: tr("workflow:pickAProjectLater"), tag: "" },
     ];
     return { items: (q) => rankMentions(pool, q).slice(0, MATCHES), onPick: (item) => setPicked(item.insert) };
   }, [picker, items]);
@@ -112,16 +114,16 @@ export function TodoAddRow({ project, picker, placeholder, focusRequest }: TodoA
               label={picker.projectLabel}
               renderValue={(name) => (
                 <span className="min-w-0 flex-1 truncate text-left">
-                  <span className="text-[var(--text-muted)]">↵ saves to </span>
+                  <span className="text-[var(--text-muted)]">{tr("workflow:savesTo")} </span>
                   {picker.projectLabel(name)}
                 </span>
               )}
-              ariaLabel="Project for the new to-do"
+              ariaLabel={tr("workflow:projectForTheNewToDo")}
               triggerClassName="max-w-[16rem] shrink-0"
             />
           )}
-          <Tooltip content="Say it with Talk" triggerClassName="inline-flex shrink-0">
-            <button type="button" onClick={() => useTalkStore.getState().open()} aria-label="Say it with Talk" className={ICON_ACTION}>
+          <Tooltip content={tr("workflow:sayItWithTalk")} triggerClassName="inline-flex shrink-0">
+            <button type="button" onClick={() => useTalkStore.getState().open()} aria-label={tr("workflow:sayItWithTalk")} className={ICON_ACTION}>
               <AudioLines size={14} />
             </button>
           </Tooltip>

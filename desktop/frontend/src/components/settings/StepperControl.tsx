@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 const STEP_BUTTON =
   "flex h-6 w-6 items-center justify-center rounded-md text-[15px] text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] disabled:opacity-40";
 
@@ -18,14 +19,15 @@ export function StepperControl({
   onDecrease: () => void;
   onIncrease: () => void;
 }) {
+  const tr = useCoreText();
   return (
     <div className="flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--bg-primary)] p-0.5">
       <button
         onClick={onDecrease}
         disabled={!canDecrease}
         className={STEP_BUTTON}
-        aria-label={`Decrease ${label}`}
-        title={canDecrease ? undefined : "This is the smallest"}
+        aria-label={tr("advanced:decreaseLabel", { label })}
+        title={canDecrease ? undefined : tr("advanced:thisIsTheSmallest")}
       >
         −
       </button>
@@ -36,8 +38,8 @@ export function StepperControl({
         onClick={onIncrease}
         disabled={!canIncrease}
         className={STEP_BUTTON}
-        aria-label={`Increase ${label}`}
-        title={canIncrease ? undefined : "This is the largest"}
+        aria-label={tr("advanced:increaseLabel", { label })}
+        title={canIncrease ? undefined : tr("advanced:thisIsTheLargest")}
       >
         +
       </button>

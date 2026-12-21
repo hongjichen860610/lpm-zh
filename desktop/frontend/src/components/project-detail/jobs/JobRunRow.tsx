@@ -1,3 +1,4 @@
+import { useCoreText } from "../../../i18n";
 import type { ReactNode } from "react";
 import { Check, CircleHelp, Clock, ExternalLink, Minus, X } from "lucide-react";
 import { ChevronRightIcon, TrashIcon } from "../../icons";
@@ -45,13 +46,14 @@ export function JobRunRow({
   onOpenCopy: (project: string) => void;
   onRemove?: () => void;
 }) {
+  const tr = useCoreText();
   const root = thread.root;
   const tail = jobThreadTail(thread);
   const snippet = jobOutputSnippet(tail.output, 320);
   const replies = thread.replies.length;
   const stats = [
     root.ranOn ? `on ${root.ranOn}` : "",
-    replies > 0 ? `${replies} ${replies === 1 ? "reply" : "replies"}` : "",
+    replies > 0 ? tr("workflow:replies", { count: replies }) : "",
     root.durationSecs !== undefined && root.durationSecs > 0
       ? formatDuration(root.durationSecs)
       : "",
@@ -136,15 +138,15 @@ export function JobRunRow({
         <span className="hidden shrink-0 items-center gap-1 group-focus-within:flex group-hover:flex">
           {root.copy && (
             <HoverActionButton
-              label="Open copy"
-              title="Open the copy this run worked in"
+              label={tr("workflow:openCopy")}
+              title={tr("workflow:openTheCopyThisRunWorkedIn")}
               onClick={() => onOpenCopy(root.copy as string)}
             >
               <ExternalLink size={14} />
             </HoverActionButton>
           )}
           {onRemove && (
-            <HoverActionButton label="Remove this run" title="Remove" danger onClick={onRemove}>
+            <HoverActionButton label={tr("workflow:removeThisRunAlt")} title={tr("workflow:remove")} danger onClick={onRemove}>
               <TrashIcon size={13} />
             </HoverActionButton>
           )}

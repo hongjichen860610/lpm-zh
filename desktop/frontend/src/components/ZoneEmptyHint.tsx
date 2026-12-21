@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import type { ZoneDisplay } from "../types";
 
 const HINT_TONE: Record<ZoneDisplay, string> = {
@@ -6,11 +7,12 @@ const HINT_TONE: Record<ZoneDisplay, string> = {
 };
 
 export function ZoneEmptyHint({ display = "header" }: { display?: ZoneDisplay }) {
+  const tr = useCoreText();
   return (
     <span
       className={`pointer-events-none absolute inset-0 flex items-center justify-center text-[11px] ${HINT_TONE[display]}`}
     >
-      Drop buttons here
+      {tr("services:dropButtonsHere")}
     </span>
   );
 }

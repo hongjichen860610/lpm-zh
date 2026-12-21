@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useUnsavedWork } from "../hooks/useUnsavedWork";
 import { unsavedWorkPills } from "../removalGroups";
 import { worktreeBranch } from "../unsavedWork";
@@ -16,6 +17,7 @@ const MUTED_PILL = `${PILL} bg-[var(--bg-hover)] text-[var(--text-muted)]`;
 
 // A copy or worktree in a batch delete, with the work that dies with its folder.
 export function RemovalCopyRow({ project, label, merged = false }: RemovalCopyRowProps) {
+  const tr = useCoreText();
   const work = useUnsavedWork(project.root);
   const pills = work ? unsavedWorkPills(merged ? { ...work, unpushed: 0 } : work) : [];
   return (
@@ -26,12 +28,12 @@ export function RemovalCopyRow({ project, label, merged = false }: RemovalCopyRo
         </div>
         {project.worktree && (
           <div className="truncate font-mono text-[11px] text-[var(--text-muted)]">
-            and branch {worktreeBranch(project)}
+            {tr("git:andBranch")} {worktreeBranch(project)}
           </div>
         )}
       </div>
       {work === undefined ? (
-        <span className={MUTED_PILL}>checking…</span>
+        <span className={MUTED_PILL}>{tr("git:checkingWork")}</span>
       ) : pills.length > 0 ? (
         pills.map((pill) => (
           <span key={pill} className={RED_PILL}>
@@ -39,7 +41,7 @@ export function RemovalCopyRow({ project, label, merged = false }: RemovalCopyRo
           </span>
         ))
       ) : (
-        work && <span className={MUTED_PILL}>{merged ? "merged" : "clean"}</span>
+        work && <span className={MUTED_PILL}>{merged ? tr("git:mergedLabel") : tr("git:cleanLabel")}</span>
       )}
     </li>
   );

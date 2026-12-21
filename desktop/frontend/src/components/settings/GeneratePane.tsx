@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useEffect, useState } from "react";
 import { DAILY_LIMITS, limitLabel, type GenerateOptions } from "../../generate";
 import { useSpeechKeys } from "../../hooks/useSpeechKeys";
@@ -15,6 +16,7 @@ import { useSettingsTarget } from "./settingsTarget";
 // Settings › Images & speech: the keys `lpm generate` uses, when it asks first,
 // and what it makes by default.
 export function GeneratePane() {
+  const tr = useCoreText();
   const { settings, update, commands } = useSettingsTarget();
   const { keys, reload: loadKeys } = useSpeechKeys(commands.generate);
   const [options, setOptions] = useState<GenerateOptions | null>(null);
@@ -33,13 +35,13 @@ export function GeneratePane() {
   return (
     <>
       <SettingsSection
-        title="Keys"
-        description="Each key stays on this computer. Agents ask lpm for the file and never see the key."
+        title={tr("advanced:keys")}
+        description={tr("advanced:eachKeyStaysOnThisComputerAgents")}
       >
         <GenerateKeyRow
           id="generate.geminiKey"
           provider="gemini"
-          placeholder="Paste key"
+          placeholder={tr("advanced:pasteKey")}
           saved={keys ? keys.gemini : null}
           onChange={loadKeys}
         />
@@ -53,19 +55,19 @@ export function GeneratePane() {
         <GenerateKeyRow
           id="generate.googleCloudKey"
           provider="google-cloud"
-          placeholder="Paste key"
+          placeholder={tr("advanced:pasteKey")}
           saved={keys ? keys["google-cloud"] : null}
           onChange={loadKeys}
         />
       </SettingsSection>
 
-      <SettingsSection title="When an agent asks">
+      <SettingsSection title={tr("advanced:whenAnAgentAsks")}>
         <GenerateApprovalRow />
         <SettingsRow {...rowProps("generate.dailyLimit")}>
           <SettingsSelect
             value={String(limit)}
             onChange={(e) => void update({ generateDailyLimit: Number(e.target.value) })}
-            aria-label="Daily limit"
+            aria-label={tr("advanced:dailyLimit")}
           >
             {limits.map((dollars) => (
               <option key={dollars} value={String(dollars)}>
@@ -76,12 +78,12 @@ export function GeneratePane() {
         </SettingsRow>
       </SettingsSection>
 
-      <SettingsSection title="Defaults">
+      <SettingsSection title={tr("advanced:defaults")}>
         <SettingsRow {...rowProps("generate.imageModel")}>
           <SettingsSelect
             value={imageModel}
             onChange={(e) => void update({ generateImageModel: e.target.value })}
-            aria-label="Image model"
+            aria-label={tr("advanced:imageModel")}
           >
             {(options?.imageModels ?? []).map((m) => (
               <option key={m.id} value={m.id}>
@@ -95,12 +97,12 @@ export function GeneratePane() {
           <Toggle
             enabled={settings.generateKeepOutOfGit !== false}
             onChange={(on) => void update({ generateKeepOutOfGit: on })}
-            aria-label="Keep generated/ out of Git"
+            aria-label={tr("advanced:keepGeneratedOutOfGit")}
           />
         </SettingsRow>
       </SettingsSection>
 
-      <SettingsSection title="Usage">
+      <SettingsSection title={tr("advanced:usage")}>
         <GenerateUsageRow />
       </SettingsSection>
     </>

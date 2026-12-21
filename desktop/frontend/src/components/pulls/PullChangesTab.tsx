@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { memo, useState } from "react";
 import { RefreshCw, TriangleAlert } from "lucide-react";
 import { BrowserOpenURL } from "../../../bridge/runtime";
@@ -29,6 +30,7 @@ export const PullChangesTab = memo(function PullChangesTab({
   visible,
   focused,
 }: PullChangesTabProps) {
+  const tr = useCoreText();
   const { changes, error, loading, reload } = usePullChanges(projectName, projectRoot, pull.number, visible);
   const layout = useDiffLayout();
   const zoom = useContentZoom(focused, CHANGES_ZOOM_KEY);
@@ -42,7 +44,7 @@ export const PullChangesTab = memo(function PullChangesTab({
         <button
           type="button"
           onClick={() => BrowserOpenURL(pull.url)}
-          title={`${pull.title}\nOpen on GitHub`}
+          title={tr("git:viewGithub", { title: pull.title })}
           className="min-w-0 truncate text-left text-[13px] font-medium text-[var(--text-primary)] underline-offset-[3px] hover:underline"
         >
           {pull.title}
@@ -74,8 +76,8 @@ export const PullChangesTab = memo(function PullChangesTab({
           type="button"
           onClick={() => void reload()}
           disabled={loading}
-          aria-label="Refresh the changes"
-          title="Refresh"
+          aria-label={tr("git:refreshChanges")}
+          title={tr("git:refresh")}
           className={ICON_ACTION}
         >
           <RefreshCw size={13} className={loading && visible ? "animate-spin" : undefined} />
@@ -83,7 +85,7 @@ export const PullChangesTab = memo(function PullChangesTab({
       </div>
       {error && changes && (
         <p role="alert" className="shrink-0 select-text px-4 py-2 text-[12px] text-[var(--accent-red-text)]">
-          Couldn't refresh. {error}
+          {tr("git:refreshFailed")} {error}
         </p>
       )}
       <div ref={zoom.surfaceRef} className="min-h-0 flex-1">
@@ -99,22 +101,22 @@ export const PullChangesTab = memo(function PullChangesTab({
             onSplitFitsChange={setCanSplit}
           />
         )}
-        {changes && files === 0 && <EmptyState title="No changes" body="This pull request changes no files." />}
+        {changes && files === 0 && <EmptyState title={tr("git:noChanges")} body={tr("git:noPRFiles")} />}
         {!changes && error && (
-          <EmptyState icon={<TriangleAlert size={18} />} title="Couldn't read the changes" body={error}>
+          <EmptyState icon={<TriangleAlert size={18} />} title={tr("git:readError")} body={error}>
             <button
               type="button"
               onClick={() => void reload()}
               disabled={loading}
               className={`${BTN_SECONDARY_SM} mt-3`}
             >
-              Try again
+              {tr("git:tryAgain")}
             </button>
           </EmptyState>
         )}
         {!changes && !error && (
           <p role="status" className="px-4 py-6 text-center text-[12px] text-[var(--text-muted)]">
-            Reading the changes…
+            {tr("git:reading")}
           </p>
         )}
       </div>

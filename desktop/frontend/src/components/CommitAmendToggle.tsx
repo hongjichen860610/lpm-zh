@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import type { HistoryCommit } from "../gitHistory";
 import { Tooltip } from "./ui/Tooltip";
 
@@ -11,9 +12,10 @@ interface CommitAmendToggleProps {
 /** Folds the ticked files and the message into the last commit instead of a
  *  new one. Shown only while that commit isn't pushed. */
 export function CommitAmendToggle({ commit, on, disabled, onToggle }: CommitAmendToggleProps) {
+  const tr = useCoreText();
   return (
     <Tooltip
-      content={`Rewrite “${commit.subject}” (${commit.short}, not pushed): the files you tick are added to it`}
+      content={tr("git:amendHelp", { subject: commit.subject, hash: commit.short })}
       side="top"
       align="start"
     >
@@ -25,7 +27,7 @@ export function CommitAmendToggle({ commit, on, disabled, onToggle }: CommitAmen
           disabled={disabled}
           className="h-3 w-3 accent-[var(--accent-blue)]"
         />
-        Amend last commit
+        {tr("git:amendLast")}
       </label>
     </Tooltip>
   );

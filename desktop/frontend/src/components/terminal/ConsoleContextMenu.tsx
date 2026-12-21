@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import type { Terminal } from "@xterm/xterm";
 import type { SerializeAddon } from "@xterm/addon-serialize";
 import { ContextMenuItem } from "../ui/ContextMenuItem";
@@ -40,6 +41,7 @@ export function ConsoleContextMenu({
   onQuote,
   onClose,
 }: ConsoleContextMenuProps) {
+  const tr = useCoreText();
   const hasSelection = term.hasSelection();
   const run = (fn: () => void) => () => {
     fn();
@@ -48,7 +50,7 @@ export function ConsoleContextMenu({
   return (
     <ContextMenuShell x={x} y={y} onClose={onClose}>
       <ContextMenuItem
-        label="Copy"
+        label={tr("terminal:copy")}
         shortcut={chordLabel({ key: "c", meta: true })}
         disabled={!hasSelection && !appCopyAvailable}
         onClick={run(() => {
@@ -56,28 +58,28 @@ export function ConsoleContextMenu({
           else onAppCopy?.();
         })}
       />
-      {onQuote && <ContextMenuItem label="Quote in prompt" disabled={!hasSelection} onClick={run(() => onQuote(term))} />}
+      {onQuote && <ContextMenuItem label={tr("terminal:quoteInPrompt")} disabled={!hasSelection} onClick={run(() => onQuote(term))} />}
       {canPaste && onPaste && (
-        <ContextMenuItem label="Paste" shortcut={chordLabel({ key: "v", meta: true })} onClick={run(onPaste)} />
+        <ContextMenuItem label={tr("terminal:paste")} shortcut={chordLabel({ key: "v", meta: true })} onClick={run(onPaste)} />
       )}
       <ContextMenuItem
-        label="Select All"
+        label={tr("terminal:selectAll")}
         shortcut={chordLabel({ key: "a", meta: true })}
         onClick={run(() => term.selectAll())}
       />
       <div className="my-1 h-px bg-[var(--border)]" />
       <ContextMenuItem
-        label="Clear console"
+        label={tr("terminal:clearConsole")}
         shortcut={isMac ? "⌃L" : "Ctrl+L"}
         onClick={run(onClear)}
       />
       <div className="my-1 h-px bg-[var(--border)]" />
       <ContextMenuItem
-        label="Copy console"
+        label={tr("terminal:copyConsole")}
         onClick={run(() => void copyConsole(term, filter))}
       />
       <ContextMenuItem
-        label="Save as..."
+        label={tr("terminal:saveAs")}
         onClick={run(() => void saveConsole(term, filter))}
       />
     </ContextMenuShell>

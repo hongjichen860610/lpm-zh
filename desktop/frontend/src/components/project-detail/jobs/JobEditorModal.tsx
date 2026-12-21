@@ -1,3 +1,5 @@
+import { useCoreText } from "../../../i18n";
+import { jobText } from "../../../i18n/jobText";
 import {
   useEffect,
   useLayoutEffect,
@@ -95,6 +97,7 @@ export function JobEditorModal({
   onClose,
   onSaved,
 }: JobEditorModalProps) {
+  const tr = useCoreText();
   const isEditing = editing !== null;
   const [draft, setDraft] = useState<JobDraft>(defaultJobDraft);
   const [loading, setLoading] = useState(false);
@@ -196,7 +199,7 @@ export function JobEditorModal({
       })
       .catch((err) => {
         if (cancelled) return;
-        toast.error(`Couldn't open this automation: ${err instanceof Error ? err.message : String(err)}`);
+        toast.error(tr("workflow:couldnTOpenThisAutomationError", { error: err instanceof Error ? err.message : String(err) }));
         onClose();
       })
       .finally(() => {
@@ -280,7 +283,7 @@ export function JobEditorModal({
     // that take that.
     if (machine.peer && !machine.peer.supportsHostJobs && (!runProject || source === "global")) {
       toast.error(
-        `Update lpm on ${machine.peer.alias || machine.peer.host} to save an automation that runs in more than one of its projects, or in none.`,
+        tr("workflow:updateLpmOnMachineToSaveAn", { machine: machine.peer.alias || machine.peer.host }),
       );
       return;
     }
@@ -298,7 +301,7 @@ export function JobEditorModal({
         knownIds?.(null) ?? [],
         machine.host,
       );
-      toast.success(isEditing ? "Automation updated" : "Automation created");
+      toast.success(isEditing ? tr("workflow:automationUpdated") : tr("workflow:automationCreated"));
       onSaved();
       onClose();
     } catch (err) {
@@ -306,8 +309,8 @@ export function JobEditorModal({
         err instanceof Error
           ? err.message
           : isEditing
-            ? "Could not update the automation"
-            : "Could not create the automation",
+            ? tr("workflow:couldNotUpdateTheAutomation")
+            : tr("workflow:couldNotCreateTheAutomation"),
       );
     } finally {
       setSaving(false);
@@ -326,7 +329,7 @@ export function JobEditorModal({
         await deleteJob(editing.project, editing.job.id);
         await ClearJobState(editing.project, editing.job.id, deleteCopies);
       }
-      toast.success("Automation deleted");
+      toast.success(tr("workflow:automationDeleted"));
       onSaved();
       onClose();
     } catch (err) {
@@ -362,7 +365,7 @@ export function JobEditorModal({
     : source === "repo"
       ? displayNameForProjectName(editing.project, storeProjects)
       : draft.everyProject
-        ? "Every project"
+        ? tr("workflow:everyProject")
         : undefined;
 
   // What removal takes the job from, read off the saved job rather than the
@@ -407,17 +410,17 @@ export function JobEditorModal({
                 <ClockIcon size={15} />
               </span>
               <h2 className="text-[14px] font-semibold tracking-tight text-[var(--text-primary)]">
-                {isEditing ? "Edit automation" : "New automation"}
+                {isEditing ? tr("workflow:editAutomation") : tr("workflow:newAutomation")}
               </h2>
             </div>
             <div className="flex items-center gap-3">
               {!isEditing && (
-                <VideoLink url={JOBS_VIDEO_URL} label="Video guide" length={JOBS_VIDEO_LENGTH} />
+                <VideoLink url={JOBS_VIDEO_URL} label={tr("workflow:videoGuide")} length={JOBS_VIDEO_LENGTH} />
               )}
               <button
                 type="button"
                 onClick={requestClose}
-                aria-label="Close"
+                aria-label={tr("workflow:close")}
                 className="shrink-0 rounded-lg p-1.5 text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
               >
                 <XIcon />
@@ -426,7 +429,7 @@ export function JobEditorModal({
           </header>
           {loading ? (
             <div className="flex min-h-[320px] items-center justify-center text-[12px] text-[var(--text-muted)]">
-              Loading job…
+              {tr("workflow:loadingJob")}
             </div>
           ) : (
             <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-6 pb-6 pt-6">
@@ -442,7 +445,7 @@ export function JobEditorModal({
                   ref={nameRef}
                   value={draft.label}
                   onChange={(e) => set("label", e.target.value)}
-                  placeholder="Name this automation"
+                  placeholder={tr("workflow:nameThisAutomation")}
                   className="min-w-0 flex-1 border-none bg-transparent py-3 pl-11 pr-4 text-[15px] font-semibold tracking-tight text-[var(--text-primary)] outline-none placeholder:font-medium placeholder:text-[var(--text-muted)]"
                 />
               </div>
@@ -458,7 +461,7 @@ export function JobEditorModal({
                     key={composerSession}
                     defaultValue={draft.prompt}
                     onChange={setPrompt}
-                    placeholder="Check for dependency updates. If there are none, stop. Otherwise duplicate this project with the lpm CLI, upgrade them in the copy, and run the tests."
+                    placeholder={tr("workflow:checkForDependencyUpdatesIfThereAre")}
                     history={composerHistory}
                     aiCwd={aiCwd}
                     memory={memoryFor(draft.agent || defaultAgent)}
@@ -497,8 +500,7 @@ export function JobEditorModal({
                       />
                     ) : (
                       <p className="text-[12px] text-[var(--text-muted)]">
-                        This project has no actions yet. Pick a command or AI
-                        prompt instead.
+                        {tr("workflow:thisProjectHasNoActionsYetPick")}
                       </p>
                     )}
                   </div>
@@ -508,7 +510,7 @@ export function JobEditorModal({
                     key={composerSession}
                     defaultValue={draft.prompt}
                     onChange={setPrompt}
-                    placeholder={`What should ${selectedAction?.label || "the agent"} work on? Leave empty to just open it.`}
+                    placeholder={tr("workflow:whatShouldNameWorkOnLeaveEmpty", { name: selectedAction?.label || tr("workflow:theAgent") })}
                     history={composerHistory}
                     aiCwd={aiCwd}
                     memory={memoryFor(actionAgent)}
@@ -555,7 +557,7 @@ export function JobEditorModal({
               <JobFrequencyCard
                 draft={draft}
                 patch={patch}
-                problem={scheduleProblem}
+                problem={scheduleProblem && jobText(scheduleProblem)}
                 ai={{ project: contextProject, cwd: aiCwd ?? "" }}
                 event={{ project: runProject, host: machine.host, canDuplicate }}
               />
@@ -565,7 +567,7 @@ export function JobEditorModal({
           <JobEditorFooter
             draft={draft}
             isEditing={isEditing}
-            hint={touched && !loading ? validationError : null}
+            hint={touched && !loading && validationError ? jobText(validationError) : null}
             saving={saving}
             imagesPending={imagesPending}
             canSave={canSave}
@@ -583,14 +585,14 @@ export function JobEditorModal({
       </Modal>
       <ConfirmDialog
         open={confirmDelete}
-        title="Delete automation?"
+        title={tr("workflow:deleteAutomation")}
         body={
           <>
-            Remove{" "}
+            {tr("workflow:remove")}{" "}
             <span className="font-medium text-[var(--text-primary)]">
               {editing?.job.label || editing?.job.id}
             </span>
-            {removeScope ? ` ${removeScope}` : ""}. This cannot be undone.
+            {removeScope ? ` ${removeScope}` : ""}{tr("workflow:thisCannotBeUndone")}
             {editing?.job.duplicate && (
               <label className="mt-3 flex cursor-pointer items-center gap-1.5 text-[12px] text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]">
                 <input
@@ -599,12 +601,12 @@ export function JobEditorModal({
                   onChange={(e) => setDeleteCopies(e.target.checked)}
                   className="accent-[var(--accent-blue)] h-3 w-3"
                 />
-                Also remove the copies its runs created
+                {tr("workflow:alsoRemoveTheCopiesItsRunsCreated")}
               </label>
             )}
           </>
         }
-        confirmLabel="Delete"
+        confirmLabel={tr("workflow:delete")}
         variant="destructive"
         onCancel={() => setConfirmDelete(false)}
         onConfirm={() => void remove()}

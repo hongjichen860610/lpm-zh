@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { PencilIcon, TrashIcon } from "../icons";
 import { ContextMenuItem } from "../ui/ContextMenuItem";
 import { ContextMenuShell } from "../ui/ContextMenuShell";
@@ -11,10 +12,11 @@ interface ServiceContextMenuProps {
 }
 
 export function ServiceContextMenu({ x, y, onEdit, onDelete, onClose }: ServiceContextMenuProps) {
+  const tr = useCoreText();
   return (
     <ContextMenuShell x={x} y={y} onClose={onClose}>
       <ContextMenuItem
-        label="Edit service"
+        label={tr("services:editService")}
         icon={<PencilIcon />}
         onClick={() => {
           onEdit();
@@ -23,7 +25,7 @@ export function ServiceContextMenu({ x, y, onEdit, onDelete, onClose }: ServiceC
       />
       <ContextMenuItem
         destructive
-        label="Delete service"
+        label={tr("services:deleteService")}
         icon={<TrashIcon />}
         onClick={() => {
           onDelete();

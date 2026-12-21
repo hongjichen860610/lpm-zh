@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import {
   useEffect,
   useLayoutEffect,
@@ -129,7 +130,7 @@ import { useOutsideClick } from "../../hooks/useOutsideClick";
 import { enterHint } from "../../shortcutHints";
 
 const NEW_ACTION_KEY = "new-action";
-const PLACEHOLDER_LABEL = "New action";
+
 const MODE_STORAGE_KEY = "lpm.actionWizard.mode";
 
 const MODE_SEGMENTS = [
@@ -345,32 +346,32 @@ function newChild(): ChildDraft {
   };
 }
 
-function runModeHint(mode: RunMode, reuse: boolean) {
+function runModeHint(mode: RunMode, reuse: boolean, tr: ReturnType<typeof useCoreText>) {
   if (mode === "terminal") {
     return reuse
-      ? "Reuses the same terminal each time you run this action."
-      : "Opens a new terminal every time you run this action.";
+      ? tr("services:reuseTerminal")
+      : tr("services:freshTerminal");
   }
   if (mode === "command")
-    return "Types the command into the terminal you're currently using.";
+    return tr("services:modeDesc_command");
   if (mode === "background")
-    return "Runs quietly in the background and notifies you when it's done.";
-  return "Runs once and shows the output in a pop-up.";
+    return tr("services:quiet");
+  return tr("services:onceHint");
 }
 
-function wizardCopy(editing: boolean): {
+function wizardCopy(editing: boolean, tr: ReturnType<typeof useCoreText>): {
   title: string;
   primary: string;
 } {
   if (editing) {
     return {
-      title: "Edit action",
-      primary: "Save changes",
+      title: tr("services:editAction"),
+      primary: tr("services:saveChanges"),
     };
   }
   return {
-    title: "Add an action",
-    primary: "Create action",
+    title: tr("services:addAnAction"),
+    primary: tr("services:createAction"),
   };
 }
 
@@ -405,23 +406,24 @@ function applyTemplate(template: ActionTemplate, base: FormDraft): FormDraft {
 }
 
 function getMissingHint(
+  tr: ReturnType<typeof useCoreText>,
   draft: FormDraft,
   hasMenuOption: boolean,
 ): string | null {
   const nameFilled = Boolean(draft.name.trim());
   const cmdFilled = Boolean(draft.cmd.trim());
-  if (!nameFilled) return "Name is required";
-  if (draft.prompt.pending) return "An attached image is still saving";
+  if (!nameFilled) return tr("services:nameIsRequired");
+  if (draft.prompt.pending) return tr("services:imageSaving");
   if (draft.shape === "dropdown") {
-    return hasMenuOption ? null : "Add at least one menu option";
+    return hasMenuOption ? null : tr("services:needOption");
   }
   if (!cmdFilled) {
     return draft.shape === "split"
-      ? "Default command is required"
-      : "Command is required";
+      ? tr("services:needCmd")
+      : tr("services:commandIsRequired");
   }
   if (draft.shape === "split" && !hasMenuOption) {
-    return "Add at least one menu option";
+    return tr("services:needOption");
   }
   return firstInputProblem(draft.inputs);
 }
@@ -765,6 +767,7 @@ export function ActionWizard({
   onClose,
   onSaved,
 }: ActionWizardProps) {
+  const tr = useCoreText();
   const isEditing = Boolean(editing);
   const projectSuggestions = useProjectSuggestions({
     open,
@@ -934,21 +937,21 @@ export function ActionWizard({
   const showQuestions = showCommand && cmdFilled;
   const showMenuOptions =
     nameFilled && (shape === "dropdown" || (shape === "split" && cmdFilled));
-  const missingHint = getMissingHint(draft, hasMenuOption);
+  const missingHint = getMissingHint(tr, draft, hasMenuOption);
   const formIsValid = missingHint === null;
   const step1Complete = nameFilled && (shape === "dropdown" || cmdFilled);
   const step2Complete = showShape && (shape === "button" || hasMenuOption);
   const step3Complete = showRunMode;
-  const actionLabel = withEmoji(emoji, name.trim() || PLACEHOLDER_LABEL);
-  const actionPreview = <EmojiLabel emoji={emoji} label={name.trim() || PLACEHOLDER_LABEL} />;
+  const actionLabel = withEmoji(emoji, name.trim() || tr("services:newAction"));
+  const actionPreview = <EmojiLabel emoji={emoji} label={name.trim() || tr("services:newAction")} />;
   // The preview mocks only the header and footer frames; a zone shows in its row.
   const previewDisplay =
     display === "footer" ||
     zones.some((zone) => zone.name === placementParts(display).display && zoneDisplayOf(zone) === "footer")
       ? "footer"
       : "header";
-  const { title, primary: primaryLabel } = wizardCopy(isEditing);
-  const savingLabel = isEditing ? "Saving..." : "Creating...";
+  const { title, primary: primaryLabel } = wizardCopy(isEditing, tr);
+  const savingLabel = isEditing ? tr("services:saving") : tr("services:creating");
 
   const updateField = <K extends keyof FormDraft>(
     key: K,
@@ -1057,7 +1060,7 @@ export function ActionWizard({
         } else {
           await replaceAction(projectName, submission.key, patch);
         }
-        toast.success("Action updated");
+        toast.success(tr("services:actionUpdated"));
       } else {
         await appendActionToLayer(
           projectName,
@@ -1065,14 +1068,14 @@ export function ActionWizard({
           submission.payload,
           configLayer,
         );
-        toast.success("Action created");
+        toast.success(tr("services:actionCreated"));
       }
       onSaved();
       onClose();
     } catch (err) {
       const fallback = isEditing
-        ? "Could not update action"
-        : "Could not create action";
+        ? tr("services:updateFail")
+        : tr("services:createFail");
       toast.error(err instanceof Error ? err.message : fallback);
     } finally {
       setSaving(false);
@@ -1084,11 +1087,11 @@ export function ActionWizard({
     try {
       parsed = YAML.parse(editorContent);
     } catch (err) {
-      setEditorError(err instanceof Error ? err.message : "Invalid YAML");
+      setEditorError(err instanceof Error ? err.message : tr("services:badYaml"));
       return;
     }
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-      setEditorError("YAML must be a mapping of action fields");
+      setEditorError(tr("services:needMap"));
       return;
     }
     const payload = parsed as Record<string, unknown>;
@@ -1110,7 +1113,7 @@ export function ActionWizard({
           editing.name,
           placedInNote ? withDeclaredDisplay(payload, editingPayload ?? {}) : payload,
         );
-        toast.success("Action updated");
+        toast.success(tr("services:actionUpdated"));
       } else {
         const key = uniqueKey(
           slugify(String(payload.label ?? "")) || NEW_ACTION_KEY,
@@ -1122,14 +1125,14 @@ export function ActionWizard({
           ...payload,
         };
         await appendActionToLayer(projectName, key, withPosition, configLayer);
-        toast.success("Action created");
+        toast.success(tr("services:actionCreated"));
       }
       onSaved();
       onClose();
     } catch (err) {
       const fallback = isEditing
-        ? "Could not update action"
-        : "Could not create action";
+        ? tr("services:updateFail")
+        : tr("services:createFail");
       toast.error(err instanceof Error ? err.message : fallback);
     } finally {
       setSaving(false);
@@ -1178,11 +1181,11 @@ export function ActionWizard({
     try {
       parsed = YAML.parse(editorContent);
     } catch (err) {
-      setEditorError(err instanceof Error ? err.message : "Invalid YAML");
+      setEditorError(err instanceof Error ? err.message : tr("services:badYaml"));
       return;
     }
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-      setEditorError("YAML must be a mapping of action fields");
+      setEditorError(tr("services:needMap"));
       return;
     }
     const payload = parsed as Record<string, unknown>;
@@ -1229,12 +1232,12 @@ export function ActionWizard({
       setDraft((prev) => draftFromYaml(prev, info, shown, placementFields(payload)));
       setPromptSeed((n) => n + 1);
       toast.success(
-        editing ? "AI updated the action" : "AI generated an action",
+        editing ? tr("services:aiUpdated") : tr("services:aiCreated"),
       );
     } catch {
       setMode("editor");
       writeStoredMode("editor");
-      toast.warning("AI output kept in editor (couldn't fit the form)");
+      toast.warning(tr("services:aiRaw"));
     }
   };
 
@@ -1294,7 +1297,7 @@ export function ActionWizard({
                       ) : (
                         <div className="inline-flex items-center gap-1.5 text-[11px] text-[var(--text-muted)]">
                           <FolderIcon />
-                          Locating config…
+                          {tr("services:locatingConfig")}
                         </div>
                       )
                     ) : (
@@ -1310,19 +1313,19 @@ export function ActionWizard({
               <div className="flex shrink-0 items-center gap-1.5">
                 <SegmentedControl
                   value={mode}
-                  options={MODE_SEGMENTS}
+                  options={MODE_SEGMENTS.map((item) => ({ ...item, label: item.value === "form" ? tr("services:form") : item.label, tooltip: tr("services:mode_" + item.value) }))}
                   onChange={(next) => {
                     if (next === mode) return;
                     if (next === "editor") switchToEditor();
                     else switchToForm();
                   }}
                   variant="subtle"
-                  ariaLabel="Editing mode"
+                  ariaLabel={tr("services:editingMode")}
                 />
                 <button
                   type="button"
                   onClick={requestClose}
-                  aria-label="Close"
+                  aria-label={tr("services:close")}
                   className="-mr-2 rounded-lg p-2 text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
                 >
                   <XIcon />
@@ -1344,7 +1347,7 @@ export function ActionWizard({
               <div className="min-h-[420px] flex-1 overflow-hidden rounded-lg border border-[var(--border)]">
                 {isEditing && editingPayload === null ? (
                   <div className="flex h-full items-center justify-center text-[12px] text-[var(--text-muted)]">
-                    Loading action…
+                    {tr("services:loadingAction")}
                   </div>
                 ) : (
                   <MonacoEditor
@@ -1376,7 +1379,7 @@ export function ActionWizard({
                     <div className="space-y-2.5">
                       <DisclosureToggle
                         open={templatesOpen}
-                        label="Start from a template"
+                        label={tr("services:startFromATemplate")}
                         onClick={() => setTemplatesOpen((value) => !value)}
                       />
                       {templatesOpen && (
@@ -1394,11 +1397,11 @@ export function ActionWizard({
                 <div>
                   <WizardStep
                     number={1}
-                    title="What it does"
+                    title={tr("services:whatItDoes")}
                     revealed
                     complete={step1Complete}
                   >
-                    <FieldSection label="Name">
+                    <FieldSection label={tr("services:name")}>
                       <div className="relative">
                         <EmojiSlotButton
                           inputRef={nameRef}
@@ -1417,7 +1420,7 @@ export function ActionWizard({
                             e.preventDefault();
                             handleNameEnter();
                           }}
-                          placeholder="Run tests"
+                          placeholder={tr("services:runTests")}
                           className="w-full rounded-lg border border-transparent bg-[var(--bg-secondary)] py-3 pl-12 pr-12 text-[14px] text-[var(--text-primary)] outline-none transition placeholder:text-[var(--text-muted)] focus:border-[var(--accent-cyan)] focus:shadow-[0_0_0_3px_color-mix(in_srgb,var(--accent-cyan)_15%,transparent)]"
                         />
                         <ActionColorButton
@@ -1430,7 +1433,7 @@ export function ActionWizard({
                     {showCommand && (
                       <CommandField
                         inputRef={commandRef}
-                        label={shape === "split" ? "Default command" : "Command"}
+                        label={shape === "split" ? tr("services:defaultCmd") : tr("services:command")}
                         value={cmd}
                         onChange={updateCmd}
                         onEnter={() => void submit()}
@@ -1467,18 +1470,17 @@ export function ActionWizard({
                         <div className="space-y-2.5">
                           <div className="flex items-baseline justify-between gap-3">
                             <div className="text-[12px] font-medium text-[var(--text-secondary)]">
-                              Prompt
+                              {tr("services:prompt")}
                             </div>
                             <div className="text-[12px] text-[var(--text-muted)]">
-                              Optional — sent to {promptCliLabel} once it
-                              starts.
+                              {tr("services:optionalSentTo")} {promptCliLabel} {tr("services:onceItStarts")}
                             </div>
                           </div>
                           <InputComposer
                             key={`action-prompt-${promptSeed}`}
                             defaultValue={prompt}
                             onChange={(value) => updateField("prompt", value)}
-                            placeholder="Review my uncommitted changes and fix anything broken"
+                            placeholder={tr("services:reviewMyUncommittedChangesAndFixAnything")}
                             aiCwd={isRemote ? undefined : projectRoot}
                           />
                         </div>
@@ -1488,8 +1490,8 @@ export function ActionWizard({
 
                   <WizardStep
                     number={2}
-                    title="How it looks"
-                    teaser="Style and placement."
+                    title={tr("services:howItLooks")}
+                    teaser={tr("services:style")}
                     revealed={showShape}
                     complete={step2Complete}
                     last={shape === "dropdown"}
@@ -1499,7 +1501,7 @@ export function ActionWizard({
                       onMouseEnter={() => setHoveredHint("shape")}
                       onMouseLeave={() => setHoveredHint(null)}
                     >
-                      <FieldSection label="Appearance">
+                      <FieldSection label={tr("services:appearance")}>
                         <ShapeMenu
                           shape={shape}
                           options={SHAPE_OPTIONS}
@@ -1540,8 +1542,8 @@ export function ActionWizard({
                   {shape !== "dropdown" && (
                     <WizardStep
                       number={3}
-                      title="How it runs"
-                      teaser="A terminal, a pop-up, or the background."
+                      title={tr("services:howItRuns")}
+                      teaser={tr("services:runWhere")}
                       revealed={showRunMode}
                       complete={step3Complete}
                       last
@@ -1572,8 +1574,8 @@ export function ActionWizard({
                         )}
                       >
                         <CommandField
-                          label="Working directory"
-                          hint="Defaults to the project directory"
+                          label={tr("services:workingDirectory")}
+                          hint={tr("services:defaultsToTheProjectDirectory")}
                           value={cwd}
                           onChange={(value) => updateField("cwd", value)}
                           onEnter={() => void submit()}
@@ -1642,18 +1644,18 @@ export function ActionWizard({
                 onClick={requestClose}
                 className="rounded-lg px-4 py-2 text-[13px] font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
               >
-                Cancel
+                {tr("services:cancel")}
               </button>
               <AIButton
                 onClick={() => setAiModalOpen(true)}
                 disabled={isEditing && editingPayload === null}
                 title={
                   isEditing
-                    ? "Edit this action with AI"
-                    : "Generate an action with AI"
+                    ? tr("services:editAi")
+                    : tr("services:createAi")
                 }
               >
-                {isEditing ? "Edit with AI" : "Generate with AI"}
+                {isEditing ? tr("services:editWithAi") : tr("services:generateWithAI")}
               </AIButton>
             </div>
             <div className="flex min-w-0 items-center gap-3">
@@ -1718,6 +1720,7 @@ function ShortcutField({
   taken: Map<string, string>;
   onChange: (next: string) => void;
 }) {
+  const tr = useCoreText();
   const hotkeys = useSettingsStore((s) => s.hotkeys);
   const statusShortcuts = useWorkStatusesStore((s) => s.shortcuts);
   const reservedCombos = useMemo(
@@ -1746,7 +1749,7 @@ function ShortcutField({
       : "border-transparent bg-[var(--bg-secondary)]";
 
   return (
-    <FieldSection label="Keyboard shortcut">
+    <FieldSection label={tr("services:keyboardShortcut")}>
       <div className="flex items-center gap-2">
         <button
           type="button"
@@ -1758,10 +1761,10 @@ function ShortcutField({
           }`}
         >
           {recording
-            ? "Press your keys…"
+            ? tr("services:keys")
             : parsed
               ? formatShortcut(parsed)
-              : "Click, then press your keys"}
+              : tr("services:clickKeys")}
         </button>
         {value && !recording && (
           <button
@@ -1769,7 +1772,7 @@ function ShortcutField({
             onClick={() => onChange("")}
             className="rounded-lg px-3 py-2 text-[13px] font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
           >
-            Clear
+            {tr("services:clear")}
           </button>
         )}
       </div>
@@ -1788,6 +1791,22 @@ function ShortcutField({
   );
 }
 
+const templateLabels: Record<string, string> = {
+  "Start dev server": "services:template_Startdevserver",
+  "Run tests": "services:template_Runtests",
+  "Build": "services:template_Build",
+  "Install deps": "services:template_Installdeps",
+  "Clean install": "services:template_Cleaninstall",
+  "Lint & fix": "services:template_Lint&fix",
+  "Tail logs": "services:template_Taillogs",
+  "Docker up": "services:template_Dockerup",
+  "Run migrations": "services:template_Runmigrations",
+  "Deploy": "services:template_Deploy",
+  "Deploy to environment": "services:template_Deploytoenvironment",
+  "AI coding session": "services:template_AIcodingsession",
+  "Claude Ultracode": "services:template_ClaudeUltracode"
+};
+
 function TemplateButton({
   template,
   onPick,
@@ -1795,6 +1814,7 @@ function TemplateButton({
   template: ActionTemplate;
   onPick: (template: ActionTemplate) => void;
 }) {
+  const tr = useCoreText();
   return (
     <button
       type="button"
@@ -1802,7 +1822,7 @@ function TemplateButton({
       className="flex min-w-0 flex-col gap-0.5 rounded-lg border border-transparent bg-[var(--bg-secondary)] px-3 py-2.5 text-left transition hover:-translate-y-px hover:border-[var(--border)] hover:bg-[var(--bg-hover)] hover:shadow-sm active:translate-y-0"
     >
       <span className="truncate text-[13px] font-medium text-[var(--text-primary)]">
-        <EmojiLabel emoji={template.emoji} label={template.name} />
+        <EmojiLabel emoji={template.emoji} label={templateLabels[template.name] ? tr(templateLabels[template.name]) : template.name} />
       </span>
       <span
         className="truncate font-mono text-[11px] text-[var(--text-muted)]"
@@ -1821,6 +1841,7 @@ function TemplateGrid({
   templates: ActionTemplate[];
   onPick: (template: ActionTemplate) => void;
 }) {
+  const tr = useCoreText();
   return (
     <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
       {templates.map((template) => (
@@ -1862,6 +1883,7 @@ function TemplateGallery({
   suggestions: ActionTemplate[];
   showDivider?: boolean;
 }) {
+  const tr = useCoreText();
   const hasSuggestions = suggestions.length > 0;
   const [showAllSuggestions, setShowAllSuggestions] = useState(false);
   const [showStaticTemplates, setShowStaticTemplates] = useState(false);
@@ -1876,7 +1898,7 @@ function TemplateGallery({
   if (!hasSuggestions) {
     return (
       <div className="space-y-5">
-        <FieldSection label="Start with a template">
+        <FieldSection label={tr("services:startWithATemplate")}>
           <TemplateGrid templates={staticTemplates} onPick={onPick} />
         </FieldSection>
         {showDivider && <PathDivider />}
@@ -1891,12 +1913,12 @@ function TemplateGallery({
 
   return (
     <div className="space-y-5">
-      <FieldSection label="Suggested for this project">
+      <FieldSection label={tr("services:suggestedForThisProject")}>
         <TemplateGrid templates={visibleSuggestions} onPick={onPick} />
         {hiddenCount > 0 && (
           <DisclosureToggle
             open={showAllSuggestions}
-            label={showAllSuggestions ? "Show fewer" : `Show ${hiddenCount} more`}
+            label={showAllSuggestions ? tr("services:less") : tr("services:moreOptions", { hiddenCount })}
             onClick={() => setShowAllSuggestions((value) => !value)}
           />
         )}
@@ -1905,7 +1927,7 @@ function TemplateGallery({
         <div className="space-y-2.5">
           <DisclosureToggle
             open={showStaticTemplates}
-            label="More templates"
+            label={tr("services:moreTemplates")}
             onClick={() => setShowStaticTemplates((value) => !value)}
           />
           {showStaticTemplates && (
@@ -1919,11 +1941,12 @@ function TemplateGallery({
 }
 
 function PathDivider() {
+  const tr = useCoreText();
   return (
     <div className="flex items-center gap-3">
       <span className="h-px flex-1 bg-[var(--border)]" />
       <span className="text-[10px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
-        or create your own
+        {tr("services:orCreateYourOwn")}
       </span>
       <span className="h-px flex-1 bg-[var(--border)]" />
     </div>
@@ -1949,6 +1972,7 @@ function YamlPreview({
   onToggle: () => void;
   submission: Submission;
 }) {
+  const tr = useCoreText();
   return (
     <div className="border-t border-[var(--border)] pt-5">
       <button
@@ -1957,7 +1981,7 @@ function YamlPreview({
         className="flex items-center gap-1.5 text-[12px] font-medium text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]"
       >
         {expanded ? <ChevronDownIcon /> : <ChevronRightIcon />}
-        {expanded ? "Hide config" : "Show config"}
+        {expanded ? tr("services:hideConfig") : tr("services:showConfig")}
       </button>
       {expanded && (
         <pre className="mt-3 max-h-56 overflow-auto whitespace-pre-wrap rounded-lg border border-[var(--border)] bg-[var(--bg-secondary)] px-3.5 py-3 font-mono text-[12px] leading-relaxed text-[var(--text-secondary)]">
@@ -1992,6 +2016,7 @@ function ShapeMenu({
   preview: ReactNode;
   onChange: (next: Shape) => void;
 }) {
+  const tr = useCoreText();
   const [open, setOpen] = useState(false);
   const ref = useOutsideClick<HTMLDivElement>(() => setOpen(false), open);
   const current = options.find((opt) => opt.shape === shape) ?? options[0];
@@ -2015,9 +2040,9 @@ function ShapeMenu({
       >
         <span className="flex min-w-0 flex-1 items-center gap-2">
           <span className="text-[13px] text-[var(--text-primary)]">
-            {current.title}
+            {tr("services:shapeTitle_" + current.shape)}
           </span>
-          {current.badge && <ShapeBadge label={current.badge} />}
+          {current.badge && <ShapeBadge label={tr("services:best")} />}
         </span>
         <span className="shrink-0 text-[var(--text-muted)]">
           <ChevronDownIcon />
@@ -2042,12 +2067,12 @@ function ShapeMenu({
                     <span
                       className={`text-[12px] font-medium ${active ? "text-[var(--text-primary)]" : "text-[var(--text-secondary)]"}`}
                     >
-                      {opt.title}
+                      {tr("services:shapeTitle_" + opt.shape)}
                     </span>
-                    {opt.badge && <ShapeBadge label={opt.badge} />}
+                    {opt.badge && <ShapeBadge label={tr("services:best")} />}
                   </span>
                   <span className="truncate text-[11px] text-[var(--text-muted)]">
-                    {opt.description}
+                    {tr("services:shapeDesc_" + opt.shape)}
                   </span>
                 </span>
                 <span className="hidden shrink-0 sm:block">
@@ -2181,11 +2206,12 @@ function PortField({
   onPort: (value: string) => void;
   onPortConflict: (value: string) => void;
 }) {
+  const tr = useCoreText();
   return (
     <div className="space-y-3">
       <CommandField
-        label="Port"
-        hint="Optional. Separate several with spaces or commas."
+        label={tr("services:port")}
+        hint={tr("services:optionalSeparateSeveralWithSpacesOrCommas")}
         value={port}
         onChange={onPort}
         placeholder="3000"
@@ -2204,6 +2230,7 @@ function MenuOptionsEditor({
   options: ChildDraft[];
   onChange: (options: ChildDraft[]) => void;
 }) {
+  const tr = useCoreText();
   const updateChild = (id: string, patch: Partial<ChildDraft>) =>
     onChange(
       options.map((item) => (item.id === id ? { ...item, ...patch } : item)),
@@ -2231,7 +2258,7 @@ function MenuOptionsEditor({
   return (
     <div className="space-y-3">
       <div className="text-[12px] font-medium text-[var(--text-secondary)]">
-        Menu options
+        {tr("services:menuOptions")}
       </div>
       <SortableList
         ids={options.map((child) => child.id)}
@@ -2250,13 +2277,13 @@ function MenuOptionsEditor({
                 <input
                   value={child.label}
                   onChange={(e) => updateField(child, "label", e.target.value)}
-                  placeholder="Label"
+                  placeholder={tr("services:label")}
                   className="rounded-lg border border-transparent bg-[var(--bg-secondary)] px-3 py-2.5 text-[12px] text-[var(--text-primary)] outline-none transition focus:border-[var(--accent-cyan)] focus:shadow-[0_0_0_3px_color-mix(in_srgb,var(--accent-cyan)_15%,transparent)]"
                 />
                 <input
                   value={child.cmd}
                   onChange={(e) => updateField(child, "cmd", e.target.value)}
-                  placeholder="Command"
+                  placeholder={tr("services:command")}
                   autoComplete="off"
                   autoCorrect="off"
                   autoCapitalize="off"
@@ -2269,7 +2296,7 @@ function MenuOptionsEditor({
                     onChange(options.filter((item) => item.id !== child.id))
                   }
                   disabled={options.length === 1}
-                  aria-label="Remove option"
+                  aria-label={tr("services:removeOption")}
                   className="rounded-lg p-2 text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] disabled:opacity-30"
                 >
                   <TrashIcon />
@@ -2308,7 +2335,7 @@ function MenuOptionsEditor({
         onClick={() => onChange([...options, newChild()])}
         className="flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[12px] font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
       >
-        <PlusIcon /> Add menu option
+        <PlusIcon /> {tr("services:addMenuOption")}
       </button>
     </div>
   );
@@ -2357,6 +2384,7 @@ function RunModePicker({
   onRunMode: (mode: RunMode) => void;
   onReuse: (value: boolean) => void;
 }) {
+  const tr = useCoreText();
   const [open, setOpen] = useState(false);
   const ref = useOutsideClick<HTMLDivElement>(() => setOpen(false), open);
   const current =
@@ -2371,10 +2399,10 @@ function RunModePicker({
     <div>
       <div className="mb-3 flex items-center justify-between gap-3">
         <span className="text-[12px] font-medium text-[var(--text-secondary)]">
-          Run mode
+          {tr("services:runMode")}
         </span>
         <span className="text-[12px] text-[var(--text-muted)]">
-          {runModeHint(runMode, reuse)}
+          {runModeHint(runMode, reuse, tr)}
         </span>
       </div>
       <div ref={ref} className="relative">
@@ -2391,7 +2419,7 @@ function RunModePicker({
             {current.icon}
           </span>
           <span className="min-w-0 flex-1 text-[13px] text-[var(--text-primary)]">
-            {current.title}
+            {tr("services:modeTitle_" + current.value)}
           </span>
           <span className="shrink-0 text-[var(--text-muted)]">
             <ChevronDownIcon />
@@ -2418,10 +2446,10 @@ function RunModePicker({
                     <span
                       className={`text-[12px] font-medium ${active ? "text-[var(--text-primary)]" : "text-[var(--text-secondary)]"}`}
                     >
-                      {opt.title}
+                      {tr("services:modeTitle_" + opt.value)}
                     </span>
                     <span className="truncate text-[11px] text-[var(--text-muted)]">
-                      {opt.description}
+                      {tr("services:modeDesc_" + opt.value)}
                     </span>
                   </span>
                 </button>
@@ -2439,7 +2467,7 @@ function RunModePicker({
           className="mt-3 flex w-full items-center justify-between gap-3 rounded-lg bg-[var(--bg-secondary)] px-4 py-2.5 text-left transition-colors hover:bg-[var(--bg-hover)]"
         >
           <span className="text-[12px] text-[var(--text-secondary)]">
-            Reuse the same terminal when I run this action again
+            {tr("services:reuseTheSameTerminalWhenIRun")}
           </span>
           <Switch checked={reuse} />
         </button>
@@ -2455,29 +2483,30 @@ function ConfirmPicker({
   confirm: boolean;
   onConfirm: (value: boolean) => void;
 }) {
+  const tr = useCoreText();
   return (
     <div>
       <div className="mb-3 flex items-center justify-between gap-3">
         <span className="text-[12px] font-medium text-[var(--text-secondary)]">
-          Confirmation
+          {tr("services:confirmation")}
         </span>
         <span className="text-[12px] text-[var(--text-muted)]">
           {confirm
-            ? "Shows a confirmation dialog before running."
-            : "Runs as soon as you click."}
+            ? tr("services:confirmFirst")
+            : tr("services:runClick")}
         </span>
       </div>
       <div className="grid grid-cols-2 gap-1 rounded-lg bg-[var(--bg-secondary)] p-1">
         <ModeButton
           active={!confirm}
           icon={<PlayIcon />}
-          title="Run immediately"
+          title={tr("services:runImmediately")}
           onClick={() => onConfirm(false)}
         />
         <ModeButton
           active={confirm}
           icon={<HelpCircleIcon />}
-          title="Ask before running"
+          title={tr("services:askBeforeRunning")}
           onClick={() => onConfirm(true)}
         />
       </div>

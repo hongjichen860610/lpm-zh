@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useEffect, useState } from "react";
 import type { UsageBreakdown } from "../../types";
 import { formatPercent, formatTokenCount } from "../../agentUsageFormat";
@@ -16,6 +17,7 @@ interface ProviderDonutProps {
 }
 
 export function ProviderDonut({ providers, total }: ProviderDonutProps) {
+  const tr = useCoreText();
   const reducedMotion = usePrefersReducedMotion();
   const [drawn, setDrawn] = useState(reducedMotion);
   const [hovered, setHovered] = useState<string | null>(null);
@@ -119,7 +121,7 @@ export function ProviderDonut({ providers, total }: ProviderDonutProps) {
                 <span className="flex items-baseline justify-between gap-2 text-[11px] text-[var(--text-muted)]">
                   <span className="tabular-nums">{formatTokenCount(provider.tokens.totalTokens)}</span>
                   <span className="tabular-nums">
-                    {provider.sessions} session{provider.sessions === 1 ? "" : "s"}
+                    {provider.sessions} {tr("workflow:session")}{provider.sessions === 1 ? "" : "s"}
                   </span>
                 </span>
               </span>

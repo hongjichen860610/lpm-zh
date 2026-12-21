@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useState } from "react";
 import { BrowserOpenURL } from "../../../bridge/runtime";
 import { SetupStep as Step } from "../SetupStep";
@@ -24,6 +25,7 @@ export function MailAccountForm({
   onAdded: () => void;
   onCancel?: () => void;
 }) {
+  const tr = useCoreText();
   const [address, setAddress] = useState("");
   const [name, setName] = useState("");
   const [password, setPassword] = useState("");
@@ -48,22 +50,22 @@ export function MailAccountForm({
   return (
     <div className="space-y-4 px-4 py-4">
       <ol className="space-y-4">
-        <Step n={1} title="Turn on 2-Step Verification in your Google account" done={false} current>
+        <Step n={1} title={tr("advanced:turnOn2StepVerificationInYour")} done={false} current>
           <button type="button" onClick={() => BrowserOpenURL(TWO_STEP_URL)} className={LINK}>
-            Open 2-Step Verification
+            {tr("advanced:open2StepVerification")}
           </button>
         </Step>
-        <Step n={2} title="Make an app password named lpm" done={false} current>
+        <Step n={2} title={tr("advanced:makeAnAppPasswordNamedLpm")} done={false} current>
           <p className="text-[12px] leading-5 text-[var(--text-muted)]">
-            Name it lpm and press Create. Google shows 16 letters once.
+            {tr("advanced:nameItLpmAndPressCreateGoogle")}
           </p>
           <button type="button" onClick={() => BrowserOpenURL(APP_PASSWORDS_URL)} className={LINK}>
-            Open App passwords
+            {tr("advanced:openAppPasswords")}
           </button>
         </Step>
-        <Step n={3} title="Paste it here" done={false} current busy={busy}>
+        <Step n={3} title={tr("advanced:pasteItHere")} done={false} current busy={busy}>
           <div className="grid max-w-md grid-cols-[7rem_1fr] items-center gap-x-3 gap-y-2 text-[12px] text-[var(--text-secondary)]">
-            <label htmlFor="mail-address">Gmail address</label>
+            <label htmlFor="mail-address">{tr("advanced:gmailAddress")}</label>
             <input
               id="mail-address"
               value={address}
@@ -73,7 +75,7 @@ export function MailAccountForm({
               spellCheck={false}
               className={FIELD}
             />
-            <label htmlFor="mail-password">App password</label>
+            <label htmlFor="mail-password">{tr("advanced:appPassword")}</label>
             <input
               id="mail-password"
               type="password"
@@ -82,17 +84,17 @@ export function MailAccountForm({
               onKeyDown={(e) => {
                 if (e.key === "Enter") void connect();
               }}
-              placeholder="16 letters from Google"
+              placeholder={tr("advanced:16LettersFromGoogle")}
               autoComplete="off"
               spellCheck={false}
               className={FIELD}
             />
-            <label htmlFor="mail-name">Name</label>
+            <label htmlFor="mail-name">{tr("advanced:name")}</label>
             <input
               id="mail-name"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Optional, like Personal"
+              placeholder={tr("advanced:optionalLikePersonal")}
               autoComplete="off"
               spellCheck={false}
               className={FIELD}
@@ -101,19 +103,18 @@ export function MailAccountForm({
           {problem && <p className="text-[12px] leading-snug text-[var(--accent-amber-text)]">{problem}</p>}
           <div className="flex items-center gap-2">
             <button type="button" onClick={() => void connect()} disabled={!ready} className={BTN_PRIMARY}>
-              {busy ? "Signing in…" : "Connect"}
+              {busy ? tr("advanced:signingIn") : tr("advanced:connect")}
             </button>
             {onCancel && (
               <button type="button" onClick={onCancel} disabled={busy} className={BTN_SECONDARY}>
-                Cancel
+                {tr("advanced:cancel")}
               </button>
             )}
           </div>
         </Step>
       </ol>
       <p className="text-[11px] leading-relaxed text-[var(--text-muted)]">
-        The app password is kept with this machine's other secrets, never in a file. To cut lpm off, delete it on
-        Google's App passwords page.
+        {tr("advanced:theAppPasswordIsKeptWithThis")}
       </p>
     </div>
   );

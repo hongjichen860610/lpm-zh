@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { SegmentedControl } from "../ui/SegmentedControl";
 import { branchCaption, type BranchChanges } from "./useBranchChanges";
 
@@ -23,15 +24,16 @@ function label(text: string, count: number | null) {
 // Under the rail's Changes view: the uncommitted files, or everything the
 // branch's own commits changed since it left its base.
 export function ReviewScopeSwitch({ scope, uncommitted, branch, onChange }: ReviewScopeSwitchProps) {
+  const tr = useCoreText();
   const base = branch.status === "ready" ? branch.base : null;
   const none = branch.status === "ready" && !base;
   const caption =
     branch.status === "error"
       ? branch.message
       : none
-        ? "No branch to compare with: this is the default branch and it has no upstream."
+        ? tr("git:noComparison")
         : base && scope === "branch"
-          ? `${branchCaption(base)} · read-only`
+          ? tr("git:readOnly", { caption: branchCaption(base) })
           : null;
   return (
     <div className="shrink-0 px-2 pt-1.5">
@@ -39,15 +41,15 @@ export function ReviewScopeSwitch({ scope, uncommitted, branch, onChange }: Revi
         value={scope}
         fullWidth
         variant="subtle"
-        ariaLabel="Changes to review"
+        ariaLabel={tr("git:reviewScope")}
         onChange={onChange}
         options={[
-          { value: "uncommitted", label: label("Uncommitted", uncommitted) },
+          { value: "uncommitted", label: label(tr("git:uncommitted"), uncommitted) },
           {
             value: "branch",
-            label: label("Branch", branch.status === "ready" && base ? branch.files.length : null),
+            label: label(tr("git:branch"), branch.status === "ready" && base ? branch.files.length : null),
             disabled: none,
-            tooltip: base ? `Everything the branch's ${branchCaption(base)} changed` : undefined,
+            tooltip: base ? tr("git:reviewBranch", { caption: branchCaption(base) }) : undefined,
           },
         ]}
       />

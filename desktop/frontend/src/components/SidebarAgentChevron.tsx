@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { ChevronRightIcon } from "./icons";
 
 /** The control that opens a project row's agent list. Where it sits is the
@@ -13,6 +14,7 @@ export function SidebarAgentChevron({
   label: string;
   onToggle: () => void;
 }) {
+  const tr = useCoreText();
   return (
     <button
       onClick={(e) => {
@@ -23,7 +25,7 @@ export function SidebarAgentChevron({
       className="flex h-5 w-5 items-center justify-center rounded text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
       title={expanded ? "Hide agents" : "Show agents"}
       aria-expanded={expanded}
-      aria-label={`${expanded ? "Hide" : "Show"} agents in ${label}`}
+      aria-label={`${expanded ? "Hide" : tr("terminal:show")} agents in ${label}`}
     >
       {/* Turns rather than swaps, the way a folder's arrow does. */}
       <span className={`transition-transform duration-150 ${expanded ? "rotate-90" : ""}`}>

@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import type { KeyboardEvent } from "react";
 import { appColor, protectedNote, usedLine, type RecentFolder } from "../recentFolders";
 import type { AddStep } from "../store/addRecentFolders";
@@ -14,6 +15,7 @@ interface Props {
 }
 
 export function RecentFolderRow({ folder, checked, step, focusable, onToggle, onKeyDown }: Props) {
+  const tr = useCoreText();
   const done = step === "done";
   const busy = step === "busy";
   const locked = done || busy;
@@ -70,7 +72,7 @@ export function RecentFolderRow({ folder, checked, step, focusable, onToggle, on
         )}
       </span>
       {done ? (
-        <span className="shrink-0 text-[11.5px] text-[var(--accent-green-text)]">Added</span>
+        <span className="shrink-0 text-[11.5px] text-[var(--accent-green-text)]">{tr("projects:added")}</span>
       ) : (
         latest && (
           <span className="flex shrink-0 items-center gap-1.5 whitespace-nowrap text-[11.5px] text-[var(--text-muted)]" title={allUses}>

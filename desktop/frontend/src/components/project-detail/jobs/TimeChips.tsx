@@ -1,3 +1,4 @@
+import { useCoreText } from "../../../i18n";
 import { PlusIcon, XIcon } from "../../icons";
 
 const CHIP_INPUT_CLASS =
@@ -20,6 +21,7 @@ export function TimeChips({
   times: string[];
   onChange: (times: string[]) => void;
 }) {
+  const tr = useCoreText();
   return (
     <div className="flex flex-wrap items-center justify-end gap-1.5">
       {times.map((time, i) => (
@@ -29,7 +31,7 @@ export function TimeChips({
         >
           <input
             type="time"
-            aria-label="Run time"
+            aria-label={tr("workflow:runTime")}
             value={time}
             onChange={(e) =>
               onChange(times.map((t, j) => (j === i ? e.target.value : t)))
@@ -39,7 +41,7 @@ export function TimeChips({
           {times.length > 1 ? (
             <button
               type="button"
-              aria-label={`Remove ${time}`}
+              aria-label={tr("workflow:removeTime", { time })}
               onClick={() => onChange(times.filter((_, j) => j !== i))}
               className="flex h-5 w-5 items-center justify-center rounded-md text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] [&_svg]:h-3 [&_svg]:w-3"
             >
@@ -56,7 +58,7 @@ export function TimeChips({
         className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[12px] font-medium text-[var(--accent-cyan)] transition-colors hover:bg-[var(--accent-cyan)]/10 [&_svg]:h-3 [&_svg]:w-3"
       >
         <PlusIcon />
-        Add time
+        {tr("workflow:addTime")}
       </button>
     </div>
   );

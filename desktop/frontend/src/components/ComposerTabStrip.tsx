@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { Fragment, useEffect, useRef, useState, type MouseEvent } from "react";
 import {
   DndContext,
@@ -72,8 +73,9 @@ function SortableComposerTab({
   onClose,
   activeRef,
 }: SortableComposerTabProps) {
+  const tr = useCoreText();
   const { listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: tab.id });
-  const label = tab.label || "New input";
+  const label = tab.label || tr("terminal:newInput");
   const style: React.CSSProperties = {
     transform: CSS.Transform.toString(transform),
     transition,
@@ -104,8 +106,8 @@ function SortableComposerTab({
           <button
             type="button"
             onClick={(e) => onClose(e, tab.id)}
-            aria-label="Close input"
-            title="Close input"
+            aria-label={tr("terminal:closeInput")}
+            title={tr("terminal:closeInput")}
             className={`mr-1.5 flex h-4 w-4 shrink-0 items-center justify-center rounded outline-none transition-opacity hover:text-[var(--accent-red)] focus-visible:text-[var(--accent-red)] focus-visible:opacity-100 [&>svg]:h-3 [&>svg]:w-3 ${
               active ? "opacity-60 hover:opacity-100" : "opacity-0 group-hover:opacity-100"
             }`}
@@ -130,6 +132,7 @@ function SortableComposerTab({
 // one draft is open, drag-reorderable with the same @dnd-kit pattern as the
 // terminal tabs. The active tab is a raised pill; a trailing "+" opens another.
 export function ComposerTabStrip({ tabs, activeId, onSelect, onClose, onAdd, onReorder }: ComposerTabStripProps) {
+  const tr = useCoreText();
   const activeRef = useRef<HTMLDivElement>(null);
   // Index of the tab the drag is currently over, or null when no drag is in
   // progress. Drives the cyan insertion bar on that tab.
@@ -195,8 +198,8 @@ export function ComposerTabStrip({ tabs, activeId, onSelect, onClose, onAdd, onR
             <button
               type="button"
               onClick={onAdd}
-              aria-label="New input"
-              title="New input"
+              aria-label={tr("terminal:newInput")}
+              title={tr("terminal:newInput")}
               className="ml-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[var(--composer-fg-muted)] outline-none transition-colors hover:bg-[var(--composer-hover-bg)] hover:text-[var(--composer-fg)] [&>svg]:h-3.5 [&>svg]:w-3.5"
             >
               <PlusIcon />

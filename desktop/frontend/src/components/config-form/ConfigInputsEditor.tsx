@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { Plus } from "lucide-react";
 import type { ActionInputEntry } from "../../visualConfigYaml";
 import { TrashIcon } from "../icons";
@@ -16,13 +17,14 @@ const EMPTY_INPUT: ActionInputEntry = {
 };
 
 export function ConfigInputsEditor({ entries, onChange }: { entries: ActionInputEntry[]; onChange: (v: ActionInputEntry[]) => void }) {
+  const tr = useCoreText();
   const set = (i: number, patch: Partial<ActionInputEntry>) => {
     const next = [...entries];
     next[i] = { ...entries[i], ...patch };
     onChange(next);
   };
   return (
-    <ConfigField label="Input prompts">
+    <ConfigField label={tr("services:inputPrompts")}>
       <div className="flex flex-col gap-3">
         {entries.map((inp, i) => (
           <div key={i} className="flex flex-col gap-1.5 border-l-2 border-[var(--border)] pl-3">
@@ -39,13 +41,13 @@ export function ConfigInputsEditor({ entries, onChange }: { entries: ActionInput
                 type="text"
                 value={inp.label}
                 onChange={(e) => set(i, { label: e.target.value })}
-                placeholder="Label"
+                placeholder={tr("services:label")}
                 className={`${CONFIG_INPUT_SMALL} flex-1`}
               />
               <button
                 type="button"
                 onClick={() => onChange(entries.filter((_, j) => j !== i))}
-                aria-label="Remove input"
+                aria-label={tr("services:removeInput")}
                 className={ICON_ACTION_DANGER}
               >
                 <TrashIcon size={13} />
@@ -57,21 +59,21 @@ export function ConfigInputsEditor({ entries, onChange }: { entries: ActionInput
                 onChange={(e) => set(i, { type: e.target.value })}
                 className={`${CONFIG_INPUT_SMALL} w-1/4`}
               >
-                <option value="text">text</option>
-                <option value="password">password</option>
+                <option value="text">{tr("services:input_text")}</option>
+                <option value="password">{tr("services:input_password")}</option>
               </select>
               <input
                 type="text"
                 value={inp.placeholder}
                 onChange={(e) => set(i, { placeholder: e.target.value })}
-                placeholder="Placeholder"
+                placeholder={tr("services:placeholder")}
                 className={`${CONFIG_INPUT_SMALL} flex-1`}
               />
               <input
                 type="text"
                 value={inp.default}
                 onChange={(e) => set(i, { default: e.target.value })}
-                placeholder="Default"
+                placeholder={tr("services:default")}
                 className={`${CONFIG_INPUT_SMALL} flex-1`}
               />
               <label className="flex shrink-0 cursor-pointer items-center gap-1.5">
@@ -81,7 +83,7 @@ export function ConfigInputsEditor({ entries, onChange }: { entries: ActionInput
                   onChange={(e) => set(i, { required: e.target.checked })}
                   className="accent-[var(--accent-blue)]"
                 />
-                <span className="text-[12px] text-[var(--text-secondary)]">Required</span>
+                <span className="text-[12px] text-[var(--text-secondary)]">{tr("services:required")}</span>
               </label>
               <label className="flex shrink-0 cursor-pointer items-center gap-1.5">
                 <input
@@ -90,14 +92,14 @@ export function ConfigInputsEditor({ entries, onChange }: { entries: ActionInput
                   onChange={(e) => set(i, { persist: e.target.checked })}
                   className="accent-[var(--accent-blue)]"
                 />
-                <span className="text-[12px] text-[var(--text-secondary)]">Persist</span>
+                <span className="text-[12px] text-[var(--text-secondary)]">{tr("services:persist")}</span>
               </label>
             </div>
           </div>
         ))}
         <button type="button" onClick={() => onChange([...entries, EMPTY_INPUT])} className={`-ml-1.5 self-start ${TEXT_ACTION}`}>
           <Plus size={13} strokeWidth={2} />
-          Add input
+          {tr("services:addInput")}
         </button>
       </div>
     </ConfigField>

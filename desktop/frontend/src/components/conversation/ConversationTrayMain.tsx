@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { ChevronDown } from "lucide-react";
 import { ROW_HOVER } from "./conversationScope";
 import { ConversationStepClock } from "./ConversationStepClock";
@@ -25,6 +26,7 @@ export function ConversationTrayMain({
   onMain: () => void;
   onFold: () => void;
 }) {
+  const tr = useCoreText();
   return (
     <div className={`flex h-[26px] min-w-0 items-center ${current ? TRAY_CURRENT : ""}`}>
       <button
@@ -38,7 +40,7 @@ export function ConversationTrayMain({
         <span aria-hidden="true" className="flex w-3 shrink-0 justify-center text-[10px] text-[var(--text-secondary)]">
           {current ? "●" : "○"}
         </span>
-        <span className={`shrink-0 text-[var(--text-primary)] ${current ? "font-semibold" : ""}`}>main</span>
+        <span className={`shrink-0 text-[var(--text-primary)] ${current ? "font-semibold" : ""}`}>{tr("terminal:main")}</span>
         {step && <span className="min-w-0 flex-1 truncate text-[var(--text-muted)]">· {step}</span>}
       </button>
       <button type="button" data-tray-line aria-expanded="true" aria-label={`Fold the agents: ${tally}`} onClick={onFold} className={FOLD}>

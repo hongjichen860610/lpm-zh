@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { Reply } from "lucide-react";
 import { clockLabel } from "../../sendLater/time";
 import { useConversationScope } from "./conversationScope";
@@ -8,6 +9,7 @@ const BOX =
 // Lines quoted from a reply, as an inset that names the reply and goes back to
 // it when it's still in the conversation.
 export function ConversationPromptQuote({ text, prompt }: { text: string; prompt?: string }) {
+  const tr = useCoreText();
   const { quoteSource, showItem } = useConversationScope();
   const source = prompt ? (quoteSource?.(text, prompt) ?? null) : null;
   const from = source ? [source.agent, source.at !== undefined && clockLabel(source.at)].filter(Boolean).join(" · ") : "";
@@ -15,7 +17,7 @@ export function ConversationPromptQuote({ text, prompt }: { text: string; prompt
     <>
       <span className="mb-0.5 flex items-center gap-1 text-[11px] text-[var(--text-muted)]">
         <Reply size={11} aria-hidden="true" />
-        {from || "Quote"}
+        {from || tr("terminal:quote")}
       </span>
       <span className="block whitespace-pre-wrap break-words">{text}</span>
     </>
@@ -24,7 +26,7 @@ export function ConversationPromptQuote({ text, prompt }: { text: string; prompt
   return (
     <button
       type="button"
-      title="Show the reply"
+      title={tr("terminal:showTheReply")}
       onClick={() => showItem(source.id)}
       className={`${BOX} transition-colors hover:bg-[color-mix(in_srgb,var(--terminal-bg,var(--bg-primary))_75%,transparent)]`}
     >

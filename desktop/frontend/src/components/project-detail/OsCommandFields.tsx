@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useState } from "react";
 import type { UseFormRegisterReturn } from "react-hook-form";
 import { XIcon } from "../icons";
@@ -20,6 +21,7 @@ interface OsCommandFieldsProps {
 // Under a command: what runs in its place on one system, added per system.
 // A system with none runs the command above.
 export function OsCommandFields({ values, field, onClear, textareaClass }: OsCommandFieldsProps) {
+  const tr = useCoreText();
   const [opened, setOpened] = useState<OsCmdKey[]>(() => OS_CMDS.filter((o) => values[o.key]).map((o) => o.key));
   const shown = OS_CMDS.filter((o) => opened.includes(o.key) || values[o.key]);
   const others = OS_CMDS.filter((o) => !shown.includes(o));
@@ -30,7 +32,7 @@ export function OsCommandFields({ values, field, onClear, textareaClass }: OsCom
         <div key={o.key} className="space-y-1.5">
           <div className="flex items-center justify-between">
             <label htmlFor={`os-cmd-${o.key}`} className="text-[12px] font-medium text-[var(--text-secondary)]">
-              On {o.label}
+              {tr("services:os", { os: o.label })}
             </label>
             <button
               type="button"
@@ -38,8 +40,8 @@ export function OsCommandFields({ values, field, onClear, textareaClass }: OsCom
                 onClear(o.key);
                 setOpened((list) => list.filter((k) => k !== o.key));
               }}
-              aria-label={`Remove the ${o.label} command`}
-              title={`Remove the ${o.label} command`}
+              aria-label={tr("services:removeOs", { label: o.label })}
+              title={tr("services:removeOs", { label: o.label })}
               className="rounded-md p-1 text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] [&>svg]:h-3.5 [&>svg]:w-3.5"
             >
               <XIcon />
@@ -48,7 +50,7 @@ export function OsCommandFields({ values, field, onClear, textareaClass }: OsCom
           <textarea
             id={`os-cmd-${o.key}`}
             rows={1}
-            placeholder={`What runs on ${o.label} instead`}
+            placeholder={tr("services:instead", { label: o.label })}
             className={textareaClass}
             spellCheck={false}
             autoCapitalize="off"
@@ -59,7 +61,7 @@ export function OsCommandFields({ values, field, onClear, textareaClass }: OsCom
       ))}
       {others.length > 0 && (
         <p className="text-[12px] text-[var(--text-muted)]">
-          Different command on{" "}
+          {tr("services:different")}{" "}
           {others.map((o, i) => (
             <span key={o.key}>
               {i > 0 && (i === others.length - 1 ? " or " : ", ")}

@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -31,8 +32,8 @@ const schema = z.object({
 
 type FormValues = z.infer<typeof schema>;
 
-const cloningLabel = (percent: number | null | undefined) =>
-  percent == null ? "Cloning…" : `Cloning… ${percent}%`;
+const cloningLabel = (percent: number | null | undefined, label: string) =>
+  percent == null ? label : `${label} ${percent}%`;
 
 const DEFAULT_VALUES: FormValues = {
   url: "",
@@ -42,6 +43,7 @@ const DEFAULT_VALUES: FormValues = {
 };
 
 export function AddCloneRepoModal() {
+  const tr = useCoreText();
   const open = useAppStore((s) => s.cloneModalOpen);
   const onClose = useAppStore((s) => s.closeAddCloneModal);
   const busy = useAppStore((s) => s.addingCloneProject);
@@ -165,13 +167,13 @@ export function AddCloneRepoModal() {
       <form onSubmit={onSubmit} noValidate>
         <div className="flex items-start justify-between">
           <h3 className="text-base font-semibold text-[var(--text-primary)]">
-            Clone repository
+            {tr("projects:clone")}
           </h3>
           <button
             type="button"
             onClick={closeOrCancel}
             disabled={run.cancelling}
-            aria-label={busy ? "Cancel clone" : "Close"}
+            aria-label={busy ? tr("projects:cancelClone") : tr("projects:close")}
             className="-mr-1 -mt-1 rounded p-1 text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] disabled:opacity-40"
           >
             <XIcon />
@@ -180,20 +182,20 @@ export function AddCloneRepoModal() {
 
         <p className="mt-2 text-[11px] leading-relaxed text-[var(--text-muted)]">
           {target
-            ? `Clones a Git repo into a folder on ${target.alias} and adds it as a project there.`
-            : "Clones a Git repo into a folder on this machine and adds it as a project."}
+            ? tr("projects:cloneRemote", { host: target.alias })
+            : tr("projects:cloneHint")}
         </p>
 
         {submitError && (
           <div className={`mt-4 ${modalErrorBannerClass}`}>
-            Couldn't clone the repository. {submitError}
+            {tr("services:couldnTCloneTheRepository")} {submitError}
           </div>
         )}
 
         <div className="mt-4 grid grid-cols-1 gap-3">
           <div>
             <label className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
-              Repository URL
+              {tr("projects:url")}
             </label>
             <input
               autoFocus
@@ -209,12 +211,12 @@ export function AddCloneRepoModal() {
 
           <div>
             <label className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
-              Destination folder
+              {tr("projects:destination")}
             </label>
             <div className="grid grid-cols-[1fr_auto] gap-2">
               <input
                 readOnly
-                placeholder="Pick a parent folder…"
+                placeholder={tr("projects:pickParent")}
                 aria-invalid={!!errors.destParent}
                 className={`${modalInputClass} ${errors.destParent ? modalErrorInputClass : ""}`}
                 onClick={pickDest}
@@ -227,16 +229,16 @@ export function AddCloneRepoModal() {
                 disabled={busy}
                 className="shrink-0 rounded-md border border-[var(--border)] px-3 py-2 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] disabled:opacity-40"
               >
-                Choose…
+                {tr("services:choose")}
               </button>
             </div>
-            {hintText("Repository will be cloned into a new subfolder here.")}
+            {hintText(tr("projects:subfolder"))}
             {errors.destParent && errorText(errors.destParent.message ?? "")}
           </div>
 
           <div>
             <label className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
-              Project name
+              {tr("projects:name")}
             </label>
             <input
               placeholder="my-repo"
@@ -261,14 +263,14 @@ export function AddCloneRepoModal() {
               >
                 ›
               </span>
-              Advanced
+              {tr("projects:advanced")}
             </button>
             {showAdvanced && (
               <div className="mt-2">
                 <label className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
-                  Branch{" "}
+                  {tr("projects:branch")}{" "}
                   <span className="font-normal text-[var(--text-muted)]">
-                    (optional)
+                    {tr("projects:optional")}
                   </span>
                 </label>
                 <input
@@ -278,7 +280,7 @@ export function AddCloneRepoModal() {
                   {...textInputProps}
                 />
                 {hintText(
-                  "Leave blank to use the repository's default branch.",
+                  tr("projects:blank"),
                 )}
               </div>
             )}
@@ -297,20 +299,20 @@ export function AddCloneRepoModal() {
             disabled={run.cancelling}
             className="rounded-lg border border-[var(--border)] px-4 py-2 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] disabled:opacity-40"
           >
-            {run.cancelling ? "Cancelling…" : "Cancel"}
+            {run.cancelling ? tr("projects:cancelling") : tr("projects:cancel")}
           </button>
           <button
             type="submit"
             disabled={busy}
             className="rounded-lg bg-[var(--text-primary)] px-4 py-2 text-sm font-medium text-[var(--bg-primary)] transition-all hover:opacity-90 disabled:opacity-40"
           >
-            {busy ? cloningLabel(run.progress?.percent) : "Clone repository"}
+            {busy ? cloningLabel(run.progress?.percent, tr("projects:cloning")) : tr("projects:clone")}
           </button>
         </div>
 
         {busy && (
           <p className="mt-2 text-right text-[11px] text-[var(--text-muted)]">
-            Cancel stops git and deletes the partial folder.
+            {tr("projects:cancelHint")}
           </p>
         )}
       </form>
@@ -319,8 +321,8 @@ export function AddCloneRepoModal() {
           open={browserOpen}
           slug={target.slug}
           alias={target.alias}
-          title="Choose a destination folder"
-          confirmLabel="Use this folder"
+          title={tr("projects:choose")}
+          confirmLabel={tr("projects:useFolder")}
           onChoose={(dir) => {
             setDest(dir);
             setBrowserOpen(false);

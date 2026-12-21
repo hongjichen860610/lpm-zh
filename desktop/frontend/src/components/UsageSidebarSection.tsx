@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { formatTokenCount } from "../agentUsageFormat";
 import { USAGE_TOOLS } from "../sidebarUsage";
 import { useSettingsStore } from "../store/settings";
@@ -44,6 +45,7 @@ function OptionRow({
 /** How the sidebar carries usage: whether it is there at all, which tools it
  *  tracks, and which window its single number comes from. */
 export function UsageSidebarSection({ tokensToday }: { tokensToday: number }) {
+  const tr = useCoreText();
   const enabled = useSettingsStore((s) => s.usageInSidebar ?? true);
   const tools = useSettingsStore(usageSidebarTools);
   const choice = useSettingsStore(usageSidebarWindow);
@@ -57,16 +59,16 @@ export function UsageSidebarSection({ tokensToday }: { tokensToday: number }) {
         checked={enabled}
         onChange={(next) => void update({ usageInSidebar: next })}
         icon={<SidebarIcon />}
-        title="Show usage in the sidebar"
+        title={tr("workflow:showUsageInTheSidebar")}
         description={
           tokensToday > 0
-            ? `A compact meter above the sidebar footer — ${formatTokenCount(tokensToday)} spent today.`
-            : "A compact meter above the sidebar footer, so you can see what is left without opening this window."
+            ? tr("workflow:aCompactMeterAboveTheSidebarFooter", { tokens: formatTokenCount(tokensToday) })
+            : tr("workflow:aCompactMeterAboveTheSidebarFooterAlt")
         }
       />
       <OptionRow
-        title="What to show"
-        description="Hide a tool you do not care about tracking."
+        title={tr("workflow:whatToShow")}
+        description={tr("workflow:hideAToolYouDoNotCare")}
         disabled={!enabled}
       >
         <div className="flex gap-2">
@@ -81,14 +83,14 @@ export function UsageSidebarSection({ tokensToday }: { tokensToday: number }) {
         </div>
       </OptionRow>
       <OptionRow
-        title="Which window"
-        description="Each line's numbers and its upper bar follow this window; the other one is the thin bar under it."
+        title={tr("workflow:whichWindow")}
+        description={tr("workflow:eachLineSNumbersAndItsUpper")}
         disabled={!enabled}
       >
         <SegmentedControl
           value={choice}
           options={USAGE_WINDOW_OPTIONS}
-          ariaLabel="Sidebar usage window"
+          ariaLabel={tr("workflow:sidebarUsageWindow")}
           onChange={(value) => void update({ usageSidebarWindow: value })}
         />
       </OptionRow>

@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { Copy, FileText } from "lucide-react";
 import { copyToClipboard } from "../../copyToClipboard";
 import { LineCounts } from "../LineCounts";
@@ -16,6 +17,7 @@ const ICON_BUTTON =
 // The file an edit changed, over its diff: its name, the folder it's in, how
 // many lines went in and out, and the way to the file and its path.
 export function ConversationDiffHeader({ file }: { file: DiffFile }) {
+  const tr = useCoreText();
   const { openFile, relative } = useConversationScope();
   const path = relative(file.path);
   const cut = path.lastIndexOf("/");
@@ -40,12 +42,12 @@ export function ConversationDiffHeader({ file }: { file: DiffFile }) {
       )}
       <button type="button" onClick={() => openFile(file.path)} className={ICON_BUTTON}>
         <FileText size={12} aria-hidden="true" />
-        Open
+        {tr("terminal:open")}
       </button>
-      <Tooltip content="Copy path" side="top">
+      <Tooltip content={tr("terminal:copyPath")} side="top">
         <button
           type="button"
-          aria-label="Copy path"
+          aria-label={tr("terminal:copyPath")}
           onClick={() => void copyToClipboard(file.path)}
           className={ICON_BUTTON}
         >

@@ -1,3 +1,4 @@
+import { i18n } from "../i18n";
 import { plural } from "../projectArchive";
 import { sendTerminalInput } from "../terminal-io";
 import { heldInput, screenRows, sleep, until } from "./agentScreen";
@@ -46,17 +47,13 @@ export interface RewindPlan {
 
 /** What the dialog says a rewind to before the prompt undoes, and what it leaves. */
 export function rewindText({ changed, ran, checkpoint }: RewindPlan): string {
-  if (changed > 0 && checkpoint) {
-    return `${plural(changed, "file")} changed since then. lpm puts every file back as it was before the prompt, what commands changed included, and Claude forgets everything after it.`;
-  }
+  const files = i18n.language === "zh-CN" ? String(changed) : plural(changed, "file");
+  if (changed > 0 && checkpoint) return i18n.t("terminal:undoCheckpoint", { files });
   if (changed > 0) {
-    const restored = `${plural(changed, "file")} changed since then. Claude restores ${changed === 1 ? "it" : "them"} from its checkpoints, and forgets everything after the prompt.`;
-    return ran ? `${restored} Anything its commands changed stays as it is.` : restored;
+    const key = ran ? "terminal:undoWithCommands" : "terminal:undoFiles";
+    return i18n.t(changed === 1 ? key + "Single" : key, { files });
   }
-  const left = ran
-    ? "Files stay as they are, including anything its commands changed since then."
-    : "No files changed since then.";
-  return `Claude forgets everything after the prompt. ${left}`;
+  return i18n.t(ran ? "terminal:undoCommands" : "terminal:undoNone");
 }
 
 /** What rewinding to before prompt `id` goes back over. */

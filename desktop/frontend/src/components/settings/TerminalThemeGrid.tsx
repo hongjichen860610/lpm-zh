@@ -1,3 +1,4 @@
+import { i18n, useCoreText } from "../../i18n";
 import {
   hasImportedTheme,
   terminalThemeAppearance,
@@ -14,8 +15,8 @@ function picksOf(choice: TerminalThemeChoice, name: TerminalThemeName): Terminal
 }
 
 const GROUPS: { appearance: TerminalAppearance; label: string }[] = [
-  { appearance: "dark", label: "Dark" },
-  { appearance: "light", label: "Light" },
+  { appearance: "dark", get label() { return i18n.t("advanced:dark"); } },
+  { appearance: "light", get label() { return i18n.t("advanced:light"); } },
 ];
 
 // The themes in a dark group and a light one. Default has no colors of its own
@@ -32,9 +33,10 @@ export function TerminalThemeGrid({
   /// What the app shows now, which is what Default looks like.
   appearance: TerminalAppearance;
 }) {
+  const tr = useCoreText();
   const groupOf = (name: TerminalThemeName) => terminalThemeAppearance(name) ?? appearance;
   return (
-    <div role="group" aria-label="Terminal themes" className="mt-3 space-y-4" onMouseLeave={() => onPreview(null)}>
+    <div role="group" aria-label={tr("advanced:terminalThemes")} className="mt-3 space-y-4" onMouseLeave={() => onPreview(null)}>
       {GROUPS.map((group) => (
         <div key={group.appearance}>
           <p className="mb-2 text-[12px] text-[var(--text-muted)]">{group.label}</p>

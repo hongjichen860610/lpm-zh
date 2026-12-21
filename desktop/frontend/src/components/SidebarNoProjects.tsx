@@ -1,9 +1,11 @@
+import { useCoreText } from "../i18n";
 // The project list before there is anything in it: where projects will go. The
 // page beside it holds the ways to add the first one.
 export function SidebarNoProjects() {
+  const tr = useCoreText();
   return (
     <p className="px-3 pt-1.5 text-[12px] leading-relaxed text-[var(--text-muted)]">
-      Projects you add show up here.
+      {tr("home:empty")}
     </p>
   );
 }

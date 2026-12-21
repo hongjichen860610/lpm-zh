@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { ArrowUp } from "lucide-react";
 import { useStore } from "zustand";
 import { MAX_NEXT_STEPS, nextStepLabel } from "../../conversation/nextSteps";
@@ -9,6 +10,7 @@ import type { NextStepsFound } from "./nextStepsFound";
 // to change or send. They make way for what the reader writes, keeping their
 // room so the list doesn't move under them.
 export function ConversationNextSteps({ reply, found }: { reply: string; found: NextStepsFound }) {
+  const tr = useCoreText();
   const { edit, terminalId = "" } = useConversationScope();
   const writing = useComposerWriting(terminalId);
   const offered = useConversationState((state) => state.nextSteps === reply);
@@ -17,7 +19,7 @@ export function ConversationNextSteps({ reply, found }: { reply: string; found: 
   return (
     <div
       role="group"
-      aria-label="Suggested next steps"
+      aria-label={tr("terminal:suggestedNextSteps")}
       data-find-skip
       className={`mt-2.5 flex flex-wrap gap-2 ${writing ? "invisible" : ""}`}
     >

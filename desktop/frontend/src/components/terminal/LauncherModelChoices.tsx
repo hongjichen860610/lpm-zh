@@ -1,3 +1,4 @@
+import { effortText, useCoreText } from "../../i18n";
 import { aiEfforts } from "../../types";
 import { levelBlurb, modelsOf, resolveNewTabPick, type NewTabPick } from "../../newTabPick";
 import { machineOf } from "../../agentModelCatalogLoad";
@@ -18,6 +19,7 @@ export function LauncherModelChoices({
   // The project the agent opens in: the models offered are its computer's.
   projectName?: string;
 }) {
+  const tr = useCoreText();
   useAgentModelCatalog(projectName);
   const models = modelsOf(pick.agent, machineOf(projectName));
   const levels = aiEfforts(pick.agent, pick.model);
@@ -25,27 +27,27 @@ export function LauncherModelChoices({
 
   return (
     <>
-      <div className={CAPTION}>Model</div>
-      <div role="radiogroup" aria-label="Model" className="flex flex-wrap gap-1">
+      <div className={CAPTION}>{tr("agents:model")}</div>
+      <div role="radiogroup" aria-label={tr("agents:model")} className="flex flex-wrap gap-1">
         {models.map((m) => (
           <ChoicePill
             key={m.value || "default"}
             checked={pick.model === m.value}
             onClick={() => onChange(resolveNewTabPick(pick.agent, { ...pick, model: m.value }))}
           >
-            {m.label}
+            {m.value === "" && m.label === "Default" ? tr("agents:default") : m.label}
           </ChoicePill>
         ))}
       </div>
-      <div className={`${CAPTION} mt-2.5`}>Level</div>
-      <div role="radiogroup" aria-label="Level" className="flex flex-wrap gap-1">
+      <div className={`${CAPTION} mt-2.5`}>{tr("agents:level")}</div>
+      <div role="radiogroup" aria-label={tr("agents:level")} className="flex flex-wrap gap-1">
         {levels.map((l) => (
           <ChoicePill
             key={l.value || "default"}
             checked={pick.effort === l.value}
             onClick={() => onChange({ ...pick, effort: l.value })}
           >
-            {l.label}
+            {effortText(l.value, l.label)}
           </ChoicePill>
         ))}
       </div>

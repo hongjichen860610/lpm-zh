@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { providerMeta } from "./stats/limitsFormat";
 
 interface UsageSameLoginCardProps {
@@ -11,6 +12,7 @@ interface UsageSameLoginCardProps {
  *  happens when `/login` inside it picks that account: its usage is that
  *  account's, shown on the earlier card, so this one only says so. */
 export function UsageSameLoginCard({ name, email, sameAsName, onSignIn }: UsageSameLoginCardProps) {
+  const tr = useCoreText();
   return (
     <section className="rounded-xl border border-[var(--border)] bg-[var(--bg-secondary)] p-4">
       <header className="flex items-center gap-2 border-b border-[var(--border)]/50 pb-3">
@@ -23,7 +25,7 @@ export function UsageSameLoginCard({ name, email, sameAsName, onSignIn }: UsageS
         {email && <span className="min-w-0 truncate text-[11px] text-[var(--text-muted)]">{email}</span>}
       </header>
       <p className="pt-4 text-[13px] leading-relaxed text-[var(--accent-orange-text)]">
-        Signed in as the same Claude account as {sameAsName}, so its usage shows on that card.
+        {tr("workflow:signedInAsTheSameClaudeAccount")} {sameAsName}{tr("workflow:soItsUsageShowsOnThatCard")}
       </p>
       {onSignIn && (
         <button
@@ -31,7 +33,7 @@ export function UsageSameLoginCard({ name, email, sameAsName, onSignIn }: UsageS
           onClick={onSignIn}
           className="mt-3 w-fit rounded-md border border-[var(--border)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-hover)] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--accent-blue)]"
         >
-          Sign in again
+          {tr("workflow:signInAgain")}
         </button>
       )}
     </section>

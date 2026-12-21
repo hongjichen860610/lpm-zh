@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useMemo, useState } from "react";
 import { Check, FolderPlus } from "lucide-react";
 import { FOLDER_AGENTS, folderChoices, loadAgentFolders, saveAgentFolders } from "../../agentFolders";
@@ -11,6 +12,7 @@ const PANEL_WIDTH = 320;
 // also read and change, for work that spans two of them. Kept per project,
 // for every agent started here from now on.
 export function LaunchpadFoldersMenu({ projectName }: { projectName: string }) {
+  const tr = useCoreText();
   const projects = useAppStore((s) => s.projects);
   const choices = useMemo(() => folderChoices(projects, projectName), [projects, projectName]);
   const [picked, setPicked] = useState<string[]>(() => loadAgentFolders()[projectName] ?? []);
@@ -26,19 +28,19 @@ export function LaunchpadFoldersMenu({ projectName }: { projectName: string }) {
   return (
     <LaunchpadFooterMenu
       width={PANEL_WIDTH}
-      label="Folders the agent can work in"
-      title="Other projects the agent can work in"
+      label={tr("agents:foldersHint")}
+      title={tr("agents:otherFolders")}
       triggerClassName={`shrink-0 ${live.length ? "text-[var(--text-primary)]" : "text-[var(--text-muted)]"}`}
       panelClassName="flex max-h-[360px] flex-col overflow-hidden"
       trigger={
         <>
           <FolderPlus size={13} strokeWidth={1.75} />
-          {live.length ? `+${live.length} folder${live.length === 1 ? "" : "s"}` : "Folders"}
+          {live.length ? `+${live.length} folder${live.length === 1 ? "" : "s"}` : tr("agents:folders")}
         </>
       }
     >
       <p className="px-3 pb-1 pt-2.5 text-[10.5px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-        Also work in
+        {tr("agents:also")}
       </p>
       <div className="min-h-0 overflow-y-auto pb-1">
         {choices.map((p) => {
@@ -68,7 +70,7 @@ export function LaunchpadFoldersMenu({ projectName }: { projectName: string }) {
         })}
       </div>
       <p className="border-t border-[var(--border)] bg-[var(--bg-secondary)] px-3 py-2 text-[11px] leading-snug text-[var(--text-muted)]">
-        {FOLDER_AGENTS} started here from now on can read and change these too. Each folder's changes show in its own project.
+        {FOLDER_AGENTS} {tr("services:startedHereFromNowOnCanRead")}
       </p>
     </LaunchpadFooterMenu>
   );

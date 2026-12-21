@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { memo } from "react";
 import { BranchIcon, TrashIcon } from "../icons";
 import { providerMeta } from "../../agentStatus";
@@ -31,6 +32,7 @@ export const ResumeSessionRow = memo(function ResumeSessionRow({
   onPick,
   onForget,
 }: ResumeSessionRowProps) {
+  const tr = useCoreText();
   const meta = providerMeta(row.provider ?? "unknown");
   const openInTab = row.openInTerminalId !== undefined;
   const detail = detailOf(row);
@@ -63,7 +65,7 @@ export const ResumeSessionRow = memo(function ResumeSessionRow({
           </span>
           {openInTab && (
             <span className="shrink-0 rounded bg-[var(--accent-green)]/15 px-1.5 py-px text-[10px] text-[var(--accent-green)]">
-              In a tab
+              {tr("terminal:inTab")}
             </span>
           )}
         </span>
@@ -75,7 +77,7 @@ export const ResumeSessionRow = memo(function ResumeSessionRow({
           />
           <span className="shrink-0 text-[var(--text-secondary)]">{meta.short}</span>
           {row.account && row.account !== MAIN_LOGIN && (
-            <span className="shrink-0" title="Resumes on this Claude account">
+            <span className="shrink-0" title={tr("terminal:resumeClaude")}>
               · {accountLabel(row.account)}
             </span>
           )}
@@ -113,8 +115,8 @@ export const ResumeSessionRow = memo(function ResumeSessionRow({
           type="button"
           tabIndex={-1}
           onClick={() => onForget(row)}
-          aria-label={`Remove ${row.title} from this list`}
-          title="Remove from list"
+          aria-label={tr("terminal:forgetSession", { title: row.title })}
+          title={tr("terminal:removeList")}
           className={`absolute right-2.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md text-[var(--text-muted)] transition hover:bg-[var(--accent-red)]/10 hover:text-[var(--accent-red)] group-hover:pointer-events-auto group-hover:opacity-100 ${
             active ? "opacity-100" : "pointer-events-none opacity-0"
           }`}

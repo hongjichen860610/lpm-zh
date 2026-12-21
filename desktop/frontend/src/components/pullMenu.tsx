@@ -1,8 +1,8 @@
+import { i18n, useCoreText } from "../i18n";
 import { useSettingsStore, saveSettings } from "../store/settings";
 import {
   DEFAULT_PULL_CONFIG,
   PULL_STRATEGIES,
-  PULL_STRATEGY_LABELS,
   type GitPullConfig,
   type PullStrategy,
 } from "../gitOptions";
@@ -21,10 +21,11 @@ export function PullSplitRow({
   onConfigure: () => void;
 }) {
   const cfg = useSettingsStore((s) => s.gitPull) ?? DEFAULT_PULL_CONFIG;
+  const tr = useCoreText();
   return (
     <MenuSplitRow
       icon={<DownloadIcon />}
-      label={PULL_STRATEGY_LABELS[cfg.strategy]}
+      label={tr("git:pullStrategyMenu." + cfg.strategy)}
       onRun={onRun}
       onConfigure={onConfigure}
       disabled={busy}
@@ -41,13 +42,14 @@ function PullConfigBody({
   onRun: () => void;
   onAdvanced: () => void;
 }) {
+  const tr = useCoreText();
   const cfg = useSettingsStore((s) => s.gitPull) ?? DEFAULT_PULL_CONFIG;
   const setStrategy = (strategy: PullStrategy) =>
     void saveSettings({ gitPull: { ...cfg, strategy } });
   return (
     <>
       <div className="px-4 pb-1 pt-1 text-[10px] font-medium uppercase tracking-wide text-[var(--text-muted)]">
-        Default on click
+        {tr("git:clickDefault")}
       </div>
       {PULL_STRATEGIES.map((s) => {
         const active = cfg.strategy === s;
@@ -62,7 +64,7 @@ function PullConfigBody({
               {active && <CheckIcon />}
             </span>
             <span className={active ? "text-[var(--text-primary)]" : ""}>
-              {PULL_STRATEGY_LABELS[s]}
+              {tr("git:pullStrategyMenu." + s)}
             </span>
           </button>
         );
@@ -72,7 +74,7 @@ function PullConfigBody({
         onClick={onAdvanced}
         className="mx-1.5 flex w-[calc(100%-12px)] items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
       >
-        Advanced flags
+        {tr("git:flags")}
         <span className="ml-auto flex text-[var(--text-muted)]">
           <ChevronRightIcon />
         </span>
@@ -82,27 +84,28 @@ function PullConfigBody({
         disabled={busy}
         className="mx-1.5 mt-1 flex w-[calc(100%-12px)] items-center justify-center rounded-lg px-2.5 py-2 text-[13px] font-medium text-[var(--accent-green)] transition-colors hover:bg-[var(--bg-hover)] disabled:opacity-40"
       >
-        Run pull
+        {tr("git:runPull")}
       </button>
     </>
   );
 }
 
 function PullAdvancedBody({ busy }: { busy: boolean }) {
+  const tr = useCoreText();
   const cfg = useSettingsStore((s) => s.gitPull) ?? DEFAULT_PULL_CONFIG;
   const patch = (p: Partial<GitPullConfig>) =>
     void saveSettings({ gitPull: { ...cfg, ...p } });
   return (
     <>
       <FlagRow
-        label="Autostash"
+        label={tr("git:stash")}
         flag="--autostash"
         checked={cfg.autostash}
         onToggle={() => patch({ autostash: !cfg.autostash })}
         disabled={busy}
       />
       <FlagRow
-        label="No verify"
+        label={tr("git:noVerify")}
         flag="--no-verify"
         checked={cfg.noVerify}
         onToggle={() => patch({ noVerify: !cfg.noVerify })}
@@ -117,14 +120,14 @@ export function pullConfigScreen(opts: {
   onRun: () => void;
 }): DrillScreen {
   return {
-    title: "Pull",
+    title: i18n.t("git:pull"),
     render: (api: DrillApi) => (
       <PullConfigBody
         busy={opts.busy}
         onRun={opts.onRun}
         onAdvanced={() =>
           api.push({
-            title: "Pull · Advanced",
+            title: i18n.t("git:advancedPull"),
             render: () => <PullAdvancedBody busy={opts.busy} />,
           })
         }
