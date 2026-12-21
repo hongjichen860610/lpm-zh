@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useEffect, useRef, useState } from "react";
 import { ClipboardPaste, Trash2 } from "lucide-react";
 import { TRANSPORT_LABEL, type McpServerList, type McpTransport } from "../../mcpServers";
@@ -29,6 +30,7 @@ const TRANSPORTS = (["stdio", "http", "sse"] as const).map((value) => ({ value, 
 // started or reached, its environment or headers, where it's kept and which
 // agents get it. ⌘S or Save writes it into each agent's own file.
 export function McpServerForm({ draft, list, projectLabel, saving, onChange, onSave, onRemove }: McpServerFormProps) {
+  const tr = useCoreText();
   const nameRef = useRef<HTMLInputElement>(null);
   const isNew = draft.original === null;
   const [pasting, setPasting] = useState(false);
@@ -64,7 +66,7 @@ export function McpServerForm({ draft, list, projectLabel, saving, onChange, onS
       <div className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto px-4 pb-4 pt-3">
         <div className="flex items-center gap-2">
           <p className="min-w-0 flex-1 truncate text-[13px] font-semibold text-[var(--text-primary)]">
-            {isNew ? "New MCP server" : draft.original?.name}
+            {isNew ? tr("workspace:newMcpServer") : draft.original?.name}
           </p>
           <button
             type="button"
@@ -73,7 +75,7 @@ export function McpServerForm({ draft, list, projectLabel, saving, onChange, onS
             className="flex items-center gap-1.5 rounded-md px-2 py-1 text-[11.5px] text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
           >
             <ClipboardPaste size={13} />
-            Paste JSON
+            {tr("workspace:pasteJson")}
           </button>
         </div>
         {pasting && (
@@ -87,7 +89,7 @@ export function McpServerForm({ draft, list, projectLabel, saving, onChange, onS
         )}
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3">
           <label className="flex min-w-0 flex-col gap-1.5">
-            <span className={LABEL}>Name</span>
+            <span className={LABEL}>{tr("workspace:name")}</span>
             <input
               ref={nameRef}
               value={draft.name}
@@ -103,13 +105,13 @@ export function McpServerForm({ draft, list, projectLabel, saving, onChange, onS
             value={draft.transport}
             options={TRANSPORTS}
             onChange={(transport) => set({ transport })}
-            ariaLabel="How the agent reaches it"
+            ariaLabel={tr("workspace:howTheAgentReachesIt")}
           />
         </div>
         {stdio ? (
           <>
             <label className="flex flex-col gap-1.5">
-              <span className={LABEL}>Command</span>
+              <span className={LABEL}>{tr("workspace:command")}</span>
               <input
                 value={draft.command}
                 onChange={(e) => set({ command: e.target.value })}
@@ -134,7 +136,7 @@ export function McpServerForm({ draft, list, projectLabel, saving, onChange, onS
               />
             </label>
             <label className="flex flex-col gap-1.5">
-              <span className={LABEL}>Arguments, one per line</span>
+              <span className={LABEL}>{tr("workspace:argumentsOnePerLine")}</span>
               <textarea
                 value={draft.args}
                 rows={Math.min(6, Math.max(2, draft.args.split("\n").length))}
@@ -144,7 +146,7 @@ export function McpServerForm({ draft, list, projectLabel, saving, onChange, onS
               />
             </label>
             <McpEnvRows
-              label="Environment"
+              label={tr("workspace:environment")}
               noun="variable"
               entries={draft.env}
               invalid={shown?.field === "env"}
@@ -165,7 +167,7 @@ export function McpServerForm({ draft, list, projectLabel, saving, onChange, onS
               />
             </label>
             <McpEnvRows
-              label="Headers"
+              label={tr("workspace:headers")}
               noun="header"
               entries={draft.headers}
               invalid={shown?.field === "headers"}
@@ -185,13 +187,13 @@ export function McpServerForm({ draft, list, projectLabel, saving, onChange, onS
         <p className="min-w-0 flex-1 truncate font-mono text-[11px] text-[var(--text-muted)]" title={savedIn(draft)}>
           {savedIn(draft)}
         </p>
-        {dirty && <span className="shrink-0 text-[11px] text-[var(--text-muted)]">Unsaved</span>}
+        {dirty && <span className="shrink-0 text-[11px] text-[var(--text-muted)]">{tr("workspace:unsaved")}</span>}
         {!isNew && (
           <button
             type="button"
             onClick={onRemove}
-            title="Remove server"
-            aria-label="Remove server"
+            title={tr("workspace:removeServer")}
+            aria-label={tr("workspace:removeServer")}
             className="grid h-7 w-7 place-items-center rounded-md text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--accent-red-text)]"
           >
             <Trash2 size={14} />
@@ -200,10 +202,10 @@ export function McpServerForm({ draft, list, projectLabel, saving, onChange, onS
         <button
           type="submit"
           disabled={!canSave}
-          title={`Save (${SAVE_KEYS})`}
+          title={tr("workspace:saveKeys", { keys: SAVE_KEYS })}
           className="flex items-center gap-1.5 rounded-md bg-[var(--accent-cyan)] px-3.5 py-1.5 text-[12px] font-semibold text-[var(--bg-primary)] transition-opacity hover:brightness-110 disabled:opacity-40"
         >
-          {saving ? "Saving…" : "Save"}
+          {saving ? tr("workspace:saving") : tr("workspace:save")}
           {!saving && <kbd className="font-sans text-[10.5px] font-medium opacity-70">{SAVE_KEYS}</kbd>}
         </button>
       </div>

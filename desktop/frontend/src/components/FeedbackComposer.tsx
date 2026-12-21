@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useLayoutEffect, useRef } from "react";
 import { ArrowUp } from "lucide-react";
 import { enterHint } from "../shortcutHints";
@@ -14,6 +15,7 @@ export function FeedbackComposer({
   onText: (text: string) => void;
   onSend: () => void;
 }) {
+  const tr = useCoreText();
   const box = useRef<HTMLTextAreaElement>(null);
 
   useLayoutEffect(() => {
@@ -31,15 +33,15 @@ export function FeedbackComposer({
           id="feedback-text"
           autoFocus
           rows={2}
-          aria-label="Message the lpm team"
+          aria-label={tr("interface:messageTheLpmTeam")}
           value={text}
           onChange={(event) => onText(event.target.value)}
-          placeholder="What happened, what you'd like, or what you want to know…"
+          placeholder={tr("interface:whatHappenedWhatYouDLikeOr")}
           className="min-w-0 flex-1 resize-none bg-transparent py-1.5 text-[13px] leading-normal text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)]"
         />
         <button
           type="button"
-          aria-label="Send"
+          aria-label={tr("workflow:send")}
           disabled={!text.trim()}
           onClick={onSend}
           className={`${BTN_PRIMARY_TONE} flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] disabled:cursor-default disabled:opacity-35`}
@@ -48,7 +50,7 @@ export function FeedbackComposer({
         </button>
       </div>
       <p className="mx-auto mt-1.5 max-w-[672px] text-[11px] text-[var(--text-muted)]">
-        Nothing is posted until you open it on GitHub · {enterHint({ meta: true })} sends
+        {tr("interface:nothingIsPostedUntilYouOpenIt")} {enterHint({ meta: true })} {tr("interface:sends")}
       </p>
     </div>
   );

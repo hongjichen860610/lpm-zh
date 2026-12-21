@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useCallback, useEffect, useState } from "react";
 import {
   DndContext,
@@ -83,6 +84,7 @@ const NO_PICKS: ReadonlySet<string> = new Set();
 // this project's lpm skills and the global ones as one tree of folders,
 // with an editor for the one picked. Typing `/name` in an agent's input runs one.
 export function CommandsView({ tabId, projectName, projectLabel, visible, focused }: CommandsViewProps) {
+  const tr = useCoreText();
   const lists = useLpmCommandLists(projectName, visible);
   const [query, setQuery] = useState("");
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -146,7 +148,7 @@ export function CommandsView({ tabId, projectName, projectLabel, visible, focuse
   };
 
   if (!lists) {
-    return <div className="flex h-full items-center justify-center text-[12px] text-[var(--text-muted)]">Loading…</div>;
+    return <div className="flex h-full items-center justify-center text-[12px] text-[var(--text-muted)]">{tr("workspace:loading")}</div>;
   }
 
   const hasProject = lists.project !== null;
@@ -180,12 +182,12 @@ export function CommandsView({ tabId, projectName, projectLabel, visible, focuse
     const spot = otherDrop(skill, scope, key, intoGroup);
     const crossing = parseFolderKey(key)?.scope !== scope;
     if (!spot) {
-      if (crossing) toast.info("This skill stays in its own list.");
+      if (crossing) toast.info(tr("workspace:thisSkillStaysInItsOwnList"));
       return;
     }
     moveOther(scope, skill.name, spot);
     if (crossing) {
-      toast.info(`Moved to ${spot.folder} in ${scope === "project" ? "This project" : "Global"}, its own list.`);
+      toast.info(tr("workspace:movedToFolderInScopeItsOwn", { folder: spot.folder, scope: scope === "project" ? tr("workspace:thisProject") : tr("workspace:global") }));
     }
   };
 
@@ -204,7 +206,7 @@ export function CommandsView({ tabId, projectName, projectLabel, visible, focuse
   const dropFolder = (folder: DraggedFolder, key: FolderKey) => {
     const to = folderDrop(folder, key);
     if (to) renameFolder(folder.scope, folder.name, to);
-    else if (parseFolderKey(key)?.scope !== folder.scope) toast.info("A folder stays in its own list.");
+    else if (parseFolderKey(key)?.scope !== folder.scope) toast.info(tr("workspace:aFolderStaysInItsOwnList"));
   };
 
   const convert = (scope: CommandScope, name: string, toLpm: boolean) =>
@@ -282,8 +284,8 @@ export function CommandsView({ tabId, projectName, projectLabel, visible, focuse
         onImport={(scope) =>
           void attempt(async () => {
             const n = await importLpmCommands(projectName, scope);
-            if (n === 0) toast.info("Nothing new to import.");
-            else toast.success(`Imported ${n} ${n === 1 ? "skill" : "skills"}.`);
+            if (n === 0) toast.info(tr("workspace:nothingNewToImport"));
+            else toast.success(tr("workspace:skillImport", { count: n }));
           })
         }
       />
@@ -294,7 +296,7 @@ export function CommandsView({ tabId, projectName, projectLabel, visible, focuse
           const { command, other, folder } = active.data.current ?? {};
           const group = command ? dragGroup(command as LpmCommand).length : 1;
           setDragging(
-            folder ? folderLabel(folder.name) : group > 1 ? `${group} skills` : `/${(command ?? other)?.name}`,
+            folder ? folderLabel(folder.name) : group > 1 ? tr("workspace:groupSkills", { group }) : `/${(command ?? other)?.name}`,
           );
         }}
         onDragCancel={() => setDragging(null)}
@@ -364,11 +366,11 @@ export function CommandsView({ tabId, projectName, projectLabel, visible, focuse
             <div className="flex min-h-0 items-start justify-center overflow-y-auto">
               <EmptyState
                 icon={<SquareSlash size={20} />}
-                title={empty ? "Save the prompts you send most" : "Pick a skill"}
+                title={empty ? tr("workspace:saveThePromptsYouSendMost") : tr("workspace:pickASkill")}
                 body={
                   empty
-                    ? "A skill is a prompt you run by typing /name in an agent's input, and every agent can use it. This project's skills travel with it in git; global ones work everywhere."
-                    : "Or press New. Drag a skill onto a folder to move it."
+                    ? tr("workspace:aSkillIsAPromptYouRun")
+                    : tr("workspace:orPressNewDragASkillOnto")
                 }
               />
             </div>

@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { FolderSync, Loader2, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { MACHINE } from "../../machineWords";
@@ -31,6 +32,7 @@ interface IgnoredSyncDialogProps {
 // hold the project as one tree, ticked by folder, subfolder or file. What is
 // ticked stays the same on every computer ticked at the top.
 export function IgnoredSyncDialog({ request, onClose }: IgnoredSyncDialogProps) {
+  const tr = useCoreText();
   const { pairs } = request;
   const project = pairs[0].project;
   const [preferred, setPrefer] = useState<Prefer>("newest");
@@ -152,16 +154,15 @@ export function IgnoredSyncDialog({ request, onClose }: IgnoredSyncDialogProps) 
           <FolderSync size={18} />
         </div>
         <div className="min-w-0 flex-1">
-          <h3 className="text-[15px] font-semibold leading-tight text-[var(--text-primary)]">Sync ignored files</h3>
+          <h3 className="text-[15px] font-semibold leading-tight text-[var(--text-primary)]">{tr("interface:syncIgnoredFiles")}</h3>
           <p className="mt-1 text-[12px] leading-snug text-[var(--text-muted)]">
-            <span className="font-medium text-[var(--text-secondary)]">{shown}</span> · ticked folders and files stay
-            the same on {pairs.length > 1 ? "every computer ticked" : "both computers"}
+            <span className="font-medium text-[var(--text-secondary)]">{shown}</span> {tr("interface:tickedFoldersAndFilesStayTheSame")} {pairs.length > 1 ? "every computer ticked" : "both computers"}
           </p>
         </div>
         <button
           type="button"
           onClick={requestClose}
-          aria-label="Close"
+          aria-label={tr("navigation:close")}
           className="-mr-1 rounded-md p-1 text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
         >
           <X size={16} />
@@ -200,13 +201,13 @@ export function IgnoredSyncDialog({ request, onClose }: IgnoredSyncDialogProps) 
                 onClick={listings.reload}
                 className="rounded-lg border border-[var(--border)] px-3.5 py-1.5 text-[12.5px] text-[var(--text-primary)] hover:bg-[var(--bg-hover)]"
               >
-                Try again
+                {tr("workflow:tryAgain")}
               </button>
             </>
           ) : (
             <div className="flex items-center gap-2 text-[12.5px] text-[var(--text-muted)]">
               <Loader2 size={14} className="animate-spin" />
-              Reading what git ignores on {pairs.length > 1 ? "each computer" : "both computers"}…
+              {tr("interface:readingWhatGitIgnoresOn")} {pairs.length > 1 ? "each computer" : "both computers"}…
             </div>
           )}
         </div>
@@ -237,7 +238,7 @@ export function IgnoredSyncDialog({ request, onClose }: IgnoredSyncDialogProps) 
               onToggleTick={choice.tick}
               onCompare={setComparing}
             />
-            <div className="px-6 pt-2.5 text-[11.5px] text-[var(--text-muted)]">System files like .DS_Store never sync.</div>
+            <div className="px-6 pt-2.5 text-[11.5px] text-[var(--text-muted)]">{tr("interface:systemFilesLikeDsStoreNeverSync")}</div>
           </div>
           {problem && (
             <div className="mx-6 mt-2.5 rounded-lg border border-[var(--accent-red)]/30 bg-[var(--accent-red)]/8 px-3 py-2 text-[12px] leading-snug text-[var(--accent-red-text)]">

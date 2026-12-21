@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useState } from "react";
 import { hasPrimaryMod } from "../../keyEvents";
 import {
@@ -48,6 +49,7 @@ export function LoginDialog({
   onSave: (login: LoginInput) => Promise<boolean>;
   onClose: () => void;
 }) {
+  const tr = useCoreText();
   const everyone = editing?.sharedWith.includes("*") ?? false;
   const [site, setSite] = useState(editing?.site ?? startSite);
   const [username, setUsername] = useState(editing?.username ?? "");
@@ -115,16 +117,16 @@ export function LoginDialog({
         <div className="shrink-0 px-5 pb-3 pt-5">
           <h3 className="text-base font-semibold text-[var(--text-primary)]">
             {editing
-              ? `Change the login for ${editing.site}`
-              : "Add a login for agents"}
+              ? tr("connected:changeTheLoginForSite", { site: editing.site })
+              : tr("connected:addALoginForAgents")}
           </h3>
           <p className="mt-1 text-[12px] leading-snug text-[var(--text-muted)]">
-            Agents never see it: lpm types it into the site for them.
+            {tr("connected:agentsNeverSeeItLpmTypesIt")}
           </p>
         </div>
         <div className="flex min-h-0 flex-col gap-4 overflow-y-auto px-5 pb-5">
           <label className={LABEL}>
-            Site
+            {tr("connected:site")}
             <input
               autoFocus={!editing}
               className={FIELD}
@@ -138,7 +140,7 @@ export function LoginDialog({
           </label>
           <div className="grid grid-cols-2 gap-2.5">
             <label className={`${LABEL} ${fills ? "" : "col-span-2"}`}>
-              Username or email
+              {tr("connected:usernameOrEmail")}
               <input
                 className={FIELD}
                 value={username}
@@ -153,13 +155,13 @@ export function LoginDialog({
               <PasswordField
                 value={password}
                 onChange={setPassword}
-                placeholder={keepsPassword ? "Kept · type to replace" : ""}
+                placeholder={keepsPassword ? tr("connected:keptTypeToReplace") : ""}
                 disabled={busy}
               />
             )}
           </div>
           <SignInSegmented
-            legend="When an agent needs it"
+            legend={tr("connected:whenAnAgentNeedsIt")}
             value={rule}
             choices={rules}
             onChange={setRule}
@@ -175,14 +177,14 @@ export function LoginDialog({
               detail={
                 code === "key" && (
                   <input
-                    aria-label="Authenticator setup key"
+                    aria-label={tr("connected:authenticatorSetupKey")}
                     className={`${FIELD_CLASS} px-2.5 py-1.5 font-mono text-[12px]`}
                     value={key}
                     onChange={(e) => setKey(e.target.value)}
                     placeholder={
                       hadKey
-                        ? "Saved key kept · paste a new one to replace it"
-                        : "Setup key or otpauth:// link"
+                        ? tr("connected:savedKeyKeptPasteANewOne")
+                        : tr("connected:setupKeyOrOtpauthLink")
                     }
                     spellCheck={false}
                     autoComplete="off"
@@ -193,7 +195,7 @@ export function LoginDialog({
           )}
           {shareable && (
             <SignInSegmented
-              legend="Projects that can use it"
+              legend={tr("connected:projectsThatCanUseIt")}
               value={share}
               choices={shares}
               onChange={setShare}
@@ -214,10 +216,10 @@ export function LoginDialog({
         </div>
         <div className="flex shrink-0 justify-end gap-2 border-t border-[var(--border)] px-5 py-3">
           <button type="button" className={BTN_QUIET} onClick={onClose}>
-            Cancel
+            {tr("connected:cancel")}
           </button>
           <button type="submit" className={BTN_PRIMARY} disabled={!ready}>
-            {busy ? "Saving…" : editing ? "Save changes" : "Save login"}
+            {busy ? tr("connected:saving") : editing ? tr("connected:saveChanges") : tr("connected:saveLogin")}
           </button>
         </div>
       </form>

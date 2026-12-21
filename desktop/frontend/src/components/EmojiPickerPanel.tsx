@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useState } from "react";
 import { EmojiPicker } from "frimousse";
 import { matchingAgentEmoji } from "../agentEmoji";
@@ -18,6 +19,7 @@ interface EmojiPickerPanelProps {
 }
 
 export function EmojiPickerPanel({ onSelect, agents = false }: EmojiPickerPanelProps) {
+  const tr = useCoreText();
   const [search, setSearch] = useState("");
   const agentMatches = agents && matchingAgentEmoji(search).length > 0;
 
@@ -37,11 +39,11 @@ export function EmojiPickerPanel({ onSelect, agents = false }: EmojiPickerPanelP
         {agents && <EmojiAgentRow search={search} columns={COLUMNS} onSelect={onSelect} />}
         {search === "" && <SuggestedRow onSelect={onSelect} />}
         <EmojiPicker.Loading className="absolute inset-0 flex items-center justify-center text-[11px] text-[var(--text-muted)]">
-          Loading…
+          {tr("workflow:loading")}
         </EmojiPicker.Loading>
         {!agentMatches && (
           <EmojiPicker.Empty className="absolute inset-0 flex items-center justify-center text-[11px] text-[var(--text-muted)]">
-            No matches
+            {tr("connected:noMatches")}
           </EmojiPicker.Empty>
         )}
         <EmojiPicker.List
@@ -87,10 +89,11 @@ export function EmojiPickerPanel({ onSelect, agents = false }: EmojiPickerPanelP
 }
 
 function SuggestedRow({ onSelect }: { onSelect: (emoji: string) => void }) {
+  const tr = useCoreText();
   return (
     <div className="border-b border-[var(--border)]">
       <div className="px-3 pt-3 pb-1 text-[10px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
-        Suggested
+        {tr("interface:suggested")}
       </div>
       <div
         className="grid gap-0.5 px-1.5 pb-2"

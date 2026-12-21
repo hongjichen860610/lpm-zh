@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useState } from "react";
 import { Loader2, LogIn, TriangleAlert } from "lucide-react";
 import type { SignInDecision, SignInRequest } from "../signin";
@@ -32,6 +33,7 @@ export function SignInRequestCard({
     options?: SignInAnswerOptions,
   ) => Promise<void>;
 }) {
+  const tr = useCoreText();
   const [busy, setBusy] = useState(false);
   const [always, setAlways] = useState(false);
   const who = request.agent || "An agent";
@@ -172,7 +174,7 @@ export function SignInRequestCard({
             onClick={() => void send("cancel")}
             className={BTN_QUIET}
           >
-            Cancel
+            {tr("workflow:cancel")}
           </button>
           {canSelf && (
             <button
@@ -181,7 +183,7 @@ export function SignInRequestCard({
               onClick={() => void send("self")}
               className={BTN_SECONDARY}
             >
-              I’ll sign in myself
+              {tr("interface:iLlSignInMyself")}
             </button>
           )}
         </div>
@@ -207,7 +209,7 @@ export function SignInRequestCard({
               onClick={() => void send("self")}
               className={BTN_SECONDARY}
             >
-              I’ll sign in myself
+              {tr("interface:iLlSignInMyself")}
             </button>
           )}
           {(fillable || canSelf || stage === "signingIn") && (

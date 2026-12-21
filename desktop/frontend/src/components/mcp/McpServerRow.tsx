@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useRef, useState } from "react";
 import { MoreHorizontal } from "lucide-react";
 import { switchTitle, type McpServerRow as Row } from "../../mcpServers";
@@ -16,6 +17,7 @@ interface McpServerRowProps {
 // One server in the list: its name and how it's reached, the agents it works
 // in, the one thing wrong with it, its switch and its ⋯ menu. Click opens it.
 export function McpServerRow({ row, selected, hasProject, actions }: McpServerRowProps) {
+  const tr = useCoreText();
   const more = useRef<HTMLButtonElement>(null);
   const [menu, setMenu] = useState(false);
   return (
@@ -51,7 +53,7 @@ export function McpServerRow({ row, selected, hasProject, actions }: McpServerRo
         </span>
       </button>
       <span className="flex shrink-0 items-center gap-0.5 pt-0.5" title={switchTitle(row, hasProject)}>
-        {row.everywhere && <span className="mr-1 text-[10px] text-[var(--text-muted)]">All projects</span>}
+        {row.everywhere && <span className="mr-1 text-[10px] text-[var(--text-muted)]">{tr("workspace:allProjects")}</span>}
         <Toggle
           enabled={row.on}
           disabled={!row.switchable}
@@ -62,7 +64,7 @@ export function McpServerRow({ row, selected, hasProject, actions }: McpServerRo
           ref={more}
           type="button"
           onClick={() => setMenu((m) => !m)}
-          aria-label={`More for ${row.name}`}
+          aria-label={tr("workspace:moreForName", { name: row.name })}
           aria-expanded={menu}
           className="grid h-6 w-6 place-items-center rounded text-[var(--text-muted)] opacity-0 hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] focus-visible:opacity-100 group-hover:opacity-100 aria-expanded:opacity-100"
         >

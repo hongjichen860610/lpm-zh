@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BellOff, CalendarClock, Sun } from "lucide-react";
 import { useNow } from "../hooks/useNow";
@@ -42,6 +43,7 @@ const chip = (on: boolean) => `${CHOICE_CHIP} tabular-nums ${on ? CHOICE_CHIP_ON
 // "90m" or "fri 10am"), the line from now to tomorrow morning to drag along or
 // click a flag on, one-click lengths under it, and any day further out.
 export function MuteProjectDialog({ request, onClose }: MuteProjectDialogProps) {
+  const tr = useCoreText();
   const now = useNow(true, 30_000);
   const scale = useMemo(() => buildScale(now), [now]);
   const earliest = now + MIN_DELAY;
@@ -93,9 +95,9 @@ export function MuteProjectDialog({ request, onClose }: MuteProjectDialogProps) 
             <BellOff size={15} strokeWidth={1.75} />
           </span>
           <div className="min-w-0">
-            <h3 className="truncate text-[13px] font-semibold text-[var(--text-primary)]">Mute {request.label}</h3>
+            <h3 className="truncate text-[13px] font-semibold text-[var(--text-primary)]">{tr("interface:mute")} {request.label}</h3>
             <p className="mt-0.5 text-[11.5px] leading-snug text-[var(--text-muted)]">
-              No sounds, banners or toasts until then; its rows still show every state.{" "}
+              {tr("interface:noSoundsBannersOrToastsUntilThen")}{" "}
               {AFTER[policy.level ?? "all"]}
             </p>
           </div>
@@ -103,7 +105,7 @@ export function MuteProjectDialog({ request, onClose }: MuteProjectDialogProps) 
 
         <div className="flex items-start justify-between gap-3 rounded-xl bg-[var(--bg-secondary)]/60 px-3 pb-2 pt-2.5">
           <div className="flex min-w-0 items-baseline gap-2">
-            <span className="text-[12px] text-[var(--text-muted)]">Until</span>
+            <span className="text-[12px] text-[var(--text-muted)]">{tr("workflow:until")}</span>
             <SendLaterReadback
               at={shown}
               now={now}
@@ -127,7 +129,7 @@ export function MuteProjectDialog({ request, onClose }: MuteProjectDialogProps) 
             onPreview={setPreview}
             onPickFlag={(flag) => mute(flag.t)}
             onCommit={() => mute(value)}
-            label="Mute until"
+            label={tr("interface:muteUntil")}
           />
         ) : (
           <SendLaterDatePanel
@@ -141,8 +143,8 @@ export function MuteProjectDialog({ request, onClose }: MuteProjectDialogProps) 
           />
         )}
 
-        <div role="radiogroup" aria-label="Mute for" className="flex flex-wrap items-center gap-1.5">
-          <span className="mr-0.5 text-[11px] text-[var(--text-muted)]">For</span>
+        <div role="radiogroup" aria-label={tr("interface:muteFor")} className="flex flex-wrap items-center gap-1.5">
+          <span className="mr-0.5 text-[11px] text-[var(--text-muted)]">{tr("terminal:timeFor")}</span>
           {lengths.map(({ ms, at, on }) => (
             <button
               key={ms}
@@ -166,7 +168,7 @@ export function MuteProjectDialog({ request, onClose }: MuteProjectDialogProps) 
               className={chip(value === monday)}
             >
               <Sun {...ICON} />
-              Monday {clockLabel(monday)}
+              {tr("interface:monday")} {clockLabel(monday)}
             </button>
             </>
           )}
@@ -180,12 +182,12 @@ export function MuteProjectDialog({ request, onClose }: MuteProjectDialogProps) 
               className="flex h-7 items-center gap-1.5 rounded-lg px-2 text-[11px] text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
             >
               <CalendarClock size={12} strokeWidth={1.75} />
-              Another day…
+              {tr("interface:anotherDay")}
             </button>
           )}
           <div className="min-w-0 flex-1" />
           <button type="button" onClick={onClose} className={BTN_QUIET}>
-            Cancel
+            {tr("workflow:cancel")}
           </button>
           <button
             type="button"

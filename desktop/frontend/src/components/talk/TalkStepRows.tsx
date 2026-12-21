@@ -1,3 +1,4 @@
+import { i18n, useCoreText } from "../../i18n";
 import { ArrowDown, ArrowUp, Play, Plus, RotateCw, Square, X, Zap } from "lucide-react";
 import { useShallow } from "zustand/react/shallow";
 import { useTalkStore } from "../../store/talk";
@@ -20,7 +21,7 @@ const VERB_ICON: Record<TalkVerb, typeof Play> = { start: Play, stop: Square, re
 
 function stepText(step: TalkStep, project: string): string {
   if (step.do === "action") return `${step.label || step.action} · ${project}`;
-  return `${project} · ${step.services.length > 0 ? step.services.join(", ") : "every service"}`;
+  return `${project} · ${step.services.length > 0 ? step.services.join(", ") : i18n.t("connected:everyService")}`;
 }
 
 interface TalkStepRowsProps {
@@ -34,6 +35,7 @@ interface TalkStepRowsProps {
 // went once the plan runs. A service step's title switches it between start,
 // stop and restart and its value picks the services; any step moves or goes.
 export function TalkStepRows({ plan, part, onPicked }: TalkStepRowsProps) {
+  const tr = useCoreText();
   const projects = useTalkStore((s) => s.projects);
   const running = useTalkStore((s) => s.phase === "running");
   const status = useTalkStore(useShallow((s) => plan.steps.map((_, i) => talkUnitStatus(s, part ?? 0, i))));
@@ -58,7 +60,7 @@ export function TalkStepRows({ plan, part, onPicked }: TalkStepRowsProps) {
               talkVerbLabel(step.do)
             ) : (
               <TalkPickMenu
-                ariaLabel="Change what this step does"
+                ariaLabel={tr("connected:changeWhatThisStepDoes")}
                 picks={TALK_VERBS}
                 picked={step.do}
                 onPick={(id) => {
@@ -98,8 +100,8 @@ export function TalkStepRows({ plan, part, onPicked }: TalkStepRowsProps) {
                       <>
                         <button
                           type="button"
-                          aria-label="Move this step up"
-                          title="Move up"
+                          aria-label={tr("connected:moveThisStepUp")}
+                          title={tr("connected:moveUp")}
                           disabled={i === 0}
                           onClick={after(() => moveStep(i, i - 1, part))}
                           className={TALK_ICON_BUTTON}
@@ -108,8 +110,8 @@ export function TalkStepRows({ plan, part, onPicked }: TalkStepRowsProps) {
                         </button>
                         <button
                           type="button"
-                          aria-label="Move this step down"
-                          title="Move down"
+                          aria-label={tr("connected:moveThisStepDown")}
+                          title={tr("connected:moveDown")}
                           disabled={i === plan.steps.length - 1}
                           onClick={after(() => moveStep(i, i + 1, part))}
                           className={TALK_ICON_BUTTON}
@@ -120,8 +122,8 @@ export function TalkStepRows({ plan, part, onPicked }: TalkStepRowsProps) {
                     )}
                     <button
                       type="button"
-                      aria-label="Remove this step"
-                      title="Remove"
+                      aria-label={tr("connected:removeThisStep")}
+                      title={tr("connected:remove")}
                       onClick={after(() => removeStep(i, part))}
                       className={TALK_ICON_BUTTON}
                     >
@@ -141,7 +143,7 @@ export function TalkStepRows({ plan, part, onPicked }: TalkStepRowsProps) {
           className={`${TALK_QUIET_ACTION} self-start`}
         >
           <Plus size={11} aria-hidden className="text-[var(--text-muted)]" />
-          Step
+          {tr("connected:step")}
         </button>
       )}
     </div>

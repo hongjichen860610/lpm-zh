@@ -1,3 +1,4 @@
+import { i18n, useCoreText } from "../../i18n";
 import type { McpServerRow } from "../../mcpServers";
 import { ConfirmDialog } from "../ui/ConfirmDialog";
 
@@ -13,24 +14,25 @@ interface McpConfirmProps {
 }
 
 function title(c: McpConfirmState): string {
-  if (c.kind === "discard") return "Discard your changes?";
-  if (c.kind === "remove") return `Remove ${c.row.name}?`;
-  return "Save a secret in the project's files?";
+  if (c.kind === "discard") return i18n.t("workspace:discardYourChanges");
+  if (c.kind === "remove") return i18n.t("workspace:removeName", { name: c.row.name });
+  return i18n.t("workspace:saveASecretInTheProjectS");
 }
 
 function body(c: McpConfirmState): string {
-  if (c.kind === "discard") return "The server you're editing has changes that aren't saved.";
+  if (c.kind === "discard") return i18n.t("workspace:theServerYouReEditingHasChanges");
   if (c.kind === "remove") {
-    const files = c.row.sources.length === 1 ? "its file" : `the ${c.row.sources.length} files it's in`;
-    return `It's taken out of ${files}. Agents already running keep it until they restart.`;
+    const files = c.row.sources.length === 1 ? i18n.t("workspace:itsFile") : i18n.t("workspace:theTotalFilesItSIn", { total: c.row.sources.length });
+    return i18n.t("workspace:itSTakenOutOfFilesAgents", { files });
   }
-  return `${c.keys.join(", ")} will be written as plain text in the project's files, which are usually committed and shared. Use From your shell ($) to keep it out, or switch on Just for me.`;
+  return i18n.t("workspace:keysWillBeWrittenAsPlainText", { keys: c.keys.join(", ") });
 }
 
 // What the MCP servers view asks before it drops unsaved changes, removes a
 // server, or writes a secret into a file that's usually committed.
 export function McpConfirm({ confirm, onCancel, onConfirm }: McpConfirmProps) {
-  const label = confirm?.kind === "discard" ? "Discard" : confirm?.kind === "remove" ? "Remove" : "Save anyway";
+  const tr = useCoreText();
+  const label = confirm?.kind === "discard" ? tr("workspace:discard") : confirm?.kind === "remove" ? tr("workspace:removeAlt") : tr("workspace:saveAnyway");
   return (
     <ConfirmDialog
       open={confirm !== null}

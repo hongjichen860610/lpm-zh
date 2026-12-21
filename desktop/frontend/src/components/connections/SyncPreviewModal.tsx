@@ -1,8 +1,9 @@
+import { i18n, useCoreText } from "../../i18n";
 import { useState } from "react";
 import { ArrowRight, RefreshCw, Trash2, X } from "lucide-react";
 import { Modal } from "../ui/Modal";
 import { PeerSetAutoSync, PeerSyncRun } from "../../../bridge/commands";
-import { MACHINE as M } from "../../machineWords";
+import { MACHINE as M } from "../../i18n/machineLabels";
 
 export interface SyncItem {
   kind: "project" | "global" | "template" | "skill" | "kept-skill" | "shared-skill";
@@ -26,12 +27,12 @@ export interface SyncRunResult {
 }
 
 const KIND_ORDER: { kind: SyncItem["kind"]; label: string }[] = [
-  { kind: "project", label: "Projects" },
-  { kind: "global", label: "Global" },
-  { kind: "template", label: "Templates" },
-  { kind: "skill", label: "Skills" },
-  { kind: "kept-skill", label: "Skills kept out of Git" },
-  { kind: "shared-skill", label: "Shared skills" },
+  { kind: "project", get label() { return i18n.t("connected:projects"); } },
+  { kind: "global", get label() { return i18n.t("connected:global"); } },
+  { kind: "template", get label() { return i18n.t("connected:templates"); } },
+  { kind: "skill", get label() { return i18n.t("connected:skills"); } },
+  { kind: "kept-skill", get label() { return i18n.t("connected:skillsKeptOutOfGit"); } },
+  { kind: "shared-skill", get label() { return i18n.t("connected:sharedSkills"); } },
 ];
 
 function itemLabel(item: SyncItem): string {
@@ -68,30 +69,32 @@ function RemoveLabel({
   direction: SyncItem["direction"];
   peerName: string;
 }) {
+  const tr = useCoreText();
   const where = direction === "toRemote" ? peerName : M.ThisMachine;
   const what = kind === "skill" || kind === "kept-skill" || kind === "shared-skill" ? "skill" : "file";
   return (
     <span
       className="flex shrink-0 items-center gap-1 text-[11px] text-[var(--accent-red)]"
-      title={`This ${what} was deleted and will be removed on ${where}. A backup is kept.`}
+      title={tr("connected:thisItemWasDeletedAndWillBe", { item: what, where })}
     >
       <Trash2 size={11} className="shrink-0" />
-      <span className="max-w-[120px] truncate">Removed on {where}</span>
+      <span className="max-w-[120px] truncate">{tr("connected:removedOn")} {where}</span>
     </span>
   );
 }
 
 function ConflictBadge() {
+  const tr = useCoreText();
   return (
     <span
-      title={`Changed on both ${M.plural} — one version is kept, with a backup of the other.`}
+      title={tr("connected:changedOnBothDeviceOneVersionIs", { device: M.plural })}
       className="shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-medium"
       style={{
         color: "var(--accent-amber)",
         backgroundColor: "color-mix(in srgb, var(--accent-amber) 14%, transparent)",
       }}
     >
-      Both changed
+      {tr("connected:bothChanged")}
     </span>
   );
 }
@@ -114,6 +117,7 @@ export function SyncPreviewModal({
   onClose: (synced: boolean) => void;
   onSynced?: () => void;
 }) {
+  const tr = useCoreText();
   const [running, setRunning] = useState(false);
   const [result, setResult] = useState<SyncRunResult | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -159,20 +163,19 @@ export function SyncPreviewModal({
         </div>
         <div className="min-w-0">
           <h3 className="text-[15px] font-semibold leading-tight text-[var(--text-primary)]">
-            {keeps ? "Keep the same config as" : "Sync config with"}{" "}
+            {keeps ? tr("connected:keepTheSameConfigAs") : tr("connected:syncConfigWith")}{" "}
             <span className="font-mono text-[var(--text-secondary)]">{peerName}</span>
           </h3>
           <p className="mt-1 text-[12px] leading-snug text-[var(--text-muted)]">
-            The newer copy of each item wins, and when an item changed on both {M.plural} the newer change
-            is kept. A full backup of each {M.noun}&#39;s config is taken first.
+            {tr("connected:syncRule", { devices: M.plural, device: M.noun })}
             {keeps &&
-              ` After this, changes on either ${M.noun} sync by themselves; turn that off in Settings → Connections.`}
+              tr("connected:afterThisChangesOnEitherDeviceSync", { device: M.noun })}
           </p>
         </div>
         <button
           type="button"
           onClick={close}
-          aria-label="Close"
+          aria-label={tr("connected:close")}
           className="-mr-1 -mt-1 ml-auto shrink-0 rounded-md p-1 text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
         >
           <X size={16} />
@@ -187,19 +190,19 @@ export function SyncPreviewModal({
                 <p className="text-lg font-semibold tabular-nums text-[var(--text-primary)]">
                   {result.applied}
                 </p>
-                <p className="text-[11px] text-[var(--text-muted)]">applied to {M.thisMachine}</p>
+                <p className="text-[11px] text-[var(--text-muted)]">{tr("connected:appliedTo")} {M.thisMachine}</p>
               </div>
               <div className="flex-1">
                 <p className="text-lg font-semibold tabular-nums text-[var(--text-primary)]">
                   {result.pushed}
                 </p>
-                <p className="text-[11px] text-[var(--text-muted)]">pushed to {peerName}</p>
+                <p className="text-[11px] text-[var(--text-muted)]">{tr("connected:pushedTo")} {peerName}</p>
               </div>
             </div>
             {result.errors.length > 0 && (
               <div className="rounded-xl border border-[var(--accent-red)]/30 bg-[var(--accent-red)]/5 px-4 py-3">
                 <p className="mb-1 text-[12px] font-medium text-[var(--accent-red)]">
-                  {result.errors.length} item{result.errors.length === 1 ? "" : "s"} failed
+                  {tr("connected:failedItems", { count: result.errors.length })} {tr("connected:failed")}
                 </p>
                 <ul className="space-y-0.5 text-[11px] text-[var(--text-muted)]">
                   {result.errors.map((e, i) => (
@@ -212,7 +215,7 @@ export function SyncPreviewModal({
             )}
             {result.applied > 0 && result.backupPath && (
               <p className="text-[11px] leading-snug text-[var(--text-muted)]">
-                A backup of {M.thisMachine}&#39;s previous config was saved to{" "}
+                {tr("connected:aBackupOf")} {M.thisMachine}{tr("connected:sPreviousConfigWasSavedTo")}{" "}
                 <span className="break-all font-mono text-[var(--text-secondary)]">
                   {result.backupPath}
                 </span>
@@ -258,7 +261,7 @@ export function SyncPreviewModal({
           disabled={running}
           className="rounded-lg px-4 py-2 text-[13px] font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] disabled:opacity-40"
         >
-          {result ? "Done" : keeps ? "Not now" : "Cancel"}
+          {result ? tr("connected:done") : keeps ? tr("connected:notNow") : tr("connected:cancel")}
         </button>
         {!result && (
           <button
@@ -267,7 +270,7 @@ export function SyncPreviewModal({
             disabled={running || items.length === 0}
             className="rounded-lg bg-[var(--text-primary)] px-4 py-2 text-[13px] font-medium text-[var(--bg-primary)] shadow-sm transition-opacity hover:opacity-90 disabled:opacity-40"
           >
-            {running ? "Syncing…" : `Sync ${items.length} item${items.length === 1 ? "" : "s"}`}
+            {running ? tr("connected:syncing") : tr("connected:syncItems", { count: items.length })}
           </button>
         )}
       </div>

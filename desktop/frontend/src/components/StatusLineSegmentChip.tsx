@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { GripVertical, X } from "lucide-react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
@@ -31,6 +32,7 @@ export function StatusLineSegmentChip({
   onUpdate: (patch: Partial<Segment>) => void;
   onRemove: () => void;
 }) {
+  const tr = useCoreText();
   const {
     attributes,
     listeners,
@@ -73,7 +75,7 @@ export function StatusLineSegmentChip({
         {...attributes}
         {...listeners}
         aria-label={`Move ${label}`}
-        title="Drag to reorder"
+        title={tr("workspace:dragOrder")}
         className="flex h-8 w-6 touch-none cursor-grab items-center justify-center rounded-l-lg text-[var(--text-muted)]/70 outline-none hover:text-[var(--text-primary)] focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-[var(--accent-blue)] active:cursor-grabbing disabled:cursor-default"
       >
         <GripVertical size={12} />

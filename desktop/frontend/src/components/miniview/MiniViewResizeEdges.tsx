@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import type { MiniViewEdge } from "../../hooks/useMiniViewResize";
 
 const EDGES: { edge: MiniViewEdge; className: string }[] = [
@@ -15,6 +16,7 @@ export function MiniViewResizeEdges({
   onStart: (e: React.PointerEvent<HTMLElement>, edge: MiniViewEdge) => void;
   onReset: () => void;
 }) {
+  const tr = useCoreText();
   return (
     <>
       {EDGES.map(({ edge, className }) => (
@@ -22,7 +24,7 @@ export function MiniViewResizeEdges({
           key={edge}
           aria-hidden
           data-mini-view-resize={edge}
-          title="Drag to resize"
+          title={tr("interface:dragToResize")}
           onPointerDown={(e) => onStart(e, edge)}
           onClick={(e) => e.stopPropagation()}
           onDoubleClick={(e) => {

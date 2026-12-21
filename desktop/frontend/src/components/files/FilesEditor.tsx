@@ -1,3 +1,4 @@
+import { i18n, useCoreText } from "../../i18n";
 import { uriPath } from "../../path";
 import type { HostFile } from "../../sshProjects";
 import { formatBytes } from "../../syncApi";
@@ -40,9 +41,9 @@ export interface FileJump extends EditorTarget {
   path: string;
 }
 
-const LOADING = (
+const loading = () => (
   <div className="flex h-full items-center justify-center text-[11px] text-[var(--text-muted)]">
-    Loading…
+    {i18n.t("workspace:loading")}
   </div>
 );
 
@@ -62,6 +63,7 @@ export function FilesEditor({
   onSave,
   jump = null,
 }: FilesEditorProps) {
+  const tr = useCoreText();
   const media = mediaOf(file?.path ?? null);
   // A preview stays decoded while its tab is hidden; a tab comes back often.
   const preview = useImagePreview(absPath, media === "image", host);
@@ -73,16 +75,16 @@ export function FilesEditor({
       <div className="flex h-full items-center justify-center">
         <EmptyState
           icon={<FolderIcon />}
-          title="Select a file"
-          body="Pick one from the tree, or filter by name or path."
+          title={tr("workspace:selectAFile")}
+          body={tr("workspace:pickOneFromTheTreeOrFilter")}
         />
       </div>
     );
   }
-  if (file.loading) return LOADING;
+  if (file.loading) return loading();
   if (diff) {
     const { head, deleted } = diff;
-    if (head.status === "loading") return LOADING;
+    if (head.status === "loading") return loading();
     if (head.status === "error") {
       return <BinaryFilePlaceholder path={file.path} message={head.message} />;
     }
@@ -128,7 +130,7 @@ export function FilesEditor({
   }
   if (file.tooLarge) {
     return (
-      <BinaryFilePlaceholder path={file.path} message={`Too large to open here (${formatBytes(file.size)})`}>
+      <BinaryFilePlaceholder path={file.path} message={tr("workspace:tooLargeToOpenHereSize", { size: formatBytes(file.size) })}>
         <FileOpenActions absPath={absPath} />
       </BinaryFilePlaceholder>
     );

@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { Check, Link2 } from "lucide-react";
 import { BrowserOpenURL } from "../../bridge/runtime";
 import { copyToClipboard } from "../copyToClipboard";
@@ -16,6 +17,7 @@ const NETWORKS: { network: SocialNetwork; name: string; news: string }[] = [
 const BUTTON = `${BTN_SECONDARY_SM} inline-flex items-center justify-center gap-1.5`;
 
 export function FeedbackTellFriend() {
+  const tr = useCoreText();
   const [copied, flashCopied] = useConfirmFlash();
 
   const copy = () => void copyToClipboard(TELL_FRIEND_URL).then((ok) => ok && flashCopied());
@@ -23,8 +25,8 @@ export function FeedbackTellFriend() {
   return (
     <>
       <div className="flex flex-wrap items-center gap-2">
-        <span>Enjoying lpm? Tell a friend:</span>
-        <div role="group" aria-label="Tell a friend about lpm" className="flex items-center gap-2">
+        <span>{tr("interface:enjoyingLpmTellAFriend")}</span>
+        <div role="group" aria-label={tr("interface:tellAFriendAboutLpm")} className="flex items-center gap-2">
           <button type="button" onClick={copy} className={`${BUTTON} min-w-[96px]`}>
             {copied ? <Check size={12} /> : <Link2 size={12} />}
             {copied ? "Copied" : "Copy link"}
@@ -45,7 +47,7 @@ export function FeedbackTellFriend() {
         </div>
       </div>
       <div className="mt-1.5 flex flex-wrap items-center gap-x-1 text-[12px] text-[var(--text-muted)]">
-        <span className="mr-0.5">Follow lpm news on</span>
+        <span className="mr-0.5">{tr("interface:followLpmNewsOn")}</span>
         {NETWORKS.map(({ network, name, news }) => (
           <button
             key={network}

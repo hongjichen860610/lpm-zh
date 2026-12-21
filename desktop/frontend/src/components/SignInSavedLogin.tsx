@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { KeyRound, TriangleAlert } from "lucide-react";
 import { THIS_COMPUTER, type SignInLogin } from "../signin";
 import { StatusChip } from "./ui/StatusChip";
@@ -18,6 +19,7 @@ export function SignInSavedLogin({
   onAlways: (always: boolean) => void;
   disabled: boolean;
 }) {
+  const tr = useCoreText();
   const kept = `${login.shared ? "Shared" : "Saved"} login · ${login.keptOn || THIS_COMPUTER}`;
   const where = login.via ? `${kept} · via ${login.via}` : kept;
   return (
@@ -33,7 +35,7 @@ export function SignInSavedLogin({
           </p>
         </div>
         {login.sensitive && (
-          <StatusChip tone="attention">Email or money</StatusChip>
+          <StatusChip tone="attention">{tr("interface:emailOrMoney")}</StatusChip>
         )}
       </div>
       {login.rule !== "touchId" && (
@@ -54,8 +56,7 @@ export function SignInSavedLogin({
       {always && login.sensitive && (
         <p className="flex items-start gap-1.5 text-[11px] leading-snug text-[var(--accent-amber)]">
           <TriangleAlert size={12} className="mt-px shrink-0" />
-          This account can reach your email, money or other accounts. Any agent
-          in {project} could then sign in to it with no one watching.
+          {tr("interface:thisAccountCanReachYourEmailMoneyAlt")} {project} {tr("interface:couldThenSignInToItWith")}
         </p>
       )}
     </div>

@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useState } from "react";
 import { ChevronDown, LoaderCircle, Share } from "lucide-react";
 import { BTN_SECONDARY } from "../ui/buttons";
@@ -8,6 +9,7 @@ import type { RecapView } from "./weeklyRecapModel";
 
 /** Copy, the one most people want, and a menu for everywhere else. */
 export function RecapShareBar({ view, theme }: { view: RecapView; theme: RecapTheme }) {
+  const tr = useCoreText();
   const [menu, setMenu] = useState<HTMLElement | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -30,7 +32,7 @@ export function RecapShareBar({ view, theme }: { view: RecapView; theme: RecapTh
         className={`${BTN_SECONDARY} inline-flex items-center gap-1.5`}
       >
         {busy ? <LoaderCircle size={13} className="animate-spin" /> : <Share size={13} />}
-        Share
+        {tr("connected:share")}
         <ChevronDown size={12} className="text-[var(--text-muted)]" />
       </button>
       {menu && (

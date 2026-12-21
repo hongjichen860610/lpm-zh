@@ -332,6 +332,7 @@ function OnceDemo({
   onCancel: () => void;
   onFinished: () => void;
 }) {
+  const tr = useCoreText();
   const { typed, typingDone, step } = useDemoScript(cmd, 2, onFinished);
   return (
     <MockModalShell width={124}>
@@ -354,8 +355,8 @@ function OnceDemo({
             <span className="demo-cursor ml-[1px] inline-block h-[5px] w-[2px] translate-y-[1px] bg-[var(--text-primary)]" />
           )}
         </div>
-        {step >= 1 && <div className="text-[var(--text-muted)]">output…</div>}
-        {step >= 2 && <div className="text-[var(--text-muted)]">✓ Done</div>}
+        {step >= 1 && <div className="text-[var(--text-muted)]">{tr("interface:output")}</div>}
+        {step >= 2 && <div className="text-[var(--text-muted)]">{tr("interface:doneAlt")}</div>}
       </div>
     </MockModalShell>
   );
@@ -368,6 +369,7 @@ function BackgroundDemo({
   label: ReactNode;
   onFinished: () => void;
 }) {
+  const tr = useCoreText();
   const finishedRef = useRef(onFinished);
   finishedRef.current = onFinished;
   useEffect(() => {
@@ -378,7 +380,7 @@ function BackgroundDemo({
     <div className="demo-toast absolute right-1.5 top-1.5 flex items-center gap-1 rounded border border-[var(--border)] bg-[var(--bg-primary)] px-1.5 py-1 shadow">
       <span className="h-1 w-1 animate-pulse rounded-full bg-[var(--text-secondary)]" />
       <span className="max-w-[90px] truncate text-[7px] text-[var(--text-secondary)]">
-        {label} running…
+        {label} {tr("interface:running")}
       </span>
     </div>
   );

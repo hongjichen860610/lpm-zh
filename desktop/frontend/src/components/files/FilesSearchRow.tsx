@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { memo } from "react";
 import { Replace, ReplaceAll } from "lucide-react";
 import { basename } from "../../path";
@@ -39,6 +40,7 @@ export const FilesSearchRow = memo(function FilesSearchRow({
   literalReplacement,
   unsaved = false,
 }: FilesSearchRowProps) {
+  const tr = useCoreText();
   const base = `group flex cursor-pointer select-none items-center gap-1.5 pr-2.5 transition-colors ${
     opened ? "bg-[var(--bg-active)]" : "hover:bg-[var(--bg-hover)]"
   } ${cursor ? "ring-1 ring-inset ring-[var(--accent-cyan)]/50" : ""}`;
@@ -51,8 +53,8 @@ export const FilesSearchRow = memo(function FilesSearchRow({
         onReplace(row);
       }}
       disabled={unsaved}
-      title={unsaved ? "Save the file first" : isFile ? "Replace in this file" : "Replace"}
-      aria-label={isFile ? "Replace in file" : "Replace"}
+      title={unsaved ? tr("workspace:saveTheFileFirst") : isFile ? tr("workspace:replaceInThisFile") : tr("workspace:replace")}
+      aria-label={isFile ? tr("workspace:replaceInFile") : tr("workspace:replace")}
       className={`flex h-5 w-5 shrink-0 items-center justify-center rounded text-[var(--text-muted)] transition-opacity hover:bg-[var(--bg-active)] hover:text-[var(--text-primary)] disabled:hover:bg-transparent ${
         unsaved
           ? cursor
@@ -111,7 +113,7 @@ export const FilesSearchRow = memo(function FilesSearchRow({
       role="treeitem"
       aria-level={2}
       aria-selected={opened}
-      title={`Line ${line}`}
+      title={tr("workspace:lineLine", { line })}
       onClick={() => onClick(row)}
       style={{ height: SEARCH_ROW_PX, paddingLeft: BASE_LEFT_PX + INDENT_PX + 18 }}
       className={base}

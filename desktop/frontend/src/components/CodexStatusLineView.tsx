@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { PanelBottom } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "../notifications/toast";
@@ -69,6 +70,7 @@ export function CodexStatusLineView({
   onBack: () => void;
   backTitle?: string;
 }) {
+  const tr = useCoreText();
   const { statusLine } = machine.commands;
   const [items, setItems] = useState<string[]>([
     ...CODEX_DEFAULT_STATUS_LINE,
@@ -284,12 +286,11 @@ export function CodexStatusLineView({
     <div className="flex min-h-0 flex-1 flex-col">
       <PageHeader
         icon={PanelBottom}
-        title="Codex CLI status line"
+        title={tr("interface:codexCliStatusLine")}
         back={{ label: backTitle, onClick: onBack }}
         description={
           <>
-            Shows under the prompt box in Codex{machine.name ? ` on ${machine.name}` : ""}.
-            New Codex sessions use your changes.
+            {tr("interface:showsUnderThePromptBoxInCodex")}{machine.name ? ` on ${machine.name}` : ""}{tr("interface:newCodexSessionsUseYourChanges")}
           </>
         }
       />
@@ -318,8 +319,8 @@ export function CodexStatusLineView({
                 <StatusLineToggle
                   checked={useColors}
                   disabled={!canEdit}
-                  label="Use theme colors"
-                  description="Let Codex apply colors from its active theme"
+                  label={tr("interface:useThemeColors")}
+                  description={tr("interface:letCodexApplyColorsFromItsActive")}
                   onChange={(nextUseColors) => change(items, nextUseColors)}
                 />
               }
@@ -328,8 +329,8 @@ export function CodexStatusLineView({
 
           <div className="space-y-5">
             <StatusLineSection
-              title="Choose a starting point"
-              description="Every layout can be reordered and extended below."
+              title={tr("interface:chooseAStartingPoint")}
+              description={tr("interface:everyLayoutCanBeReorderedAndExtended")}
             >
               <CodexStatusLinePresetPicker
                 items={items}
@@ -370,9 +371,7 @@ export function CodexStatusLineView({
             />
 
             <p className="px-0.5 text-[12px] leading-relaxed text-[var(--text-muted)]">
-              Values are samples. Colors follow Codex’s theme, so yours may look
-              different. Codex leaves out items that have nothing to show, and
-              doesn’t support custom text or separators.
+              {tr("interface:valuesAreSamplesColorsFollowCodexS")}
             </p>
           </div>
         </div>

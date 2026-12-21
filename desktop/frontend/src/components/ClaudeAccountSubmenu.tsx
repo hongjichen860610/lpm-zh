@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { accountLabel } from "../claudePoolText";
 import { useAccountUsage } from "../hooks/useAccountUsage";
 import { useClaudeAccountsOf } from "../hooks/useClaudeAccountsOf";
@@ -53,6 +54,7 @@ export function ClaudeAccountSubmenu({
   onManage,
   onClose,
 }: ClaudeAccountSubmenuProps) {
+  const tr = useCoreText();
   const machine = useClaudeAccountsOf(projectName);
   const usageOf = useAccountUsage(peerSlugOf(projectName));
   if (!machine || machine.accounts.length === 0) return null;
@@ -68,25 +70,25 @@ export function ClaudeAccountSubmenu({
     return other && label(other);
   };
   const choiceText = (c: ClaudeOwnChoice | undefined): string => {
-    if (c?.claudeAccount !== undefined) return c.claudeAccount === "" ? "Main login" : label(c.claudeAccount);
+    if (c?.claudeAccount !== undefined) return c.claudeAccount === "" ? tr("workspace:mainLogin") : label(c.claudeAccount);
     if (c?.claudeAccounts?.length) return c.claudeAccounts.map(label).join(", ");
-    return "Main accounts";
+    return tr("workspace:mainAccounts");
   };
   const mainNow = (() => {
-    if (!pool?.active) return "Main login";
+    if (!pool?.active) return tr("workspace:mainLogin");
     const current = poolForProjectKey(pool, MAIN_POOL)?.current;
-    const name = current ? label(current) : "Main login";
-    return pool.paused ? `Paused · ${name}` : name;
+    const name = current ? label(current) : tr("workspace:mainLogin");
+    return pool.paused ? tr("workspace:pausedName", { name }) : name;
   })();
   const list = own?.claudeAccount === undefined ? own?.claudeAccounts ?? [] : [];
 
   return (
-    <ContextMenuSubmenu label="Claude account" icon={<UserIcon />}>
+    <ContextMenuSubmenu label={tr("workspace:claudeAccount")} icon={<UserIcon />}>
       <div className="w-64">
         {isCopy && (
           <>
             <ContextMenuItem
-              label="Same as parent"
+              label={tr("workspace:sameAsParent")}
               selected={followsParent(own)}
               icon={<CornerUpLeftIcon />}
               trailing={<span className="text-[10px]">{choiceText(parent)}</span>}
@@ -96,7 +98,7 @@ export function ClaudeAccountSubmenu({
           </>
         )}
         <ContextMenuItem
-          label="Main accounts"
+          label={tr("workspace:mainAccounts")}
           selected={usesMainAccounts(own, isCopy)}
           icon={<RefreshIcon />}
           trailing={<span className="text-[10px]">{mainNow}</span>}
@@ -104,14 +106,14 @@ export function ClaudeAccountSubmenu({
         />
         <ContextMenuSeparator />
         <div className="px-3 pb-0.5 pt-1 text-[10px] uppercase tracking-[0.06em] text-[var(--text-muted)]">
-          Always use one account
+          {tr("workspace:alwaysUseOneAccount")}
         </div>
         <ClaudeAccountMenuRow
-          label="Main login only"
+          label={tr("workspace:mainLoginOnly")}
           signedIn={statuses[MAIN_LOGIN]?.signedIn !== false}
           usage={usageOf(MAIN_LOGIN)}
           current={own?.claudeAccount === ""}
-          currentTag="in use"
+          currentTag={tr("workspace:inUse")}
           onClick={then(() => onPick({ kind: "pin", id: "" }))}
         />
         {accounts.map((a) => (
@@ -121,14 +123,14 @@ export function ClaudeAccountSubmenu({
             signedIn={statuses[a.id]?.signedIn !== false}
             usage={usageOf(a.id)}
             current={own?.claudeAccount === a.id}
-            currentTag="in use"
+            currentTag={tr("workspace:inUse")}
             sameAsName={sameAsName(a.id)}
             onClick={then(() => onPick({ kind: "pin", id: a.id }))}
           />
         ))}
         <ContextMenuSeparator />
         <ContextMenuItem
-          label="Choose accounts…"
+          label={tr("workspace:chooseAccounts")}
           selected={list.length > 0}
           icon={<UserIcon />}
           trailing={
@@ -137,7 +139,7 @@ export function ClaudeAccountSubmenu({
           onClick={then(onChooseList)}
         />
         <ContextMenuSeparator />
-        <ContextMenuItem label="Manage accounts…" icon={<SettingsIcon />} onClick={then(onManage)} />
+        <ContextMenuItem label={tr("workspace:manageAccounts")} icon={<SettingsIcon />} onClick={then(onManage)} />
       </div>
     </ContextMenuSubmenu>
   );

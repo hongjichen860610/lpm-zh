@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { familyTitle, type SpeechModel } from "../../speech";
 import { AnchoredSelect } from "../ui/AnchoredSelect";
 import { SpeechModelOption } from "./SpeechModelOption";
@@ -14,13 +15,14 @@ export function SpeechModelPicker({
   value: SpeechModel;
   onChange: (model: SpeechModel) => void;
 }) {
+  const tr = useCoreText();
   return (
     <AnchoredSelect
       value={value}
       options={models}
       onChange={onChange}
       label={(m) => m.label}
-      ariaLabel="Speech model"
+      ariaLabel={tr("connected:speechModel")}
       group={familyTitle}
       header={<SpeechPriceSwitch />}
       fit

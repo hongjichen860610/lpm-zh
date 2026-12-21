@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { Check, Trash2, X } from "lucide-react";
 import {
   STATUS_LINE_COLORS,
@@ -30,6 +31,7 @@ export function StatusLineSegmentInspector({
   onRemove: () => void;
   onClose: () => void;
 }) {
+  const tr = useCoreText();
   const activeColor = STATUS_LINE_COLORS.find(
     (color) => color.id === segment.color,
   );
@@ -56,7 +58,7 @@ export function StatusLineSegmentInspector({
             id={headingId}
             className="text-[12px] font-semibold text-[var(--text-primary)]"
           >
-            {STATUS_LINE_SEGMENT_LABELS[segment.id]} settings
+            {STATUS_LINE_SEGMENT_LABELS[segment.id]} {tr("interface:settings")}
           </h3>
           <p className="mt-0.5 text-[10.5px] leading-relaxed text-[var(--text-muted)]">
             {STATUS_LINE_SEGMENT_DESCRIPTIONS[segment.id]}
@@ -87,7 +89,7 @@ export function StatusLineSegmentInspector({
       {segment.id === "text" && (
         <label className="mt-4 block">
           <span className="mb-1.5 block text-[11px] font-medium text-[var(--text-secondary)]">
-            Text
+            {tr("services:type_text")}
           </span>
           <input
             value={segment.text}
@@ -96,7 +98,7 @@ export function StatusLineSegmentInspector({
             autoFocus
             aria-invalid={Boolean(textError)}
             aria-describedby={textError ? "status-line-text-error" : undefined}
-            placeholder="e.g. shipping mode"
+            placeholder={tr("interface:eGShippingMode")}
             className={`h-9 w-full rounded-lg border bg-[var(--bg-primary)] px-2.5 text-[12px] text-[var(--text-primary)] outline-none transition-colors focus:ring-1 ${
               textError
                 ? "border-[var(--accent-red)] focus:ring-[var(--accent-red)]/30"
@@ -125,9 +127,9 @@ export function StatusLineSegmentInspector({
 
       <label className="mt-4 block">
         <span className="mb-1.5 flex items-center justify-between gap-2 text-[11px] font-medium text-[var(--text-secondary)]">
-          <span>Icon</span>
+          <span>{tr("terminal:icon")}</span>
           <span className="text-[9.5px] font-normal text-[var(--text-muted)]">
-            Clear to hide
+            {tr("interface:clearToHide")}
           </span>
         </span>
         <div className="flex gap-2">
@@ -138,7 +140,7 @@ export function StatusLineSegmentInspector({
             aria-label={`${STATUS_LINE_SEGMENT_LABELS[segment.id]} icon`}
             aria-invalid={Boolean(iconError)}
             aria-describedby={iconError ? "status-line-icon-error" : undefined}
-            placeholder="Emoji or symbol"
+            placeholder={tr("interface:emojiOrSymbol")}
             className={`h-9 min-w-0 flex-1 rounded-lg border bg-[var(--bg-primary)] px-2.5 text-center text-[15px] text-[var(--text-primary)] outline-none transition-colors focus:ring-1 ${
               iconError
                 ? "border-[var(--accent-red)] focus:ring-[var(--accent-red)]/30"
@@ -152,7 +154,7 @@ export function StatusLineSegmentInspector({
             aria-label={`Reset ${STATUS_LINE_SEGMENT_LABELS[segment.id]} icon`}
             className="h-9 rounded-lg border border-[var(--border)] px-2.5 text-[10.5px] font-medium text-[var(--text-muted)] outline-none transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-secondary)] focus-visible:ring-1 focus-visible:ring-[var(--accent-blue)] disabled:cursor-not-allowed disabled:opacity-35"
           >
-            Reset
+            {tr("navigation:resetLayout")}
           </button>
         </div>
         {iconError ? (
@@ -165,14 +167,14 @@ export function StatusLineSegmentInspector({
           </span>
         ) : (
           <span className="mt-1.5 block text-[9.5px] text-[var(--text-muted)]">
-            Use an emoji or short symbol. Reset restores the default.
+            {tr("interface:useAnEmojiOrShortSymbolReset")}
           </span>
         )}
       </label>
 
       <fieldset className="mt-4">
         <legend className="mb-2 text-[11px] font-medium text-[var(--text-secondary)]">
-          Color
+          {tr("interface:color")}
         </legend>
         <div className="flex flex-wrap gap-1.5">
           {STATUS_LINE_COLORS.map((color) => {

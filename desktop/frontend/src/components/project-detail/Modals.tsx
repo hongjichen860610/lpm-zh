@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { ConfirmDialog } from "../ui/ConfirmDialog";
 import { ActionInputsModal } from "./ActionInputsModal";
 import { ActionRunCard } from "./ActionRunCard";
@@ -9,6 +10,7 @@ interface ModalsProps {
 }
 
 export function Modals({ projectName, actionModals }: ModalsProps) {
+  const tr = useCoreText();
   const { confirm, inputs, running } = actionModals;
   return (
     <>
@@ -16,10 +18,10 @@ export function Modals({ projectName, actionModals }: ModalsProps) {
         open={confirm.action !== null}
         body={
           <>
-            Run <span className="font-medium text-[var(--text-primary)]">{confirm.action?.label}</span>?
+            {tr("navigation:run")} <span className="font-medium text-[var(--text-primary)]">{confirm.action?.label}</span>?
           </>
         }
-        confirmLabel="Run"
+        confirmLabel={tr("navigation:run")}
         onCancel={confirm.onCancel}
         onConfirm={confirm.onConfirm}
       />

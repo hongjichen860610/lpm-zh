@@ -1,8 +1,10 @@
+import { useCoreText } from "../../i18n";
 import { lessonLength, type CatalogLesson } from "../../lessonCatalog";
 import { LessonThumbnail } from "../LessonThumbnail";
 import { openLesson } from "./lessonLinks";
 
 export function LessonCard({ lesson, isNew }: { lesson: CatalogLesson; isNew: boolean }) {
+  const tr = useCoreText();
   return (
     <button
       type="button"
@@ -22,7 +24,7 @@ export function LessonCard({ lesson, isNew }: { lesson: CatalogLesson; isNew: bo
         </span>
         {isNew && (
           <span className="mt-px shrink-0 rounded bg-[var(--accent-violet)]/15 px-1.5 text-[10px] font-semibold leading-4 text-[var(--accent-violet)]">
-            New
+            {tr("workspace:new")}
           </span>
         )}
       </span>

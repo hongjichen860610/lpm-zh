@@ -1,8 +1,9 @@
+import { useCoreText } from "../../i18n";
 import { useState } from "react";
 import { decodeInvite } from "../../peer/invite";
 import { decodeShareInvite } from "../../share/invite";
 import { useTabShares } from "../../store/tabShares";
-import { MACHINE } from "../../machineWords";
+import { MACHINE } from "../../i18n/machineLabels";
 import { BTN_PRIMARY } from "../ui/buttons";
 
 // The primary way to connect: paste one invite string. The field recognizes a
@@ -17,6 +18,7 @@ export function PasteInviteField({
   // Resolves false when the connection failed, which keeps the invite here to retry.
   onConnect: (invite: string) => Promise<boolean> | void;
 }) {
+  const tr = useCoreText();
   const [value, setValue] = useState("");
   const trimmed = value.trim();
   // A shared tab's invite opens that tab rather than pairing the machine.
@@ -51,7 +53,7 @@ export function PasteInviteField({
                 submit();
               }
             }}
-            placeholder={`Paste invite from ${MACHINE.otherMachine}`}
+            placeholder={tr("connected:pasteInviteFromDevice", { device: MACHINE.otherMachine })}
             spellCheck={false}
             autoCapitalize="off"
             autoCorrect="off"
@@ -84,16 +86,16 @@ export function PasteInviteField({
           disabled={!canConnect}
           className={`shrink-0 ${BTN_PRIMARY}`}
         >
-          {shared ? "Join" : busy ? "Connecting…" : "Connect"}
+          {shared ? tr("connected:join") : busy ? tr("connected:connecting") : tr("connected:connect")}
         </button>
       </div>
       {(valid || invalid) && (
         <p className="mt-1 text-[11px] text-[var(--text-muted)]">
           {shared
-            ? "An invite to a shared tab. Join to open it."
+            ? tr("connected:anInviteToASharedTabJoin")
             : decoded
-            ? `Ready to connect to ${decoded.hosts[0]}.`
-            : "That isn't a complete invite — paste the whole thing, or enter details manually."}
+            ? tr("connected:readyToConnectToHost", { host: decoded.hosts[0] })
+            : tr("connected:thatIsnTACompleteInvitePaste")}
         </p>
       )}
     </div>

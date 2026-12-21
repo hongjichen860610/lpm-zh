@@ -3,7 +3,8 @@ import { isMac, isWindows } from "./platform";
 
 // lpm installs a new version itself on macOS and Windows; on Linux the update
 // notice leads to the release, installed the way the app was.
-export const UPDATES_INSTALL_IN_APP = isMac || isWindows;
+export const PERSONAL_BUILD = import.meta.env.VITE_LPM_ZH_PERSONAL === "1";
+export const UPDATES_INSTALL_IN_APP = !PERSONAL_BUILD && (isMac || isWindows);
 
 const RELEASES_URL = "https://github.com/gug007/lpm/releases";
 

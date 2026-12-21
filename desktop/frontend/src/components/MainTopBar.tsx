@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { type CSSProperties } from "react";
 import { chordLabel } from "../keys";
 import { BoardToggleButton } from "./BoardToggleButton";
@@ -12,6 +13,7 @@ export function MainTopBar({
   isFullscreen: boolean;
   onExpand: () => void;
 }) {
+  const tr = useCoreText();
   return (
     <div className="app-drag flex h-2 shrink-0 items-center">
       <div
@@ -21,7 +23,7 @@ export function MainTopBar({
           onClick={onExpand}
           style={{ "--app-draggable": "no-drag" } as CSSProperties}
           className="flex h-5 w-5 items-center justify-center rounded text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
-          title={`Expand sidebar (${chordLabel({ key: "b", meta: true })})`}
+          title={tr("interface:expandSidebar", { shortcut: chordLabel({ key: "b", meta: true }) })}
         >
           <SidebarIcon />
         </button>

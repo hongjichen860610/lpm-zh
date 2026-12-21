@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { SearchIcon } from "../icons";
 
 interface FilesContentSearchProps {
@@ -10,11 +11,12 @@ interface FilesContentSearchProps {
 // What the filter offers when no file name matches: the same text searched
 // inside the files, in the Search view.
 export function FilesContentSearch({ query, headline, onSearch }: FilesContentSearchProps) {
+  const tr = useCoreText();
   const needle = query.trim();
   return (
     <div className="flex flex-col gap-1 px-2 py-3 text-[11px]">
       <p className="break-words px-2 pb-1 text-center text-[var(--text-muted)]">
-        {headline ?? `No file name matches “${needle}”`}
+        {headline ?? tr("workspace:noFileNameMatchesQuery", { query: needle })}
       </p>
       <button
         type="button"
@@ -22,7 +24,7 @@ export function FilesContentSearch({ query, headline, onSearch }: FilesContentSe
         className="flex items-center gap-2 rounded-md px-2 py-1.5 text-left text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] [&_svg]:h-3.5 [&_svg]:w-3.5"
       >
         <SearchIcon />
-        Search inside files
+        {tr("workspace:searchInsideFiles")}
       </button>
     </div>
   );

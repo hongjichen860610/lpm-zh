@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useState } from "react";
 import type { ZoneDisplay } from "../../types";
 import type { RowMenuState } from "../../hooks/useRowMenu";
@@ -19,6 +20,7 @@ const NEW_ZONE: ZoneDetails = { label: "", rows: 1 };
 // The empty-space menu of the header and footer rows, and the dialog its
 // Create zone… opens.
 export function RowMenus({ projectName, snapshot, menu, onClose, onNewAction }: RowMenusProps) {
+  const tr = useCoreText();
   const [createIn, setCreateIn] = useState<ZoneDisplay | null>(null);
   return (
     <>
@@ -36,7 +38,7 @@ export function RowMenus({ projectName, snapshot, menu, onClose, onNewAction }: 
         <ZoneDialog
           mode="create"
           row={createIn}
-          placeholder="Optional"
+          placeholder={tr("interface:optional")}
           initial={NEW_ZONE}
           onCancel={() => setCreateIn(null)}
           onSubmit={(details) => {

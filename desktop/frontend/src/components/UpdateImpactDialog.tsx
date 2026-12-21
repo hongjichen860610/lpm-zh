@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { ROWS, TAB_TITLES } from "../settings-registry";
 import { canWaitFor, keptLine, reviewTitle, stopDetail, type UpdateImpact } from "../updateImpact";
 import { BusyAgentPlaceList } from "./BusyAgentPlaceList";
@@ -21,6 +22,7 @@ interface UpdateImpactDialogProps {
 // What updating now would stop, and the choice to wait for it instead: asked when
 // Update is pressed while something the restart can't keep is running.
 export function UpdateImpactDialog({ review, onCancel, onNow, onWait }: UpdateImpactDialogProps) {
+  const tr = useCoreText();
   const impact = review?.impact;
   const stops = (impact?.stops ?? []).map((stop) => ({ ...stop, key: stop.project }));
   const waits = (impact?.waits ?? []).map((w, i) => ({
@@ -45,10 +47,10 @@ export function UpdateImpactDialog({ review, onCancel, onNow, onWait }: UpdateIm
         <div className="space-y-3">
           {stops.length > 0 && (
             <div>
-              <p>lpm restarts to update, and these terminals don't keep running through it:</p>
+              <p>{tr("interface:lpmRestartsToUpdateAndTheseTerminals")}</p>
               <BusyAgentPlaceList places={stops} detail={stopDetail} />
               <p className="mt-1.5 text-xs text-[var(--text-muted)]">
-                Agents there stop mid-task, and other programs end.{" "}
+                {tr("interface:agentsThereStopMidTaskAndOther")}{" "}
                 {impact?.hosting
                   ? `They were opened before “${KEEP_RUNNING.label}” was on; new terminals keep running.`
                   : `“${KEEP_RUNNING.label}” is off in Settings › ${TAB_TITLES[KEEP_RUNNING.tab]}.`}
@@ -57,7 +59,7 @@ export function UpdateImpactDialog({ review, onCancel, onNow, onWait }: UpdateIm
           )}
           {waits.length > 0 && (
             <div>
-              <p>These actions run inside lpm, so the restart stops them:</p>
+              <p>{tr("interface:theseActionsRunInsideLpmSoThe")}</p>
               <BusyAgentPlaceList places={waits} detail={(w) => w.project} />
             </div>
           )}

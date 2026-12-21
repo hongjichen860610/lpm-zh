@@ -58,7 +58,7 @@ pub(crate) use ownership::push_control;
 pub(crate) use guest::serve_relayed;
 pub(crate) use guestlink::{drain, Arrivals, GuestLink, Incoming};
 
-const DEFAULT_PORT: u16 = 8766; // mobile owns 8765
+const DEFAULT_PORT: u16 = if crate::personal::ENABLED { 18766 } else { 8766 }; // mobile owns 8765
 const POLL: Duration = Duration::from_millis(25); // outbound cadence while frames keep coming
 /// How long frames go out at once after a frame whose answer comes from another
 /// thread (a range read, an upload, a terminal's echo), instead of waiting out
@@ -3254,7 +3254,7 @@ mod tests {
 
     #[test]
     fn effective_port_defaults_to_8766() {
-        assert_eq!(effective_port(0), 8766);
+        assert_eq!(effective_port(0), DEFAULT_PORT);
         assert_eq!(effective_port(9000), 9000);
     }
 

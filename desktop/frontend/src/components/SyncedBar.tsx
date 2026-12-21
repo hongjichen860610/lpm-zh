@@ -1,3 +1,4 @@
+import { i18n, useCoreText } from "../i18n";
 import { useEffect, useState } from "react";
 import { toast } from "../notifications/toast";
 import { Play, RefreshCw } from "lucide-react";
@@ -19,6 +20,7 @@ interface SyncedBarProps {
 // another Mac, kept current, for running and testing here. Deliberately not a card
 // — it sits under the header without competing with the terminal for attention.
 export function SyncedBar({ follow, macName }: SyncedBarProps) {
+  const tr = useCoreText();
   useTick(TICK_MS);
   const [removing, setRemoving] = useState(false);
 
@@ -35,13 +37,13 @@ export function SyncedBar({ follow, macName }: SyncedBarProps) {
       <span className="min-w-0 flex-1 truncate text-[var(--text-secondary)]">
         {paused ? (
           <>
-            <span className="text-[var(--accent-amber)]">Sync paused</span>
+            <span className="text-[var(--accent-amber)]">{tr("connected:syncPaused")}</span>
             <Dot />
             {follow.paused}
           </>
         ) : (
           <>
-            Mirror of <span className="text-[var(--text-primary)]">{macName}</span>
+            {tr("connected:mirrorOf")} <span className="text-[var(--text-primary)]">{macName}</span>
             {follow.lastBranch && (
               <>
                 <Dot />
@@ -59,18 +61,18 @@ export function SyncedBar({ follow, macName }: SyncedBarProps) {
           icon={<RefreshCw size={11} />}
           onClick={() => void followResume(follow.project).catch(fail)}
         >
-          Retry now
+          {tr("connected:retryNow")}
         </BarButton>
       )}
       {paused ? (
         <BarButton icon={<Play size={11} />} onClick={() => void followResume(follow.project).catch(fail)}>
-          Resume
+          {tr("connected:resume")}
         </BarButton>
       ) : (
-        <BarButton onClick={() => void followPause(follow.project).catch(fail)}>Pause</BarButton>
+        <BarButton onClick={() => void followPause(follow.project).catch(fail)}>{tr("connected:pause")}</BarButton>
       )}
-      <BarButton onClick={() => void followStop(follow.project).catch(fail)}>Stop syncing</BarButton>
-      <BarButton onClick={() => setRemoving(true)}>Remove copy</BarButton>
+      <BarButton onClick={() => void followStop(follow.project).catch(fail)}>{tr("connected:stopSyncing")}</BarButton>
+      <BarButton onClick={() => setRemoving(true)}>{tr("connected:removeCopy")}</BarButton>
 
       <RemoveSyncedCopyDialog
         open={removing}
@@ -87,20 +89,20 @@ function Dot() {
 }
 
 function statusLabel(follow: FollowState): string {
-  if (isFirstSync(follow)) return "first sync running";
-  if (follow.syncing) return "syncing now";
+  if (isFirstSync(follow)) return i18n.t("connected:firstSyncRunning");
+  if (follow.syncing) return i18n.t("connected:syncingNow");
   if (follow.lastError) return follow.lastError;
-  return `${sinceLabel(follow.lastSyncedAt)}${follow.files ? ` · ${follow.files} files` : ""}`;
+  return `${sinceLabel(follow.lastSyncedAt)}${follow.files ? i18n.t("connected:totalFiles", { total: follow.files }) : ""}`;
 }
 
 function sinceLabel(at: number): string {
   const seconds = Math.max(0, Math.round((Date.now() - at) / 1000));
-  if (seconds < 60) return "just now";
+  if (seconds < 60) return i18n.t("connected:justNow");
   const minutes = Math.round(seconds / 60);
-  if (minutes < 60) return `${minutes}m ago`;
+  if (minutes < 60) return i18n.t("connected:timeMAgo", { time: minutes });
   const hours = Math.round(minutes / 60);
-  if (hours < 24) return `${hours}h ago`;
-  return `${Math.round(hours / 24)}d ago`;
+  if (hours < 24) return i18n.t("connected:timeHAgo", { time: hours });
+  return i18n.t("connected:timeDAgo", { time: Math.round(hours / 24) });
 }
 
 function useTick(everyMs: number): void {

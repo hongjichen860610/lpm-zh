@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useMemo, useState } from "react";
 import { RotateCw } from "lucide-react";
 import type { ActionInfo } from "../types";
@@ -24,6 +25,7 @@ interface AppTabViewProps {
 // its data is and a refresh. The page keeps running while another tab is in
 // front, and keeps clear of anything the app draws over it.
 export function AppTabView({ tabId, project, actionName, action, label, active }: AppTabViewProps) {
+  const tr = useCoreText();
   const page = action?.app ?? action?.popup;
   const drawn = !page || (SHOWN_FORMATS.has(page.format) && !page.problem);
   const { content, loading, failure, refresh } = useActionPopup(
@@ -79,8 +81,8 @@ export function AppTabView({ tabId, project, actionName, action, label, active }
         {drawn && (
           <button
             type="button"
-            aria-label="Refresh"
-            title="Refresh"
+            aria-label={tr("terminal:refresh")}
+            title={tr("terminal:refresh")}
             onClick={() => {
               setFrameFailure(null);
               refresh();

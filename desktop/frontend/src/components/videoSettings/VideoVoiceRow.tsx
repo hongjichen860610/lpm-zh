@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useVoiceSample } from "../../hooks/useVoiceSample";
 import { KOKORO_VOICES, kokoroVoiceName, kokoroVoiceShortName } from "../../kokoroVoices";
 import { videoSample } from "../../videoVoice";
@@ -16,11 +17,12 @@ export function VideoVoiceRow({
   onChange: (voice: string) => void;
   sampleUnavailable: string | null;
 }) {
+  const tr = useCoreText();
   const { sample, play, stop } = useVoiceSample(videoSample);
   const options = KOKORO_VOICES.includes(value) ? KOKORO_VOICES : [value, ...KOKORO_VOICES];
 
   return (
-    <SettingsRow label="Voice" description="Kokoro, on this Mac · English">
+    <SettingsRow label={tr("connected:voice")} description={tr("interface:kokoroOnThisMacEnglish")}>
       <div className="flex items-center gap-1.5">
         <VoiceSampleButton
           voice={`local/${value}`}
@@ -36,7 +38,7 @@ export function VideoVoiceRow({
             stop();
             onChange(e.target.value);
           }}
-          aria-label="Voice"
+          aria-label={tr("connected:voice")}
         >
           {options.map((voice) => (
             <option key={voice} value={voice}>

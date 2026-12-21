@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useState } from "react";
 import { customMinutes, minutesUntil, untilAt } from "../keepAwake";
 import { KA_FIELD, KA_LINK } from "./keepAwakeStyles";
@@ -13,6 +14,7 @@ const KINDS: { kind: Kind; label: string }[] = [
 // Custom… in "For a set time": hours and minutes from now, or a time of day
 // (the next time the clock reads it).
 export function KeepAwakeCustomTime({ onStart, onBack }: { onStart: (minutes: number) => void; onBack: () => void }) {
+  const tr = useCoreText();
   const [kind, setKind] = useState<Kind>("for");
   const [hours, setHours] = useState("1");
   const [minutes, setMinutes] = useState("30");
@@ -35,7 +37,7 @@ export function KeepAwakeCustomTime({ onStart, onBack }: { onStart: (minutes: nu
       <div className="flex items-center gap-1">
         <div
           role="radiogroup"
-          aria-label="Keep awake for a length of time or until a time of day"
+          aria-label={tr("interface:keepAwakeForALengthOfTime")}
           className="flex rounded-md border border-[var(--border)] bg-[var(--bg-primary)] p-px"
         >
           {KINDS.map((k) => (
@@ -58,7 +60,7 @@ export function KeepAwakeCustomTime({ onStart, onBack }: { onStart: (minutes: nu
         <Tooltip content="Back to the preset times" triggerClassName="ml-auto inline-flex">
           <button
             type="button"
-            aria-label="Back to the preset times"
+            aria-label={tr("interface:backToThePresetTimes")}
             onClick={onBack}
             className={`${KA_LINK} text-[var(--text-muted)] hover:text-[var(--text-primary)]`}
           >
@@ -71,7 +73,7 @@ export function KeepAwakeCustomTime({ onStart, onBack }: { onStart: (minutes: nu
           <>
             <input
               id="keep-awake-hours"
-              aria-label="Hours"
+              aria-label={tr("workflow:hours")}
               type="number"
               min={0}
               max={99}
@@ -82,7 +84,7 @@ export function KeepAwakeCustomTime({ onStart, onBack }: { onStart: (minutes: nu
             <span>h</span>
             <input
               id="keep-awake-minutes"
-              aria-label="Minutes"
+              aria-label={tr("interface:minutes")}
               type="number"
               min={0}
               max={59}
@@ -90,13 +92,13 @@ export function KeepAwakeCustomTime({ onStart, onBack }: { onStart: (minutes: nu
               onChange={(e) => setMinutes(e.target.value)}
               className={`${KA_FIELD} w-11`}
             />
-            <span>min</span>
+            <span>{tr("interface:min")}</span>
           </>
         ) : (
           <>
             <input
               id="keep-awake-until-hours"
-              aria-label="Hour of the day, 0 to 23"
+              aria-label={tr("interface:hourOfTheDay0To23")}
               inputMode="numeric"
               maxLength={2}
               value={atHours}
@@ -106,7 +108,7 @@ export function KeepAwakeCustomTime({ onStart, onBack }: { onStart: (minutes: nu
             <span>:</span>
             <input
               id="keep-awake-until-minutes"
-              aria-label="Minutes past the hour"
+              aria-label={tr("interface:minutesPastTheHour")}
               inputMode="numeric"
               maxLength={2}
               value={atMinutes}
@@ -121,7 +123,7 @@ export function KeepAwakeCustomTime({ onStart, onBack }: { onStart: (minutes: nu
           disabled={total === null}
           className={`${KA_LINK} ml-auto font-medium text-[var(--text-primary)] disabled:cursor-not-allowed disabled:opacity-40`}
         >
-          Start
+          {tr("services:start")}
         </button>
       </div>
     </form>

@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { toast } from "../notifications/toast";
 import { armRunAfter, useRunAfter } from "../store/runAfter";
 import { ClockIcon } from "./icons";
@@ -6,6 +7,7 @@ import { ActionInputsModal } from "./project-detail/ActionInputsModal";
 // An action's questions, asked as it's set to wait so nothing waits on an
 // answer later: "Runs once, after CI passes on main" over them.
 export function RunAfterArmDialog() {
+  const tr = useCoreText();
   const arming = useRunAfter((s) => s.arming);
   const setArming = useRunAfter((s) => s.setArming);
   if (!arming) return null;
@@ -20,7 +22,7 @@ export function RunAfterArmDialog() {
           <span className="flex shrink-0 text-[var(--accent-amber)]">
             <ClockIcon size={13} />
           </span>
-          <span className="min-w-0 flex-1">Runs once, after {option.label}</span>
+          <span className="min-w-0 flex-1">{tr("interface:runsOnceAfter")} {option.label}</span>
           {option.now && <span className="shrink-0 text-[var(--text-muted)]">{option.now}</span>}
         </div>
       }

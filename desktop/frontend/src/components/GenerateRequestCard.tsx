@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useEffect, useRef, useState } from "react";
 import { AudioLines, ImageIcon, KeyRound } from "lucide-react";
 import { BrowserOpenURL } from "../../bridge/runtime";
@@ -28,6 +29,7 @@ export function GenerateRequestCard({
   waiting: number;
   onAnswer: (decision: GenerateDecision, prompt?: string, key?: string) => Promise<void>;
 }) {
+  const tr = useCoreText();
   const [prompt, setPrompt] = useState(request.prompt);
   const [editing, setEditing] = useState(false);
   const [key, setKey] = useState("");
@@ -93,7 +95,7 @@ export function GenerateRequestCard({
             type="password"
             value={key}
             onChange={(e) => setKey(e.target.value)}
-            placeholder="Paste key"
+            placeholder={tr("advanced:pasteKey")}
             aria-label={`${request.keyLabel} API key`}
             autoComplete="off"
             spellCheck={false}
@@ -104,7 +106,7 @@ export function GenerateRequestCard({
             onClick={() => request.needsKey && BrowserOpenURL(SPEECH_KEY_URL[request.needsKey])}
             className="text-[11px] text-[var(--text-secondary)] underline underline-offset-2 hover:text-[var(--text-primary)]"
           >
-            Get a key
+            {tr("connected:getAKey")}
           </button>
         </div>
       )}
@@ -157,7 +159,7 @@ export function GenerateRequestCard({
         </button>
         {allowAsProject && (
           <button type="button" disabled={busy} onClick={() => void send("once")} className={BTN_SECONDARY}>
-            Just this once
+            {tr("interface:justThisOnce")}
           </button>
         )}
         <button

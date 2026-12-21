@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useState } from "react";
 import { ChevronRight } from "lucide-react";
 import { PasteInviteField } from "./PasteInviteField";
@@ -18,6 +19,7 @@ export function AddMacPanel({
   onInvite: (raw: string) => Promise<boolean> | void;
   onManual: (address: string, port: number, code: string) => Promise<boolean>;
 }) {
+  const tr = useCoreText();
   const [manualOpen, setManualOpen] = useState(false);
   const [address, setAddress] = useState("");
   const [port, setPort] = useState("8766");
@@ -45,7 +47,7 @@ export function AddMacPanel({
         aria-expanded={manualOpen}
         className="flex w-full items-center px-4 py-3 text-left text-[13px] text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)]"
       >
-        <span className="flex-1">Enter details manually</span>
+        <span className="flex-1">{tr("connected:enterDetailsManually")}</span>
         <ChevronRight
           size={14}
           className={`text-[var(--text-muted)] transition-transform ${manualOpen ? "rotate-90" : ""}`}
@@ -58,13 +60,13 @@ export function AddMacPanel({
             <input
               value={address}
               onChange={(e) => setAddress(e.target.value)}
-              placeholder="Address"
+              placeholder={tr("connected:address")}
               className={`${FIELD_CLASS} min-w-0 flex-1`}
             />
             <input
               value={port}
               onChange={(e) => setPort(e.target.value)}
-              placeholder="Port"
+              placeholder={tr("connected:port")}
               inputMode="numeric"
               className={`${FIELD_CLASS} w-20 shrink-0 tabular-nums`}
             />
@@ -79,7 +81,7 @@ export function AddMacPanel({
                   void submit();
                 }
               }}
-              placeholder="Pairing code"
+              placeholder={tr("connected:pairingCode")}
               className={`${FIELD_CLASS} min-w-0 flex-1 font-mono tracking-widest`}
             />
             <button
@@ -87,7 +89,7 @@ export function AddMacPanel({
               disabled={!canSubmit}
               className={`shrink-0 ${BTN_PRIMARY}`}
             >
-              Connect
+              {tr("connected:connect")}
             </button>
           </Row>
         </>

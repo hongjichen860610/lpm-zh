@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useToolkitCapabilities } from "../../hooks/useToolkitCapabilities";
 import type { AgentCapability, CapabilityKind } from "../../toolkit";
@@ -57,6 +58,7 @@ interface ToolkitViewProps {
 // and only edits the markdown files it can author safely.
 /** @deprecated Agent setup is going away in a future release, so don't build on it. */
 export function ToolkitView({ project, cwd, visible, focused }: ToolkitViewProps) {
+  const tr = useCoreText();
   const { data, error, loading, scannedAt, refresh } = useToolkitCapabilities(cwd, visible);
   const [cli, setCli] = useState<CliFilter>("all");
   const [kindFilter, setKindFilter] = useState<CapabilityKind | null>(null);
@@ -339,10 +341,10 @@ export function ToolkitView({ project, cwd, visible, focused }: ToolkitViewProps
               bug. */}
           <span className="text-[var(--text-secondary)]">
             {filtering
-              ? `${matched.length} of ${forCli.length} match`
-              : `${forCli.length} capabilities`}
+              ? tr("connected:matchedOfTotalMatch", { matched: matched.length, total: forCli.length })
+              : tr("connected:totalCapabilities", { total: forCli.length })}
           </span>
-          {attention > 0 && ` · ${attention} need attention`}
+          {attention > 0 && tr("connected:totalNeedAttention", { total: attention })}
           {kindFilter && (
             <>
               {" · "}
@@ -351,7 +353,7 @@ export function ToolkitView({ project, cwd, visible, focused }: ToolkitViewProps
                 onClick={() => setKindFilter(null)}
                 className="text-[var(--text-secondary)] underline decoration-dotted underline-offset-2"
               >
-                {KIND_LABELS[kindFilter].toLowerCase()} only — show everything
+                {KIND_LABELS[kindFilter].toLowerCase()} {tr("connected:onlyShowEverything")}
               </button>
             </>
           )}
@@ -361,39 +363,38 @@ export function ToolkitView({ project, cwd, visible, focused }: ToolkitViewProps
       {error && <Notice tone="bad">{error}</Notice>}
       {data?.truncated && (
         <Notice tone="warn">
-          Too many capability files to list them all — this view is incomplete.
+          {tr("connected:tooManyCapabilityFilesToListThem")}
         </Notice>
       )}
       {data?.remote && (
         <p className="shrink-0 px-1 text-[10.5px] text-[var(--text-muted)]">
-          Scanned over SSH — remote capabilities are read-only here.
+          {tr("connected:scannedOverSshRemoteCapabilitiesAreRead")}
         </p>
       )}
       {/* Only when something is actually blocked by it. An untrusted directory
           with no project servers has nothing to warn about. */}
       {pendingOnTrust > 0 && (
         <Notice tone="warn">
-          {pendingOnTrust} project MCP server{pendingOnTrust === 1 ? "" : "s"} will not start
-          until you trust this directory in Claude Code.
+          {tr("connected:projectServers", { count: pendingOnTrust })} {tr("connected:willNotStartUntilYouTrustThis")}
         </Notice>
       )}
 
       {!data ? (
         <EmptyState
-          title={loading ? "Scanning…" : "Nothing scanned yet"}
-          body="Agent setup reads the skills, MCP servers and plugins the agent in this directory would load."
+          title={loading ? tr("connected:scanning") : tr("connected:nothingScannedYet")}
+          body={tr("connected:agentSetupReadsTheSkillsMcpServers")}
           icon={<LayersIcon />}
         />
       ) : all.length === 0 ? (
         <EmptyState
-          title="No capabilities found"
-          body="Nothing is installed for Claude Code or Codex in this directory or your home."
+          title={tr("connected:noCapabilitiesFound")}
+          body={tr("connected:nothingIsInstalledForClaudeCodeOr")}
           icon={<LayersIcon />}
         >
           {canCreate && (
             <div className="mt-4">
               <AIButton onClick={() => startCreate("")}>
-                New skill
+                {tr("connected:newSkill")}
               </AIButton>
             </div>
           )}
@@ -411,13 +412,13 @@ export function ToolkitView({ project, cwd, visible, focused }: ToolkitViewProps
           {nodes.length === 0 ? (
             <div className="min-h-0 flex-1">
               <EmptyState
-                title="No matches"
-                body="Nothing here matches that filter. Press esc to clear it."
+                title={tr("connected:noMatches")}
+                body={tr("connected:nothingHereMatchesThatFilterPressEsc")}
               >
                 {canCreate && (
                   <div className="mt-4">
                     <AIButton onClick={() => startCreate(seedFromQuery)}>
-                      {seedFromQuery ? `New skill "${seedFromQuery}"` : "New skill"}
+                      {seedFromQuery ? tr("connected:newSkillName", { name: seedFromQuery }) : tr("connected:newSkill")}
                     </AIButton>
                   </div>
                 )}

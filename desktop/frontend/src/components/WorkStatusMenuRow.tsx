@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import type { CSSProperties } from "react";
 import { Keyboard } from "lucide-react";
 import { CheckIcon, PencilIcon, XIcon } from "./icons";
@@ -45,6 +46,7 @@ export function WorkStatusMenuRow({
   recording,
   onRecord,
 }: WorkStatusMenuRowProps) {
+  const tr = useCoreText();
   const listening = recording !== undefined;
   const aux = { "--aux": `${(actions ? 3 : 1) * AUX_SLOT}px` } as CSSProperties;
   return (
@@ -78,7 +80,7 @@ export function WorkStatusMenuRow({
           <span className="shrink-0 text-[10px] text-[var(--accent-cyan)]">{recording}</span>
         ) : (
           <>
-            {asks && <span className="shrink-0 text-[10px] text-[var(--text-muted)]">asks</span>}
+            {asks && <span className="shrink-0 text-[10px] text-[var(--text-muted)]">{tr("interface:asks")}</span>}
             {shortcut && (
               <span className="shrink-0 text-[10px] tracking-wide text-[var(--text-muted)]">{shortcut}</span>
             )}

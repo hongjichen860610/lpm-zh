@@ -1,8 +1,9 @@
+import { useCoreText } from "../i18n";
 import { useEffect, useState } from "react";
 import { EventsOn } from "../../bridge/runtime";
 import { RemoteRespondPairRequest } from "../../bridge/commands";
 import { Modal } from "./ui/Modal";
-import { MACHINE } from "../machineWords";
+import { MACHINE } from "../i18n/machineLabels";
 
 interface PairRequest {
   requestId: string;
@@ -19,6 +20,7 @@ function groupCode(code: string): string {
 // at any time — is caught regardless of which view is open. The Mac never auto-
 // approves: connecting requires an explicit Allow here.
 export function PairApprovalHost() {
+  const tr = useCoreText();
   const [request, setRequest] = useState<PairRequest | null>(null);
 
   useEffect(() => {
@@ -53,25 +55,25 @@ export function PairApprovalHost() {
       contentClassName="w-[380px] rounded-2xl border border-[var(--border)] bg-[var(--bg-primary)] p-6 shadow-2xl"
     >
       <h2 className="text-base font-semibold text-[var(--text-primary)]">
-        Allow this device to connect?
+        {tr("connected:allowThisDeviceToConnect")}
       </h2>
       <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
         <span className="font-medium text-[var(--text-primary)]">
           {request.name}
         </span>{" "}
-        wants to control {MACHINE.thisMachine} from the lpm app.
+        {tr("connected:wantsToControl")} {MACHINE.thisMachine} {tr("connected:fromTheLpmApp")}
       </p>
 
       <div className="mt-5 rounded-xl border border-[var(--border)] bg-[var(--bg-secondary)] px-4 py-4 text-center">
         <div className="text-[11px] font-medium uppercase tracking-wide text-[var(--text-muted)]">
-          Match code
+          {tr("connected:matchCode")}
         </div>
         <div className="mt-1.5 font-mono text-3xl font-semibold tracking-[0.2em] text-[var(--text-primary)] tabular-nums">
           {groupCode(request.matchCode)}
         </div>
       </div>
       <p className="mt-3 text-xs text-[var(--text-muted)]">
-        Only allow if this code matches the one shown on the phone.
+        {tr("connected:onlyAllowIfThisCodeMatchesThe")}
       </p>
 
       <div className="mt-5 flex justify-end gap-2">
@@ -79,13 +81,13 @@ export function PairApprovalHost() {
           onClick={() => respond(false)}
           className="rounded-lg border border-[var(--border)] px-4 py-2 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
         >
-          Deny
+          {tr("connected:deny")}
         </button>
         <button
           onClick={() => respond(true)}
           className="rounded-lg bg-[var(--text-primary)] px-4 py-2 text-sm font-medium text-[var(--bg-primary)] transition-all hover:opacity-90"
         >
-          Allow
+          {tr("connected:allow")}
         </button>
       </div>
     </Modal>

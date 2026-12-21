@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import type { ReactNode } from "react";
 import { X } from "lucide-react";
 
@@ -18,6 +19,7 @@ export function ShareCard({
   onLater: () => void;
   children: ReactNode;
 }) {
+  const tr = useCoreText();
   return (
     <div className="pointer-events-auto rounded-[14px] border border-[var(--border)] bg-[var(--bg-secondary)] p-3.5 shadow-2xl">
       <div className="flex items-center gap-2.5">
@@ -29,7 +31,7 @@ export function ShareCard({
         <button
           type="button"
           onClick={onLater}
-          aria-label="Answer later"
+          aria-label={tr("connected:answerLater")}
           title={laterHint}
           className="flex h-6 w-6 shrink-0 items-center justify-center self-start rounded-md text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)]"
         >

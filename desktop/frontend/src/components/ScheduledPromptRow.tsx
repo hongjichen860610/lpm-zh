@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { ImageIcon } from "lucide-react";
 import {
   cancelScheduled,
@@ -24,6 +25,7 @@ const ACTION_CLASS =
   "h-6 rounded-md px-2 text-[11px] text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-active)] hover:text-[var(--text-primary)]";
 
 export function ScheduledPromptRow({ item, hold, now, fromHistoryKey, onLeave }: ScheduledPromptRowProps) {
+  const tr = useCoreText();
   const status = promptStatus(item, hold, now);
   const images = Object.keys(item.images).length;
   const leaveThen = (run: () => unknown) => () => {
@@ -54,24 +56,24 @@ export function ScheduledPromptRow({ item, hold, now, fromHistoryKey, onLeave }:
             onClick={() => sendScheduledNow(item)}
             className={`${ACTION_CLASS} font-medium text-[var(--accent-blue-text)]`}
           >
-            Send now
+            {tr("terminal:sendNow")}
           </button>
           {item.state === "missed" ? (
             <>
               <button type="button" onClick={leaveThen(() => newTimeFor(item, fromHistoryKey))} className={ACTION_CLASS}>
-                New time
+                {tr("terminal:newTime")}
               </button>
               <button type="button" onClick={() => void keepScheduledAsDraft(item)} className={ACTION_CLASS}>
-                Keep as draft
+                {tr("terminal:keepAsDraft")}
               </button>
             </>
           ) : (
             <>
               <button type="button" onClick={leaveThen(() => editScheduled(item))} className={ACTION_CLASS}>
-                Edit
+                {tr("workflow:edit")}
               </button>
               <button type="button" onClick={() => void cancelScheduled(item)} className={ACTION_CLASS}>
-                Cancel
+                {tr("workflow:cancel")}
               </button>
             </>
           )}

@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useState } from "react";
 import { shortDuration } from "../jobsFormat";
 import { EXTEND_CHOICES, TIME_PRESETS } from "../keepAwake";
@@ -21,6 +22,7 @@ export function KeepAwakeTime({
   onPick: (minutes: number) => void;
   onExtend: (minutes: number) => void;
 }) {
+  const tr = useCoreText();
   const [view, setView] = useState<"chips" | "presets" | "custom">("chips");
   const running = endsAt !== null;
   const pick = (minutes: number) => {
@@ -32,7 +34,7 @@ export function KeepAwakeTime({
 
   if (running && view === "chips") {
     return (
-      <div className="flex w-full flex-wrap items-center gap-1" role="group" aria-label="Add to the time left">
+      <div className="flex w-full flex-wrap items-center gap-1" role="group" aria-label={tr("interface:addToTheTimeLeft")}>
         {EXTEND_CHOICES.map((m) => (
           <Tooltip key={m} content={<KeepAwakeEndsAt minutes={m} from={endsAt} />} delay={300}>
             <button type="button" className={`${KA_CHIP} ${KA_CHIP_OFF}`} onClick={() => onExtend(m)}>
@@ -45,7 +47,7 @@ export function KeepAwakeTime({
           className={`${KA_CHIP} ${KA_CHIP_OFF} ml-auto border-dashed`}
           onClick={() => setView("presets")}
         >
-          Change…
+          {tr("settings:change")}
         </button>
       </div>
     );
@@ -61,13 +63,13 @@ export function KeepAwakeTime({
         </Tooltip>
       ))}
       <button type="button" className={`${KA_CHIP} ${KA_CHIP_OFF} border-dashed`} onClick={() => setView("custom")}>
-        Custom…
+        {tr("interface:custom")}
       </button>
       {running && (
         <Tooltip content="Back to the time running" triggerClassName="ml-auto inline-flex">
           <button
             type="button"
-            aria-label="Back to the time running"
+            aria-label={tr("interface:backToTheTimeRunning")}
             onClick={() => setView("chips")}
             className={`${KA_LINK} text-[var(--text-muted)] hover:text-[var(--text-primary)]`}
           >

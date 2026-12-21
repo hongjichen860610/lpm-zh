@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { FLOOR_CHOICES, type KeepAwakePrefs, type KeepAwakeState } from "../keepAwake";
 import { KeepAwakeCheckbox } from "./KeepAwakeCheckbox";
 import { KA_FIELD } from "./keepAwakeStyles";
@@ -16,6 +17,7 @@ export function KeepAwakeOptions({
   state: KeepAwakeState;
   onChange: (prefs: KeepAwakePrefs) => void;
 }) {
+  const tr = useCoreText();
   return (
     <div className="flex flex-col gap-0.5 py-1 text-[11px] text-[var(--text-secondary)]">
       {state.screenSupported && (
@@ -25,7 +27,7 @@ export function KeepAwakeOptions({
             checked={state.screen}
             onChange={(screen) => onChange({ screen })}
           />
-          Keep the screen on too
+          {tr("settings:screen")}
         </label>
       )}
       <label className={`${ROW} ${label(state.battery)}`}>
@@ -34,10 +36,10 @@ export function KeepAwakeOptions({
           checked={state.battery}
           onChange={(battery) => onChange({ battery })}
         />
-        On battery too, until
+        {tr("interface:onBatteryTooUntil")}
         <select
           id="keep-awake-floor"
-          aria-label="Battery level to stop at"
+          aria-label={tr("settings:floor")}
           value={state.floor}
           disabled={!state.battery}
           onChange={(e) => onChange({ floor: Number(e.target.value) })}

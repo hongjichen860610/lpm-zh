@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { MoreVerticalIcon } from "./icons";
 
 interface RowMenuButtonProps {
@@ -10,6 +11,7 @@ interface RowMenuButtonProps {
 
 /** A project row's ⋮, shown on hover and while its menu is open. */
 export function RowMenuButton({ open, label, placement, onOpen }: RowMenuButtonProps) {
+  const tr = useCoreText();
   return (
     <button
       type="button"
@@ -24,8 +26,8 @@ export function RowMenuButton({ open, label, placement, onOpen }: RowMenuButtonP
       className={`absolute right-1.5 ${placement} flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded text-[var(--text-muted)] transition-opacity hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] ${
         open ? "opacity-100" : "pointer-events-none opacity-0 group-hover:pointer-events-auto group-hover:opacity-100"
       }`}
-      title="More options"
-      aria-label={`More options for ${label}`}
+      title={tr("workspace:moreOptions")}
+      aria-label={tr("interface:moreFor", { name: label })}
     >
       <MoreVerticalIcon />
     </button>

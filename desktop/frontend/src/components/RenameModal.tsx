@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Modal } from "./ui/Modal";
 import { EmojiPickerButton, EmojiSlotButton } from "./EmojiPickerButton";
@@ -35,6 +36,7 @@ export function RenameModal({
   onClose,
   onSubmit,
 }: RenameModalProps) {
+  const tr = useCoreText();
   const [value, setValue] = useState(initialValue);
   const [emoji, setEmoji] = useState(initialEmoji);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -110,7 +112,7 @@ export function RenameModal({
             onClick={onClose}
             className="rounded-lg px-3 py-1.5 text-sm font-medium text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]"
           >
-            Cancel
+            {tr("workflow:cancel")}
           </button>
           <button
             type="submit"

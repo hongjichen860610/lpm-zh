@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { talkProjectLabel, type TalkProjectOption } from "../../talk/plan";
 import { TalkPickMenu } from "./TalkPickMenu";
 import { TALK_KEYCAP, TALK_VALUE_MENU } from "./talkStyles";
@@ -15,6 +16,7 @@ interface TalkCandidatesProps {
 // The projects the sentence could have meant, a tap (or 1–3) each, and the
 // rest behind Other….
 export function TalkCandidates({ candidates, projects, picks, onPick }: TalkCandidatesProps) {
+  const tr = useCoreText();
   return (
     <div className="flex min-w-0 flex-wrap items-center gap-1.5">
       {candidates.slice(0, TALK_CANDIDATES_SHOWN).map((name, i) => (
@@ -23,8 +25,8 @@ export function TalkCandidates({ candidates, projects, picks, onPick }: TalkCand
           <span className="truncate">{talkProjectLabel(name, projects)}</span>
         </button>
       ))}
-      <TalkPickMenu ariaLabel="Pick another project" picks={picks} picked="" onPick={onPick} className={TALK_VALUE_MENU}>
-        <span className="text-[var(--text-secondary)]">Other…</span>
+      <TalkPickMenu ariaLabel={tr("connected:pickAnotherProject")} picks={picks} picked="" onPick={onPick} className={TALK_VALUE_MENU}>
+        <span className="text-[var(--text-secondary)]">{tr("connected:other")}</span>
       </TalkPickMenu>
     </div>
   );

@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useEffect, useState } from "react";
 import { retryOnAccountOrToast } from "../../aiLimitToast";
 import { ChevronUp, WandSparkles } from "lucide-react";
@@ -55,6 +56,7 @@ export function ToolkitAiDraft({
   onRequest,
   onDraft,
 }: ToolkitAiDraftProps) {
+  const tr = useCoreText();
   const [progress, setProgress] = useState("");
   const [expanded, setExpanded] = useState(false);
   const ai = useAIPicker(true, cwd);
@@ -110,10 +112,10 @@ export function ToolkitAiDraft({
   };
 
   const status = generation.generating
-    ? progress || "Drafting…"
+    ? progress || tr("connected:drafting")
     : ai.anyAvailable
       ? ""
-      : "Install an AI coding CLI to use this.";
+      : tr("connected:installAnAiCodingCliToUse");
 
   // Collapsed, the shortcut costs one row instead of a quarter of the dialog —
   // the form below it is what most skills are written in. Anything already
@@ -125,9 +127,9 @@ export function ToolkitAiDraft({
           <WandSparkles size={12} />
         </span>
         <span className="min-w-0 flex-1 truncate text-[11.5px] text-[var(--text-muted)]">
-          {described || "Describe it and let AI draft the fields"}
+          {described || tr("connected:describeItAndLetAiDraftThe")}
         </span>
-        <span className={CHIP}>Draft</span>
+        <span className={CHIP}>{tr("connected:draft")}</span>
       </button>
     );
   }
@@ -151,7 +153,7 @@ export function ToolkitAiDraft({
           <WandSparkles size={12} />
         </span>
         <span className="text-[11.5px] font-medium text-[var(--text-primary)]">
-          Draft it with AI
+          {tr("connected:draftItWithAi")}
         </span>
         {/* A running draft reports into the composer's footer, so putting it
             away mid-run would hide the only sign it is working. */}
@@ -159,8 +161,8 @@ export function ToolkitAiDraft({
           <button
             type="button"
             onClick={() => setExpanded(false)}
-            title="Put it away"
-            aria-label="Put the AI drafter away"
+            title={tr("connected:putItAway")}
+            aria-label={tr("connected:putTheAiDrafterAway")}
             className="ml-auto rounded-md p-1 text-[var(--text-muted)] transition-colors hover:bg-[var(--tk-hover)] hover:text-[var(--text-primary)]"
           >
             <ChevronUp size={12} />
@@ -171,7 +173,7 @@ export function ToolkitAiDraft({
         autoFocus
         defaultValue={request}
         onChange={onRequest}
-        placeholder="Describe what the skill should do — it can read this project for context."
+        placeholder={tr("connected:describeWhatTheSkillShouldDoIt")}
         aiCwd={cwd}
         disabled={generation.generating || !ai.anyAvailable}
         footer={
@@ -188,9 +190,9 @@ export function ToolkitAiDraft({
                 onCancel={generation.cancel}
                 generating={generation.generating}
                 disabled={!ready}
-                label="Draft"
-                generatingLabel="Drafting…"
-                title="Draft the skill with AI"
+                label={tr("connected:draft")}
+                generatingLabel={tr("connected:drafting")}
+                title={tr("connected:draftTheSkillWithAi")}
                 aiCLIs={ai.aiCLIs}
                 selectedCLI={ai.selectedCLI}
                 selectedModel={ai.selectedModel}

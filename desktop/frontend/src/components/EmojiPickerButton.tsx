@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import {
   useLayoutEffect,
   useRef,
@@ -47,6 +48,7 @@ export function EmojiPickerButton({
   onChange,
   size = "sm",
 }: EmojiPickerButtonProps) {
+  const tr = useCoreText();
   // Keep the picker open while clicking back into the input so several emoji
   // can be inserted in a row.
   const { open, setOpen, toggleRef, panelRef, panelStyle } = useEmojiPanel(
@@ -83,7 +85,7 @@ export function EmojiPickerButton({
         type="button"
         onMouseDown={(e) => e.preventDefault()}
         onClick={() => setOpen((v) => !v)}
-        aria-label="Insert emoji"
+        aria-label={tr("interface:insertEmoji")}
         aria-pressed={open}
         className={toggleClass}
       >

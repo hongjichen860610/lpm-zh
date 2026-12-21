@@ -1,3 +1,4 @@
+import { i18n, useCoreText } from "../i18n";
 import type { ClaudeAccount } from "../types";
 import type { ClaudeAccountStatus } from "../store/accounts";
 import type { ClaudePool } from "../store/claudePool";
@@ -14,11 +15,11 @@ interface ClaudeAccountsSetupGuideProps {
 const NONE: string[] = [];
 
 const STEPS = [
-  { title: "Add an account", hint: "A name is enough — Work, Personal, Client." },
-  { title: "Sign in", hint: "Opens a terminal that signs Claude in." },
+  { get title() { return i18n.t("workspace:addAnAccount"); }, get hint() { return i18n.t("workspace:aNameIsEnoughWorkPersonalClient"); } },
+  { get title() { return i18n.t("workspace:signIn"); }, get hint() { return i18n.t("workspace:opensATerminalThatSignsClaudeIn"); } },
   {
-    title: "Put it to work",
-    hint: "Project menu → Claude account, or turn it on in Turn order below.",
+    get title() { return i18n.t("workspace:putItToWork"); },
+    get hint() { return i18n.t("workspace:projectMenuClaudeAccountOrTurnIt"); },
   },
 ] as const;
 
@@ -28,6 +29,7 @@ export function ClaudeAccountsSetupGuide({
   usage,
   pool,
 }: ClaudeAccountsSetupGuideProps) {
+  const tr = useCoreText();
   const switching = pool?.enabled ? pool.main : NONE;
   const { completion, currentStep, allComplete } = deriveClaudeSetupSteps(
     accounts,
@@ -45,10 +47,10 @@ export function ClaudeAccountsSetupGuide({
     <div className="bg-[var(--bg-secondary)]/45 px-4 py-4">
       <div className="flex items-center justify-between gap-4">
         <span className="text-[11px] font-medium text-[var(--text-secondary)]">
-          Finish setup
+          {tr("workspace:finishSetup")}
         </span>
         <span className="text-[10px] tabular-nums text-[var(--text-muted)]">
-          {completedCount} of {STEPS.length} complete
+          {completedCount} {tr("workspace:of")} {STEPS.length} {tr("workspace:complete")}
         </span>
       </div>
       <div className="mt-2 flex gap-1.5" aria-hidden="true">

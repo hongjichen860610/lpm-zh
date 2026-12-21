@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import type { ChromeImportRow } from "../../sites";
 import { StatusChip } from "../ui/StatusChip";
 
@@ -13,6 +14,7 @@ export function ChromeImportRowItem({
   onToggle: () => void;
   disabled: boolean;
 }) {
+  const tr = useCoreText();
   return (
     <li className="border-t border-[var(--border)] first:border-t-0">
       <label className="flex cursor-pointer items-center gap-2.5 px-3 py-2 hover:bg-[var(--bg-hover)]">
@@ -28,13 +30,13 @@ export function ChromeImportRowItem({
             {row.site}
           </span>
           <span className="truncate text-[11.5px] text-[var(--text-muted)]">
-            {row.username || "No username"}
+            {row.username || tr("connected:noUsername")}
           </span>
         </span>
         {row.saved && (
-          <StatusChip tone="accent">Saved · gets the new password</StatusChip>
+          <StatusChip tone="accent">{tr("connected:savedGetsTheNewPassword")}</StatusChip>
         )}
-        {!row.saved && row.used && <StatusChip>Agents here used it</StatusChip>}
+        {!row.saved && row.used && <StatusChip>{tr("connected:agentsHereUsedIt")}</StatusChip>}
       </label>
     </li>
   );

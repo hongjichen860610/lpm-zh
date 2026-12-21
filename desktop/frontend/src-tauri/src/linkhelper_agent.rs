@@ -50,6 +50,9 @@ mod imp {
     pub(super) const SUPPORTED: bool = true;
 
     fn label() -> &'static str {
+        if crate::personal::ENABLED {
+            return "cx.lpm.desktop.zh.link-helper";
+        }
         if crate::remotestore::is_dev_instance() {
             "cx.lpm.link-helper.dev"
         } else {

@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { pickProjectSoundFile, setProjectSound, type NotifyTarget } from "../projectNotifyActions";
 import { ProjectSoundItem } from "./ProjectSoundItem";
 import { LOCAL_COMMANDS } from "./settings/machineCommands";
@@ -15,6 +16,7 @@ interface ProjectSoundSubmenuProps {
 /** "Other sound ▸": one of this computer's system sounds, or an audio file,
  *  to play for every event in the project. */
 export function ProjectSoundSubmenu({ target, sound, onClose }: ProjectSoundSubmenuProps) {
+  const tr = useCoreText();
   const sounds = useMachineList(LOCAL_COMMANDS.listSystemSounds);
   const pick = (spec: string | undefined) => {
     setProjectSound(target, spec);
@@ -22,15 +24,15 @@ export function ProjectSoundSubmenu({ target, sound, onClose }: ProjectSoundSubm
   };
 
   return (
-    <ContextMenuSubmenu label="Other sound">
+    <ContextMenuSubmenu label={tr("interface:otherSound")}>
       <div className="w-48">
         {sounds.map((name) => (
           <ProjectSoundItem key={name} sound={name} label={name} current={sound} onPick={pick} />
         ))}
         {sounds.length > 0 && <ContextMenuSeparator />}
         <ContextMenuItem
-          label="Choose a file…"
-          title="An audio file of your own"
+          label={tr("interface:chooseAFile")}
+          title={tr("interface:anAudioFileOfYourOwn")}
           onClick={() => {
             onClose();
             void pickProjectSoundFile(target);

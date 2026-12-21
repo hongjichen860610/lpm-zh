@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import type { ContentZoom } from "../hooks/useContentZoom";
 import type { MemorySession } from "../types";
 import { MemoryStamp } from "./MemoryStamp";
@@ -34,6 +35,7 @@ export function MemorySessionList({
   onRename,
   onDelete,
 }: MemorySessionListProps) {
+  const tr = useCoreText();
   return (
     <div className="min-h-0 flex-1 overflow-y-auto" ref={zoom.surfaceRef}>
       <div className="mx-auto max-w-2xl px-6 py-5" style={{ zoom: zoom.zoom }}>
@@ -64,7 +66,7 @@ export function MemorySessionList({
                 <span className="absolute right-3 top-3 flex items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
                   <button
                     onClick={() => onRename(s)}
-                    title="Rename session"
+                    title={tr("connected:renameSession")}
                     aria-label={`Rename ${s.title}`}
                     className="flex h-6 w-6 items-center justify-center rounded-md text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-primary)] hover:text-[var(--text-primary)]"
                   >
@@ -72,7 +74,7 @@ export function MemorySessionList({
                   </button>
                   <button
                     onClick={() => onDelete(s)}
-                    title="Delete session"
+                    title={tr("connected:deleteSession")}
                     aria-label={`Delete ${s.title}`}
                     className="flex h-6 w-6 items-center justify-center rounded-md text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-primary)] hover:text-[var(--accent-red)]"
                   >

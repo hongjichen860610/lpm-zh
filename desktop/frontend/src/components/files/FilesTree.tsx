@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import type { CheckState } from "../ChangedFilesTree";
 import { matchesChord } from "../../keys";
@@ -112,6 +113,7 @@ export function FilesTree({
   onCursorChange,
   edits,
 }: FilesTreeProps) {
+  const tr = useCoreText();
   const filtering = query.trim() !== "";
   const matchRows = useMemo(() => (results ? buildMatchTree(results) : NO_ROWS), [results]);
   const edit = edits?.edit ?? null;
@@ -344,27 +346,27 @@ export function FilesTree({
       );
     }
     if (filtering) {
-      if (results === null) return <FilesNote>{changesOnly ? "Loading…" : "Indexing files…"}</FilesNote>;
+      if (results === null) return <FilesNote>{changesOnly ? tr("workspace:loading") : tr("workspace:indexingFiles")}</FilesNote>;
       if (items.length === 0) {
         if (pathRow) return null;
         if (noMatches && !changesOnly) return noMatches;
-        return <FilesNote>{changesOnly ? "No matching changed files" : "No matching files"}</FilesNote>;
+        return <FilesNote>{changesOnly ? tr("workspace:noMatchingChangedFiles") : tr("workspace:noMatchingFiles")}</FilesNote>;
       }
       return renderRows(items);
     }
     if (changesOnly) {
       if (changes.status === "error") {
-        return <FilesNote tone="bad">Couldn't list the changes: {changes.message}</FilesNote>;
+        return <FilesNote tone="bad">{tr("workspace:couldnTListTheChanges")} {changes.message}</FilesNote>;
       }
-      if (changes.status === "loading") return <FilesNote>Loading…</FilesNote>;
-      if (items.length === 0) return <FilesNote>No uncommitted changes</FilesNote>;
+      if (changes.status === "loading") return <FilesNote>{tr("workspace:loading")}</FilesNote>;
+      if (items.length === 0) return <FilesNote>{tr("workspace:noUncommittedChanges")}</FilesNote>;
       return renderRows(items);
     }
     if (rootListing?.status === "error") {
-      return <FilesNote tone="bad">Couldn't read the project folder: {rootListing.message}</FilesNote>;
+      return <FilesNote tone="bad">{tr("workspace:couldnTReadTheProjectFolder")} {rootListing.message}</FilesNote>;
     }
-    if (!rootListing || rootListing.status === "loading") return <FilesNote>Loading…</FilesNote>;
-    if (items.length === 0) return <FilesNote>This folder is empty</FilesNote>;
+    if (!rootListing || rootListing.status === "loading") return <FilesNote>{tr("workspace:loading")}</FilesNote>;
+    if (items.length === 0) return <FilesNote>{tr("workspace:thisFolderIsEmpty")}</FilesNote>;
     return renderRows(items);
   };
 
@@ -394,7 +396,7 @@ export function FilesTree({
       <div
         ref={listRef}
         role="tree"
-        aria-label={outside ? "Folder contents" : filtering ? "Matching files" : changesOnly ? "Changed files" : "Project files"}
+        aria-label={outside ? tr("workspace:folderContents") : filtering ? tr("workspace:matchingFiles") : changesOnly ? tr("workspace:changedFiles") : tr("workspace:projectFiles")}
         tabIndex={0}
         onKeyDown={onListKeyDown}
         onFocus={() => cursorStore.setState({ listFocused: true })}
@@ -405,7 +407,7 @@ export function FilesTree({
       </div>
       {filtering && !outside && results && resultsTotal > results.length && (
         <p className="border-t border-[var(--border)] px-3 py-1.5 text-[10.5px] text-[var(--text-muted)]">
-          {results.length.toLocaleString()} of {resultsTotal.toLocaleString()} shown · type more to narrow
+          {results.length.toLocaleString()} {tr("workspace:of")} {resultsTotal.toLocaleString()} {tr("workspace:shownTypeMoreToNarrow")}
         </p>
       )}
     </div>

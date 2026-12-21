@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { findingKey, findingPlace, type SecretFinding } from "../secretScan";
 import { AlertCircleIcon, XIcon } from "./icons";
 
@@ -22,6 +23,7 @@ export function SecretFindingsPanel({
   onCommitAnyway,
   onDismiss,
 }: SecretFindingsPanelProps) {
+  const tr = useCoreText();
   if (findings.length === 0) return null;
   const count = findings.length;
   return (
@@ -37,7 +39,7 @@ export function SecretFindingsPanel({
         <button
           type="button"
           onClick={onDismiss}
-          aria-label="Back to the commit"
+          aria-label={tr("git:backCommit")}
           className="ml-auto rounded p-0.5 text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] [&>svg]:h-3 [&>svg]:w-3"
         >
           <XIcon />
@@ -56,7 +58,7 @@ export function SecretFindingsPanel({
               )}
             </span>
             <button type="button" disabled={busy} onClick={() => onLeaveOut(f.path)} className={ACTION_CLASS}>
-              Leave file out
+              {tr("interface:leaveFileOut")}
             </button>
             <button type="button" disabled={busy} onClick={() => onIgnore(f)} className={ACTION_CLASS}>
               {f.line > 0 ? "Ignore line" : "Ignore"}
@@ -71,7 +73,7 @@ export function SecretFindingsPanel({
           onClick={onCommitAnyway}
           className="rounded-md px-2.5 py-1 text-[12px] font-medium text-[var(--accent-amber-text)] transition-colors hover:bg-[var(--accent-amber)]/15 disabled:opacity-40"
         >
-          Commit anyway
+          {tr("interface:commitAnyway")}
         </button>
       </div>
     </div>

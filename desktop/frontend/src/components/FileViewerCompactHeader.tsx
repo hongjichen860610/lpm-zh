@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { basename } from "../path";
 import type { FileViewerMode } from "../store/fileViewer";
 import { MaximizeIcon, PanelRightIcon, PictureInPictureIcon, XIcon } from "./icons";
@@ -27,6 +28,7 @@ export function FileViewerCompactHeader({
   onModeChange,
   onClose,
 }: FileViewerCompactHeaderProps) {
+  const tr = useCoreText();
   const minimized = mode === "minimized";
   return (
     <header
@@ -39,7 +41,7 @@ export function FileViewerCompactHeader({
         {basename(absPath)}
       </span>
       {hostName && !minimized && (
-        <span className="shrink-0 text-[11px] text-[var(--accent-cyan)]">On {hostName}</span>
+        <span className="shrink-0 text-[11px] text-[var(--accent-cyan)]">{tr("workflow:on")} {hostName}</span>
       )}
       {meta && !minimized && (
         <span className="shrink-0 font-mono text-[11px] text-[var(--text-muted)]">{meta}</span>
@@ -52,8 +54,8 @@ export function FileViewerCompactHeader({
         <button
           type="button"
           onClick={() => onModeChange("docked")}
-          aria-label="Dock to the side"
-          title="Dock to the side"
+          aria-label={tr("interface:dockToTheSide")}
+          title={tr("interface:dockToTheSide")}
           className={ICON_BUTTON}
         >
           <PanelRightIcon />
@@ -62,8 +64,8 @@ export function FileViewerCompactHeader({
         <button
           type="button"
           onClick={() => onModeChange("minimized")}
-          aria-label="Minimize"
-          title="Minimize"
+          aria-label={tr("interface:minimize")}
+          title={tr("interface:minimize")}
           className={ICON_BUTTON}
         >
           <PictureInPictureIcon />
@@ -72,13 +74,13 @@ export function FileViewerCompactHeader({
       <button
         type="button"
         onClick={() => onModeChange("open")}
-        aria-label="Expand"
-        title="Expand"
+        aria-label={tr("interface:expand")}
+        title={tr("interface:expand")}
         className={ICON_BUTTON}
       >
         <MaximizeIcon />
       </button>
-      <button type="button" onClick={onClose} aria-label="Close" title="Close" className={ICON_BUTTON}>
+      <button type="button" onClick={onClose} aria-label={tr("navigation:close")} title={tr("navigation:close")} className={ICON_BUTTON}>
         <XIcon />
       </button>
     </header>

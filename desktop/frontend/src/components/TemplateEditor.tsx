@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { LayoutTemplate } from "lucide-react";
 import { useCallback } from "react";
 import { TEMPLATE_MODEL_URI } from "../monaco-uris";
@@ -15,6 +16,7 @@ export function TemplateEditor({
   onBack: () => void;
   backTitle?: string;
 }) {
+  const tr = useCoreText();
   const { templates } = machine.commands;
   const load = useCallback(() => templates.read(name), [templates, name]);
   const save = useCallback(
@@ -28,8 +30,7 @@ export function TemplateEditor({
       title={machine.name ? `Template · ${name} · ${machine.name}` : `Template · ${name}`}
       description={
         <>
-          Services, actions and profiles to reuse. Add it to a project's config
-          with{" "}
+          {tr("interface:servicesActionsAndProfilesToReuseAdd")}{" "}
           <code className="whitespace-nowrap rounded bg-[var(--bg-secondary)] px-1.5 py-0.5 font-mono text-[11px] text-[var(--text-primary)]">
             extends: [{name}]
           </code>

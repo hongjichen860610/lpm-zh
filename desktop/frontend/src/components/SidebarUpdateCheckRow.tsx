@@ -1,7 +1,7 @@
 import { useCoreText } from "../i18n";
 import { Check, CircleAlert, CircleArrowUp, Clock, LoaderCircle, RotateCw } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
-import { UPDATES_INSTALL_IN_APP } from "../releasePage";
+import { PERSONAL_BUILD, UPDATES_INSTALL_IN_APP } from "../releasePage";
 import { useAppVersion } from "../store/releaseVersions";
 import { checkForUpdate, useUpdateCheck } from "../store/updateCheck";
 import { useUpdateInstallState } from "../store/updateInstall";
@@ -81,7 +81,7 @@ export function SidebarUpdateCheckRow({ divider, onUpdate }: SidebarUpdateCheckR
   } else if (latest) {
     icon = <CircleArrowUp {...ICON} className={`shrink-0 ${GREEN}`} />;
     label = tr("navigation:newRelease", { version: latest });
-    trailing = <span className={GREEN}>{UPDATES_INSTALL_IN_APP ? tr("navigation:update") : tr("navigation:download")}</span>;
+    trailing = <span className={GREEN}>{UPDATES_INSTALL_IN_APP ? tr("navigation:update") : PERSONAL_BUILD ? tr("interface:upstreamNotes") : tr("navigation:download")}</span>;
     onClick = onUpdate;
   } else if (phase === "current") {
     icon = <Check {...ICON} className={`shrink-0 ${GREEN}`} />;

@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "../../notifications/toast";
 import { NotesReadAttachment, NotesSaveAttachment, NotesSaveAttachmentData } from "../../../bridge/commands";
@@ -18,6 +19,7 @@ interface NoteAttachmentProps {
 }
 
 export function NoteAttachment({ projectName, attachment }: NoteAttachmentProps) {
+  const tr = useCoreText();
   const [url, setUrl] = useState<string | null>(null);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const isImage = attachment.mimeType?.startsWith("image/");
@@ -44,7 +46,7 @@ export function NoteAttachment({ projectName, attachment }: NoteAttachmentProps)
         logDiagnostic(
           "warn",
           "notes.attachment_preview_failed",
-          "Attachment preview could not be loaded",
+          tr("connected:attachmentPreviewCouldNotBeLoaded"),
           { hash: attachment.hash, error: err },
         );
       }
@@ -70,9 +72,9 @@ export function NoteAttachment({ projectName, attachment }: NoteAttachmentProps)
             await NotesReadAttachment(projectName, attachment.hash),
           )
         : await NotesSaveAttachment(projectName, attachment.hash, attachment.name);
-      if (path) toast.success(`Saved to ${path}`);
+      if (path) toast.success(tr("connected:savedToPath", { path }));
     } catch (err) {
-      toast.error(`Save: ${err}`);
+      toast.error(tr("connected:saveError", { error: err }));
     }
   };
 
@@ -82,7 +84,7 @@ export function NoteAttachment({ projectName, attachment }: NoteAttachmentProps)
         <button
           onClick={() => setLightboxOpen(true)}
           className="overflow-hidden rounded-lg border border-[var(--border)] transition-opacity hover:opacity-90"
-          title={`${attachment.name} · ${formatSize(attachment.size)} — click to view`}
+          title={tr("connected:fileSizeClickToView", { file: attachment.name, size: formatSize(attachment.size) })}
         >
           <img src={url} alt={attachment.name} className="max-h-56 max-w-xs object-contain" />
         </button>
@@ -95,10 +97,10 @@ export function NoteAttachment({ projectName, attachment }: NoteAttachmentProps)
         >
           <img src={url} alt={attachment.name} className="max-h-[90vh] max-w-[90vw] object-contain" />
           <div className="absolute right-2 top-2 flex gap-1">
-            <button onClick={download} className={LIGHTBOX_BTN} title="Download">
+            <button onClick={download} className={LIGHTBOX_BTN} title={tr("connected:download")}>
               <DownloadIcon />
             </button>
-            <button onClick={() => setLightboxOpen(false)} className={LIGHTBOX_BTN} title="Close">
+            <button onClick={() => setLightboxOpen(false)} className={LIGHTBOX_BTN} title={tr("connected:close")}>
               <XIcon />
             </button>
           </div>
@@ -111,7 +113,7 @@ export function NoteAttachment({ projectName, attachment }: NoteAttachmentProps)
     <button
       onClick={download}
       className="flex items-center gap-2 rounded-md border border-[var(--border)] px-2.5 py-1.5 text-[12px] text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
-      title={`Download ${attachment.name}`}
+      title={tr("connected:downloadFile", { file: attachment.name })}
     >
       <DownloadIcon />
       <span className="max-w-[220px] truncate">{attachment.name}</span>

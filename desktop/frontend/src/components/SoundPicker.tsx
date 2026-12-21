@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { Play, FolderOpen } from "lucide-react";
 import { PlaySoundPreview, PickAudioFile } from "../../bridge/commands";
 import { basename, isRootedPath } from "../path";
@@ -21,6 +22,7 @@ export function SoundPicker({
   local?: boolean;
   onChange: (value: string) => void;
 }) {
+  const tr = useCoreText();
   const isPath = isRootedPath(value);
   const silent = value === "none" || value === "";
 
@@ -36,13 +38,13 @@ export function SoundPicker({
       <SettingsSelect
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        aria-label="Sound"
+        aria-label={tr("advanced:channel_sound")}
         className="max-w-[150px] truncate"
         title={isPath ? value : undefined}
       >
-        <option value="chime">Chime (default)</option>
-        <option value="none">None</option>
-        {isPath && <option value={value}>{basename(value) || value} (file)</option>}
+        <option value="chime">{tr("interface:chimeDefault")}</option>
+        <option value="none">{tr("workflow:none")}</option>
+        {isPath && <option value={value}>{basename(value) || value} {tr("interface:file")}</option>}
         {sounds.map((name) => (
           <option key={name} value={name}>
             {name}
@@ -51,13 +53,13 @@ export function SoundPicker({
       </SettingsSelect>
       {local && (
         <>
-          <button type="button" aria-label="Choose audio file" title="Choose audio file" onClick={() => void chooseFile()} className={ICON_BTN}>
+          <button type="button" aria-label={tr("advanced:chooseAudioFile")} title={tr("advanced:chooseAudioFile")} onClick={() => void chooseFile()} className={ICON_BTN}>
             <FolderOpen size={13} />
           </button>
           <button
             type="button"
-            aria-label="Preview sound"
-            title="Preview"
+            aria-label={tr("interface:previewSound")}
+            title={tr("workspace:preview")}
             disabled={silent}
             onClick={() => void PlaySoundPreview(value, event)}
             className={ICON_BTN}

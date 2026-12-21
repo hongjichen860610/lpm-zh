@@ -1,3 +1,4 @@
+import { i18n, useCoreText } from "../../i18n";
 import { ArrowRight } from "lucide-react";
 import { useAppStore } from "../../store/app";
 import { useWeeklyRecapStore } from "../../store/weeklyRecap";
@@ -21,30 +22,35 @@ import {
 } from "./weeklyRecapModel";
 
 const WHICH = [
-  { value: "last", label: "Last" },
-  { value: "this", label: "This" },
+  { value: "last", get label() { return i18n.t("connected:last"); } },
+  { value: "this", get label() { return i18n.t("connected:this"); } },
 ] as const;
 
 const PERIODS = [
-  { value: "week", label: "Week" },
-  { value: "month", label: "Month" },
+  { value: "week", get label() { return i18n.t("connected:week"); } },
+  { value: "month", get label() { return i18n.t("connected:month"); } },
 ] as const;
 
 const listFormat = new Intl.ListFormat("en", { type: "conjunction" });
 
 function missingNote(names: string[], period: RecapPeriod): string {
+  if (i18n.language === "zh-CN") {
+    return i18n.t("connected:missingRecap", { names: names.join("、"), period: i18n.t(period === "month" ? "connected:monthUnit" : "connected:weekUnit") });
+  }
   const one = names.length === 1;
   return `Not counted: ${listFormat.format(names)}, which couldn't send ${one ? "its" : "their"} ${period}.`;
 }
 
 /** "Your week in lpm", or month, opened from the sidebar's More menu or Monday's toast. */
 export function WeeklyRecapModal() {
+  const tr = useCoreText();
   const open = useWeeklyRecapStore((s) => s.open);
   const which = useWeeklyRecapStore((s) => s.week);
   const period = useWeeklyRecapStore((s) => s.period);
   const show = useWeeklyRecapStore((s) => s.show);
   const close = useWeeklyRecapStore((s) => s.close);
   const setView = useAppStore((s) => s.setView);
+  const unit = period === "month" ? tr("connected:monthUnit") : tr("connected:weekUnit");
   const week = open ? recapStart(which, period) : null;
   const { recap, loading, error, reload } = useWeeklyRecap(week, period);
 
@@ -66,26 +72,26 @@ export function WeeklyRecapModal() {
         <div className="mb-4 flex items-center gap-3">
           <div className="min-w-0 flex-1">
             <h2 className="text-[15px] font-semibold tracking-tight text-[var(--text-primary)]">
-              {period === "month" ? "Monthly recap" : "Weekly recap"}
+              {period === "month" ? tr("connected:monthlyRecap") : tr("connected:weeklyRecap")}
             </h2>
-            <p className="mt-0.5 text-xs text-[var(--text-muted)]">Your agents' {period}, ready to share.</p>
+            <p className="mt-0.5 text-xs text-[var(--text-muted)]">{tr("connected:recapReady", { period: unit })}</p>
           </div>
           <SegmentedControl
             value={which}
             options={WHICH}
             onChange={(next: RecapWeek) => show(next, period)}
-            ariaLabel={`Which ${period}`}
+            ariaLabel={tr("connected:whichPeriod", { period: unit })}
           />
           <SegmentedControl
             value={period}
             options={PERIODS}
             onChange={(next: RecapPeriod) => show(which, next)}
-            ariaLabel="Week or month"
+            ariaLabel={tr("connected:weekOrMonth")}
           />
           <button
             type="button"
             onClick={close}
-            aria-label="Close"
+            aria-label={tr("connected:close")}
             className="-mr-1 rounded-md p-1 text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
           >
             <XIcon />
@@ -94,9 +100,9 @@ export function WeeklyRecapModal() {
 
         {error ? (
           <div className="flex items-center justify-between gap-4 rounded-xl border border-[var(--accent-red)]/30 bg-[var(--accent-red)]/8 px-4 py-3 text-sm text-[var(--accent-red-text)]">
-            <span>Could not read the {period}: {error}</span>
+            <span>{tr("connected:couldNotReadThe")} {unit}: {error}</span>
             <button type="button" onClick={() => void reload()} className="shrink-0 font-medium underline underline-offset-2">
-              Try again
+              {tr("connected:tryAgainAlt")}
             </button>
           </div>
         ) : !view ? (
@@ -117,14 +123,14 @@ export function WeeklyRecapModal() {
         ) : view.empty ? (
           <div className="flex min-h-56 flex-col items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--bg-secondary)] px-6 text-center">
             <div className="text-sm font-medium">
-              No agent work {which === "last" ? `last ${period}` : `this ${period} yet`}
+              {tr("connected:noAgentWork")} {which === "last" ? tr("connected:lastPeriod", { period: unit }) : tr("connected:thisPeriodYet", { period: unit })}
             </div>
             <p className="mt-1 max-w-sm text-xs leading-5 text-[var(--text-muted)]">
-              The recap counts Claude Code and Codex sessions run in your projects.
+              {tr("connected:theRecapCountsClaudeCodeAndCodex")}
             </p>
             {which === "last" && (
               <button type="button" onClick={() => show("this", period)} className="mt-3 text-xs font-medium text-[var(--accent-blue)] hover:underline">
-                See this {period} so far
+                {tr("connected:seeThis")} {unit} {tr("connected:soFar")}
               </button>
             )}
           </div>
@@ -147,7 +153,7 @@ export function WeeklyRecapModal() {
 
         <div className="mt-4 flex items-start gap-4 border-t border-[var(--border)] pt-3 text-[11px] leading-4 text-[var(--text-muted)]">
           <div className="min-w-0 flex-1 space-y-1">
-            <p>Names no projects, and nothing is uploaded: you add the card to the post yourself.</p>
+            <p>{tr("connected:namesNoProjectsAndNothingIsUploaded")}</p>
             {recap?.missing && recap.missing.length > 0 && <p>{missingNote(recap.missing, period)}</p>}
           </div>
           <div className="flex shrink-0 items-center gap-4">
@@ -157,7 +163,7 @@ export function WeeklyRecapModal() {
               onClick={openStats}
               className="inline-flex shrink-0 items-center gap-1 font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
             >
-              Open Stats
+              {tr("connected:openStats")}
               <ArrowRight size={12} />
             </button>
           </div>

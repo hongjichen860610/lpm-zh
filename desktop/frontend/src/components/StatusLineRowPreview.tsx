@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { StatusLineCommands } from "./settings/statusLineCommands";
 import { useTerminalTheme } from "../hooks/useTerminalTheme";
@@ -84,6 +85,7 @@ async function loadCodex(statusLine: StatusLineCommands): Promise<RowLine> {
 }
 
 export function StatusLineRowPreview({ agent, statusLine }: { agent: Agent; statusLine: StatusLineCommands }) {
+  const tr = useCoreText();
   const { themeStyle } = useTerminalTheme();
   const stripRef = useRef<HTMLDivElement>(null);
   const [line, setLine] = useState<RowLine>({ status: "loading" });
@@ -138,7 +140,7 @@ export function StatusLineRowPreview({ agent, statusLine }: { agent: Agent; stat
           aria-hidden
           className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent-red)]"
         />
-        Couldn’t read your status line settings.
+        {tr("interface:couldnTReadYourStatusLineSettings")}
       </p>
     );
   }
@@ -166,7 +168,7 @@ export function StatusLineRowPreview({ agent, statusLine }: { agent: Agent; stat
       ref={stripRef}
       className="mt-1.5 flex h-[26px] items-center overflow-hidden rounded-md border border-[var(--terminal-header-border)]/50 px-2.5"
       style={{ ...themeStyle, background: "var(--terminal-bg)" }}
-      title="Sample values"
+      title={tr("interface:sampleValues")}
     >
       <div
         className="min-w-0 overflow-hidden whitespace-nowrap font-mono text-[10.5px]"

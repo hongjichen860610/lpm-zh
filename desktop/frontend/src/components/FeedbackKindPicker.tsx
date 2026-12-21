@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import type { FeedbackKind } from "./feedbackDraft";
 
 export interface FeedbackKindChoice {
@@ -15,10 +16,11 @@ export function FeedbackKindPicker({
   value: FeedbackKind | null;
   onPick: (kind: FeedbackKind) => void;
 }) {
+  const tr = useCoreText();
   return (
     <div
       role="group"
-      aria-label="Feedback type"
+      aria-label={tr("interface:feedbackType")}
       className="inline-flex rounded-lg border border-[var(--border)] bg-[var(--bg-secondary)]/60 p-0.5"
     >
       {choices.map((choice) => {

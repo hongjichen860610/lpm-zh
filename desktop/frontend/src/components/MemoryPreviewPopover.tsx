@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useRef } from "react";
 import { createPortal } from "react-dom";
 import { relativeTime } from "../relativeTime";
@@ -12,6 +13,7 @@ interface MemoryPreviewPopoverProps {
 // Hover preview for the composer's "/lpm-memory <session-id>" pill — the memory
 // twin of ImagePreviewPopover.
 export function MemoryPreviewPopover({ session, anchor }: MemoryPreviewPopoverProps) {
+  const tr = useCoreText();
   const ref = useRef<HTMLDivElement>(null);
   const { style, placement } = useAnchoredPosition(ref, anchor, "center");
 
@@ -40,7 +42,7 @@ export function MemoryPreviewPopover({ session, anchor }: MemoryPreviewPopoverPr
         </>
       ) : (
         <div className="flex h-16 items-center justify-center px-2 text-center text-[11px] text-[var(--text-muted)]">
-          Preview unavailable
+          {tr("interface:previewUnavailable")}
         </div>
       )}
     </div>,

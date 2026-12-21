@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { Grip, Smartphone, Wifi } from "lucide-react";
 import { Toggle } from "../ui/Toggle";
 import { RowMenu } from "../connections/RowMenu";
@@ -52,6 +53,7 @@ export function ReachCard({
   /** Absent where the login helper isn't offered. */
   onOpenFromPhone?: (on: boolean) => void;
 }) {
+  const tr = useCoreText();
   const words = useMachineWords();
   const headline = reachHeadline(
     {
@@ -78,36 +80,36 @@ export function ReachCard({
           <Smartphone size={16} />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold text-[var(--text-primary)]">Remote control</p>
+          <p className="text-sm font-semibold text-[var(--text-primary)]">{tr("connected:remoteControl")}</p>
           <div className="mt-0.5 flex items-center gap-1.5 text-[12px]">
             <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: tone.dot }} />
             <span style={{ color: tone.text }}>{headline.label}</span>
           </div>
         </div>
-        <Toggle enabled={reach.enabled} onChange={onEnabled} aria-label="Remote control" />
+        <Toggle enabled={reach.enabled} onChange={onEnabled} aria-label={tr("connected:remoteControl")} />
       </div>
       <div className="divide-y divide-[var(--border)] border-t border-[var(--border)]">
         {reach.tailscaleHost && (
           <WayInRow
             icon={<Grip size={16} />}
-            title="Tailscale app"
+            title={tr("connected:tailscaleApp")}
             subtitle={
               reach.tailscale
-                ? `Running on ${words.thisMachine} · ${reach.tailscaleHost}`
-                : `Running on ${words.thisMachine} · not offered to phones`
+                ? tr("connected:runningOnDeviceHost", { device: words.thisMachine, host: reach.tailscaleHost })
+                : tr("connected:runningOnDeviceNotOfferedToPhones", { device: words.thisMachine })
             }
           >
             {reach.tailscale ? (
               <>
                 <RouteChip state={route} />
                 <RowMenu
-                  ariaLabel="Tailscale app options"
-                  items={[{ label: "Stop offering it to phones", onClick: () => onUseApp(false) }]}
+                  ariaLabel={tr("connected:tailscaleAppOptions")}
+                  items={[{ label: tr("connected:stopOfferingItToPhones"), onClick: () => onUseApp(false) }]}
                 />
               </>
             ) : (
               <button onClick={() => onUseApp(true)} className={SECONDARY_BUTTON}>
-                Use it
+                {tr("connected:useIt")}
               </button>
             )}
           </WayInRow>
@@ -121,13 +123,13 @@ export function ReachCard({
         />
         <WayInRow
           icon={<Wifi size={16} />}
-          title="Same network"
+          title={tr("connected:sameNetwork")}
           subtitle={
             reach.host
-              ? `${reach.host} · only while your device is on this network`
+              ? tr("connected:hostOnlyWhileYourDeviceIsOn", { host: reach.host })
               : reach.enabled
-                ? "No network address yet"
-                : "Turns on with Remote control"
+                ? tr("connected:noNetworkAddressYet")
+                : tr("connected:turnsOnWithRemoteControl")
           }
         >
           <RouteChip state={reach.host ? route : "off"} />

@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useEffect, useState } from "react";
 import { toast } from "../notifications/toast";
 import { isOrgAccount } from "../claudeOrgAccount";
@@ -25,6 +26,7 @@ function followsMainAccounts(p: ProjectInfo, projects: ProjectInfo[], machine: s
 /** Asked before switching is turned on and whenever an account joins the
  *  list: every account must be the user's own. */
 export function ClaudePoolConsentDialog() {
+  const tr = useCoreText();
   const request = useClaudePoolStore((s) => s.consentFor);
   const localPool = useClaudePoolStore((s) => s.pool);
   const pool = request?.host?.pool ?? localPool;
@@ -78,13 +80,10 @@ export function ClaudePoolConsentDialog() {
         {turningOn ? "Switch between your Claude accounts?" : "Add this account to the list?"}
       </h3>
       <p className="mb-3 text-[12.5px] leading-relaxed text-[var(--text-secondary)]">
-        New Claude sessions start on the first account in your list and move to the next one only when an
-        account is close to its 5-hour or weekly limit. Sessions already running stay on their account.
+        {tr("interface:newClaudeSessionsStartOnTheFirst")}
       </p>
       <p className="mb-3 text-[12.5px] leading-relaxed text-[var(--text-secondary)]">
-        Every account must be yours alone. Anthropic hasn&rsquo;t said whether switching accounts when one
-        runs low is allowed, and it can limit or close accounts it believes break its terms. Usage credits or
-        a higher plan are Anthropic&rsquo;s supported ways to keep working past a limit.
+        {tr("interface:everyAccountMustBeYoursAloneAnthropic")}
       </p>
       <div className="mb-3 divide-y divide-[var(--border)] overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--bg-secondary)]">
         {members.map((id) => {
@@ -103,7 +102,7 @@ export function ClaudePoolConsentDialog() {
                 <span className="block truncate text-[11px] text-[var(--text-muted)]">{account?.email}</span>
                 {account && isOrgAccount(account) && (
                   <span className="block text-[11px] text-[var(--accent-amber-text)]">
-                    Not a personal plan. Its use counts against, and can be billed to, its organization.
+                    {tr("interface:notAPersonalPlanItsUseCounts")}
                   </span>
                 )}
               </span>
@@ -113,7 +112,7 @@ export function ClaudePoolConsentDialog() {
                   checked={!!mine[id]}
                   onChange={(e) => setMine((m) => ({ ...m, [id]: e.target.checked }))}
                 />
-                Only mine
+                {tr("interface:onlyMine")}
               </span>
             </label>
           );
@@ -121,7 +120,7 @@ export function ClaudePoolConsentDialog() {
       </div>
       {affected.length > 0 && (
         <p className="text-[11.5px] text-[var(--text-muted)]">
-          Projects that start switching, because they don&rsquo;t have an account of their own:{" "}
+          {tr("interface:projectsThatStartSwitchingBecauseTheyDon")}{" "}
           {affected
             .slice(0, SHOWN_PROJECTS)
             .map((p) => displayNameForProjectName(p.name, projects))
@@ -135,7 +134,7 @@ export function ClaudePoolConsentDialog() {
           onClick={close}
           className="rounded-md border border-[var(--border)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-active)]"
         >
-          Cancel
+          {tr("workflow:cancel")}
         </button>
         <button
           type="button"

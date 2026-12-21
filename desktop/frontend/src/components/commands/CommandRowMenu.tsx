@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { Check, Copy, CopyPlus, EyeOff, FileText, FolderGit2, FolderInput, FolderSearch, Globe, Lock, Trash2 } from "lucide-react";
 import type { CommandScope, LpmCommand } from "../../lpmCommands";
 import { revealLabel } from "../../machineWords";
@@ -21,6 +22,7 @@ const ICON = 12;
 
 // The right-click menu of a skill made in lpm, or of several picked together.
 export function CommandRowMenu({ x, y, targets, onClose }: CommandRowMenuProps) {
+  const tr = useCoreText();
   const { menu } = useSkillTree();
   const { lists } = menu;
   const run = (action: () => void) => () => {
@@ -40,32 +42,32 @@ export function CommandRowMenu({ x, y, targets, onClose }: CommandRowMenuProps) 
         <>
           <ContextMenuItem
             icon={<Copy size={ICON} />}
-            label={`Copy /${one.name}`}
+            label={tr("workspace:copyName", { name: one.name })}
             onClick={run(() => menu.copyName(one))}
           />
-          <ContextMenuItem icon={<CopyPlus size={ICON} />} label="Duplicate" onClick={run(() => menu.duplicate(one))} />
+          <ContextMenuItem icon={<CopyPlus size={ICON} />} label={tr("workspace:duplicate")} onClick={run(() => menu.duplicate(one))} />
         </>
       ) : (
         <div className="px-3 pb-1 pt-1.5 text-[11px] font-medium text-[var(--text-primary)]">
-          {targets.length} skills
+          {targets.length} {tr("workspace:skills")}
         </div>
       )}
       <ContextMenuSeparator />
-      <ContextMenuSubmenu label="Move to" icon={<FolderInput size={ICON} />}>
+      <ContextMenuSubmenu label={tr("workspace:moveTo")} icon={<FolderInput size={ICON} />}>
         <SkillMoveItems targets={targets} lists={lists} onMove={(to) => run(() => menu.move(targets, to))()} />
       </ContextMenuSubmenu>
       {copyScopes.map((scope) => (
         <ContextMenuItem
           key={scope}
           icon={scope === "global" ? <Globe size={ICON} /> : <FolderGit2 size={ICON} />}
-          label={scope === "global" ? "Copy to Global" : "Copy to this project"}
+          label={scope === "global" ? tr("workspace:copyToGlobal") : tr("workspace:copyToThisProject")}
           onClick={run(() => menu.copyTo(targets, scope))}
         />
       ))}
       {gitable.length > 0 && (
         <ContextMenuItem
           icon={<EyeOff size={ICON} />}
-          label="Keep out of Git"
+          label={tr("workspace:keepOutOfGit")}
           trailing={allKept ? <Check size={11} /> : undefined}
           onClick={run(() => menu.keepOut(gitable, !allKept))}
         />
@@ -76,7 +78,7 @@ export function CommandRowMenu({ x, y, targets, onClose }: CommandRowMenuProps) 
           {menu.canReveal(one) && (
             <ContextMenuItem icon={<FolderSearch size={ICON} />} label={revealLabel()} onClick={run(() => menu.reveal(one))} />
           )}
-          <ContextMenuItem icon={<FileText size={ICON} />} label="Open SKILL.md" onClick={run(() => menu.open(one))} />
+          <ContextMenuItem icon={<FileText size={ICON} />} label={tr("workspace:openSkillMd")} onClick={run(() => menu.open(one))} />
         </>
       )}
       {one && (
@@ -84,8 +86,8 @@ export function CommandRowMenu({ x, y, targets, onClose }: CommandRowMenuProps) 
           <ContextMenuSeparator />
           <ContextMenuItem
             icon={<Lock size={ICON} />}
-            label="Convert to other skill"
-            description="It becomes read-only here"
+            label={tr("workspace:convertToOtherSkill")}
+            description={tr("workspace:itBecomesReadOnlyHere")}
             onClick={run(() => menu.convert(one))}
           />
         </>
@@ -93,7 +95,7 @@ export function CommandRowMenu({ x, y, targets, onClose }: CommandRowMenuProps) 
       <ContextMenuSeparator />
       <ContextMenuItem
         icon={<Trash2 size={ICON} />}
-        label={one ? "Delete…" : `Delete ${targets.length} skills…`}
+        label={one ? tr("workspace:deleteAlt") : tr("workspace:deleteTotalSkills", { total: targets.length })}
         destructive
         onClick={run(() => menu.remove(targets))}
       />

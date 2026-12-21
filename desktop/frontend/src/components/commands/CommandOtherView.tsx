@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { Check, ExternalLink, Lock } from "lucide-react";
 import type { CommandScope, LpmCommandLists, OtherSkill } from "../../lpmCommands";
 import { CommandOtherShare } from "./CommandOtherShare";
@@ -34,6 +35,7 @@ export function CommandOtherView({
   onConvert,
   onOpenInAgentSetup,
 }: CommandOtherViewProps) {
+  const tr = useCoreText();
   const saved = { ...skill, scope };
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
@@ -42,7 +44,7 @@ export function CommandOtherView({
           <h3 className="min-w-0 truncate font-mono text-[15px] font-medium text-[var(--text-primary)]">/{skill.name}</h3>
           <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[var(--border)] px-2 py-0.5 text-[11px] text-[var(--text-secondary)]">
             <Lock size={10} />
-            Read-only
+            {tr("workspace:readOnly")}
           </span>
           <span className="shrink-0 text-[11.5px] text-[var(--text-muted)]">{scopeTitle(scope, projectLabel)}</span>
         </div>
@@ -51,7 +53,7 @@ export function CommandOtherView({
         )}
         <div className="flex max-w-[280px] flex-col gap-1.5">
           <span id="lpm-other-folder-label" className={LABEL}>
-            Folder
+            {tr("workspace:folder")}
           </span>
           <CommandPlaceSelect
             id="lpm-other-folder"
@@ -68,7 +70,7 @@ export function CommandOtherView({
           />
         </div>
         <div className="flex flex-col gap-1.5">
-          <span className={LABEL}>Works in</span>
+          <span className={LABEL}>{tr("workspace:worksIn")}</span>
           <ul className="flex flex-wrap gap-1.5">
             {agentReach(skill.agents).map((agent) =>
               agent.reads ? (
@@ -85,7 +87,7 @@ export function CommandOtherView({
                   className="rounded-md border border-dashed border-[var(--border)] px-2 py-1 text-[12px] text-[var(--text-muted)]"
                 >
                   {agent.label}
-                  <span className="sr-only"> can't use it</span>
+                  <span className="sr-only"> {tr("workspace:canTUseIt")}</span>
                 </li>
               ),
             )}
@@ -95,7 +97,7 @@ export function CommandOtherView({
         {scope === "global" && <CommandOtherShare skill={skill} />}
         {skill.preview && (
           <div className="flex min-h-0 flex-col gap-1.5">
-            <span className={LABEL}>Instructions</span>
+            <span className={LABEL}>{tr("workspace:instructions")}</span>
             <pre className="min-h-0 overflow-auto whitespace-pre-wrap rounded-lg border border-[var(--border)] bg-[var(--bg-secondary)] p-2.5 font-mono text-[12px] leading-relaxed text-[var(--text-secondary)]">
               {skill.preview}
             </pre>
@@ -106,11 +108,11 @@ export function CommandOtherView({
         <SkillPathButton label={commandPath(saved, saved)} path={skill.path} scope={scope} files={files} />
         {skill.linked ? (
           <span className="min-w-0 truncate text-[11.5px] text-[var(--text-muted)]">
-            A link to a folder somewhere else, so it can't be converted.
+            {tr("workspace:aLinkToAFolderSomewhereElse")}
           </span>
         ) : (
           <button type="button" onClick={onConvert} className={SKILL_BUTTON}>
-            Convert to lpm skill
+            {tr("workspace:convertToLpmSkill")}
           </button>
         )}
         <button
@@ -119,7 +121,7 @@ export function CommandOtherView({
           className={`${SKILL_BUTTON} inline-flex items-center gap-1.5`}
         >
           <ExternalLink size={12} />
-          Open in Agent setup
+          {tr("workspace:openInAgentSetup")}
         </button>
       </div>
     </div>

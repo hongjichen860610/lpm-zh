@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import type { KeyboardEvent } from "react";
 import { ArrowUpRight, Check, Cloud, Download, Globe, KeyRound, Languages, Laptop, ShieldCheck, Timer } from "lucide-react";
 import type { GenerateKeys } from "../../generate";
@@ -36,6 +37,7 @@ export function VideoNarratorCards({
   openaiModel: SpeechModel | null;
   googleModel: SpeechModel | null;
 }) {
+  const tr = useCoreText();
   const localFacts: NarratorFact[] = [
     { Icon: ShieldCheck, text: "Nothing leaves this Mac" },
     { Icon: Languages, text: "English only" },
@@ -76,13 +78,13 @@ export function VideoNarratorCards({
   const price = (model: SpeechModel | null, onMac = false) => (model ? speechPrice(videoCents(model, onMac), unit) : "…");
 
   return (
-    <div role="radiogroup" aria-label="Narrator" onKeyDown={onKeyDown} className="grid grid-cols-3 gap-2.5">
+    <div role="radiogroup" aria-label={tr("interface:narrator")} onKeyDown={onKeyDown} className="grid grid-cols-3 gap-2.5">
       <VideoNarratorCard
         narrator="local"
         on={value === "local"}
         onPick={pick}
         Icon={Laptop}
-        title="On this Mac"
+        title={tr("interface:onThisMac")}
         price="Free"
         caption="Kokoro"
         facts={localFacts}

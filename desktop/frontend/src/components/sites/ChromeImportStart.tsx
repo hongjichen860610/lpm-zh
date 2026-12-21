@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { isMac } from "../../platform";
 import { BTN_PRIMARY, BTN_SECONDARY_SM } from "../ui/buttons";
 
@@ -18,23 +19,22 @@ export function ChromeImportStart({
   onOpenChrome: () => void;
   onChoose: () => void;
 }) {
+  const tr = useCoreText();
   return (
     <ol className="flex flex-col gap-4 text-[12.5px] leading-relaxed text-[var(--text-secondary)]">
       <li className={STEP}>
         <span className={NUMBER}>1</span>
         <div className="flex flex-col items-start gap-2">
           <span>
-            In Chrome, open Password Manager › Settings and choose Export
-            passwords. Chrome asks for{" "}
-            {isMac ? "your Mac password" : "your computer’s password"}, then
-            saves “Chrome Passwords.csv”.
+            {tr("connected:inChromeOpenPasswordManagerSettingsAnd")}{" "}
+            {isMac ? tr("connected:yourMacPassword") : tr("connected:yourComputerSPassword")}{tr("connected:thenSavesChromePasswordsCsv")}
           </span>
           <button
             type="button"
             className={BTN_SECONDARY_SM}
             onClick={onOpenChrome}
           >
-            Open Chrome’s password settings
+            {tr("connected:openChromeSPasswordSettings")}
           </button>
         </div>
       </li>
@@ -42,8 +42,7 @@ export function ChromeImportStart({
         <span className={NUMBER}>2</span>
         <div className="flex flex-col items-start gap-2">
           <span>
-            Choose that file. lpm reads it once, now, and shows you its sites to
-            pick from.
+            {tr("connected:chooseThatFileLpmReadsItOnce")}
           </span>
           <button
             type="button"
@@ -51,7 +50,7 @@ export function ChromeImportStart({
             disabled={busy}
             onClick={onChoose}
           >
-            {busy ? "Reading…" : "Choose the file…"}
+            {busy ? tr("connected:reading") : tr("connected:chooseTheFile")}
           </button>
           {error && (
             <span role="alert" className="text-[12px] text-[var(--accent-red)]">

@@ -1,7 +1,7 @@
 import { useCoreText } from "../../i18n";
 import { Clock } from "lucide-react";
 import type { ReactNode } from "react";
-import { MACHINE } from "../../machineWords";
+import { MACHINE } from "../../i18n/machineLabels";
 import { rowProps } from "../../settings-registry";
 import { useSettingsStore } from "../../store/settings";
 import { useUpdateCheck } from "../../store/updateCheck";

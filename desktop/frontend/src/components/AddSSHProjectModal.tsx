@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -8,7 +9,7 @@ import { useOutsideClick } from "../hooks/useOutsideClick";
 import { slugify } from "../slugify";
 import { useAppStore } from "../store/app";
 import { ListSSHHosts } from "../../bridge/commands";
-import { MACHINE } from "../machineWords";
+import { MACHINE } from "../i18n/machineLabels";
 import { LinuxHostHint } from "./server/LinuxHostHint";
 import type { main } from "../../bridge/models";
 import {
@@ -48,6 +49,7 @@ const DEFAULT_VALUES: FormValues = {
 };
 
 export function AddSSHProjectModal() {
+  const tr = useCoreText();
   const open = useAppStore((s) => s.sshModalOpen);
   const busy = useAppStore((s) => s.addingSSHProject);
   const onClose = useAppStore((s) => s.closeSSHModal);
@@ -99,7 +101,7 @@ export function AddSSHProjectModal() {
   const pickerMatch = sshHosts.find((h) => h.name === picker);
   const pickerLabel =
     picker === MANUAL_PICKER
-      ? "Enter manually…"
+      ? tr("connected:enterManually")
       : pickerMatch
         ? pickerMatch.user
           ? `${pickerMatch.name} — ${pickerMatch.user}`
@@ -175,7 +177,7 @@ export function AddSSHProjectModal() {
       });
     } catch (err) {
       const msg =
-        err instanceof Error ? err.message : String(err ?? "Connection failed");
+        err instanceof Error ? err.message : String(err ?? tr("connected:connectionFailed"));
       setSubmitError(msg);
     }
   });
@@ -198,13 +200,13 @@ export function AddSSHProjectModal() {
       <form onSubmit={onSubmit} noValidate className="flex min-h-0 flex-col">
         <div className="flex items-start justify-between">
           <h3 className="text-base font-semibold text-[var(--text-primary)]">
-            Add an SSH project
+            {tr("connected:addAnSshProject")}
           </h3>
           <button
             type="button"
             onClick={onClose}
             disabled={busy}
-            aria-label="Close"
+            aria-label={tr("connected:close")}
             className="-mr-1 -mt-1 rounded p-1 text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] disabled:opacity-40"
           >
             <XIcon />
@@ -212,23 +214,21 @@ export function AddSSHProjectModal() {
         </div>
 
         <p className="mt-2 text-[11px] leading-relaxed text-[var(--text-muted)]">
-          Opens one folder on a server as a project. Its terminals, services
-          and actions run over SSH from {MACHINE.thisMachine}, and nothing is
-          installed on the server.
+          {tr("connected:opensOneFolderOnAServerAs")} {MACHINE.thisMachine}{tr("connected:andNothingIsInstalledOnTheServer")}
         </p>
 
         <LinuxHostHint disabled={busy} onSetUp={setUpLinuxHost} />
 
         {submitError && (
           <div className={`mt-4 ${modalErrorBannerClass}`}>
-            Couldn't add the SSH project. {submitError}
+            {tr("connected:couldnTAddTheSshProject")} {submitError}
           </div>
         )}
 
         {sshHosts.length > 0 && (
           <div className="mt-4">
             <label className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
-              Connect to Host…
+              {tr("connected:connectToHost")}
             </label>
             <div ref={pickerRef} className="relative">
               <button
@@ -240,7 +240,7 @@ export function AddSSHProjectModal() {
                 <span
                   className={pickerLabel ? "" : "text-[var(--text-muted)]"}
                 >
-                  {pickerLabel || "Select a host…"}
+                  {pickerLabel || tr("connected:selectAHost")}
                 </span>
                 <span
                   className={`text-[var(--text-muted)] transition-transform ${pickerOpen ? "rotate-180" : ""}`}
@@ -291,7 +291,7 @@ export function AddSSHProjectModal() {
                       +
                     </span>
                     <span className="flex-1 text-[var(--text-secondary)]">
-                      Enter manually…
+                      {tr("connected:enterManually")}
                     </span>
                     {picker === MANUAL_PICKER && (
                       <span className="text-[var(--text-primary)]">
@@ -314,11 +314,11 @@ export function AddSSHProjectModal() {
           >
             <div className="col-span-2">
               <label className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
-                Host
+                {tr("connected:host")}
               </label>
               <input
                 autoFocus
-                placeholder="example.com or 10.0.0.5"
+                placeholder={tr("connected:exampleComOr10005")}
                 aria-invalid={!!errors.host}
                 className={`${modalInputClass} ${errors.host ? modalErrorInputClass : ""}`}
                 {...register("host")}
@@ -329,7 +329,7 @@ export function AddSSHProjectModal() {
 
             <div>
               <label className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
-                User
+                {tr("connected:user")}
               </label>
               <input
                 placeholder="root"
@@ -343,7 +343,7 @@ export function AddSSHProjectModal() {
 
             <div>
               <label className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
-                Port
+                {tr("connected:port")}
               </label>
               <Controller
                 control={control}
@@ -372,9 +372,9 @@ export function AddSSHProjectModal() {
 
             <div className="col-span-2">
               <label className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
-                Identity file{" "}
+                {tr("connected:identityFile")}{" "}
                 <span className="font-normal text-[var(--text-muted)]">
-                  (optional)
+                  {tr("connected:optional")}
                 </span>
               </label>
               <input
@@ -384,15 +384,15 @@ export function AddSSHProjectModal() {
                 {...textInputProps}
               />
               <p className="mt-1 text-[11px] text-[var(--text-muted)]">
-                Leave blank to use ssh-agent or your ~/.ssh/config defaults.
+                {tr("connected:leaveBlankToUseSshAgentOr")}
               </p>
             </div>
 
             <div className="col-span-2">
               <label className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
-                Project folder on the server{" "}
+                {tr("connected:projectFolderOnTheServer")}{" "}
                 <span className="font-normal text-[var(--text-muted)]">
-                  (optional)
+                  {tr("connected:optional")}
                 </span>
               </label>
               <input
@@ -402,14 +402,13 @@ export function AddSSHProjectModal() {
                 {...textInputProps}
               />
               <p className="mt-1 text-[11px] text-[var(--text-muted)]">
-                Terminals open here; blank means the home folder. For another
-                folder on this server, add another SSH project.
+                {tr("connected:terminalsOpenHereBlankMeansTheHome")}
               </p>
             </div>
 
             <div className="col-span-2">
               <label className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
-                Project name
+                {tr("connected:projectName")}
               </label>
               <input
                 placeholder="my-app"
@@ -430,14 +429,14 @@ export function AddSSHProjectModal() {
             disabled={busy}
             className="rounded-lg border border-[var(--border)] px-4 py-2 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] disabled:opacity-40"
           >
-            Cancel
+            {tr("connected:cancel")}
           </button>
           <button
             type="submit"
             disabled={busy}
             className="rounded-lg bg-[var(--text-primary)] px-4 py-2 text-sm font-medium text-[var(--bg-primary)] transition-all hover:opacity-90 disabled:opacity-40"
           >
-            {busy ? "Creating…" : "Add project"}
+            {busy ? tr("connected:creating") : tr("connected:addProject")}
           </button>
         </div>
       </form>

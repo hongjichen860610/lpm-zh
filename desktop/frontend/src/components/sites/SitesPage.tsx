@@ -1,8 +1,9 @@
+import { useCoreText } from "../../i18n";
 import { useEffect, useState } from "react";
 import { Globe } from "lucide-react";
 import { SitesCheck } from "../../../bridge/commands";
 import { EventsOn } from "../../../bridge/runtime";
-import { MACHINE } from "../../machineWords";
+import { MACHINE } from "../../i18n/machineLabels";
 import { SITES_EVENT, siteProjectKey } from "../../sites";
 import { useSitesPage } from "../../hooks/useSitesPage";
 import { useAppStore } from "../../store/app";
@@ -28,6 +29,7 @@ export function SitesPage({
   visible?: boolean;
   back: PageBack;
 }) {
+  const tr = useCoreText();
   const { data, error, refresh } = useSitesPage(projectName, visible);
   const owner = data?.browser.project ?? projectName;
   const projects = useAppStore((s) => s.projects);
@@ -50,13 +52,13 @@ export function SitesPage({
   return (
     <ProjectSubpage
       back={back}
-      title="Browser & sign-ins"
+      title={tr("connected:browserSignIns")}
       icon={Globe}
       badge={<BetaBadge />}
       description={
         machine
-          ? `Agents on ${machine} sign in without ever seeing a password. ${machine} has no screen, so ${MACHINE.thisMachine} keeps its logins and sends one over when an agent needs it.`
-          : "Agents sign in to websites without ever seeing a password: lpm types it for them."
+          ? tr("connected:agentsOnHostSignInWithoutEver", { host: machine, machine, local: MACHINE.thisMachine })
+          : tr("connected:agentsSignInToWebsitesWithoutEver")
       }
       actions={
         canCheck ? (
@@ -69,7 +71,7 @@ export function SitesPage({
               void SitesCheck(projectName);
             }}
           >
-            {checking ? "Checking…" : "Check sites now"}
+            {checking ? tr("connected:checking") : tr("connected:checkSitesNow")}
           </button>
         ) : undefined
       }

@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { DollarSign, Plus, X } from "lucide-react";
 import { FIELD_CLASS } from "../ui/fields";
 import { blankEntry, type McpEntryDraft } from "./mcpDraft";
@@ -17,6 +18,8 @@ const INPUT = `${FIELD_CLASS} min-w-0 px-2 py-1 font-mono text-[12px]`;
 // from the shell the agent runs in (`${NAME}`) instead of sitting in the file;
 // one already written in the file shows as dots and stays unless replaced.
 export function McpEnvRows({ label, noun, entries, invalid, onChange }: McpEnvRowsProps) {
+  const tr = useCoreText();
+  const nounLabel = tr(noun === "header" ? "workspace:headerLabel" : "workspace:variableLabel");
   const set = (id: number, patch: Partial<McpEntryDraft>) =>
     onChange(entries.map((e) => (e.id === id ? { ...e, ...patch } : e)));
   // A variable still named after its key follows the key.
@@ -31,7 +34,7 @@ export function McpEnvRows({ label, noun, entries, invalid, onChange }: McpEnvRo
             value={e.key}
             onChange={(ev) => rename(e, ev.target.value.replace(/\s+/g, ""))}
             placeholder={noun === "header" ? "Authorization" : "API_KEY"}
-            aria-label={`${noun} name`}
+            aria-label={tr("workspace:nounName", { noun: nounLabel })}
             aria-invalid={invalid || undefined}
             spellCheck={false}
             className={INPUT}
@@ -43,7 +46,7 @@ export function McpEnvRows({ label, noun, entries, invalid, onChange }: McpEnvRo
                 value={e.value}
                 onChange={(ev) => set(e.id, { value: ev.target.value.replace(/\s+/g, "") })}
                 placeholder={e.key || "NAME"}
-                aria-label={`Shell variable for ${e.key || noun}`}
+                aria-label={tr("workspace:shellVariableForName", { name: e.key || nounLabel })}
                 spellCheck={false}
                 className="min-w-0 flex-1 bg-transparent py-1 outline-none"
               />
@@ -53,8 +56,8 @@ export function McpEnvRows({ label, noun, entries, invalid, onChange }: McpEnvRo
               type={e.hidden || (/key|token|secret|pass|auth/i.test(e.key) && !e.value.includes("${")) ? "password" : "text"}
               value={e.value}
               onChange={(ev) => set(e.id, { value: ev.target.value })}
-              placeholder={e.hidden ? "•••••••• kept as it is" : "value"}
-              aria-label={`Value of ${e.key || noun}`}
+              placeholder={e.hidden ? tr("workspace:keptAsItIs") : tr("workspace:valueHint")}
+              aria-label={tr("workspace:valueOfName", { name: e.key || nounLabel })}
               autoComplete="off"
               spellCheck={false}
               className={INPUT}
@@ -64,8 +67,8 @@ export function McpEnvRows({ label, noun, entries, invalid, onChange }: McpEnvRo
             type="button"
             onClick={() => set(e.id, e.fromShell ? { fromShell: false, value: "" } : { fromShell: true, value: e.key })}
             aria-pressed={e.fromShell}
-            title={e.fromShell ? "Type the value instead" : "From your shell: read it from the agent's environment, so it's not in the file"}
-            aria-label={`${e.key || noun} from your shell`}
+            title={e.fromShell ? tr("workspace:typeTheValueInstead") : tr("workspace:fromYourShellReadItFromThe")}
+            aria-label={tr("workspace:nameFromYourShell", { name: e.key || nounLabel })}
             className={`grid h-7 w-7 place-items-center rounded-md ${
               e.fromShell
                 ? "bg-[var(--accent-cyan)]/15 text-[var(--accent-cyan)]"
@@ -77,7 +80,7 @@ export function McpEnvRows({ label, noun, entries, invalid, onChange }: McpEnvRo
           <button
             type="button"
             onClick={() => onChange(entries.filter((x) => x.id !== e.id))}
-            aria-label={`Remove ${e.key || noun}`}
+            aria-label={tr("workspace:removeNameAlt", { name: e.key || nounLabel })}
             className="grid h-7 w-7 place-items-center rounded-md text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--accent-red-text)]"
           >
             <X size={13} />
@@ -90,7 +93,7 @@ export function McpEnvRows({ label, noun, entries, invalid, onChange }: McpEnvRo
         className="flex w-fit items-center gap-1 rounded-md px-1.5 py-0.5 text-[11.5px] text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
       >
         <Plus size={12} />
-        Add {noun}
+        {tr("workspace:addAlt")} {nounLabel}
       </button>
     </div>
   );

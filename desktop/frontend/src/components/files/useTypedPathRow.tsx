@@ -1,3 +1,4 @@
+import { i18n } from "../../i18n";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { LocatedPath } from "../../locate";
 import { useSshHostName } from "../../hooks/useSshRoot";
@@ -120,11 +121,11 @@ export function useTypedPathRow({
     if (!listed || !listing) return null;
     const note =
       listing.status === "error"
-        ? { text: `Couldn't read this folder: ${listing.message}`, bad: true }
+        ? { text: i18n.t("workspace:couldnTReadThisFolderError", { error: listing.message }), bad: true }
         : listing.status === "loading"
-          ? { text: "Loading…" }
+          ? { text: i18n.t("workspace:loading") }
           : rows.every((r) => r.name === UP)
-            ? { text: "This folder is empty" }
+            ? { text: i18n.t("workspace:thisFolderIsEmpty") }
             : null;
     return { path: folderPath, rows, note, onOpen, onUp };
   }, [listed, listing, folderPath, rows, onOpen, onUp]);
@@ -168,7 +169,7 @@ export function useTypedPathRow({
     [typed, settle, open],
   );
 
-  const on = onSsh ? ` on ${hostName}` : "";
+  const on = onSsh ? i18n.t("workspace:onHost", { host: hostName }) : "";
   const at = folder && found ? found.at : typed?.status === "found" ? typed.at : null;
   return {
     row:
@@ -177,9 +178,9 @@ export function useTypedPathRow({
       ) : null,
     headline:
       typed?.status === "missing"
-        ? `Nothing at “${typed.path}”${on}`
+        ? i18n.t("workspace:nothingAtPathHost", { path: typed.path, host: on })
         : typed?.status === "failed"
-          ? `Couldn't look for “${typed.path}”${on}: ${typed.message}`
+          ? i18n.t("workspace:couldnTLookForPathHostError", { path: typed.path, host: on, error: typed.message })
           : undefined,
     folder,
     onEnter,

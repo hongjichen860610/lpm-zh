@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import type { LucideIcon } from "lucide-react";
 import { useYamlEditor } from "../hooks/useYamlEditor";
 import { InstructionsCard } from "./InstructionsCard";
@@ -27,6 +28,7 @@ export function InstructionsEditor({
   onBack,
   backTitle = "Settings",
 }: InstructionsEditorProps) {
+  const tr = useCoreText();
   const { content, setContent, dirty, saving, error, handleSave, handleSaveKey } =
     useYamlEditor(load, save);
 
@@ -40,7 +42,7 @@ export function InstructionsEditor({
       />
       <div className="-mx-1 mt-4 min-h-0 flex-1 overflow-y-auto px-1 pb-4">
         <InstructionsCard
-          label="Instructions"
+          label={tr("workspace:instructions")}
           content={content}
           defaultText={defaultText}
           resetClears={resetClears}

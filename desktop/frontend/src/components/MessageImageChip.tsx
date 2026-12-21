@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useEffect, useRef, useState } from "react";
 import { ImageIcon } from "./icons";
 import { ImagePreviewPopover } from "./ImagePreviewPopover";
@@ -13,6 +14,7 @@ interface MessageImageChipProps {
 }
 
 export function MessageImageChip({ index, path, slug }: MessageImageChipProps) {
+  const tr = useCoreText();
   const ref = useRef<HTMLSpanElement>(null);
   const [anchor, setAnchor] = useState<DOMRect | null>(null);
   const { url } = useImageDataUrl(path, slug);
@@ -56,7 +58,7 @@ export function MessageImageChip({ index, path, slug }: MessageImageChipProps) {
             <ImageIcon size={12} />
           )}
         </span>
-        Image {index}
+        {tr("interface:image")} {index}
       </span>
       {anchor && <ImagePreviewPopover path={path} anchor={anchor} slug={slug} />}
     </>

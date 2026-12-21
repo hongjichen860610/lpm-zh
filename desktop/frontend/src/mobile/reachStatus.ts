@@ -1,3 +1,4 @@
+import { i18n } from "../i18n";
 import type { RemoteTone } from "../remoteStatus";
 
 export interface ReachInput {
@@ -29,15 +30,15 @@ export function isTailscaleAddress(host: string): boolean {
 
 /** The one sentence under "Remote control": can a phone get in, and from where. */
 export function reachHeadline(r: ReachInput, thisMachine: string): { tone: RemoteTone; label: string } {
-  if (!r.enabled) return { tone: "off", label: "Off · paired phones can't connect" };
+  if (!r.enabled) return { tone: "off", label: i18n.t("interface:offPairedPhonesCanTConnect") };
   if (r.running) {
-    if (!canReachAway(r)) return { tone: "starting", label: "On · works on this network only" };
+    if (!canReachAway(r)) return { tone: "starting", label: i18n.t("interface:onWorksOnThisNetworkOnly") };
     return r.deviceUsedTailscale
-      ? { tone: "live", label: `On · your devices reach ${thisMachine} from anywhere` }
-      : { tone: "live", label: "On · works anywhere once your phone is on Tailscale" };
+      ? { tone: "live", label: i18n.t("interface:onYourDevicesReachDeviceFromAnywhere", { device: thisMachine }) }
+      : { tone: "live", label: i18n.t("interface:onWorksAnywhereOnceYourPhoneIs") };
   }
-  if (r.bindError?.trim()) return { tone: "problem", label: "Can't start" };
-  return { tone: "starting", label: "Starting…" };
+  if (r.bindError?.trim()) return { tone: "problem", label: i18n.t("interface:canTStart") };
+  return { tone: "starting", label: i18n.t("interface:starting") };
 }
 
 export type KeepAwakeStatus = "unsupported" | "off" | "paused" | "failed" | "awake" | "battery";
@@ -52,16 +53,16 @@ export interface OpenFromPhone {
 export function keepAwakeText(status: KeepAwakeStatus, thisMachine: string): string {
   switch (status) {
     case "unsupported":
-      return "Not available on this computer.";
+      return i18n.t("interface:notAvailableOnThisComputer");
     case "paused":
-      return "Starts when remote control or Allow control is on.";
+      return i18n.t("interface:startsWhenRemoteControlOrAllowControl");
     case "failed":
-      return `Couldn't keep ${thisMachine} awake. Turn it off and on to try again.`;
+      return i18n.t("interface:couldnTKeepDeviceAwakeTurnIt", { device: thisMachine });
     case "awake":
-      return `Awake · plugged in, so ${thisMachine} won't sleep while idle.`;
+      return i18n.t("interface:awakePluggedInSoDeviceWonT", { device: thisMachine });
     case "battery":
-      return `On battery · ${thisMachine} can sleep until it's plugged in.`;
+      return i18n.t("interface:onBatteryDeviceCanSleepUntilIt", { device: thisMachine });
     default:
-      return "While remote control or Allow control is on and it's plugged in. Closing the lid can still put it to sleep.";
+      return i18n.t("interface:whileRemoteControlOrAllowControlIs");
   }
 }

@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import type { ReactNode } from "react";
 import { Settings } from "lucide-react";
 
@@ -14,6 +15,7 @@ interface AnswerCardFootProps {
 // The foot of an answer tool's hover card, a band of its own: what the answer
 // is made with, what that costs, and the settings that change it.
 export function AnswerCardFoot({ icon, children, onSettings }: AnswerCardFootProps) {
+  const tr = useCoreText();
   return (
     <div
       style={{ background: ANSWER_CARD_FOOT_BG }}
@@ -28,7 +30,7 @@ export function AnswerCardFoot({ icon, children, onSettings }: AnswerCardFootPro
         className="ml-auto flex h-[26px] shrink-0 items-center gap-[5px] rounded-[7px] px-2 font-medium text-[var(--accent-violet-text)] transition-colors hover:bg-[color-mix(in_srgb,var(--accent-violet)_12%,transparent)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-violet)]/40"
       >
         <Settings aria-hidden size={12} />
-        Settings
+        {tr("navigation:settings")}
       </button>
     </div>
   );

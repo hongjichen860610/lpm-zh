@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useState, type Ref } from "react";
 import type { GalleryItem } from "../../gallery/galleryModel";
 import type { MediaPreview } from "../mediaPreview";
@@ -19,6 +20,7 @@ const status = (text: string) => <p className="text-[13px] text-white/60">{text}
 // The open image, or the open video playing with its captions. Keyed by the
 // file, so nothing carries over from the one before.
 export function GalleryStage({ item, image, video, poster, captions, videoRef, onImageSize }: GalleryStageProps) {
+  const tr = useCoreText();
   const [failed, setFailed] = useState(false);
 
   if (item.kind === "image") {
@@ -52,7 +54,7 @@ export function GalleryStage({ item, image, video, poster, captions, videoRef, o
       onLoadedMetadata={video.onLoadedMetadata}
       className={`max-h-full max-w-full bg-black ${FRAME}`}
     >
-      {captions && <track kind="captions" src={captions} srcLang="en" label="Captions" default />}
+      {captions && <track kind="captions" src={captions} srcLang="en" label={tr("interface:captions")} default />}
     </video>
   );
 }

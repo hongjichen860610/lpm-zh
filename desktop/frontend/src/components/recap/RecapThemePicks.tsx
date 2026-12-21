@@ -1,3 +1,4 @@
+import { i18n, useCoreText } from "../../i18n";
 import { useSettingsStore } from "../../store/settings";
 import { Tooltip } from "../ui/Tooltip";
 import {
@@ -8,17 +9,18 @@ import {
 } from "./recapCardTheme";
 
 const THEMES: { id: RecapTheme; label: string }[] = [
-  { id: "light", label: "Light" },
-  { id: "dark", label: "Dark" },
-  { id: "green", label: "lpm green" },
+  { id: "light", get label() { return i18n.t("connected:light"); } },
+  { id: "dark", get label() { return i18n.t("connected:dark"); } },
+  { id: "green", get label() { return i18n.t("connected:lpmGreen"); } },
 ];
 
 /** The card's look, for the feed it's going to. */
 export function RecapThemePicks({ theme }: { theme: RecapTheme }) {
+  const tr = useCoreText();
   const update = useSettingsStore((s) => s.update);
 
   return (
-    <div role="group" aria-label="Card theme" className="flex items-center gap-1">
+    <div role="group" aria-label={tr("connected:cardTheme")} className="flex items-center gap-1">
       {THEMES.map(({ id, label }) => {
         const colors = RECAP_THEMES[id];
         const on = id === theme;

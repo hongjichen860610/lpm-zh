@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { Loader2, Play, Square } from "lucide-react";
 import type { VoiceSampleState } from "../../hooks/useVoiceSample";
 import { Tooltip } from "../ui/Tooltip";
@@ -19,8 +20,9 @@ export function VoiceSampleButton({
   onPlay: (voice: string) => void;
   onStop: () => void;
 }) {
+  const tr = useCoreText();
   const mine = sample?.voice === voice ? sample.phase : null;
-  const label = unavailable ?? (mine ? "Stop" : `Hear ${name}`);
+  const label = unavailable ?? (mine ? tr("connected:stop") : tr("connected:hearName", { name }));
   const Icon = mine === "loading" ? Loader2 : mine === "playing" ? Square : Play;
 
   return (

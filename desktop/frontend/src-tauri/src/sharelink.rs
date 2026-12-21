@@ -51,7 +51,7 @@ fn receive(app: &AppHandle, urls: &[Url]) {
 /// The invite's payload (unpadded base64url) in a join link; None for any
 /// other URL.
 fn join_payload(url: &Url) -> Option<String> {
-    if url.scheme() != "lpm" || url.host_str() != Some("join") {
+    if url.scheme() != "lpm" && !(crate::personal::ENABLED && url.scheme() == "lpm-zh") || url.host_str() != Some("join") {
         return None;
     }
     let (_, payload) = url.query_pairs().find(|(k, _)| k == "i")?;

@@ -1,3 +1,4 @@
+import { i18n, useCoreText } from "../../i18n";
 import { useEffect, useMemo, useState, type KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
 import { Check, ChevronDown, Folder, FolderGit2, FolderLock, FolderMinus, FolderPlus, Globe } from "lucide-react";
@@ -27,8 +28,8 @@ type Row = { key: string; scope: CommandScope; label: string } & (
   | { kind: "group" }
 );
 
-const NO_FOLDER = "No folder";
-const OTHER_GROUP = "Other skills";
+const NO_FOLDER = () => i18n.t("workspace:noFolder");
+const OTHER_GROUP = () => i18n.t("workspace:otherSkills");
 const MIN_PANEL_WIDTH = 260;
 const ROW_INDENT = 10;
 const INDENT_STEP = 14;
@@ -43,11 +44,11 @@ function rowsOf(place: CommandPlace, lists: LpmCommandLists, onlyScope?: Command
         scope,
         folder,
         depth: folder ? folderDepth(folder) : 0,
-        label: folder ? folderLabel(folder) : NO_FOLDER,
+        label: folder ? folderLabel(folder) : NO_FOLDER(),
       }),
     ),
-    ...(group ? [{ kind: "group", key: `group:${scope}`, scope, label: OTHER_GROUP } as Row] : []),
-    { kind: "new", key: `new:${scope}`, scope, label: "New folder" },
+    ...(group ? [{ kind: "group", key: `group:${scope}`, scope, label: OTHER_GROUP() } as Row] : []),
+    { kind: "new", key: `new:${scope}`, scope, label: i18n.t("workspace:newFolder") },
   ]);
 }
 
@@ -64,11 +65,12 @@ export function CommandPlaceSelect({
   otherGroup,
   onChange,
 }: CommandPlaceSelectProps) {
+  const tr = useCoreText();
   const [open, setOpen] = useState(false);
   const [adding, setAdding] = useState<CommandScope | null>(null);
   const [width, setWidth] = useState(MIN_PANEL_WIDTH);
   const hasGroup = !!otherGroup;
-  const rows = useMemo(() => rowsOf(place, lists, onlyScope, hasGroup), [place, lists, onlyScope, hasGroup]);
+  const rows = useMemo(() => rowsOf(place, lists, onlyScope, hasGroup), [place, lists, onlyScope, hasGroup, tr]);
   const inGroup = !!otherGroup?.current;
   const selected = rows.findIndex((r) =>
     inGroup ? r.kind === "group" : r.key === folderKey(place.scope, place.folder),
@@ -171,7 +173,7 @@ export function CommandPlaceSelect({
       return (
         <div key={row.key} className="px-1 py-0.5">
           <CommandFolderInput
-            placeholder="Name, or Parent/Name"
+            placeholder={tr("workspace:nameOrParentName")}
             onDone={(name) => finishAdding(row.scope, name)}
           />
         </div>
@@ -236,8 +238,8 @@ export function CommandPlaceSelect({
     );
 
   const TriggerIcon = inGroup ? FolderLock : place.folder === null ? FolderMinus : Folder;
-  const placeName = inGroup ? OTHER_GROUP : (place.folder ?? NO_FOLDER);
-  const listName = place.scope === "project" ? "This project" : "Global";
+  const placeName = inGroup ? OTHER_GROUP() : (place.folder ?? NO_FOLDER());
+  const listName = place.scope === "project" ? tr("workspace:thisProject") : tr("workspace:global");
 
   return (
     <>

@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { compareEnv, mask, type KeyResult } from "./envCompare";
@@ -24,6 +25,7 @@ interface IgnoredEnvCompareProps {
 // An .env file side by side on every computer, key by key, values hidden
 // until asked.
 export function IgnoredEnvCompare({ pairs, path, kept, here, indent }: IgnoredEnvCompareProps) {
+  const tr = useCoreText();
   const [texts, setTexts] = useState<Texts | null>(null);
   const [error, setError] = useState("");
   const [reveal, setReveal] = useState(false);
@@ -56,7 +58,7 @@ export function IgnoredEnvCompare({ pairs, path, kept, here, indent }: IgnoredEn
       style={{ marginLeft: indent }}
     >
       <div className="flex items-center gap-2 border-b border-[var(--border)] px-3 py-2 text-[11.5px] text-[var(--text-muted)]">
-        <span className="flex-1">{path} by key</span>
+        <span className="flex-1">{path} {tr("interface:byKey")}</span>
         <button
           type="button"
           onClick={() => setReveal((r) => !r)}
@@ -69,20 +71,20 @@ export function IgnoredEnvCompare({ pairs, path, kept, here, indent }: IgnoredEn
       </div>
       {!texts && !error && (
         <div className="flex items-center gap-2 px-3 py-3 text-[12px] text-[var(--text-muted)]">
-          <Loader2 size={13} className="animate-spin" /> Reading the files…
+          <Loader2 size={13} className="animate-spin" /> {tr("interface:readingTheFiles")}
         </div>
       )}
       {error && <div className="px-3 py-3 text-[12px] text-[var(--accent-red-text)]">{error}</div>}
       {texts && (
         <>
           <div className="grid text-[11.5px] text-[var(--text-muted)]" style={grid}>
-            <div className="px-3 py-1.5">Key</div>
+            <div className="px-3 py-1.5">{tr("advanced:key")}</div>
             {columns.map((c) => (
               <div key={c.key} className="truncate px-3 py-1.5">
                 {c.name}
               </div>
             ))}
-            <div className="px-3 py-1.5">After sync</div>
+            <div className="px-3 py-1.5">{tr("interface:afterSync")}</div>
           </div>
           {rows.map((r) => (
             <div key={r.key} className="grid border-t border-[var(--border)] font-mono text-[11.5px]" style={grid}>
@@ -97,9 +99,8 @@ export function IgnoredEnvCompare({ pairs, path, kept, here, indent }: IgnoredEn
           ))}
           {dropped.length > 0 && (
             <div className="border-t border-[var(--border)] px-3 py-2 text-[11.5px] text-[var(--text-secondary)]">
-              The sync keeps {columns[keptAt].name}'s file, so {dropped.map((r) => r.key).join(", ")}{" "}
-              {dropped.length === 1 ? "goes" : "go"} from {listNames(losing)}. The old file is kept, and Undo puts it
-              back.
+              {tr("interface:theSyncKeeps")} {columns[keptAt].name}{tr("interface:sFileSo")} {dropped.map((r) => r.key).join(", ")}{" "}
+              {dropped.length === 1 ? "goes" : "go"} {tr("connected:from")} {listNames(losing)}{tr("interface:theOldFileIsKeptAndUndo")}
             </div>
           )}
         </>

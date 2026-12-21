@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { Users } from "lucide-react";
 import { useNow } from "../../hooks/useNow";
 import { SharePersonRow } from "./SharePersonRow";
@@ -27,6 +28,7 @@ export function SharePeople({
   busy: boolean;
   run: (call: () => Promise<void>) => void;
 }) {
+  const tr = useCoreText();
   const now = useNow(share.guests.some((g) => typingAt(g, Date.now())), 1000);
 
   if (share.waiting.length === 0 && share.guests.length === 0) {
@@ -36,7 +38,7 @@ export function SharePeople({
           <Users size={15} />
         </span>
         <p className="text-xs leading-[1.45] text-[var(--text-secondary)]">
-          No one yet. When someone opens the link, you'll be asked before they get in.
+          {tr("connected:noOneYetWhenSomeoneOpensThe")}
         </p>
       </div>
     );
@@ -46,7 +48,7 @@ export function SharePeople({
     <div>
       <div className="flex items-center justify-between">
         <span className="text-[11px] font-semibold uppercase tracking-wide text-[var(--text-muted)]">
-          People
+          {tr("connected:people")}
         </span>
         {anyoneTypes(share) && (
           <button
@@ -55,7 +57,7 @@ export function SharePeople({
             onClick={() => run(() => takeKeyboards(share))}
             className="rounded-md px-1.5 py-0.5 text-[11px] font-medium text-[var(--accent-amber)] transition-colors hover:bg-[var(--bg-hover)] disabled:opacity-50"
           >
-            Take every keyboard back
+            {tr("connected:takeEveryKeyboardBack")}
           </button>
         )}
       </div>

@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useState, type ReactNode } from "react";
 import { X } from "lucide-react";
 import { ConfirmDialog } from "../ui/ConfirmDialog";
@@ -47,6 +48,7 @@ export function ToolkitSkillModal({
   onSubmit,
   children,
 }: ToolkitSkillModalProps) {
+  const tr = useCoreText();
   const [discarding, setDiscarding] = useState(false);
 
   const close = () => {
@@ -78,8 +80,8 @@ export function ToolkitSkillModal({
           <button
             type="button"
             onClick={close}
-            title="Close (esc)"
-            aria-label="Close"
+            title={tr("connected:closeEsc")}
+            aria-label={tr("connected:close")}
             className="-mr-1 -mt-1 ml-auto shrink-0 rounded-md p-1 text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
           >
             <X size={16} />
@@ -112,7 +114,7 @@ export function ToolkitSkillModal({
               onClick={close}
               className="rounded-lg px-4 py-2 text-[13px] font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)]"
             >
-              Cancel
+              {tr("connected:cancel")}
             </button>
             <button
               type="submit"
@@ -130,8 +132,8 @@ export function ToolkitSkillModal({
         open={discarding}
         title={discardTitle}
         body={discardBody}
-        cancelLabel="Keep editing"
-        confirmLabel="Discard"
+        cancelLabel={tr("connected:keepEditing")}
+        confirmLabel={tr("connected:discard")}
         zIndexClassName="z-[70]"
         onCancel={() => setDiscarding(false)}
         onConfirm={onClose}

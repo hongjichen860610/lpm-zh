@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { Cloud, KeyRound } from "lucide-react";
 import { useImageDefaults } from "../hooks/useImageDefaults";
 import { useAppStore } from "../store/app";
@@ -9,6 +10,7 @@ const openGenerateSettings = () => useAppStore.getState().openSettingsTab("gener
 // costs, or that its key isn't saved yet, and Settings › Images & speech to
 // change it.
 export function ImageSettingsLine() {
+  const tr = useCoreText();
   const defaults = useImageDefaults();
   const model = defaults?.model;
   const needsKey = defaults?.keyed === false;
@@ -31,7 +33,7 @@ export function ImageSettingsLine() {
           {needsKey ? (
             <>
               {" · "}
-              <span className="text-[var(--accent-amber-text)]">add a key</span>
+              <span className="text-[var(--accent-amber-text)]">{tr("interface:addAKey")}</span>
             </>
           ) : (
             ` · ${model.provider} · ${model.cost}`

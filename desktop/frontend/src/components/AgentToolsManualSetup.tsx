@@ -38,6 +38,9 @@ function Entry({ label, sentence, command }: { label: string; sentence: string; 
 
 export function AgentToolsManualSetup() {
   const tr = useCoreText();
+  if (import.meta.env.VITE_LPM_ZH_PERSONAL === "1") {
+    return <p className="mt-2 text-xs">{tr("interface:personalCli")}</p>;
+  }
   return (
     <div className="mt-2 space-y-2.5 border-t border-[var(--border)] pt-2.5">
       <p className="text-[10px] font-medium uppercase tracking-wider text-[var(--text-muted)]">{tr("terminal:manualSetup")}</p>

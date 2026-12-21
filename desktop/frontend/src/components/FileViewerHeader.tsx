@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import type { ContentZoom } from "../hooks/useContentZoom";
 import { basename } from "../path";
 import { DownloadIcon, PanelRightIcon, PictureInPictureIcon, XIcon } from "./icons";
@@ -64,6 +65,7 @@ export function FileViewerHeader({
   onDock,
   onClose,
 }: FileViewerHeaderProps) {
+  const tr = useCoreText();
   return (
     <header className="flex items-center justify-between gap-4 border-b border-[var(--border)] px-6 py-3">
       <div className="min-w-0 flex-1">
@@ -87,7 +89,7 @@ export function FileViewerHeader({
               title={`This file is on ${hostName}, over SSH`}
               className="shrink-0 rounded bg-[var(--accent-cyan)]/15 px-1.5 py-0.5 text-[11px] font-medium text-[var(--accent-cyan)]"
             >
-              On {hostName}
+              {tr("workflow:on")} {hostName}
             </span>
           )}
         </div>
@@ -116,7 +118,7 @@ export function FileViewerHeader({
                 options={views.options}
                 onChange={views.onChange}
                 variant="subtle"
-                ariaLabel="View mode"
+                ariaLabel={tr("interface:viewMode")}
               />
             )}
             {zoom && (
@@ -131,13 +133,13 @@ export function FileViewerHeader({
             )}
             {edit.canEdit && (
               <button type="button" onClick={edit.onEdit} className={QUIET_BUTTON}>
-                Edit
+                {tr("workflow:edit")}
               </button>
             )}
             {onDownload && (
               <button type="button" onClick={onDownload} className={`${QUIET_BUTTON} flex items-center gap-1.5`}>
                 <DownloadIcon />
-                Download
+                {tr("navigation:download")}
               </button>
             )}
             {!hostName && <OpenFileWithDropdown absPath={absPath} line={line} col={col} />}
@@ -145,8 +147,8 @@ export function FileViewerHeader({
               <button
                 type="button"
                 onClick={onDock}
-                aria-label="Dock to the side"
-                title="Dock to the side"
+                aria-label={tr("interface:dockToTheSide")}
+                title={tr("interface:dockToTheSide")}
                 className={ICON_BUTTON}
               >
                 <PanelRightIcon />
@@ -156,14 +158,14 @@ export function FileViewerHeader({
               <button
                 type="button"
                 onClick={onMinimize}
-                aria-label="Minimize"
-                title="Minimize"
+                aria-label={tr("interface:minimize")}
+                title={tr("interface:minimize")}
                 className={ICON_BUTTON}
               >
                 <PictureInPictureIcon />
               </button>
             )}
-            <button type="button" onClick={onClose} aria-label="Close" className={ICON_BUTTON}>
+            <button type="button" onClick={onClose} aria-label={tr("navigation:close")} className={ICON_BUTTON}>
               <XIcon />
             </button>
           </>

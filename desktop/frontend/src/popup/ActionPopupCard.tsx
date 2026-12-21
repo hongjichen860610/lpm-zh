@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useMemo, useState, type ReactNode } from "react";
 import { ArrowUpRight, RotateCw } from "lucide-react";
 import type { ActionInfo, ActionPopupInfo } from "../types";
@@ -30,6 +31,7 @@ const HEADER_BUTTON =
 // The popup's title, its page at the size the config asks for, and a line for
 // data that didn't come. Anything that goes wrong reads as words in the frame.
 export function ActionPopupCard({ project, action, popup, open, delay = 0, extra, onOpenTab }: ActionPopupCardProps) {
+  const tr = useCoreText();
   const settled = useDelayedFlag(open, delay);
   const shown = SHOWN_FORMATS.has(popup.format) && !popup.problem;
   const { content, loading, failure, refresh } = useActionPopup(project, action.name, settled && shown);
@@ -78,8 +80,8 @@ export function ActionPopupCard({ project, action, popup, open, delay = 0, extra
         {shown && (
           <button
             type="button"
-            aria-label="Refresh"
-            title="Refresh"
+            aria-label={tr("terminal:refresh")}
+            title={tr("terminal:refresh")}
             onClick={() => {
               setFrameFailure(null);
               refresh();
@@ -92,8 +94,8 @@ export function ActionPopupCard({ project, action, popup, open, delay = 0, extra
         {shown && onOpenTab && (
           <button
             type="button"
-            aria-label="Open as a mini app"
-            title="Open as a mini app"
+            aria-label={tr("interface:openAsAMiniApp")}
+            title={tr("interface:openAsAMiniApp")}
             onClick={onOpenTab}
             className={HEADER_BUTTON}
           >

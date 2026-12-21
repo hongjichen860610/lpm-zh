@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useEffect, useState, type ReactNode } from "react";
 import { ChevronDownIcon, ChevronRightIcon } from "../icons";
 
@@ -12,6 +13,7 @@ export function AdvancedDisclosure({
   hasValue: boolean;
   children: ReactNode;
 }) {
+  const tr = useCoreText();
   const [expanded, setExpanded] = useState(hasValue);
 
   useEffect(() => {
@@ -26,7 +28,7 @@ export function AdvancedDisclosure({
         className="flex items-center gap-1.5 text-[12px] font-medium text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]"
       >
         {expanded ? <ChevronDownIcon /> : <ChevronRightIcon />}
-        Advanced
+        {tr("services:advanced")}
       </button>
       {expanded && <div className="mt-5 space-y-6">{children}</div>}
     </div>

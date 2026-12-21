@@ -6,6 +6,8 @@ description: "Operate lpm projects with the `lpm` CLI: start or stop projects or
 
 `lpm` is a command-line companion to the lpm desktop app. Verify it is available with `lpm --version`; if it is missing, install it from the lpm app's Settings.
 
+In the personal macOS build (lpm 中文版), use `lpm-zh` in place of `lpm` for the commands below. It reads `~/.lpm-zh` and uses that instance’s socket. The upstream installer is disabled.
+
 ### Key facts
 
 - The project name is inferred from `LPM_PROJECT_NAME` or the current directory — omit it inside lpm terminals.

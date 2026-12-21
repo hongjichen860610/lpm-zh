@@ -45,7 +45,7 @@ pub const NOTES: KeyItem = KeyItem {
 // there and so never touch — or ask the user about — the real app's key.
 fn fetch_stored_key(item: &KeyItem) -> Result<[u8; KEY_LEN], VaultError> {
     #[cfg(any(target_os = "macos", windows))]
-    if !crate::config::own_data_dir() {
+    if crate::personal::ENABLED || !crate::config::own_data_dir() {
         return native::fetch_key(item);
     }
     crate::vaultkeyfile::fetch_key(item)
@@ -53,7 +53,7 @@ fn fetch_stored_key(item: &KeyItem) -> Result<[u8; KEY_LEN], VaultError> {
 
 fn store_key(item: &KeyItem, key: &[u8]) -> Result<(), VaultError> {
     #[cfg(any(target_os = "macos", windows))]
-    if !crate::config::own_data_dir() {
+    if crate::personal::ENABLED || !crate::config::own_data_dir() {
         return native::write_key(item, key);
     }
     crate::vaultkeyfile::write_key(item, key)

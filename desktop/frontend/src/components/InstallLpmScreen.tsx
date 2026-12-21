@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useEffect, useRef, useState } from "react";
 import { PeerState } from "../../bridge/commands";
 import { parseSshTarget, type SshTarget } from "../peer/sshTarget";
@@ -11,6 +12,7 @@ import { ServerSetupQuestion } from "./connections/ServerSetupQuestion";
 // The same one-field setup as Settings → Connections → Add a Linux host. Once
 // the server is paired, the picker carries on to adding a project on it.
 export function InstallLpmScreen() {
+  const tr = useCoreText();
   const addProjectForPeer = useAppStore((s) => s.addProjectForPeer);
   const [value, setValue] = useState("");
   const [install, setInstall] = useState(true);
@@ -42,7 +44,7 @@ export function InstallLpmScreen() {
   return (
     <div className="flex flex-col gap-3 px-4 pb-4 pt-1.5">
       <label className="flex flex-col gap-1.5">
-        <span className="text-[11px] font-medium text-[var(--text-secondary)]">Server</span>
+        <span className="text-[11px] font-medium text-[var(--text-secondary)]">{tr("projects:server")}</span>
         <input
           {...modalInputDefaults}
           autoFocus
@@ -57,7 +59,7 @@ export function InstallLpmScreen() {
         />
         {!setup.steps && (
           <span className="text-[11px] leading-relaxed text-[var(--text-muted)]">
-            What you'd type after ssh. lpm installs and pairs itself there.
+            {tr("interface:whatYouDTypeAfterSshLpm")}
           </span>
         )}
       </label>
@@ -69,7 +71,7 @@ export function InstallLpmScreen() {
           onChange={(e) => setInstall(e.target.checked)}
           className="accent-[var(--accent-cyan)]"
         />
-        Install lpm on the server if it isn't there yet
+        {tr("connected:installLpmOnTheServerIfIt")}
       </label>
       {setup.steps && <ServerSetupSteps steps={setup.steps} host={host} waiting={!!setup.need} />}
       {setup.need && target && (

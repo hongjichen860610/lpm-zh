@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { PanelBottom } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "../notifications/toast";
@@ -118,6 +119,7 @@ export function ClaudeStatusLineView({
   onBack: () => void;
   backTitle?: string;
 }) {
+  const tr = useCoreText();
   const { statusLine } = machine.commands;
   const [selected, setSelected] = useState<StatusLineTemplateId>("current");
   const [hasCustom, setHasCustom] = useState(false);
@@ -489,12 +491,12 @@ export function ClaudeStatusLineView({
     <div className="flex min-h-0 flex-1 flex-col">
       <PageHeader
         icon={PanelBottom}
-        title="Claude Code status line"
+        title={tr("interface:claudeCodeStatusLine")}
         back={{ label: backTitle, onClick: onBack }}
         description={
           <>
-            Shows under the prompt box in every Claude Code session
-            {machine.name ? ` on ${machine.name}` : ""}. Changes apply as you work.
+            {tr("interface:showsUnderThePromptBoxInEvery")}
+            {machine.name ? ` on ${machine.name}` : ""}{tr("interface:changesApplyAsYouWork")}
           </>
         }
       />
@@ -520,8 +522,8 @@ export function ClaudeStatusLineView({
 
           <div className="space-y-5">
             <StatusLineSection
-              title="Choose a starting point"
-              description="Switch anytime. Pick Custom to arrange every item yourself."
+              title={tr("interface:chooseAStartingPoint")}
+              description={tr("interface:switchAnytimePickCustomToArrangeEvery")}
             >
               <StatusLinePresetPicker
                 selected={selected}

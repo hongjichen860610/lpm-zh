@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useEffect, useId, useRef, useState } from "react";
 import type * as monacoNs from "monaco-editor";
 import { setupMonaco } from "../monaco-setup";
@@ -93,6 +94,7 @@ export function MonacoEditor({
   formatHint = true,
   onReady,
 }: MonacoEditorProps) {
+  const tr = useCoreText();
   const hostRef = useRef<HTMLDivElement>(null);
   const editorRef = useRef<monacoNs.editor.IStandaloneCodeEditor | null>(null);
   const monacoRef = useRef<Monaco | null>(null);
@@ -347,7 +349,7 @@ export function MonacoEditor({
           className="pointer-events-none absolute top-2.5 right-4 flex select-none items-center gap-1.5 text-[11px] text-[var(--text-muted)]"
           aria-hidden
         >
-          Format
+          {tr("interface:format")}
           <Kbd>{formatShortcutLabel()}</Kbd>
         </div>
       )}

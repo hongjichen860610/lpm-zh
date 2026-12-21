@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useEffect } from "react";
 import { Folder } from "lucide-react";
 import { OpenPathInDefaultApp } from "../../../bridge/commands";
@@ -27,6 +28,7 @@ export function VideoReadiness({
   narratorIssue: string | null;
   videosDir: string | null;
 }) {
+  const tr = useCoreText();
   const parts = useVideoSetup((s) => s.parts);
   const running = useVideoSetup((s) => s.running);
 
@@ -72,7 +74,7 @@ export function VideoReadiness({
           </span>
           <button type="button" onClick={openFolder} title={shortPath(videosDir)} className={LINK}>
             <Folder aria-hidden size={13} />
-            Videos folder
+            {tr("interface:videosFolder")}
           </button>
         </>
       )}

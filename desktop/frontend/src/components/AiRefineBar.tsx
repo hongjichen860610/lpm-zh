@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useEffect, useRef, useState } from "react";
 import { retryOnAccountOrToast } from "../aiLimitToast";
 import { WandSparkles } from "lucide-react";
@@ -20,6 +21,7 @@ export function AiRefineBar({
   disabled: boolean;
   onGenerated: () => void;
 }) {
+  const tr = useCoreText();
   const [description, setDescription] = useState(initialDescription);
   const [progress, setProgress] = useState("");
   const focused = useRef(false);
@@ -77,7 +79,7 @@ export function AiRefineBar({
           <WandSparkles size={13} />
         </span>
         <h2 className="text-[11.5px] font-semibold text-[var(--text-primary)]">
-          Refine with AI
+          {tr("terminal:refineWithAI")}
         </h2>
       </div>
 
@@ -101,8 +103,8 @@ export function AiRefineBar({
             }
           }}
           disabled={disabled || generation.generating || !ai.anyAvailable}
-          aria-label="Describe an AI status line change"
-          placeholder="Describe the change you want…"
+          aria-label={tr("interface:describeAnAiStatusLineChange")}
+          placeholder={tr("interface:describeTheChangeYouWant")}
           className="block min-h-[60px] w-full resize-none rounded-t-xl bg-transparent px-3 py-2.5 text-[11.5px] leading-relaxed text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)]/70 disabled:opacity-60"
         />
         <div className="flex min-h-10 items-center justify-between gap-3 border-t border-[var(--border)] px-2.5 py-1.5">
@@ -124,9 +126,9 @@ export function AiRefineBar({
               onCancel={generation.cancel}
               generating={generation.generating}
               disabled={disabled || !description.trim()}
-              label="Refine"
+              label={tr("interface:refine")}
               generatingLabel="Generating…"
-              title="Refine the status line with AI"
+              title={tr("interface:refineTheStatusLineWithAi")}
               aiCLIs={ai.aiCLIs}
               selectedCLI={ai.selectedCLI}
               selectedModel={ai.selectedModel}

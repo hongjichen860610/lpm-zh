@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import type { RefObject } from "react";
 import { SearchIcon, XIcon } from "../icons";
 
@@ -9,6 +10,7 @@ interface NotesSearchBarProps {
 }
 
 export function NotesSearchBar({ inputRef, value, onChange, onClose }: NotesSearchBarProps) {
+  const tr = useCoreText();
   return (
     <div className="relative mb-3 flex items-center">
       <div className="pointer-events-none absolute left-3 text-[var(--text-muted)]">
@@ -17,7 +19,7 @@ export function NotesSearchBar({ inputRef, value, onChange, onClose }: NotesSear
       <input
         ref={inputRef}
         type="text"
-        placeholder="Search notes"
+        placeholder={tr("connected:searchNotes")}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={(e) => {
@@ -28,8 +30,8 @@ export function NotesSearchBar({ inputRef, value, onChange, onClose }: NotesSear
       <button
         type="button"
         onClick={onClose}
-        aria-label="Close search"
-        title="Close search"
+        aria-label={tr("connected:closeSearch")}
+        title={tr("connected:closeSearch")}
         className="absolute right-2 flex h-6 w-6 items-center justify-center rounded-md text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
       >
         <XIcon />

@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { PeerSetAutoSync } from "../../../bridge/commands";
 import { sharedWords } from "../../peer/platform";
 import type { PeerClient } from "../../peer/usePeerState";
@@ -21,11 +22,12 @@ export function ConfigSyncLine({
   checking: boolean;
   onTurnOn: () => Promise<void>;
 }) {
-  const { busy, run } = useSaving("Couldn't change config sync");
+  const tr = useCoreText();
+  const { busy, run } = useSaving(tr("connected:couldnTChangeConfigSync"));
   const on = !!peer.autoSync;
   const skipped = on ? skippedSkillsText(diff?.skippedSkills) : null;
   const { noun, plural } = sharedWords(peer);
-  const title = `Same config on both ${plural}`;
+  const title = tr("connected:sameConfigOnBothDevice", { device: plural });
 
   return (
     <DetailLine

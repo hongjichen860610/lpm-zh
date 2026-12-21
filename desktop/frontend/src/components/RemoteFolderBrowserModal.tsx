@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useCallback, useEffect, useState } from "react";
 import { Modal } from "./ui/Modal";
 import { ChevronRightIcon, FolderIcon, XIcon } from "./icons";
@@ -31,6 +32,7 @@ export function RemoteFolderBrowserModal({
   onChoose: (hostPath: string) => void;
   onClose: () => void;
 }) {
+  const tr = useCoreText();
   const [listing, setListing] = useState<DirListing | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -43,7 +45,7 @@ export function RemoteFolderBrowserModal({
         const result = (await PeerInvoke(slug, "list_dirs", { path })) as DirListing;
         setListing(result);
       } catch (err) {
-        setError(err instanceof Error ? err.message : String(err ?? "Couldn't open folder"));
+        setError(err instanceof Error ? err.message : String(err ?? tr("connected:couldnTOpenFolder")));
       } finally {
         setLoading(false);
       }
@@ -72,7 +74,7 @@ export function RemoteFolderBrowserModal({
       <div className="flex items-start justify-between">
         <div className="min-w-0">
           <h3 className="text-base font-semibold text-[var(--text-primary)]">
-            {title ?? `Choose a folder on ${alias}`}
+            {title ?? tr("connected:chooseAFolderOnName", { name: alias })}
           </h3>
           <p className="mt-1 truncate text-[11px] text-[var(--text-muted)]" title={current}>
             {current || "…"}
@@ -81,7 +83,7 @@ export function RemoteFolderBrowserModal({
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close"
+          aria-label={tr("connected:close")}
           className="-mr-1 -mt-1 shrink-0 rounded p-1 text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
         >
           <XIcon />
@@ -101,14 +103,14 @@ export function RemoteFolderBrowserModal({
             className="flex w-full items-center gap-2 border-b border-[var(--border)] px-3 py-2 text-left text-sm text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] disabled:opacity-40"
           >
             <span className="text-[var(--text-muted)]">..</span>
-            <span className="text-[11px] text-[var(--text-muted)]">Parent folder</span>
+            <span className="text-[11px] text-[var(--text-muted)]">{tr("connected:parentFolder")}</span>
           </button>
         )}
         {loading && !listing ? (
-          <div className="px-3 py-6 text-center text-[12px] text-[var(--text-muted)]">Loading…</div>
+          <div className="px-3 py-6 text-center text-[12px] text-[var(--text-muted)]">{tr("connected:loading")}</div>
         ) : listing && listing.dirs.length === 0 ? (
           <div className="px-3 py-6 text-center text-[12px] text-[var(--text-muted)]">
-            No subfolders here.
+            {tr("connected:noSubfoldersHere")}
           </div>
         ) : (
           listing?.dirs.map((name) => (
@@ -137,7 +139,7 @@ export function RemoteFolderBrowserModal({
           onClick={onClose}
           className="rounded-lg border border-[var(--border)] px-4 py-2 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)]"
         >
-          Cancel
+          {tr("connected:cancel")}
         </button>
         <button
           type="button"
@@ -145,7 +147,7 @@ export function RemoteFolderBrowserModal({
           disabled={loading || !current}
           className="rounded-lg bg-[var(--text-primary)] px-4 py-2 text-sm font-medium text-[var(--bg-primary)] transition-all hover:opacity-90 disabled:opacity-40"
         >
-          {confirmLabel ?? "Choose this folder"}
+          {confirmLabel ?? tr("connected:chooseThisFolder")}
         </button>
       </div>
     </Modal>

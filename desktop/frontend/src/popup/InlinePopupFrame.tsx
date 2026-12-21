@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useCallback, useMemo, useRef } from "react";
 import { BrowserOpenURL } from "../../bridge/runtime";
 import { useEventListener } from "../hooks/useEventListener";
@@ -9,6 +10,7 @@ import { usePagePayload } from "./usePagePayload";
 // The page in a sandboxed frame, where there's no webview to lay over the app:
 // Linux (see browser.rs), and a project's own window.
 export function InlinePopupFrame({ html, base, payload, width, height, onRefresh }: PopupPageProps) {
+  const tr = useCoreText();
   const frameRef = useRef<HTMLIFrameElement>(null);
   const push = useCallback((next: unknown) => {
     frameRef.current?.contentWindow?.postMessage({ lpmPopup: next }, "*");
@@ -30,7 +32,7 @@ export function InlinePopupFrame({ html, base, payload, width, height, onRefresh
   return (
     <iframe
       ref={frameRef}
-      title="Action popup"
+      title={tr("interface:actionPopup")}
       srcDoc={doc}
       sandbox="allow-scripts"
       style={{ width, height }}

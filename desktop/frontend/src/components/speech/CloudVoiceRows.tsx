@@ -1,3 +1,4 @@
+import { i18n, useCoreText } from "../../i18n";
 import { useEffect, useMemo, useRef, type ReactNode } from "react";
 import { useSpeechPricing } from "../../hooks/useSpeechPricing";
 import { useSpeechVoices } from "../../hooks/useSpeechVoices";
@@ -43,7 +44,7 @@ export function CloudVoiceRows({
   loadSample = commands.sample,
   keyRow,
   extraCents = 0,
-  modelLabel = "Model",
+  modelLabel = i18n.t("connected:model"),
   modelsAs = "menu",
   ids = {},
 }: {
@@ -62,6 +63,7 @@ export function CloudVoiceRows({
   modelsAs?: "menu" | "table";
   ids?: { model?: string; language?: string; voice?: string };
 }) {
+  const tr = useCoreText();
   const { voices, error } = useSpeechVoices(commands, model, keySaved);
   const cloud = model.voices.length === 0;
   const current = voices
@@ -98,23 +100,23 @@ export function CloudVoiceRows({
   const { unit, monthHours } = useSpeechPricing();
   const cents = model.centsPerMinute + extraCents;
   const price = pricePer(cents, unit);
-  const month = modelsAs === "table" && monthHours !== null ? ` · ${monthPrice(cents, monthHours)} a month` : "";
+  const month = modelsAs === "table" && monthHours !== null ? tr("connected:priceAMonth", { price: monthPrice(cents, monthHours) }) : "";
   const modelDescription = model.retires ? (
     <span className="text-[var(--accent-amber-text)]">
-      Stops working {shortDate(model.retires)}
-      {replacement ? ` · ${replacement.label} takes over` : ""}
+      {tr("connected:stopsWorking")} {shortDate(model.retires)}
+      {replacement ? tr("connected:modelTakesOver", { model: replacement.label }) : ""}
     </span>
   ) : (
-    `${modelsAs === "table" ? model.label : model.blurb} · ${price}${extraCents ? " with word timing" : ""}${month}`
+    `${modelsAs === "table" ? model.label : model.blurb} · ${price}${extraCents ? tr("connected:withWordTiming") : ""}${month}`
   );
 
   const waiting =
     keySaved === false
-      ? `Save the ${model.keyLabel} key to list its voices`
+      ? tr("connected:saveTheProviderKeyToListIts", { provider: model.keyLabel })
       : error
         ? null
-        : "Asking Google for the voices…";
-  const unavailable = keySaved === false ? "Save your key to hear it" : !voices ? "Loading voices…" : null;
+        : tr("connected:askingGoogleForTheVoices");
+  const unavailable = keySaved === false ? tr("connected:saveYourKeyToHearIt") : !voices ? tr("connected:loadingVoices") : null;
   const currentVoice = voices?.find((v) => v.id === current);
 
   return (
@@ -136,7 +138,7 @@ export function CloudVoiceRows({
       {cloud && language && voices && (
         <SettingsRow
           id={ids.language}
-          label="Language"
+          label={tr("connected:language")}
           description={`${inLanguage?.length ?? 0} ${model.label} ${inLanguage?.length === 1 ? "voice" : "voices"} in ${languageName(language)}`}
         >
           <SpeechLanguagePicker languages={languages} value={language} onChange={pickLanguage} />
@@ -144,8 +146,8 @@ export function CloudVoiceRows({
       )}
       <SettingsRow
         id={ids.voice}
-        label="Voice"
-        description={cloud ? (waiting && !voices ? waiting : "Play ▶ to hear it first") : "Speaks the text's own language · play ▶ to hear it"}
+        label={tr("connected:voice")}
+        description={cloud ? (waiting && !voices ? waiting : tr("connected:playToHearItFirst")) : tr("connected:speaksTheTextSOwnLanguagePlay")}
         below={
           error ? (
             <p className="mt-1 max-w-[28rem] text-[11px] leading-snug break-words text-[var(--accent-amber-text)]">
@@ -167,7 +169,7 @@ export function CloudVoiceRows({
             <SpeechVoicePicker voices={inLanguage} value={current} onChange={pickVoice} />
           ) : (
             <span className="w-44 rounded-md border border-dashed border-[var(--border)] px-2.5 py-1.5 text-xs text-[var(--text-muted)]">
-              {error ? "No voices" : keySaved === false ? "Needs the key" : "Loading…"}
+              {error ? tr("connected:noVoices") : keySaved === false ? tr("connected:needsTheKey") : tr("connected:loading")}
             </span>
           )}
         </div>

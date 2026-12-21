@@ -151,7 +151,7 @@ export function SidebarUsage({ onOpen, collapsed = false }: { onOpen: () => void
 
   const rows = useMemo(
     () => (enabled ? usageRows(limits, stats, now, { tools, window: choice, accounts }) : []),
-    [enabled, limits, stats, now, tools, choice, accounts],
+    [enabled, limits, stats, now, tools, choice, accounts, tr],
   );
 
   const clearTimer = () => {

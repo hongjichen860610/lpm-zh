@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { shortPath } from "../../toolkit";
 import { isSharedSkillsDir, type SkillDestination } from "../../toolkitSkill";
 import { Plate, agentMark, type MarkKind } from "./OptionCard";
@@ -30,12 +31,13 @@ export function ToolkitSkillOptions({
   onManual,
   invocation,
 }: ToolkitSkillOptionsProps) {
+  const tr = useCoreText();
   const dest = destinations.find((d) => d.path === destPath) ?? null;
 
   return (
     <div className="flex flex-col gap-3">
       <OptionSelect
-        label="Folder"
+        label={tr("connected:folder")}
         tone="dest"
         value={destPath}
         onChange={onDest}
@@ -45,7 +47,7 @@ export function ToolkitSkillOptions({
           title: option.label,
           note: option.exists
             ? shortPath(option.path)
-            : `${shortPath(option.path)} — will be created`,
+            : tr("connected:pathWillBeCreated", { path: shortPath(option.path) }),
           mono: true,
         }))}
       />

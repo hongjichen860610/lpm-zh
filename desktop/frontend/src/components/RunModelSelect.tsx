@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { Check, ChevronDown, Cpu } from "lucide-react";
@@ -20,6 +21,7 @@ function runModelSummary(cli: SwitchableCLI, pick: ModelPick): string {
 
 // The model and reasoning level one run launches its agent with.
 export function RunModelSelect({ cli, value, onChange }: RunModelSelectProps) {
+  const tr = useCoreText();
   const [open, setOpen] = useState(false);
   const { triggerRef, panelRef, style } = useAnchoredPanel<HTMLButtonElement, HTMLDivElement>({
     open,
@@ -85,7 +87,7 @@ export function RunModelSelect({ cli, value, onChange }: RunModelSelectProps) {
         ref={triggerRef}
         type="button"
         onClick={() => setOpen((v) => !v)}
-        title="Model and level this run starts with"
+        title={tr("interface:modelAndLevelThisRunStartsWith")}
         className={`flex h-9 w-[10.5rem] shrink-0 items-center gap-1.5 rounded-lg border bg-[var(--bg-secondary)] pl-2.5 pr-2 text-[12px] font-medium transition-colors ${
           open
             ? "border-[var(--accent-cyan)]/50 text-[var(--text-primary)]"

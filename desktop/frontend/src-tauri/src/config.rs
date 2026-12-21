@@ -1559,6 +1559,9 @@ mod shell_quote_tests;
 #[cfg(unix)]
 pub fn ssh_control_dir() -> String {
     let uid = unsafe { libc::getuid() };
+    if crate::personal::ENABLED {
+        return format!("/tmp/lpm-zh-{uid}");
+    }
     format!("/tmp/lpm-{uid}")
 }
 

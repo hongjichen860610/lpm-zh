@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useState } from "react";
 import { ChevronDown, Eye, Keyboard } from "lucide-react";
 import { PersonAvatar } from "./PersonAvatar";
@@ -21,33 +22,34 @@ export function ShareKnockCard({
   onLetIn: (canType?: boolean) => void;
   onLater: () => void;
 }) {
+  const tr = useCoreText();
   const [menu, setMenu] = useState(false);
   return (
     <ShareCard
       avatar={<PersonAvatar name={waiting.name} size={32} />}
-      title={`${waiting.name} wants to join`}
-      subtitle={`From ${viaName(waiting.via)} · ${label}`}
-      laterHint="Answer later. They keep waiting in the Share list."
+      title={tr("connected:nameWantsToJoin", { name: waiting.name })}
+      subtitle={tr("connected:fromSourceLabel", { source: viaName(waiting.via), label })}
+      laterHint={tr("connected:answerLaterTheyKeepWaitingInThe")}
       onLater={onLater}
     >
       {waiting.code && (
         <div className="mt-3 flex items-center gap-3 rounded-[10px] bg-[var(--bg-primary)] px-3 py-2.5">
           <span className="shrink-0 text-2xl leading-none tracking-[0.12em]">{waiting.code}</span>
           <span className="text-[11px] leading-[1.4] text-[var(--text-muted)]">
-            {waiting.name} sees the same four. Ask which ones if you're unsure.
+            {waiting.name} {tr("connected:seesTheSameFourAskWhichOnes")}
           </span>
         </div>
       )}
       <div className="relative mt-3 flex items-center gap-2">
         <span className="min-w-0 flex-1 truncate text-[11px] text-[var(--text-muted)]">
-          {more > 0 ? `${more} more waiting` : ""}
+          {more > 0 ? tr("connected:totalMoreWaiting", { total: more }) : ""}
         </span>
         <button
           type="button"
           onClick={onDeny}
           className="h-8 rounded-lg border border-[var(--border)] px-3 text-[13px] font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-hover)]"
         >
-          Deny
+          {tr("connected:deny")}
         </button>
         <span className="flex overflow-hidden rounded-lg">
           <button
@@ -55,12 +57,12 @@ export function ShareKnockCard({
             onClick={() => onLetIn()}
             className="h-8 bg-[var(--text-primary)] px-3 text-[13px] font-semibold text-[var(--bg-primary)] transition-opacity hover:opacity-90"
           >
-            Let in
+            {tr("connected:letIn")}
           </button>
           <button
             type="button"
             onClick={() => setMenu((m) => !m)}
-            aria-label="More ways to let in"
+            aria-label={tr("connected:moreWaysToLetIn")}
             aria-expanded={menu}
             className="flex h-8 w-7 items-center justify-center border-l border-[var(--bg-primary)]/30 bg-[var(--text-primary)] text-[var(--bg-primary)] transition-opacity hover:opacity-90"
           >
@@ -75,7 +77,7 @@ export function ShareKnockCard({
               className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-[13px] font-medium text-[var(--text-primary)] hover:bg-[var(--bg-hover)]"
             >
               <Eye size={14} />
-              Let in to watch
+              {tr("connected:letInToWatch")}
             </button>
             <button
               type="button"
@@ -83,7 +85,7 @@ export function ShareKnockCard({
               className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-[13px] font-medium text-[var(--accent-amber)] hover:bg-[var(--bg-hover)]"
             >
               <Keyboard size={14} />
-              Let in, can type
+              {tr("connected:letInCanType")}
             </button>
           </div>
         )}

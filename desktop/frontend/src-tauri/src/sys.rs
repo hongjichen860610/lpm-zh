@@ -267,6 +267,16 @@ pub fn ensure_path() {
     ensure_path_hardcoded();
     #[cfg(unix)]
     merge_login_shell_path();
+    #[cfg(target_os = "macos")]
+    if crate::personal::ENABLED && find_on_path("codex").is_none() {
+        let bin = "/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS";
+        if std::path::Path::new(bin).join("codex").is_file() {
+            let mut path = std::env::var_os("PATH").unwrap_or_default();
+            path.push(":");
+            path.push(bin);
+            std::env::set_var("PATH", path);
+        }
+    }
 }
 
 fn ensure_path_hardcoded() {

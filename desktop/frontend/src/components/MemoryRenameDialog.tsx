@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useEffect, useState, type FormEvent } from "react";
 import { Modal } from "./ui/Modal";
 
@@ -34,6 +35,7 @@ export function MemoryRenameDialog({
   onCancel,
   onSubmit,
 }: MemoryRenameDialogProps) {
+  const tr = useCoreText();
   const [value, setValue] = useState(currentName);
 
   useEffect(() => {
@@ -57,9 +59,9 @@ export function MemoryRenameDialog({
       contentClassName="w-80 rounded-xl border border-[var(--border)] bg-[var(--bg-primary)] p-5 shadow-xl"
     >
       <form onSubmit={submit} noValidate>
-        <h3 className="text-base font-semibold text-[var(--text-primary)]">Rename session</h3>
+        <h3 className="text-base font-semibold text-[var(--text-primary)]">{tr("connected:renameSession")}</h3>
         <p className="mt-1.5 text-[12px] leading-snug text-[var(--text-muted)]">
-          This is the name agents continue the work by. Notes already written stay as they are.
+          {tr("interface:thisIsTheNameAgentsContinueThe")}
         </p>
         <input
           autoFocus
@@ -69,12 +71,12 @@ export function MemoryRenameDialog({
           spellCheck={false}
           autoCapitalize="off"
           autoCorrect="off"
-          aria-label="Session name"
+          aria-label={tr("interface:sessionName")}
           className="mt-3 w-full rounded-lg border border-[var(--border)] bg-transparent px-3 py-2 font-mono text-sm text-[var(--text-primary)] outline-none transition-colors focus:border-[var(--accent-cyan)]"
         />
         {collides && (
           <p className="mt-1.5 text-[11px] text-[var(--accent-red)]">
-            {name} is already taken by another session.
+            {name} {tr("interface:isAlreadyTakenByAnotherSession")}
           </p>
         )}
         <div className="mt-5 flex justify-end gap-2">
@@ -83,14 +85,14 @@ export function MemoryRenameDialog({
             onClick={onCancel}
             className="rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)]"
           >
-            Cancel
+            {tr("workflow:cancel")}
           </button>
           <button
             type="submit"
             disabled={!canSubmit}
             className="rounded-lg bg-[var(--text-primary)] px-3 py-1.5 text-xs font-medium text-[var(--bg-primary)] transition-opacity hover:opacity-85 disabled:opacity-40"
           >
-            Rename
+            {tr("workspace:rename")}
           </button>
         </div>
       </form>

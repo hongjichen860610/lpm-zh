@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import type { AgentCapability, CapabilityKind } from "../../toolkit";
 import { formatTokens } from "../../toolkit";
 import type { ListNode, ListPanel } from "../../toolkitList";
@@ -16,6 +17,7 @@ function Group({
   node: Extract<ListNode, { type: "group" }>;
   onToggle: () => void;
 }) {
+  const tr = useCoreText();
   return (
     <button
       type="button"
@@ -30,10 +32,10 @@ function Group({
         {node.label}
       </span>
       <span className="truncate text-[10.5px] leading-4 text-[var(--text-muted)]">
-        {node.count} from this plugin
+        {node.count} {tr("connected:fromThisPlugin")}
       </span>
       <span className="whitespace-nowrap text-[10.5px] leading-4 tabular-nums text-[var(--text-muted)]">
-        {node.bytes > 0 ? `~${formatTokens(node.bytes)} est` : ""}
+        {node.bytes > 0 ? tr("connected:totalEst", { total: formatTokens(node.bytes) }) : ""}
       </span>
     </button>
   );
@@ -50,8 +52,9 @@ function Heading({
   onFilter: (kind: CapabilityKind) => void;
   onToggle: (id: string) => void;
 }) {
+  const tr = useCoreText();
   const meta = panel.tone === "warn"
-    ? `${panel.count} enabled but not loading`
+    ? tr("connected:totalEnabledButNotLoading", { total: panel.count })
     : panelMeta(panel.kind, panel.count, panel.bytes, flagged);
 
   const label = (
@@ -84,7 +87,7 @@ function Heading({
       <button
         type="button"
         onClick={() => onFilter(kind)}
-        title={`Show only ${panel.label.toLowerCase()}`}
+        title={tr("connected:showOnlyLabel", { label: panel.label.toLowerCase() })}
         className={`${PANEL_LABEL} rounded-[var(--tk-radius-s)] hover:text-[var(--text-secondary)]`}
       >
         {label}

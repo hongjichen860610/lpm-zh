@@ -22,7 +22,7 @@ function signature(value: unknown, path = ""): unknown {
     .map(([key, child]) => [key, signature(child, path + "." + key)]));
 }
 
-it.each(["common", "agents", "home", "projects", "navigation", "settings", "services", "terminal", "git", "workflow", "advanced"])(
+it.each(["common", "agents", "home", "projects", "navigation", "settings", "services", "terminal", "git", "workflow", "advanced", "workspace", "connected", "interface"])(
   "matches English keys and placeholders in %s", (ns) => {
     const en = i18n.getResourceBundle("en", ns);
     expect(en).toBeDefined();

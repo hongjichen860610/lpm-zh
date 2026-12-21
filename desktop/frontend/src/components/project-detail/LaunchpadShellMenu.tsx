@@ -27,7 +27,7 @@ export function LaunchpadShellMenu({
   return (
     <LaunchpadFooterMenu
       width={PANEL_WIDTH}
-      label="Shell"
+      label={tr("advanced:shell")}
       triggerLabel={`Shell: ${current.label}`}
       title={tr("agents:shellHint")}
       triggerClassName="min-w-0 shrink"

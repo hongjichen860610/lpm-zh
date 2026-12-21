@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useState } from "react";
 import { GroupContextMenu } from "./GroupContextMenu";
 import { DeleteFolderDialog } from "./DeleteFolderDialog";
@@ -14,6 +15,7 @@ interface FolderRef {
 // folders. Each change is one op the host applies to its own layout. Deleting a
 // folder's projects stays with the host: from here a folder only lets go of them.
 export function PeerFolderMenus() {
+  const tr = useCoreText();
   const { menu, renaming, creating } = useHostFolderDialogs();
   const bySlug = useHostFolders((s) => s.bySlug);
   const [deleting, setDeleting] = useState<FolderRef | null>(null);
@@ -47,7 +49,7 @@ export function PeerFolderMenus() {
       />
       <RenameModal
         open={renaming !== null}
-        title="Rename folder"
+        title={tr("connected:renameFolder")}
         initialValue={renamingGroup?.name ?? ""}
         onClose={() => useHostFolderDialogs.setState({ renaming: null })}
         onSubmit={(value) => {
@@ -56,7 +58,7 @@ export function PeerFolderMenus() {
       />
       <RenameModal
         open={creating !== null}
-        title="New folder"
+        title={tr("connected:newFolder")}
         initialValue=""
         onClose={() => useHostFolderDialogs.setState({ creating: null })}
         onSubmit={(value) => {

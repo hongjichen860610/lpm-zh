@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { PeerReconnect } from "../../bridge/commands";
 import type { PeerFix, PeerStatus } from "../peer/peerStatus";
 import { usePeerRecovery } from "../peer/usePeerRecovery";
@@ -28,13 +29,14 @@ export function PeerRecoveryActions({
   server: boolean;
   size?: keyof typeof SIZES;
 }) {
+  const tr = useCoreText();
   const { turnOn, busy, openConnections } = usePeerRecovery(slug, alias, server);
   const button = SIZES[size];
 
   if (fix === "pairAgain") {
     return (
       <button type="button" onClick={openConnections} className={button}>
-        Pair again…
+        {tr("connected:pairAgain")}
       </button>
     );
   }
@@ -43,7 +45,7 @@ export function PeerRecoveryActions({
     if (wake === "waking") {
       return (
         <button type="button" disabled className={button}>
-          Waking {alias}…
+          {tr("connected:waking")} {alias}…
         </button>
       );
     }
@@ -51,11 +53,11 @@ export function PeerRecoveryActions({
       <>
         {wake && (
           <button type="button" onClick={() => wakePeer(slug, alias)} className={button}>
-            Wake {alias}
+            {tr("connected:wake")} {alias}
           </button>
         )}
         <button type="button" onClick={() => void PeerReconnect(slug)} className={button}>
-          {size === "md" ? "Reconnect now" : "Reconnect"}
+          {size === "md" ? tr("connected:reconnectNow") : tr("connected:reconnect")}
         </button>
       </>
     );
@@ -63,10 +65,10 @@ export function PeerRecoveryActions({
   return (
     <>
       <button type="button" onClick={turnOn} disabled={busy} className={button}>
-        Turn on {alias}
+        {tr("connected:turnOn")} {alias}
       </button>
       <button type="button" onClick={openConnections} className={button}>
-        Connection settings
+        {tr("connected:connectionSettingsAlt")}
       </button>
     </>
   );

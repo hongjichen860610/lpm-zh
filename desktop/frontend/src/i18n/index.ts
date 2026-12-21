@@ -1,3 +1,9 @@
+import interfaceEn from "./locales/en/interface.json";
+import interfaceZh from "./locales/zh-CN/interface.json";
+import connectedEn from "./locales/en/connected.json";
+import connectedZh from "./locales/zh-CN/connected.json";
+import workspaceEn from "./locales/en/workspace.json";
+import workspaceZh from "./locales/zh-CN/workspace.json";
 import advancedEn from "./locales/en/advanced.json";
 import advancedZh from "./locales/zh-CN/advanced.json";
 import workflowEn from "./locales/en/workflow.json";
@@ -44,7 +50,9 @@ export function resolveLanguage(value: Preference, locale: string): "en" | "zh-C
 
 function readPreference(): Preference {
   try {
-    return preferenceOf(localStorage.getItem(languageKey));
+    const saved = localStorage.getItem(languageKey);
+    if (saved === null && import.meta.env.VITE_LPM_ZH_PERSONAL === "1") return "zh-CN";
+    return preferenceOf(saved);
   } catch {
     return "system";
   }
@@ -56,8 +64,8 @@ const current = () => resolveLanguage(preference, globalThis.navigator?.language
 export const i18n = createInstance();
 void i18n.init({
   resources: {
-    en: { common: commonEn, settings: en, agents: agentsEn, home: homeEn, projects: projectsEn, navigation: navigationEn, services: servicesEn, terminal: terminalEn, git: gitEn, workflow: workflowEn, advanced: advancedEn },
-    "zh-CN": { common: commonZh, settings: zh, agents: agentsZh, home: homeZh, projects: projectsZh, navigation: navigationZh, services: servicesZh, terminal: terminalZh, git: gitZh, workflow: workflowZh, advanced: advancedZh },
+    en: { common: commonEn, settings: en, agents: agentsEn, home: homeEn, projects: projectsEn, navigation: navigationEn, services: servicesEn, terminal: terminalEn, git: gitEn, workflow: workflowEn, advanced: advancedEn, interface: interfaceEn, connected: connectedEn, workspace: workspaceEn },
+    "zh-CN": { common: commonZh, settings: zh, agents: agentsZh, home: homeZh, projects: projectsZh, navigation: navigationZh, services: servicesZh, terminal: terminalZh, git: gitZh, workflow: workflowZh, advanced: advancedZh, interface: interfaceZh, connected: connectedZh, workspace: workspaceZh },
   },
   lng: current(),
   load: "currentOnly",

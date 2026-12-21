@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useEffect, useRef } from "react";
 import type { AgentCapability } from "../../toolkit";
 import { capabilityIssue, shortPath } from "../../toolkit";
@@ -32,6 +33,7 @@ export function ToolkitRow({
   onSelect,
   onActivate,
 }: ToolkitRowProps) {
+  const tr = useCoreText();
   const ref = useRef<HTMLButtonElement>(null);
   const issue = capabilityIssue(cap);
   // The pencil is drawn over the row's right edge, so only the row showing one
@@ -97,8 +99,8 @@ export function ToolkitRow({
         <button
           type="button"
           onClick={onEdit}
-          title="Edit this skill"
-          aria-label={`Edit ${cap.name}`}
+          title={tr("connected:editThisSkill")}
+          aria-label={tr("connected:editName", { name: cap.name })}
           className="absolute right-0.5 top-1/2 -translate-y-1/2 rounded-[6px] p-1 text-[var(--text-muted)] transition-colors hover:bg-[var(--tk-hover)] hover:text-[var(--text-primary)] [&>svg]:block"
         >
           <PencilIcon size={11} />

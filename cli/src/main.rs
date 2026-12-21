@@ -5,6 +5,8 @@
 //! delegates to the running app over the status socket. It never writes to
 //! `~/.lpm` or the repo configs directly — all mutation flows through the app.
 
+#[path = "../../desktop/frontend/src-tauri/src/personal.rs"]
+mod personal;
 mod about;
 mod ask;
 mod auto_pull;
@@ -832,6 +834,7 @@ fn exclude_uncommitted_override(exclude: bool, include: bool) -> Option<bool> {
 }
 
 fn main() -> ExitCode {
+    personal::prepare();
     // Agent hooks bypass clap: a usage error exits 2, which Claude Code reads as
     // "block this tool call", so a hook always exits 0 whatever it was given.
     let args: Vec<String> = std::env::args_os()

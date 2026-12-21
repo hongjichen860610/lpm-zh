@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useEffect, useState } from "react";
 import { PairPhoneButton } from "./PairPhoneButton";
 import { PhoneRow } from "./PhoneRow";
@@ -35,6 +36,7 @@ export function PhonesSection({
   onRename: (id: string, name: string) => void;
   onRevoke: (id: string) => void;
 }) {
+  const tr = useCoreText();
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), TICK);
@@ -46,11 +48,11 @@ export function PhonesSection({
     <>
       <div className="mb-2 flex items-center justify-between gap-3">
         <h2 className="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">
-          {devices.length === 0 ? "Set up a device" : "Your devices"}
+          {devices.length === 0 ? tr("connected:setUpADevice") : tr("connected:yourDevices")}
         </h2>
         <div className="flex items-center gap-3">
           {devices.length === 0 && (
-            <VideoLink url={SETUP_VIDEO_URL} label="Setup video" length={SETUP_VIDEO_LENGTH} />
+            <VideoLink url={SETUP_VIDEO_URL} label={tr("connected:setupVideo")} length={SETUP_VIDEO_LENGTH} />
           )}
           {(devices.length > 0 || peers.length > 0) && (
             <PairPhoneButton peers={peers} busy={pairing} onPairHere={onPairHere} onPairPeer={onPairPeer} />
@@ -73,7 +75,7 @@ export function PhonesSection({
             ))}
           </div>
           <p className="mt-2 px-1 text-[11px] text-[var(--text-muted)]">
-            lpm Link for iPhone, iPad and Android ·{" "}
+            {tr("connected:lpmLinkForIphoneIpadAndAndroid")}{" "}
             <button onClick={() => BrowserOpenURL(APP_STORE_URL)} className={LINK_BUTTON}>
               App Store
             </button>{" "}
@@ -83,7 +85,7 @@ export function PhonesSection({
             </button>{" "}
             ·{" "}
             <button onClick={() => BrowserOpenURL(SETUP_VIDEO_URL)} className={LINK_BUTTON}>
-              Setup video
+              {tr("connected:setupVideo")}
             </button>
           </p>
         </>

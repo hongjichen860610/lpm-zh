@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { type ZoneInfo, zoneDisplayOf } from "../../types";
 import { zoneOfListKey, zonePlacements } from "../../zoneLayers";
 import { PanelBottomIcon, PanelTopIcon } from "../icons";
@@ -11,12 +12,13 @@ interface DisplayPickerProps {
 }
 
 export function DisplayPicker({ display, zones, onChange }: DisplayPickerProps) {
+  const tr = useCoreText();
   const zoneName = zoneOfListKey(display);
   const zone = zones.find((entry) => entry.name === zoneName);
   return (
     <div>
       <div className="mb-3 flex items-center justify-between gap-3">
-        <span className="text-[12px] font-medium text-[var(--text-secondary)]">Placement</span>
+        <span className="text-[12px] font-medium text-[var(--text-secondary)]">{tr("interface:placement")}</span>
         <span className="text-[12px] text-[var(--text-muted)]">
           {display === "footer"
             ? "Pinned to the terminal footer bar."
@@ -29,13 +31,13 @@ export function DisplayPicker({ display, zones, onChange }: DisplayPickerProps) 
         <ModeButton
           active={display === "header"}
           icon={<PanelTopIcon />}
-          title="Header"
+          title={tr("services:topBar")}
           onClick={() => onChange("header")}
         />
         <ModeButton
           active={display === "footer"}
           icon={<PanelBottomIcon />}
-          title="Footer"
+          title={tr("services:bottom")}
           onClick={() => onChange("footer")}
         />
       </div>

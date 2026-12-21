@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useEffect, useRef, useState } from "react";
 import { Hand, Lock } from "lucide-react";
 import { PeerShareAskType } from "../../../bridge/commands";
@@ -18,6 +19,7 @@ export function AskToType({
   asked: boolean;
   askable: boolean;
 }) {
+  const tr = useCoreText();
   const [notNow, setNotNow] = useState(false);
   const [error, setError] = useState("");
   const wasAsked = useRef(asked);
@@ -37,7 +39,7 @@ export function AskToType({
     void PeerShareAskType(slug).catch((err) => setError(String(err)));
   };
 
-  const text = error || (notNow ? `Not now, ${hostName} said.` : `${hostName} lets you watch this tab.`);
+  const text = error || (notNow ? tr("connected:notNowHostSaid", { host: hostName }) : tr("connected:hostLetsYouWatchThisTab", { host: hostName }));
   return (
     <span className="flex max-w-full items-center gap-2.5 rounded-full border border-[var(--border)] bg-[var(--bg-primary)]/95 py-1 pl-3 pr-1 text-xs text-[var(--text-secondary)] shadow">
       <Lock size={12} className="shrink-0" />
@@ -50,7 +52,7 @@ export function AskToType({
           className="flex shrink-0 items-center gap-1.5 rounded-full bg-[var(--accent-cyan)] px-2.5 py-1 text-xs font-semibold text-white transition-opacity hover:opacity-90 disabled:bg-[var(--bg-active)] disabled:text-[var(--text-muted)]"
         >
           <Hand size={12} />
-          {asked ? "Asked…" : "Ask to type"}
+          {asked ? tr("connected:asked") : tr("connected:askToType")}
         </button>
       ) : (
         <span className="pr-2" />

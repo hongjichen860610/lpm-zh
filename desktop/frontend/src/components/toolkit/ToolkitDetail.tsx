@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "../../notifications/toast";
 import { ReadAgentCapability, WriteAgentCapability } from "../../../bridge/commands";
@@ -59,6 +60,7 @@ export function ToolkitDetail({
   onSaved,
   onDeleted,
 }: ToolkitDetailProps) {
+  const tr = useCoreText();
   const [doc, setDoc] = useState<CapabilityDoc | null>(null);
   const [error, setError] = useState("");
   const [draft, setDraft] = useState("");
@@ -117,7 +119,7 @@ export function ToolkitDetail({
       onSaved();
     } catch (err) {
       if (String(err).includes("modified")) {
-        toast.error("Changed on disk since you opened it — reloading.");
+        toast.error(tr("connected:changedOnDiskSinceYouOpenedIt"));
         await load();
       } else {
         toast.error(String(err));
@@ -133,8 +135,8 @@ export function ToolkitDetail({
   const editable = Boolean(doc?.editable);
   const invocation = `${cap.cli === "codex" ? "$" : "/"}${cap.name}`;
   const views: { value: View; label: string }[] = [
-    { value: "doc", label: "Doc" },
-    { value: "source", label: "Source" },
+    { value: "doc", label: tr("connected:doc") },
+    { value: "source", label: tr("connected:source") },
   ];
 
   return (
@@ -145,8 +147,8 @@ export function ToolkitDetail({
       <div className="flex items-center gap-2 border-b border-[var(--border)] px-2 py-1.5">
         <button
           onClick={onBack}
-          title="Back to the list (esc)"
-          aria-label="Back to the list"
+          title={tr("connected:backToTheListEsc")}
+          aria-label={tr("connected:backToTheList")}
           className="rounded-md p-1 text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
         >
           <ChevronLeftIcon />
@@ -155,15 +157,15 @@ export function ToolkitDetail({
           {cap.name}
         </span>
         {dirty && (
-          <span className="shrink-0 text-[10px] text-[var(--accent-amber-text)]">unsaved</span>
+          <span className="shrink-0 text-[10px] text-[var(--accent-amber-text)]">{tr("connected:unsaved")}</span>
         )}
         <div className="ml-auto flex shrink-0 items-center gap-2">
           {ownSkill && (
             <button
               onClick={onEdit}
               disabled={dirty}
-              title={dirty ? "Save or revert your changes first" : "Edit this skill"}
-              aria-label="Edit this skill"
+              title={dirty ? tr("connected:saveOrRevertYourChangesFirst") : tr("connected:editThisSkill")}
+              aria-label={tr("connected:editThisSkill")}
               className="rounded-md p-1 text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] disabled:opacity-40"
             >
               <PencilIcon />
@@ -173,8 +175,8 @@ export function ToolkitDetail({
             <button
               onClick={() => setConfirming(true)}
               disabled={dirty}
-              title={dirty ? "Save or revert your changes first" : "Delete this skill"}
-              aria-label="Delete this skill"
+              title={dirty ? tr("connected:saveOrRevertYourChangesFirst") : tr("connected:deleteThisSkillAlt")}
+              aria-label={tr("connected:deleteThisSkillAlt")}
               className="rounded-md p-1 text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--accent-red)] disabled:opacity-40"
             >
               <TrashIcon />
@@ -185,7 +187,7 @@ export function ToolkitDetail({
             options={views}
             onChange={(v) => setView(v as View)}
             variant="subtle"
-            ariaLabel="Capability view"
+            ariaLabel={tr("connected:capabilityView")}
           />
         </div>
       </div>
@@ -195,22 +197,22 @@ export function ToolkitDetail({
           {KIND_LABELS[cap.kind]} · {scopeLabel(cap.scope)} · {CLI_LABELS[cap.cli] ?? cap.cli}
         </span>
         {cap.detail && cap.kind !== "mcp" && (
-          <span className="text-[10px] text-[var(--text-muted)]">from {cap.detail}</span>
+          <span className="text-[10px] text-[var(--text-muted)]">{tr("connected:from")} {cap.detail}</span>
         )}
         {manualOnly(cap) ? (
           <span className="text-[10px] text-[var(--text-muted)]">
-            runs only when you type {invocation} — costs no context until then
+            {tr("connected:runsOnlyWhenYouType")} {invocation} {tr("connected:costsNoContextUntilThen")}
           </span>
         ) : (
           upfront > 0 && (
             <span className="text-[10px] tabular-nums text-[var(--text-muted)]">
-              ~{formatTokens(upfront)} tokens always in context
+              ~{formatTokens(upfront)} {tr("connected:tokensAlwaysInContext")}
             </span>
           )
         )}
         {cap.bytes > 0 && (
           <span className="text-[10px] tabular-nums text-[var(--text-muted)]">
-            {humanBytes(cap.bytes)} on disk
+            {humanBytes(cap.bytes)} {tr("connected:onDisk")}
           </span>
         )}
         <span
@@ -248,7 +250,7 @@ export function ToolkitDetail({
             <MessageMarkdown text={parsed.body} />
           ) : (
             <p className="text-[12px] text-[var(--text-muted)]">
-              No prose in this file — see Source for the full definition.
+              {tr("connected:noProseInThisFileSeeSource")}
             </p>
           )}
         </div>

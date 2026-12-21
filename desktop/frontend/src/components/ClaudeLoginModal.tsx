@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "../notifications/toast";
 import { Modal } from "./ui/Modal";
@@ -35,6 +36,7 @@ interface ClaudeLoginModalProps {
 // keeps waiting for a different account. Nor is the login the account already
 // had when signing in again: that takes a new one, or `claude` finishing well.
 export function ClaudeLoginModal({ account, startLogin, status, refresh, onClose }: ClaudeLoginModalProps) {
+  const tr = useCoreText();
   const [terminalId, setTerminalId] = useState<string | null>(null);
   const idRef = useRef<string | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -61,7 +63,7 @@ export function ClaudeLoginModal({ account, startLogin, status, refresh, onClose
       })
       .catch((err) => {
         if (!cancelled) {
-          toast.error(`Failed to start sign-in: ${err}`);
+          toast.error(tr("workspace:failedToStartSignInError", { error: err }));
           onClose();
         }
       });
@@ -113,14 +115,14 @@ export function ClaudeLoginModal({ account, startLogin, status, refresh, onClose
       <div className="flex items-center justify-between gap-3 border-b border-[var(--border)] px-4 py-3">
         <div className="min-w-0">
           <h3 className="truncate text-sm font-semibold text-[var(--text-primary)]">
-            Sign in — {account.label}
+            {tr("workspace:signInAlt")} {account.label}
           </h3>
           <p className="text-[11px] text-[var(--text-muted)]">
-            Finish in your browser. If it asks for a code, paste it below.
+            {tr("workspace:finishInYourBrowserIfItAsks")}
           </p>
         </div>
         <button onClick={onClose} className={done ? BTN_PRIMARY : BTN_SECONDARY}>
-          {done ? "Done" : "Cancel"}
+          {done ? tr("workspace:done") : tr("workspace:cancel")}
         </button>
       </div>
       <ClaudeLoginStatusStrip
@@ -140,7 +142,7 @@ export function ClaudeLoginModal({ account, startLogin, status, refresh, onClose
           />
         ) : (
           <div className="flex flex-1 items-center justify-center text-xs text-[var(--text-muted)]">
-            Starting sign-in…
+            {tr("workspace:startingSignIn")}
           </div>
         )}
       </div>

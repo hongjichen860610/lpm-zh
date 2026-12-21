@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import {
   STATUS_LINE_METER_STYLES,
   STATUS_LINE_SEPARATORS,
@@ -16,6 +17,7 @@ export function StatusLineAppearanceSettings({
   disabled: boolean;
   onChange: (spec: CustomSpec) => void;
 }) {
+  const tr = useCoreText();
   const hasBranch = spec.segments.some((segment) => segment.id === "branch");
   const showMeter = spec.segments.some(
     (segment) => segment.id === "five" || segment.id === "seven",
@@ -32,22 +34,22 @@ export function StatusLineAppearanceSettings({
           id="status-line-appearance-heading"
           className="text-[12px] font-medium text-[var(--text-secondary)]"
         >
-          Appearance
+          {tr("services:appearance")}
         </h3>
         <div className="flex flex-wrap items-center gap-1.5">
           <StatusLineToggle
             checked={spec.icons}
             disabled={disabled}
-            label="Show icons"
-            description="Add a visual cue to each item"
+            label={tr("interface:showIcons")}
+            description={tr("interface:addAVisualCueToEachItem")}
             onChange={(icons) => onChange({ ...spec, icons })}
           />
           {hasBranch && (
             <StatusLineToggle
               checked={spec.gitStatus}
               disabled={disabled}
-              label="Show Git status"
-              description="Mark uncommitted branch changes"
+              label={tr("interface:showGitStatus")}
+              description={tr("interface:markUncommittedBranchChanges")}
               onChange={(gitStatus) => onChange({ ...spec, gitStatus })}
             />
           )}
@@ -58,9 +60,9 @@ export function StatusLineAppearanceSettings({
         className={`mt-2 grid items-start gap-x-6 gap-y-3 ${showMeter ? "@min-[680px]:grid-cols-[minmax(240px,0.7fr)_minmax(0,1.3fr)]" : ""}`}
       >
         <fieldset className="min-w-0">
-          <legend className="sr-only">Separator</legend>
+          <legend className="sr-only">{tr("interface:separator")}</legend>
           <div className="mb-1.5 text-[12px] text-[var(--text-muted)]">
-            Separator
+            {tr("interface:separator")}
           </div>
           <div className="flex flex-wrap items-center gap-1">
             <input
@@ -70,7 +72,7 @@ export function StatusLineAppearanceSettings({
                 onChange({ ...spec, separator: event.target.value })
               }
               disabled={disabled}
-              aria-label="Custom separator"
+              aria-label={tr("interface:customSeparator")}
               aria-invalid={Boolean(separatorError)}
               aria-describedby={
                 separatorError ? "status-line-separator-error" : undefined
@@ -112,15 +114,15 @@ export function StatusLineAppearanceSettings({
 
         {showMeter && (
           <fieldset className="min-w-0">
-            <legend className="sr-only">Usage display</legend>
+            <legend className="sr-only">{tr("interface:usageDisplay")}</legend>
             <div className="mb-1.5 flex min-h-8 items-center justify-between gap-2">
               <span className="text-[12px] text-[var(--text-muted)]">
-                Usage display
+                {tr("interface:usageDisplay")}
               </span>
               {spec.meterStyle !== "percent" && (
                 <div className="flex items-center gap-2">
                   <span className="text-[12px] text-[var(--text-muted)]">
-                    Meter width
+                    {tr("interface:meterWidth")}
                   </span>
                   <StatusLineStepper
                     value={spec.meterWidth}

@@ -20,7 +20,7 @@ pub fn status_socket(configured: Option<&Path>, home: Option<&Path>) -> Option<P
     if let Some(socket) = configured.filter(|path| is_socket(path)) {
         return Some(socket.to_path_buf());
     }
-    let lpm = home?.join(".lpm");
+    let lpm = home?.join(if crate::personal::ENABLED { ".lpm-zh" } else { ".lpm" });
     let mut forwarded: Vec<PathBuf> = std::fs::read_dir(lpm.join("fwd"))
         .into_iter()
         .flatten()

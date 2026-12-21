@@ -1,3 +1,4 @@
+import { i18n, useCoreText } from "../../i18n";
 import { useState } from "react";
 import type { SetupAnswers, SetupNeed } from "../../peer/serverSetup";
 import { modalErrorTextClass, modalInputClass, modalInputDefaults } from "../../forms/styles";
@@ -10,7 +11,7 @@ export function ServerSetupQuestion({
   need,
   host,
   account,
-  action = "Continue",
+  action = i18n.t("connected:continue"),
   onAnswer,
   onCancel,
 }: {
@@ -21,6 +22,7 @@ export function ServerSetupQuestion({
   onAnswer: (answers: SetupAnswers) => void;
   onCancel: () => void;
 }) {
+  const tr = useCoreText();
   const [password, setPassword] = useState("");
 
   const submit = () => {
@@ -33,7 +35,7 @@ export function ServerSetupQuestion({
   const buttons = (label: string, ready: boolean) => (
     <div className="flex justify-end gap-2">
       <button type="button" onClick={onCancel} className={BTN_QUIET}>
-        Cancel
+        {tr("connected:cancel")}
       </button>
       <button type="submit" disabled={!ready} className={BTN_PRIMARY}>
         {label}
@@ -52,35 +54,34 @@ export function ServerSetupQuestion({
       {need.kind === "trustHost" ? (
         <>
           <p className="font-medium text-[var(--text-primary)]">
-            This computer hasn't connected to {host} before
+            {tr("connected:thisComputerHasnTConnectedTo")} {host} {tr("connected:before")}
           </p>
           {need.fingerprint ? (
             <>
               <p className="leading-relaxed">
-                Trust it only if this is {host}'s {need.keyType ?? ""} key fingerprint:
+                {tr("connected:trustFingerprint", { host, type: need.keyType ?? "" })}
               </p>
               <code className="select-text break-all rounded-md bg-[var(--bg-primary)] px-2 py-1 font-mono text-[11px] text-[var(--text-primary)]">
                 {need.fingerprint}
               </code>
               {need.keyType && (
                 <p className="text-[11px] leading-relaxed text-[var(--text-muted)]">
-                  On {host}, ssh-keygen -lf /etc/ssh/ssh_host_{need.keyType.toLowerCase()}_key.pub shows it.
+                  {tr("connected:verifyCommand", { host, command: `ssh-keygen -lf /etc/ssh/ssh_host_${need.keyType.toLowerCase()}_key.pub` })}
                 </p>
               )}
             </>
           ) : (
             <p className="leading-relaxed">
-              lpm couldn't read its fingerprint to show you. Trust it only if you're sure this is the
-              right machine.
+              {tr("connected:lpmCouldnTReadItsFingerprintTo")}
             </p>
           )}
-          {buttons("Trust and continue", true)}
+          {buttons(tr("connected:trustAndContinue"), true)}
         </>
       ) : (
         <>
           <label className="flex flex-col gap-1.5">
             <span className="font-medium text-[var(--text-primary)]">
-              {need.kind === "password" ? `Password for ${account}` : `sudo password on ${host}`}
+              {need.kind === "password" ? tr("connected:passwordForAccount", { account }) : tr("connected:sudoPasswordOnHost", { host })}
             </span>
             <input
               {...modalInputDefaults}
@@ -94,14 +95,14 @@ export function ServerSetupQuestion({
           {need.retry && (
             <p className={modalErrorTextClass}>
               {need.kind === "password"
-                ? `${host} didn't accept that password. Try again.`
-                : "sudo didn't accept that password. Try again."}
+                ? tr("connected:hostDidnTAcceptThatPasswordTry", { host })
+                : tr("connected:sudoDidnTAcceptThatPasswordTry")}
             </p>
           )}
           <p className="text-[11px] leading-relaxed text-[var(--text-muted)]">
             {need.kind === "password"
-              ? `Used once to add lpm's key to ${host}, so it won't ask again. lpm doesn't keep it.`
-              : `lpm needs root on ${host} for this. The password is used this once, and not kept.`}
+              ? tr("connected:usedOnceToAddLpmSKey", { host })
+              : tr("connected:lpmNeedsRootOnHostForThis", { host })}
           </p>
           {buttons(action, password.length > 0)}
         </>

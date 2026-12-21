@@ -1,3 +1,4 @@
+import { i18n, useCoreText } from "../../i18n";
 import { trashName } from "../../platform";
 import { DownloadIcon, TrashIcon, UndoIcon } from "../icons";
 import { ContextMenuItem } from "../ui/ContextMenuItem";
@@ -12,7 +13,7 @@ import type { TreeEdits } from "./useTreeEdits";
 import { revealLabel } from "../../machineWords";
 import { FilesSyncItems } from "../ignored/FilesSyncItems";
 
-const NO_TERMINAL = "Open a terminal in this project to mention files in it";
+const NO_TERMINAL = () => i18n.t("workspace:openATerminalInThisProjectTo");
 
 interface FilesRowMenuProps {
   target: RowTarget;
@@ -41,6 +42,7 @@ export function FilesRowMenu({
   ignored = false,
   onClose,
 }: FilesRowMenuProps) {
+  const tr = useCoreText();
   const run = (action: () => void) => () => {
     action();
     onClose();
@@ -49,38 +51,38 @@ export function FilesRowMenu({
   const terminal = mentionTarget(projectName);
   return (
     <ContextMenuShell x={target.x} y={target.y} minWidth={200} onClose={onClose}>
-      <ContextMenuItem label={target.isDir ? "Open folder" : "Open"} onClick={run(onOpen)} />
+      <ContextMenuItem label={target.isDir ? tr("workspace:openFolder") : tr("workspace:openAlt")} onClick={run(onOpen)} />
       {!target.isDir && <FilesOpenWithSubmenu absPath={absPath} onClose={onClose} />}
       <ContextMenuItem
-        label="Mention in agent"
+        label={tr("workspace:mentionInAgent")}
         disabled={!terminal}
-        title={terminal ? `Add @${target.path} to ${terminal.label || "the agent"}'s input` : NO_TERMINAL}
+        title={terminal ? tr("workspace:addPathToAgentSInput", { path: target.path, agent: terminal.label || tr("workspace:theAgent") }) : NO_TERMINAL()}
         onClick={run(() => terminal && mentionInAgent(projectName, terminal, target.path))}
       />
-      {onDownload && <ContextMenuItem label="Download…" icon={<DownloadIcon />} onClick={run(onDownload)} />}
+      {onDownload && <ContextMenuItem label={tr("workspace:download")} icon={<DownloadIcon />} onClick={run(onDownload)} />}
       {edits && (
         <>
           <ContextMenuSeparator />
           <ContextMenuItem
-            label="New file…"
+            label={tr("workspace:newFileAlt")}
             disabled={!!blocked}
             title={blocked}
             onClick={run(() => edits.create(folderFor(target), false))}
           />
           <ContextMenuItem
-            label="New folder…"
+            label={tr("workspace:newFolderAlt")}
             disabled={!!blocked}
             title={blocked}
             onClick={run(() => edits.create(folderFor(target), true))}
           />
           <ContextMenuItem
-            label="Rename…"
+            label={tr("workspace:renameAlt")}
             disabled={!!blocked}
             title={blocked}
             onClick={run(() => edits.rename(target))}
           />
           <ContextMenuItem
-            label={`Move to ${trashName()}`}
+            label={tr("workspace:moveToTrash", { trash: trashName() })}
             icon={<TrashIcon />}
             shortcut={FILE_CHORDS.trash}
             disabled={!!blocked}
@@ -98,12 +100,12 @@ export function FilesRowMenu({
       />
       <ContextMenuSeparator />
       <ContextMenuItem
-        label="Copy path"
+        label={tr("workspace:copyPath")}
         shortcut={FILE_CHORDS.copyPath}
         onClick={run(() => void copyAbsolutePath(absPath))}
       />
       <ContextMenuItem
-        label="Copy relative path"
+        label={tr("workspace:copyRelativePath")}
         shortcut={FILE_CHORDS.copyRelativePath}
         onClick={run(() => void copyText(target.path))}
       />
@@ -116,7 +118,7 @@ export function FilesRowMenu({
         <>
           <ContextMenuSeparator />
           <ContextMenuItem
-            label={target.isDir ? "Discard changes in folder" : "Discard changes"}
+            label={target.isDir ? tr("workspace:discardChangesInFolder") : tr("workspace:discardChanges")}
             icon={<UndoIcon />}
             destructive
             onClick={run(onDiscard)}

@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { ChevronDown, Laptop, Plus, Server } from "lucide-react";
@@ -21,9 +22,10 @@ export function PairPhoneButton({
   onPairHere: () => void;
   onPairPeer: (slug: string, name: string) => void;
 }) {
+  const tr = useCoreText();
   const words = useMachineWords();
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
-  const label = busy ? "Preparing…" : "Pair a device";
+  const label = busy ? tr("connected:preparing") : tr("connected:pairADevice");
 
   if (peers.length === 0) {
     return (
@@ -55,15 +57,15 @@ export function PairPhoneButton({
       {anchor &&
         createPortal(
           <ContextMenuShell anchor={anchor} align="end" minWidth={290} onClose={() => setAnchor(null)}>
-            <p className="px-3 pb-1 pt-1.5 text-[11px] text-[var(--text-muted)]">Pair a device with</p>
+            <p className="px-3 pb-1 pt-1.5 text-[11px] text-[var(--text-muted)]">{tr("connected:pairADeviceWith")}</p>
             <ContextMenuItem
               icon={<Laptop size={14} />}
               label={words.ThisMachine}
-              description="Recommended"
+              description={tr("connected:recommended")}
               onClick={pick(onPairHere)}
             />
             {peers.map((p) => {
-              const name = p.alias || p.host || "another machine";
+              const name = p.alias || p.host || tr("connected:anotherMachine");
               return (
                 <ContextMenuItem
                   key={p.slug}
@@ -71,8 +73,8 @@ export function PairPhoneButton({
                   label={name}
                   description={
                     p.connected
-                      ? `Keeps working while ${words.thisMachine} is off`
-                      : "Not connected. Reconnect it under Connections."
+                      ? tr("connected:keepsWorkingWhileDeviceIsOff", { device: words.thisMachine })
+                      : tr("connected:notConnectedReconnectItUnderConnections")
                   }
                   disabled={!p.connected}
                   onClick={pick(() => onPairPeer(p.slug, name))}

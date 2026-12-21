@@ -1,9 +1,10 @@
+import { useCoreText } from "../../i18n";
 import { useCallback, useEffect, useState } from "react";
 import { EventsOn } from "../../../bridge/runtime";
 import { PeerState, PeerHostRespondPairing } from "../../../bridge/commands";
 import { Modal } from "../ui/Modal";
 import type { PeerPairRequest, PeerStateShape } from "../../peer/usePeerState";
-import { MACHINE } from "../../machineWords";
+import { MACHINE } from "../../i18n/machineLabels";
 import { groupSas } from "./groupSas";
 
 // Approval dialog for another Mac that discovered this one on the network and
@@ -12,6 +13,7 @@ import { groupSas } from "./groupSas";
 // never auto-approves; connecting requires an explicit Accept here after the
 // person confirms the code matches the one shown on the other Mac.
 export function PairRequestDialog() {
+  const tr = useCoreText();
   const [requests, setRequests] = useState<PeerPairRequest[]>([]);
   const [reciprocal, setReciprocal] = useState(false);
 
@@ -56,11 +58,10 @@ export function PairRequestDialog() {
       contentClassName="w-[380px] rounded-2xl border border-[var(--border)] bg-[var(--bg-primary)] p-6 shadow-2xl"
     >
       <h2 className="text-base font-semibold text-[var(--text-primary)]">
-        Let {active.name} control {MACHINE.thisMachine}?
+        {tr("connected:let")} {active.name} {tr("connected:control")} {MACHINE.thisMachine}?
       </h2>
       <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
-        It could open every project and run commands here. Make sure this code matches the one
-        on <span className="font-medium text-[var(--text-primary)]">{active.name}</span>.
+        {tr("connected:itCouldOpenEveryProjectAndRun")} <span className="font-medium text-[var(--text-primary)]">{active.name}</span>.
       </p>
 
       <div className="mt-5 rounded-xl border border-[var(--border)] bg-[var(--bg-secondary)] px-4 py-4 text-center">
@@ -76,7 +77,7 @@ export function PairRequestDialog() {
           onChange={(e) => setReciprocal(e.target.checked)}
           className="h-4 w-4 accent-[var(--accent-cyan)]"
         />
-        Also control {active.name} from {MACHINE.thisMachine}
+        {tr("connected:alsoControl")} {active.name} {tr("connected:from")} {MACHINE.thisMachine}
       </label>
 
       <div className="mt-5 flex justify-end gap-2">
@@ -84,13 +85,13 @@ export function PairRequestDialog() {
           onClick={() => respond(false)}
           className="rounded-lg border border-[var(--border)] px-4 py-2 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
         >
-          Deny
+          {tr("connected:deny")}
         </button>
         <button
           onClick={() => respond(true)}
           className="rounded-lg bg-[var(--text-primary)] px-4 py-2 text-sm font-medium text-[var(--bg-primary)] transition-all hover:opacity-90"
         >
-          Accept
+          {tr("connected:accept")}
         </button>
       </div>
     </Modal>

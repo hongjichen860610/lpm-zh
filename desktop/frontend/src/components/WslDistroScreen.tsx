@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useEffect, useState } from "react";
 import { ChevronRight, SquareTerminal } from "lucide-react";
 import { BrowseFolder, WslDistros, WslHome } from "../../bridge/commands";
@@ -15,6 +16,7 @@ interface Distro {
  *  opens the folder picker in its home, and the folder becomes a project whose
  *  services, terminals and agents run inside that distro. */
 export function WslDistroScreen() {
+  const tr = useCoreText();
   const [distros, setDistros] = useState<Distro[] | null>(null);
   const close = useAppStore((s) => s.closeAddProjectPicker);
   const addLocalFolder = useAppStore((s) => s.addLocalFolder);
@@ -43,21 +45,20 @@ export function WslDistroScreen() {
   };
 
   if (distros === null) {
-    return <p className="px-6 pb-5 pt-2 text-[12px] text-[var(--text-muted)]">Looking for WSL distros…</p>;
+    return <p className="px-6 pb-5 pt-2 text-[12px] text-[var(--text-muted)]">{tr("interface:lookingForWslDistros")}</p>;
   }
   if (distros.length === 0) {
     return (
       <p className="px-6 pb-5 pt-2 text-[12px] leading-relaxed text-[var(--text-secondary)]">
-        This PC has no WSL distro. Install one by running{" "}
-        <code className="rounded bg-[var(--bg-hover)] px-1 font-mono text-[11.5px]">wsl --install</code> in
-        PowerShell, then come back.
+        {tr("interface:thisPcHasNoWslDistroInstall")}{" "}
+        <code className="rounded bg-[var(--bg-hover)] px-1 font-mono text-[11.5px]">wsl --install</code> {tr("interface:inPowershellThenComeBack")}
       </p>
     );
   }
   return (
     <div className="flex flex-col px-2 pb-2 pt-1">
       <p className="px-4 pb-2 text-[11.5px] leading-relaxed text-[var(--text-muted)]">
-        Pick the distro the code lives in. Its services, terminals and agents run there.
+        {tr("interface:pickTheDistroTheCodeLivesIn")}
       </p>
       {distros.map((d) => (
         <button

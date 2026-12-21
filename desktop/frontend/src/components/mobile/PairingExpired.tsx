@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { TimerOff } from "lucide-react";
 import { PRIMARY_BUTTON, QUIET_BUTTON } from "./styles";
 
@@ -13,6 +14,7 @@ export function PairingExpired({
   onNewCode?: () => void;
   onClose: () => void;
 }) {
+  const tr = useCoreText();
   return (
     <>
       <h3 className="text-base font-semibold text-[var(--text-primary)]">{title}</h3>
@@ -27,23 +29,23 @@ export function PairingExpired({
           <TimerOff size={18} />
         </div>
         <p className="mt-3 text-sm font-semibold" style={{ color: "var(--accent-amber-text)" }}>
-          Code expired
+          {tr("connected:codeExpired")}
         </p>
-        <p className="mt-1 text-xs text-[var(--text-muted)]">Codes last 10 minutes and work once.</p>
+        <p className="mt-1 text-xs text-[var(--text-muted)]">{tr("connected:codesLast10MinutesAndWorkOnce")}</p>
       </div>
       <div className="mt-5 flex justify-end gap-2">
         {onNewCode ? (
           <>
             <button onClick={onClose} className={QUIET_BUTTON}>
-              Close
+              {tr("connected:close")}
             </button>
             <button onClick={onNewCode} disabled={busy} className={PRIMARY_BUTTON}>
-              New code
+              {tr("connected:newCode")}
             </button>
           </>
         ) : (
           <button onClick={onClose} className={PRIMARY_BUTTON}>
-            Done
+            {tr("connected:done")}
           </button>
         )}
       </div>

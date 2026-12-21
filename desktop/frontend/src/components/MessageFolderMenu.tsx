@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { setMessageFolder, type Folder, type HistoryMessage } from "../store/messageHistory";
@@ -17,6 +18,7 @@ const MARGIN = 12;
 const WIDTH = 240;
 
 export function MessageFolderMenu({ anchor, message, folders, onClose }: MessageFolderMenuProps) {
+  const tr = useCoreText();
   const ref = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
   const [creating, setCreating] = useState(false);
@@ -73,7 +75,7 @@ export function MessageFolderMenu({ anchor, message, folders, onClose }: Message
       className="z-[9999] flex max-h-[300px] flex-col overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--bg-primary)] py-1 shadow-[0_16px_48px_-12px_rgba(0,0,0,0.55)]"
     >
       <div className="px-3 py-1 text-[10px] font-medium uppercase tracking-wide text-[var(--text-muted)]">
-        Move to folder
+        {tr("workspace:moveToFolder")}
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto">
         {folders.map((f) => (
@@ -95,7 +97,7 @@ export function MessageFolderMenu({ anchor, message, folders, onClose }: Message
           </button>
         ))}
         {folders.length === 0 && !creating && (
-          <div className="px-3 py-2 text-xs text-[var(--text-muted)]">No folders yet</div>
+          <div className="px-3 py-2 text-xs text-[var(--text-muted)]">{tr("interface:noFoldersYet")}</div>
         )}
       </div>
 
@@ -105,7 +107,7 @@ export function MessageFolderMenu({ anchor, message, folders, onClose }: Message
           onClick={() => moveTo(null)}
           className="flex w-full items-center gap-2 border-t border-[var(--border)] px-3 py-1.5 text-left text-[13px] text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)]"
         >
-          Remove from folder
+          {tr("interface:removeFromFolder")}
         </button>
       )}
 
@@ -125,7 +127,7 @@ export function MessageFolderMenu({ anchor, message, folders, onClose }: Message
             <span className="text-[var(--text-muted)]">
               <PlusIcon />
             </span>
-            New folder
+            {tr("navigation:new")}
           </button>
         )}
       </div>

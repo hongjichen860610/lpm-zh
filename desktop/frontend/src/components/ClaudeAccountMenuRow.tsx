@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { providerMeta } from "../agentStatus";
 import type { AccountUsage } from "../sidebarUsage";
 import { AccountUsageBar } from "./AccountUsageBar";
@@ -32,6 +33,7 @@ export function ClaudeAccountMenuRow({
   disabled,
   onClick,
 }: ClaudeAccountMenuRowProps) {
+  const tr = useCoreText();
   return (
     <button
       type="button"
@@ -64,7 +66,7 @@ export function ClaudeAccountMenuRow({
         )}
         <span className="ml-auto flex shrink-0 items-center">
           {!signedIn ? (
-            <span className="text-[10px] text-[var(--text-muted)]">Not signed in</span>
+            <span className="text-[10px] text-[var(--text-muted)]">{tr("workspace:notSignedIn")}</span>
           ) : usage ? (
             <AccountUsageNumbers usage={usage} />
           ) : (
@@ -74,7 +76,7 @@ export function ClaudeAccountMenuRow({
       </span>
       {signedIn && sameAsName && (
         <span className="pl-[22px] text-[10px] font-normal text-[var(--accent-amber-text)]">
-          Same login as {sameAsName}
+          {tr("workspace:sameLoginAs")} {sameAsName}
         </span>
       )}
       {signedIn && usage && <AccountUsageBar usage={usage} className="pl-[22px]" />}

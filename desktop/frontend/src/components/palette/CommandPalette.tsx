@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useCallback, useLayoutEffect, useMemo, useState, type KeyboardEvent } from "react";
 import { Loader2, Search } from "lucide-react";
 import { CHAT_SEARCH_MIN } from "../../conversation/chatSearch";
@@ -39,6 +40,7 @@ function chatSearchRow(query: string, toChats: () => void): PaletteGroup {
 }
 
 export function CommandPalette({ onClose }: { onClose: () => void }) {
+  const tr = useCoreText();
   const scope = usePalette((s) => s.scope);
   const setScope = usePalette((s) => s.setScope);
   const [query, setQuery] = useState("");
@@ -133,7 +135,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
                   ? "Projects, tabs, services, actions, settings…"
                   : `Search ${scopeDef(scope).label.toLowerCase()}`
             }
-            aria-label="Search"
+            aria-label={tr("workspace:search")}
             aria-controls="palette-list"
             aria-activedescendant={current ? `palette-${current.item.id}` : undefined}
             role="combobox"
@@ -144,7 +146,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
             className="min-w-0 flex-1 bg-transparent text-[15px] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)]"
           />
           {inChats && chats.searching && (
-            <Loader2 size={14} aria-label="Searching" className="shrink-0 animate-spin text-[var(--text-muted)]" />
+            <Loader2 size={14} aria-label={tr("agents:searching")} className="shrink-0 animate-spin text-[var(--text-muted)]" />
           )}
         </div>
         <PaletteScopes scope={scope} onPick={pickScope} />

@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { ChevronDown, RotateCw, X } from "lucide-react";
 import { useLiveToasts } from "./liveToasts";
 import { ToastCopyButton } from "./ToastCopyButton";
@@ -22,6 +23,7 @@ const errorText = (model: ToastModel) =>
   errorCopyText(plainText(model.title), plainText(model.description), model.details);
 
 export function ToastCard({ id, onToggleDetails, onClose }: ToastCardProps) {
+  const tr = useCoreText();
   const model = useLiveToasts((s) => s.toasts.find((t) => t.id === id));
   if (!model) return null;
 
@@ -52,7 +54,7 @@ export function ToastCard({ id, onToggleDetails, onClose }: ToastCardProps) {
             {inline.label}
           </button>
         )}
-        <button type="button" className="toast-close" aria-label="Dismiss" onClick={onClose}>
+        <button type="button" className="toast-close" aria-label={tr("services:dismiss")} onClick={onClose}>
           <X size={14} aria-hidden />
         </button>
       </div>
@@ -67,7 +69,7 @@ export function ToastCard({ id, onToggleDetails, onClose }: ToastCardProps) {
           {retry && (
             <button type="button" className="toast-button toast-button-solid" onClick={() => run({ label: "Retry", onClick: retry })}>
               <RotateCw size={13} aria-hidden />
-              Retry
+              {tr("navigation:retry")}
             </button>
           )}
           {buttons.map((action, i) => (

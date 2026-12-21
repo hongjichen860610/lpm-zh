@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useEffect, useState } from "react";
 import { toast } from "../notifications/toast";
 import { AgentSkillStatus, CliInstallStatus, InstallAgentSkill, InstallCli } from "../../bridge/commands";
@@ -119,6 +120,7 @@ async function installCliIfNeeded() {
 }
 
 export function SkillInstallControl() {
+  const tr = useCoreText();
   const [skill, setSkill] = useState<SkillResult>({ status: "loading" });
   const [cli, setCli] = useState<CliResult>({ status: "loading" });
   const [installing, setInstalling] = useState(false);
@@ -181,8 +183,8 @@ export function SkillInstallControl() {
     <button
       onClick={recheck}
       disabled={refreshing}
-      title="Re-check status"
-      aria-label="Re-check status"
+      title={tr("interface:reCheckStatus")}
+      aria-label={tr("interface:reCheckStatus")}
       className="rounded-md p-1 text-[var(--text-muted)] transition-colors hover:text-[var(--text-secondary)]"
     >
       <span className={refreshing ? "flex animate-spin" : "flex"}>
@@ -197,7 +199,7 @@ export function SkillInstallControl() {
       <div className="flex items-center gap-1.5">
         {refreshButton}
         <button onClick={install} className={BTN_SECONDARY}>
-          Install
+          {tr("advanced:installAlt")}
         </button>
       </div>
     );
@@ -208,7 +210,7 @@ export function SkillInstallControl() {
       <div className="flex items-center gap-1.5">
         {refreshButton}
         <button onClick={update} className={CTA_GREEN}>
-          Update
+          {tr("navigation:update")}
         </button>
       </div>
     );
@@ -229,7 +231,7 @@ export function SkillInstallControl() {
             title={`Another lpm at ${other} takes precedence over ${managed}. Remove it to use the app-managed CLI.`}
           >
             <WarningIcon />
-            Shadowed
+            {tr("interface:shadowed")}
           </span>
           {versionLine}
         </div>

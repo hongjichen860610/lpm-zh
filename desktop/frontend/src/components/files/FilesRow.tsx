@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { memo } from "react";
 import { useStore } from "zustand";
 import { CheckboxBox, type CheckState } from "../ChangedFilesTree";
@@ -56,6 +57,7 @@ export const FilesRow = memo(function FilesRow({
   check,
   onCheck,
 }: FilesRowProps) {
+  const tr = useCoreText();
   const selected = useStore(cursorStore, (s) => s.selectedPath === item.path);
   // The keyboard cursor sits here and the list has focus.
   const cursor = useStore(cursorStore, (s) => s.listFocused && s.cursorPath === item.path);
@@ -101,7 +103,7 @@ export const FilesRow = memo(function FilesRow({
               if (el) el.indeterminate = check === "some";
             }}
             onChange={() => onCheck(item, check !== "all")}
-            aria-label={`Include ${name} in the commit`}
+            aria-label={tr("workspace:includeNameInTheCommit", { name })}
             className="sr-only"
           />
         </label>
@@ -115,7 +117,7 @@ export const FilesRow = memo(function FilesRow({
       )}
       <span className={`min-w-0 flex-1 truncate text-xs ${nameClass}`}>{name}</span>
       {loading && (
-        <span className="shrink-0 text-[10px] text-[var(--text-muted)]" aria-label="Loading">
+        <span className="shrink-0 text-[10px] text-[var(--text-muted)]" aria-label={tr("workspace:loadingAlt")}>
           …
         </span>
       )}
@@ -126,8 +128,8 @@ export const FilesRow = memo(function FilesRow({
             e.stopPropagation();
             onDiscard(item);
           }}
-          title={item.isDir ? "Discard all changes in this folder" : "Discard changes to this file"}
-          aria-label="Discard changes"
+          title={item.isDir ? tr("workspace:discardAllChangesInThisFolder") : tr("workspace:discardChangesToThisFile")}
+          aria-label={tr("workspace:discardChanges")}
           className="shrink-0 rounded p-0.5 text-[var(--text-muted)] opacity-0 transition-opacity hover:text-[var(--accent-red-text)] focus-visible:opacity-100 group-hover:opacity-100 [&>svg]:h-3 [&>svg]:w-3"
         >
           <UndoIcon />
@@ -153,13 +155,14 @@ function StatusMark({ status }: { status: string }) {
 }
 
 function ChangeDot({ status }: { status: string }) {
+  const tr = useCoreText();
   const { dot } = decorationOf(status);
   return (
     <span className="flex w-3 shrink-0 justify-center">
       <span
         className={`h-1.5 w-1.5 rounded-full ${dot}`}
-        title="Contains changes"
-        aria-label="Contains changes"
+        title={tr("workspace:containsChanges")}
+        aria-label={tr("workspace:containsChanges")}
       />
     </span>
   );

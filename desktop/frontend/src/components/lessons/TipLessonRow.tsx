@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { lessonLength, type CatalogLesson } from "../../lessonCatalog";
 import { YoutubeIcon } from "../icons";
 import { LessonThumbnail } from "../LessonThumbnail";
@@ -5,9 +6,10 @@ import { CARD_ROW, keepFocus } from "./cardRow";
 import { openLesson } from "./lessonLinks";
 
 export function TipLessonRow({ lesson }: { lesson: CatalogLesson }) {
+  const tr = useCoreText();
   return (
     <>
-      <span className="px-1 pt-0.5 text-[11px] font-semibold text-[var(--text-muted)]">Watch how</span>
+      <span className="px-1 pt-0.5 text-[11px] font-semibold text-[var(--text-muted)]">{tr("interface:watchHow")}</span>
       <button
         type="button"
         onMouseDown={keepFocus}
@@ -22,7 +24,7 @@ export function TipLessonRow({ lesson }: { lesson: CatalogLesson }) {
           <span className="text-[12.5px] font-semibold leading-[17px] text-[var(--text-primary)]">{lesson.name}</span>
           <span className="flex items-center gap-1.5 text-[11px] text-[var(--text-muted)] [&>svg]:h-3.5 [&>svg]:w-3.5">
             <YoutubeIcon />
-            {lessonLength(lesson.seconds)} · Opens on YouTube
+            {lessonLength(lesson.seconds)} {tr("interface:opensOnYoutube")}
           </span>
         </span>
       </button>

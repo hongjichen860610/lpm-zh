@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { matchingAgentEmoji } from "../agentEmoji";
 import { EmojiButton } from "./EmojiButton";
 import { AgentGlyph } from "./terminal/AgentGlyph";
@@ -11,12 +12,13 @@ export function EmojiAgentRow({
   columns: number;
   onSelect: (emoji: string) => void;
 }) {
+  const tr = useCoreText();
   const choices = matchingAgentEmoji(search);
   if (choices.length === 0) return null;
   return (
     <div className="border-b border-[var(--border)]">
       <div className="px-3 pt-3 pb-1 text-[10px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
-        Agents
+        {tr("connected:agents")}
       </div>
       <div
         className="grid gap-0.5 px-1.5 pb-2"

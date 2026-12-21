@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { toast } from "../../notifications/toast";
 import { CreateAgentSkill } from "../../../bridge/commands";
@@ -76,6 +77,7 @@ export function ToolkitCreate({
   onCreated,
   onOpenExisting,
 }: ToolkitCreateProps) {
+  const tr = useCoreText();
   const destinations = useMemo(() => skillDestinations(roots), [roots]);
   const [name, setName] = useState(() => skillNameDraft(seedName));
   const [description, setDescription] = useState<ComposerValue>(EMPTY_COMPOSER);
@@ -200,9 +202,9 @@ export function ToolkitCreate({
       (descriptionText && descriptionText !== draft.description) ||
       (instructionsText && instructionsText !== draft.body);
     if (!lost) return;
-    toast("The draft replaced what you had typed", {
+    toast(tr("connected:theDraftReplacedWhatYouHadTyped"), {
       action: {
-        label: "Undo",
+        label: tr("connected:undo"),
         onClick: () => {
           setName(prev.name);
           setDescription(prev.description);
@@ -216,16 +218,16 @@ export function ToolkitCreate({
   return (
     <ToolkitSkillModal
       open={open}
-      title="New skill"
-      subtitle="A task your agent can run on its own, saved where the CLI you pick will read it."
-      hint={hint ?? (blocked ? "" : `${enterHint({}, "↩")} creates it and opens it`)}
-      submitLabel="Create skill"
-      busyLabel="Creating…"
+      title={tr("connected:newSkill")}
+      subtitle={tr("connected:aTaskYourAgentCanRunOn")}
+      hint={hint ?? (blocked ? "" : tr("connected:shortcutCreatesItAndOpensIt", { shortcut: enterHint({}, "↩") }))}
+      submitLabel={tr("connected:createSkill")}
+      busyLabel={tr("connected:creating")}
       busy={busy}
       blocked={blocked}
       dirty={dirty && !busy}
-      discardTitle="Discard this skill?"
-      discardBody="Nothing has been written yet."
+      discardTitle={tr("connected:discardThisSkill")}
+      discardBody={tr("connected:nothingHasBeenWrittenYet")}
       onClose={onBack}
       onSubmit={() => void submit()}
     >
@@ -239,7 +241,7 @@ export function ToolkitCreate({
 
       <div className="flex flex-col gap-1">
         <label className={LABEL} htmlFor="toolkit-skill-name">
-          Name
+          {tr("connected:name")}
         </label>
         <input
           id="toolkit-skill-name"
@@ -259,11 +261,11 @@ export function ToolkitCreate({
           <p className="truncate font-mono text-[11.5px] text-[var(--text-muted)]">
             {finalName && dest
               ? shortPath(skillFilePath(dest.path, finalName))
-              : "Name it and this is where it goes."}
+              : tr("connected:nameItAndThisIsWhereIt")}
           </p>
         )}
         {dest?.scope === "project" && (
-          <p className={LABEL}>Saved with the project, so everyone working on it gets it.</p>
+          <p className={LABEL}>{tr("connected:savedWithTheProjectSoEveryoneWorking")}</p>
         )}
       </div>
 
@@ -292,7 +294,7 @@ export function ToolkitCreate({
 
       <ToolkitComposerField
         name="instructions"
-        label="Instructions"
+        label={tr("connected:instructions")}
         value={instructions}
         onChange={setInstructions}
         seed={seed}
@@ -300,7 +302,7 @@ export function ToolkitCreate({
         placeholder={
           "1. Build with npm run build, then run ./scripts/deploy.sh staging\n2. Check the staging site loads before saying it shipped"
         }
-        note="Read only once the skill runs, so its length costs nothing up front."
+        note={tr("connected:readOnlyOnceTheSkillRunsSo")}
         error={instructionsFault}
       />
 
@@ -315,7 +317,7 @@ export function ToolkitCreate({
                 onClick={() => onOpenExisting(clash.existingPath)}
                 className="underline decoration-dotted underline-offset-2"
               >
-                Open it
+                {tr("connected:openIt")}
               </button>
             </>
           )}

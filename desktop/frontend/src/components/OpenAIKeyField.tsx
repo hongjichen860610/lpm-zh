@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useState } from "react";
 import { useConfirmFlashFor } from "../hooks/useConfirmFlash";
 import { toast } from "../notifications/toast";
@@ -23,6 +24,7 @@ export function OpenAIKeyField({
   placeholder?: string;
   label?: string;
 }) {
+  const tr = useCoreText();
   const [editing, setEditing] = useState(false);
   const [value, setValue] = useState("");
   const [flashed, flash] = useConfirmFlashFor<Outcome>();
@@ -63,7 +65,7 @@ export function OpenAIKeyField({
           className="w-56 rounded-md border border-[var(--border)] bg-[var(--bg-primary)] px-2 py-1 text-sm"
         />
         <button type="button" onClick={save} disabled={!value.trim()} className={BTN_SECONDARY}>
-          Save
+          {tr("workspace:save")}
         </button>
       </div>
     );
@@ -71,10 +73,10 @@ export function OpenAIKeyField({
   return (
     <div className="flex items-center gap-2">
       <button type="button" onClick={() => setEditing(true)} className={BTN_SECONDARY}>
-        Replace
+        {tr("workspace:replace")}
       </button>
       <button type="button" onClick={() => void run(onClear, "Removed")} className={BTN_SECONDARY}>
-        Remove
+        {tr("workflow:remove")}
       </button>
     </div>
   );

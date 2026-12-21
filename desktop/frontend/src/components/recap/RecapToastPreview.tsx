@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import type { RecapView } from "./weeklyRecapModel";
 
 const BAR_HEIGHT = 30;
@@ -5,6 +6,7 @@ const BAR_HEIGHT = 30;
 /** The week at a glance in Monday's toast: the hours, the counts people post,
  *  and a bar for each day's agent time. */
 export function RecapToastPreview({ view }: { view: RecapView }) {
+  const tr = useCoreText();
   const counts = view.tiles
     .filter((tile) => tile.id === "prompts")
     .map((tile) => `${tile.value} ${tile.label}`)
@@ -16,7 +18,7 @@ export function RecapToastPreview({ view }: { view: RecapView }) {
         <span className="text-[26px] font-extrabold leading-none tracking-tight tabular-nums">
           {view.hours}
         </span>
-        <span className="text-[11px] text-[var(--text-muted)]">of agents working for you</span>
+        <span className="text-[11px] text-[var(--text-muted)]">{tr("connected:ofAgentsWorkingForYou")}</span>
         {counts && <span className="text-[11px] text-[var(--text-secondary)]">{counts}</span>}
       </div>
       <div className="flex shrink-0 gap-1" aria-hidden>

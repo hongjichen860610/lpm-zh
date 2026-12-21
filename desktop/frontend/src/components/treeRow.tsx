@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 // The pieces every file-tree row shares: indent geometry, the disclosure
 // triangle, and the unsaved-changes dot. Used by the changed-files trees, the
 // diff review tree and the Files tab.
@@ -19,10 +20,11 @@ export function TreeChevron({ open }: { open: boolean }) {
 }
 
 export function DirtyDot() {
+  const tr = useCoreText();
   return (
     <span
       className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent-cyan)]"
-      title="Unsaved changes"
+      title={tr("workspace:unsavedChanges")}
     />
   );
 }

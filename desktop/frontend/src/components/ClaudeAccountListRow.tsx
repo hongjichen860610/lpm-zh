@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import type { ReactNode } from "react";
 import type { AccountUsage } from "../sidebarUsage";
 import { AccountUsageColumn } from "./AccountUsageColumn";
@@ -49,6 +50,7 @@ export function ClaudeAccountListRow({
   actions,
   menu,
 }: ClaudeAccountListRowProps) {
+  const tr = useCoreText();
   return (
     <div className="flex items-center gap-2.5 px-4 py-2.5 text-sm">
       {handle}
@@ -62,7 +64,7 @@ export function ClaudeAccountListRow({
           className={`absolute -right-0.5 -bottom-0.5 h-2.5 w-2.5 rounded-full border-2 border-[var(--bg-secondary)] ${
             signedIn ? "bg-[var(--accent-green)]" : "bg-[var(--text-muted)]"
           }`}
-          title={signedIn ? "Signed in" : "Not signed in"}
+          title={signedIn ? tr("workspace:signedIn") : tr("workspace:notSignedIn")}
         />
       </span>
       <span className="min-w-0 flex-1">
@@ -70,7 +72,7 @@ export function ClaudeAccountListRow({
           <span className="flex items-center gap-2">
             <InlineNameEditor
               initial={label}
-              commitTitle="Save (Esc to cancel)"
+              commitTitle={tr("workspace:saveEscToCancel")}
               onCommit={rename.onCommit}
               onCancel={rename.onCancel}
             />

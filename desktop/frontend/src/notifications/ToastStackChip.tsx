@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useLayoutEffect, useState } from "react";
 import { useSonner } from "sonner";
 import { dismissCards } from "./toast";
@@ -14,6 +15,7 @@ interface ToastStackChipProps {
 /** "2 more · Clear all" over a pile of toasts, so older ones can go in one
  *  click instead of fanning the pile out over the chat. */
 export function ToastStackChip({ offset }: ToastStackChipProps) {
+  const tr = useCoreText();
   const pile = useSonner().toasts.filter((t) => t.toasterId === undefined);
   const count = pile.length;
   const frontId = pile[0]?.id;
@@ -52,9 +54,9 @@ export function ToastStackChip({ offset }: ToastStackChipProps) {
       className="toast-stack-chip"
       style={{ right: offset.right, bottom: offset.bottom + frontHeight + tucked * STACK_GAP + CHIP_GAP }}
     >
-      <span>{count - 1} more</span>
+      <span>{count - 1} {tr("workflow:more")}</span>
       <button type="button" className="toast-button h-[22px] rounded-full text-[12.5px]" onClick={dismissCards}>
-        Clear all
+        {tr("services:clearAll")}
       </button>
     </div>
   );

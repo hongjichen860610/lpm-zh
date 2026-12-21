@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import {
   useCallback,
   useEffect,
@@ -179,6 +180,7 @@ export function InputComposer({
   disabled,
   tokenMenu,
 }: InputComposerProps) {
+  const tr = useCoreText();
   const editorRef = useRef<HTMLDivElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
   // [Image #N] token -> local file path, mirrored out in the value.
@@ -832,7 +834,7 @@ export function InputComposer({
             : "mt-2 focus-within:border-[var(--accent-cyan)]"
         }`}
       >
-        {dragOver && <TerminalDropOverlay compact label="Drop files to add" />}
+        {dragOver && <TerminalDropOverlay compact label={tr("terminal:dropFilesToAdd")} />}
 
         {header}
         <div className="relative">

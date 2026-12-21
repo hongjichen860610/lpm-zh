@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { CircleCheck, RefreshCw, RotateCcw, TriangleAlert } from "lucide-react";
 import { formatBytes } from "../../syncApi";
 import type { SyncDone } from "./ignoredSyncApi";
@@ -27,6 +28,7 @@ function movedNow(done: SyncDone, here: string, peers: string[]): string {
 }
 
 export function IgnoredSyncDone({ done, paths, here, peers, undoing, onUndo, onDone }: IgnoredSyncDoneProps) {
+  const tr = useCoreText();
   const several = peers.length > 1;
   return (
     <div className="flex min-h-0 flex-1 flex-col items-center gap-3.5 overflow-auto border-t border-[var(--border)] px-12 py-9">
@@ -41,7 +43,7 @@ export function IgnoredSyncDone({ done, paths, here, peers, undoing, onUndo, onD
       <div className="text-center text-[12.5px] text-[var(--text-secondary)]">{movedNow(done, here, peers)}</div>
       {!done.ok && done.error && (
         <div className="max-w-[560px] text-center text-[12.5px] text-[var(--accent-amber-text)]">
-          Stopped part way: {done.error}. It tries again while the computers are connected.
+          {tr("interface:stoppedPartWay")} {done.error}{tr("interface:itTriesAgainWhileTheComputersAre")}
         </div>
       )}
       <div className="w-full max-w-[560px] shrink-0 overflow-hidden rounded-xl border border-[var(--border)]">
@@ -66,7 +68,7 @@ export function IgnoredSyncDone({ done, paths, here, peers, undoing, onUndo, onD
             type="button"
             onClick={onUndo}
             disabled={undoing}
-            title="Put back what this sync changed, and pause syncing"
+            title={tr("interface:putBackWhatThisSyncChangedAnd")}
             className="flex items-center gap-1.5 rounded-lg border border-[var(--border)] px-3.5 py-2 text-[13px] font-medium text-[var(--text-primary)] hover:bg-[var(--bg-hover)] disabled:opacity-50"
           >
             <RotateCcw size={14} />
@@ -78,7 +80,7 @@ export function IgnoredSyncDone({ done, paths, here, peers, undoing, onUndo, onD
           onClick={onDone}
           className="rounded-lg bg-[var(--text-primary)] px-[18px] py-2 text-[13px] font-semibold text-[var(--bg-primary)] hover:opacity-90"
         >
-          Done
+          {tr("navigation:done")}
         </button>
       </div>
     </div>

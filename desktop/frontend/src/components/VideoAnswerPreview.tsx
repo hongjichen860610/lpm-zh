@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import type { CSSProperties } from "react";
 import type { AICLI } from "../types";
 import { VIDEO_LESSON_LENGTH, VIDEO_LESSON_URL } from "../videoLesson";
@@ -19,6 +20,7 @@ const SERIF: CSSProperties = { fontFamily: '"Iowan Old Style", Palatino, Georgia
 // The Video button's hover card: a question as it would be typed, and the
 // agent's reply to it as a video.
 export function VideoAnswerPreview({ agent, on = false }: { agent: AICLI | null; on?: boolean }) {
+  const tr = useCoreText();
   return (
     <AnswerPreviewCard
       kind="video"
@@ -34,7 +36,7 @@ export function VideoAnswerPreview({ agent, on = false }: { agent: AICLI | null;
             style={SERIF}
             className="absolute left-3.5 right-[60px] top-[13px] text-[15px] font-semibold leading-[1.18] tracking-[-0.01em]"
           >
-            How a coupon gets applied at checkout
+            {tr("interface:howACouponGetsAppliedAtCheckout")}
           </span>
           <span className="absolute left-3.5 top-[78px] flex gap-3 rounded-md border border-[#d8cfbf] bg-[#fffdf8] px-2 py-1.5 font-mono text-[10px] font-semibold leading-none shadow-[0_1px_2px_rgba(60,40,10,0.08)]">
             <span>SPRING20</span>

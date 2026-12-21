@@ -1,9 +1,11 @@
+import { useCoreText } from "../../i18n";
 import { useEffect, useState } from "react";
 import { PeerShareQr } from "../../../bridge/commands";
 
 // The share link for a phone's camera. The SVG is drawn on this machine from
 // the link alone.
 export function ShareQrCode({ link }: { link: string }) {
+  const tr = useCoreText();
   const [svg, setSvg] = useState<string | null>(null);
 
   useEffect(() => {
@@ -21,13 +23,13 @@ export function ShareQrCode({ link }: { link: string }) {
   return (
     <div className="flex flex-col gap-3 rounded-[10px] bg-[var(--bg-secondary)] p-3">
       <div
-        aria-label="QR code for the share link"
+        aria-label={tr("connected:qrCodeForTheShareLink")}
         role="img"
         className="aspect-square w-full overflow-hidden rounded-md bg-white [&>svg]:h-full [&>svg]:w-full"
         dangerouslySetInnerHTML={svg ? { __html: svg } : undefined}
       />
       <p className="text-center text-xs leading-relaxed text-[var(--text-secondary)]">
-        Point a phone's camera here. The tab opens in its browser, with nothing to install.
+        {tr("connected:pointAPhoneSCameraHereThe")}
       </p>
     </div>
   );

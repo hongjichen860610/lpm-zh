@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useState } from "react";
 import { Plus } from "lucide-react";
 import {
@@ -8,7 +9,7 @@ import {
   SiteSignIn,
   SiteSignOut,
 } from "../../../bridge/commands";
-import { MACHINE } from "../../machineWords";
+import { MACHINE } from "../../i18n/machineLabels";
 import type { LoginInput, SiteRow } from "../../sites";
 import { toast } from "../../notifications/toast";
 import { BTN_SECONDARY_SM } from "../ui/buttons";
@@ -50,6 +51,7 @@ export function SitesList({
   /** A paired server's project: nobody can sign in on it by hand, and its logins aren't shared. */
   onServer?: boolean;
 }) {
+  const tr = useCoreText();
   const name = nameOf(project);
   const [states, setStates] = useState<Record<string, SiteRowState>>({});
   const [menu, setMenu] = useState<{
@@ -72,19 +74,19 @@ export function SitesList({
       const { how, note } = await SiteSignIn(project, row.site);
       if (how === "done") {
         setState(row.site, "idle");
-        toast.success(`${name}'s agents are signed in to ${row.site}`);
+        toast.success(tr("connected:nameSAgentsAreSignedInTo", { name, site: row.site }));
         return;
       }
       setState(row.site, "waiting");
       const next =
         how === "finish"
-          ? `Finish signing in to ${row.site} in the browser (a code, or approving it on your phone), then press Done`
-          : `Sign in to ${row.site} in the browser, then press Done`;
+          ? tr("connected:finishSigningInToSiteInThe", { site: row.site })
+          : tr("connected:signInToSiteInTheBrowser", { site: row.site });
       if (note) toast.error(note, { description: next });
       else toast.info(next);
     } catch (err) {
       setState(row.site, "idle");
-      toast.error(`Couldn't sign in to ${row.site}`, {
+      toast.error(tr("connected:couldnTSignInToSite", { site: row.site }), {
         description: String(err),
       });
     }
@@ -100,7 +102,7 @@ export function SitesList({
     try {
       await SiteSignOut(project, row.site);
     } catch (err) {
-      toast.error(`Couldn't sign out of ${row.site}`, {
+      toast.error(tr("connected:couldnTSignOutOfSite", { site: row.site }), {
         description: String(err),
       });
     } finally {
@@ -112,10 +114,10 @@ export function SitesList({
     try {
       if (form?.editing) await LoginEdit(project, form.editing.loginId, login);
       else await LoginAdd(project, login);
-      toast.success(`Saved the login for ${login.site}`);
+      toast.success(tr("connected:savedTheLoginForSite", { site: login.site }));
       return true;
     } catch (err) {
-      toast.error("Couldn't save the login", { description: String(err) });
+      toast.error(tr("connected:couldnTSaveTheLogin"), { description: String(err) });
       return false;
     }
   };
@@ -124,7 +126,7 @@ export function SitesList({
     try {
       await LoginRemove(project, row.loginId);
     } catch (err) {
-      toast.error("Couldn't remove the login", { description: String(err) });
+      toast.error(tr("connected:couldnTRemoveTheLogin"), { description: String(err) });
     }
   };
 
@@ -134,10 +136,10 @@ export function SitesList({
   return (
     <section className="flex flex-col gap-3">
       <SitesSectionTitle
-        title={`Sites ${name}'s agents can sign in to`}
+        title={tr("connected:sitesNameSAgentsCanSignIn", { name })}
         caption={
           onServer
-            ? `Kept on ${MACHINE.thisMachine}. When an agent asks, lpm sends the server that one login to type in, and nothing else.`
+            ? tr("connected:keptOnMachineWhenAnAgentAsks", { machine: MACHINE.thisMachine })
             : `Its own logins first, then shared ones. Other projects never see ${name}'s logins. While the agent browser is open, lpm checks each site every hour.`
         }
         actions={
@@ -147,7 +149,7 @@ export function SitesList({
               className={BTN_SECONDARY_SM}
               onClick={() => setImporting(true)}
             >
-              Import from Chrome…
+              {tr("connected:importFromChrome")}
             </button>
             <button
               type="button"
@@ -155,7 +157,7 @@ export function SitesList({
               onClick={() => setForm({ editing: null, site: "" })}
             >
               <Plus size={13} />
-              Add login
+              {tr("connected:addLogin")}
             </button>
           </>
         }
@@ -167,23 +169,23 @@ export function SitesList({
         >
           <div role="row" className={`${SITES_ROW} px-3 py-2`}>
             <span role="columnheader" className={HEAD}>
-              Site and account
+              {tr("connected:siteAndAccount")}
             </span>
             <span role="columnheader" className={HEAD}>
-              Login
-              <span className="hidden @min-[820px]:inline"> belongs to</span>
+              {tr("connected:login")}
+              <span className="hidden @min-[820px]:inline"> {tr("connected:belongsTo")}</span>
             </span>
             <span role="columnheader" className={HEAD}>
-              Status
+              {tr("connected:status")}
             </span>
             <span role="columnheader" className={`${HEAD} ${SITES_WIDE_ONLY}`}>
-              When an agent needs it
+              {tr("connected:whenAnAgentNeedsIt")}
             </span>
             <span role="columnheader" className={`${HEAD} ${SITES_WIDE_ONLY}`}>
-              Last used
+              {tr("connected:lastUsed")}
             </span>
             <span role="columnheader" className="sr-only">
-              Actions
+              {tr("connected:actions")}
             </span>
           </div>
           {rows.map((row) => (
@@ -203,8 +205,7 @@ export function SitesList({
           ))}
           {rows.length === 0 && (
             <p className="col-span-full border-t border-[var(--border)] px-3 py-6 text-center text-[12.5px] text-[var(--text-muted)]">
-              No sites yet. When an agent runs lpm signin, or you add a login,
-              the site shows up here.
+              {tr("connected:noSitesYetWhenAnAgentRuns")}
             </p>
           )}
         </div>
@@ -219,7 +220,7 @@ export function SitesList({
         >
           {menu.row.belongs === "none" && (
             <ContextMenuItem
-              label="Save a login…"
+              label={tr("connected:saveALogin")}
               onClick={() => (
                 setForm({ editing: null, site: menu.row.site }),
                 setMenu(null)
@@ -228,7 +229,7 @@ export function SitesList({
           )}
           {menu.row.loginId && menu.row.mine && (
             <ContextMenuItem
-              label="Change login…"
+              label={tr("connected:changeLogin")}
               onClick={() => (
                 setForm({ editing: menu.row, site: "" }),
                 setMenu(null)
@@ -238,13 +239,13 @@ export function SitesList({
           {menu.row.loginId && (menu.row.mine || !everyone(menu.row)) && (
             <ContextMenuItem
               destructive
-              label={menu.row.mine ? "Remove login" : "Stop using this login"}
+              label={menu.row.mine ? tr("connected:removeLogin") : tr("connected:stopUsingThisLogin")}
               onClick={() => (setRemoving(menu.row), setMenu(null))}
             />
           )}
           {menu.row.loginId && !menu.row.mine && everyone(menu.row) && (
             <ContextMenuItem
-              label={`Shared by ${nameOf(menu.row.owner)} with all projects`}
+              label={tr("connected:sharedByOwnerWithAllProjects", { owner: nameOf(menu.row.owner) })}
               disabled
               onClick={() => undefined}
             />
@@ -276,15 +277,15 @@ export function SitesList({
         open={!!removing}
         title={
           removing?.mine
-            ? `Remove the login for ${removing.site}?`
-            : `Stop using ${removingOwner}'s login?`
+            ? tr("connected:removeTheLoginForSite", { site: removing.site })
+            : tr("connected:stopUsingOwnerSLogin", { owner: removingOwner })
         }
         body={
           removing?.mine
-            ? `lpm forgets its password${removing.belongs === "shared" ? ", for every project it's shared with" : ""}. Agents already signed in stay signed in until the site signs them out.`
-            : `${name}'s agents stop using it. ${removingOwner} keeps it.`
+            ? tr("connected:lpmForgetsItsPasswordScopeAgentsAlready", { scope: removing.belongs === "shared" ? tr("connected:forEveryProjectItSSharedWith") : "" })
+            : tr("connected:nameSAgentsStopUsingItOwner", { name, owner: removingOwner })
         }
-        confirmLabel={removing?.mine ? "Remove" : "Stop using"}
+        confirmLabel={removing?.mine ? tr("connected:remove") : tr("connected:stopUsing")}
         variant="destructive"
         onCancel={() => setRemoving(null)}
         onConfirm={() => {

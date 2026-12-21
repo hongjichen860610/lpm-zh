@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import type { ReactNode } from "react";
 import { ChevronRightIcon } from "./icons";
 
@@ -16,6 +17,7 @@ export function MenuSplitRow({
   disabled?: boolean;
   hasDefault?: boolean;
 }) {
+  const tr = useCoreText();
   if (!hasDefault) {
     return (
       <button
@@ -44,7 +46,7 @@ export function MenuSplitRow({
       <button
         onClick={onConfigure}
         disabled={disabled}
-        title="Configure"
+        title={tr("interface:configure")}
         className="flex items-center border-l border-[var(--border)] px-2.5 py-2 text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] disabled:opacity-40"
       >
         <ChevronRightIcon />

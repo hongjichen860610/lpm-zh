@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { agentsLevel, agentsSummary, agentWays, setAgentAccess } from "../../peer/agentAccess";
 import { sharedWords } from "../../peer/platform";
 import type { PeerClient, PeerHostDevice } from "../../peer/usePeerState";
@@ -20,11 +21,12 @@ export function AgentsBothLine({
   device: PeerHostDevice | null;
   hostEnabled: boolean;
 }) {
-  const { busy, run } = useSaving("Couldn't change what agents may do");
+  const tr = useCoreText();
+  const { busy, run } = useSaving(tr("connected:couldnTChangeWhatAgentsMayDo"));
   const ways = agentWays(peer, device, hostEnabled);
   const level = agentsLevel(ways);
   const { noun, plural } = sharedWords(peer ?? device ?? {});
-  const title = `Agents work on both ${plural}`;
+  const title = tr("connected:agentsWorkOnBothDevice", { device: plural });
   const set = (on: boolean) => void run(() => setAgentAccess(ways, peer, device, on));
 
   return (
@@ -33,7 +35,7 @@ export function AgentsBothLine({
       subtitle={
         <>
           {agentsSummary(ways, peer, name, noun)}{" "}
-          {level === "some" && <RowLink label="Allow all of it" disabled={busy} onClick={() => set(true)} />}
+          {level === "some" && <RowLink label={tr("connected:allowAllOfIt")} disabled={busy} onClick={() => set(true)} />}
         </>
       }
     >

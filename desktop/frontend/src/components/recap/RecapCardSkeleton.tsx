@@ -1,3 +1,4 @@
+import { i18n, useCoreText } from "../../i18n";
 import { LoaderCircle } from "lucide-react";
 import { usePrefersReducedMotion } from "../stats/usePrefersReducedMotion";
 import {
@@ -14,7 +15,7 @@ import type { RecapRow } from "./weeklyRecapModel";
 
 const TILES: { id: RecapRow; label: string }[] = [
   { id: "prompts", label: "prompts" },
-  { id: "sessions", label: "agent sessions" },
+  { id: "sessions", get label() { return i18n.t("connected:agentSessions"); } },
   { id: "lines", label: "lines" },
 ];
 
@@ -31,6 +32,7 @@ export function RecapCardSkeleton({
   theme: RecapTheme;
   leftOut: readonly RecapRow[];
 }) {
+  const tr = useCoreText();
   const C = RECAP_THEMES[theme];
   const reduced = usePrefersReducedMotion();
   const pulse = reduced ? "" : "animate-pulse";
@@ -128,7 +130,7 @@ export function RecapCardSkeleton({
           style={{ fontSize: 13, color: C.muted }}
         >
           <LoaderCircle size={13} className={reduced ? "shrink-0" : "shrink-0 animate-spin"} />
-          <span className="truncate">Reading your agents' history…</span>
+          <span className="truncate">{tr("connected:readingYourAgentsHistory")}</span>
         </span>
         <RecapMark colors={C} />
       </div>

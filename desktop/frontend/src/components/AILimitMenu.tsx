@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { agentName } from "../agentHandoff";
 import type { AIRetry } from "../aiLimit";
 import { accountLabel, MAIN_LOGIN } from "../claudePoolText";
@@ -29,6 +30,7 @@ interface AILimitMenuProps {
  *  instead, each with its usage, then the other agents.
  *  After another agent's limit, the accounts run it on Claude Code. */
 export function AILimitMenu({ projectName, stop, accounts, agents, verb, onPick, onClose }: AILimitMenuProps) {
+  const tr = useCoreText();
   const machine = useClaudeAccountsOf(projectName);
   const slug = peerSlugOf(projectName);
   const usageOf = useAccountUsage(slug);
@@ -66,7 +68,7 @@ export function AILimitMenu({ projectName, stop, accounts, agents, verb, onPick,
       {agents.length > 0 && (
         <>
           {ids.length > 0 && <ContextMenuSeparator />}
-          <div className="px-3 pb-1 pt-1 text-[10px] text-[var(--text-muted)]">Or write it with</div>
+          <div className="px-3 pb-1 pt-1 text-[10px] text-[var(--text-muted)]">{tr("interface:orWriteItWith")}</div>
           <TabAgentList agents={agents} onPick={(cli) => pick({ cli, model: "", by: agentName(cli) })} onClose={() => {}} />
         </>
       )}
@@ -74,7 +76,7 @@ export function AILimitMenu({ projectName, stop, accounts, agents, verb, onPick,
         <>
           <ContextMenuSeparator />
           <ContextMenuItem
-            label="Manage accounts…"
+            label={tr("workspace:manageAccounts")}
             icon={<SettingsIcon />}
             onClick={() => {
               onClose();

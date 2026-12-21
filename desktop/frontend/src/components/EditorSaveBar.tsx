@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { Check, WandSparkles } from "lucide-react";
 import { formatShortcutLabel } from "../monacoYamlFormat";
 import { SaveButton } from "./SaveButton";
@@ -23,6 +24,7 @@ export function EditorSaveBar({
   onDiscard?: () => void;
   onSave: () => void;
 }) {
+  const tr = useCoreText();
   const pending = dirty || saving;
   return (
     <div className="flex h-11 shrink-0 items-center gap-2">
@@ -32,11 +34,11 @@ export function EditorSaveBar({
             {error}
           </span>
         ) : pending ? (
-          <span className="text-[12px] text-[var(--accent-amber)]">Unsaved changes</span>
+          <span className="text-[12px] text-[var(--accent-amber)]">{tr("workspace:unsavedChanges")}</span>
         ) : (
           <span className="flex items-center gap-1.5 text-[12px] text-[var(--text-muted)]">
             <Check size={13} strokeWidth={2.4} className="text-[var(--accent-green)]" />
-            Saved
+            {tr("connected:saved")}
           </span>
         )}
       </div>
@@ -49,7 +51,7 @@ export function EditorSaveBar({
             className={`${BTN_SECONDARY} inline-flex items-center gap-1.5`}
           >
             <WandSparkles size={13} />
-            Format
+            {tr("interface:format")}
           </button>
         </Tooltip>
       )}
@@ -57,7 +59,7 @@ export function EditorSaveBar({
         <>
           {onDiscard && (
             <button type="button" onClick={onDiscard} disabled={saving} className={BTN_SECONDARY}>
-              Discard
+              {tr("workspace:discard")}
             </button>
           )}
           <SaveButton saving={saving} disabled={invalid} onSave={onSave} />

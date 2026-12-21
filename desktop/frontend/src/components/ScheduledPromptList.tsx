@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useMemo } from "react";
 import { AlarmClock } from "lucide-react";
 import { useNow } from "../hooks/useNow";
@@ -20,6 +21,7 @@ interface ScheduledPromptListProps {
 // History › Scheduled: every prompt waiting to be sent, grouped by where it
 // will go, soonest first.
 export function ScheduledPromptList({ scope, projectName, search, fromHistoryKey, onLeave }: ScheduledPromptListProps) {
+  const tr = useCoreText();
   const items = useSendLater((s) => s.items);
   const holds = useSendLater((s) => s.holds);
   const projects = useAppStore((s) => s.projects);
@@ -51,8 +53,7 @@ export function ScheduledPromptList({ scope, projectName, search, fromHistoryKey
         </span>
         {!search && (
           <span className="max-w-[340px] text-[12px] leading-relaxed text-[var(--text-muted)]">
-            Write a prompt and press <Kbd>{enterHint({ alt: true })}</Kbd> to send it later: at a time, after a delay, or when the
-            agent's usage limit resets.
+            {tr("interface:writeAPromptAndPress")} <Kbd>{enterHint({ alt: true })}</Kbd> {tr("interface:toSendItLaterAtATime")}
           </span>
         )}
       </div>

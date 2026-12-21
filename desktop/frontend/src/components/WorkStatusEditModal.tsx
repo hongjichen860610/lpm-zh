@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { modalInputDefaults } from "../forms/styles";
 import type { CustomWorkStatus } from "../types";
@@ -28,6 +29,7 @@ const WHEN_APPLIED = [
 /** One status's form: the mark the row will show, its name, and whether
  *  applying it asks for a line. */
 export function WorkStatusEditModal({ editor, palette, onSubmit, onClose }: WorkStatusEditModalProps) {
+  const tr = useCoreText();
   const [label, setLabel] = useState("");
   const [emoji, setEmoji] = useState("");
   const [withNote, setWithNote] = useState(false);
@@ -89,23 +91,23 @@ export function WorkStatusEditModal({ editor, palette, onSubmit, onClose }: Work
             ref={inputRef}
             value={label}
             onChange={(e) => setLabel(e.target.value)}
-            placeholder="Name"
+            placeholder={tr("workspace:name")}
             {...modalInputDefaults}
             className="w-full rounded-lg border border-[var(--border)] bg-transparent py-2.5 pl-12 pr-3 text-base text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-muted)] focus:border-[var(--accent-cyan)]"
           />
         </div>
         {clashText && <p className="mt-1.5 text-[11px] text-[var(--text-muted)]">{clashText}</p>}
-        <p className="mt-4 text-[12px] text-[var(--text-secondary)]">When applied</p>
+        <p className="mt-4 text-[12px] text-[var(--text-secondary)]">{tr("interface:whenApplied")}</p>
         <SegmentedControl
           className="mt-1.5 w-fit"
           variant="subtle"
-          ariaLabel="When applied"
+          ariaLabel={tr("interface:whenApplied")}
           value={withNote ? "line" : "mark"}
           options={WHEN_APPLIED}
           onChange={(v) => setWithNote(v === "line")}
         />
         <p className="mt-1.5 text-[12px] leading-snug text-[var(--text-muted)]">
-          The line shows under the name in the sidebar, the way Blocked's reason does.
+          {tr("interface:theLineShowsUnderTheNameIn")}
         </p>
         <div className="mt-4 flex items-center justify-end gap-1">
           <button
@@ -113,7 +115,7 @@ export function WorkStatusEditModal({ editor, palette, onSubmit, onClose }: Work
             onClick={onClose}
             className="rounded-lg px-3 py-1.5 text-sm font-medium text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]"
           >
-            Cancel
+            {tr("workflow:cancel")}
           </button>
           <button
             type="submit"

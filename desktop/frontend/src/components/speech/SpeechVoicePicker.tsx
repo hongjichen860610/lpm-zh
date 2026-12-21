@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { voiceName, type SpeechVoice } from "../../speech";
 import { AnchoredSelect } from "../ui/AnchoredSelect";
 
@@ -12,6 +13,7 @@ export function SpeechVoicePicker({
   value: string;
   onChange: (voice: string) => void;
 }) {
+  const tr = useCoreText();
   const current = voices.find((v) => v.id === value) ?? voices[0];
   if (!current) return null;
   return (
@@ -20,7 +22,7 @@ export function SpeechVoicePicker({
       options={voices}
       onChange={(v) => onChange(v.id)}
       label={voiceName}
-      ariaLabel="Voice"
+      ariaLabel={tr("connected:voice")}
       panelWidth={240}
       triggerClassName="w-44"
       renderOption={(v) => (

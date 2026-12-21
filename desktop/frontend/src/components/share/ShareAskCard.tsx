@@ -1,6 +1,7 @@
+import { useCoreText } from "../../i18n";
 import { PersonAvatar } from "./PersonAvatar";
 import { ShareCard } from "./ShareCard";
-import { MACHINE as M } from "../../machineWords";
+import { MACHINE as M } from "../../i18n/machineLabels";
 import { viaName, type ShareGuest } from "../../store/tabShares";
 
 // A guest asking to type in a shared tab, answered for them alone.
@@ -17,17 +18,17 @@ export function ShareAskCard({
   onNotNow: () => void;
   onLater: () => void;
 }) {
+  const tr = useCoreText();
   return (
     <ShareCard
       avatar={<PersonAvatar name={guest.name} size={32} dot={guest.connected ? "live" : "away"} />}
-      title={`${guest.name} asks to type`}
-      subtitle={`In ${label} · from ${viaName(guest.via)}`}
-      laterHint="Answer later, from the Share list."
+      title={tr("connected:nameAsksToType", { name: guest.name })}
+      subtitle={tr("connected:inLabelFromSource", { label, source: viaName(guest.via) })}
+      laterHint={tr("connected:answerLaterFromTheShareList")}
       onLater={onLater}
     >
       <p className="mt-2.5 text-[11px] leading-[1.45] text-[var(--text-muted)]">
-        Only {guest.name} gets the keyboard. They could run commands on {M.thisMachine} from this
-        tab, until you take it back.
+        {tr("connected:only")} {guest.name} {tr("connected:getsTheKeyboardTheyCouldRunCommands")} {M.thisMachine} {tr("connected:fromThisTabUntilYouTakeIt")}
       </p>
       <div className="mt-3 flex justify-end gap-2">
         <button
@@ -35,14 +36,14 @@ export function ShareAskCard({
           onClick={onNotNow}
           className="h-8 rounded-lg border border-[var(--border)] px-3 text-[13px] font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-hover)]"
         >
-          Not now
+          {tr("connected:notNow")}
         </button>
         <button
           type="button"
           onClick={onAllow}
           className="h-8 max-w-[200px] truncate rounded-lg bg-[var(--text-primary)] px-3 text-[13px] font-semibold text-[var(--bg-primary)] transition-opacity hover:opacity-90"
         >
-          Let {guest.name} type
+          {tr("connected:let")} {guest.name} {tr("connected:type")}
         </button>
       </div>
     </ShareCard>

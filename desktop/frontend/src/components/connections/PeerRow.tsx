@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { Server } from "lucide-react";
 import { PeerSetEnabled } from "../../../bridge/commands";
 import type { PeerClient } from "../../peer/usePeerState";
@@ -23,6 +24,7 @@ export function PeerRow({
   refresh: () => Promise<void>;
   appVersion?: string;
 }) {
+  const tr = useCoreText();
   const { name, live, status, quickAction, upkeep, rename, disconnect, removal, dialogs } = usePeerRowActions({
     peer,
     onRemove,
@@ -50,10 +52,10 @@ export function PeerRow({
           <HostDiskLine slug={peer.slug} connected={peer.connected} />
         </div>
         {quickAction}
-        <RowMenu ariaLabel={`Options for ${name}`} items={[...upkeep, rename, disconnect, ...removal]} />
+        <RowMenu ariaLabel={tr("connected:optionsForName", { name })} items={[...upkeep, rename, disconnect, ...removal]} />
         <Toggle
           enabled={peer.enabled}
-          aria-label={`Connect to ${name}`}
+          aria-label={tr("connected:connectToName", { name })}
           onChange={(v) => void PeerSetEnabled(peer.slug, v).then(refresh)}
         />
       </Row>

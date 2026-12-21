@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useState } from "react";
 import { ClearPageErrors } from "../../../bridge/commands";
 import { startFix } from "../../ciFix";
@@ -19,6 +20,7 @@ interface PageErrorsMenuProps {
 /** What went wrong on the tab's page, and agents to hand it to: all of it, or
  *  the one error that's open. Nothing is sent until one is picked. */
 export function PageErrorsMenu({ id, projectName, anchor, onClose }: PageErrorsMenuProps) {
+  const tr = useCoreText();
   const list = usePageErrorList(id);
   const [openKey, setOpenKey] = useState<number | null>(null);
   if (!list || list.errors.length === 0) return null;
@@ -31,7 +33,7 @@ export function PageErrorsMenu({ id, projectName, anchor, onClose }: PageErrorsM
       <div className="w-[min(420px,calc(100vw-16px))]">
         <div className="flex items-center justify-between px-3 pb-1 pt-1">
           <span className="text-[10px] font-medium uppercase tracking-wide text-[var(--text-muted)]">
-            Errors on this page
+            {tr("interface:errorsOnThisPage")}
           </span>
           <button
             type="button"
@@ -41,7 +43,7 @@ export function PageErrorsMenu({ id, projectName, anchor, onClose }: PageErrorsM
             }}
             className="rounded px-1.5 py-0.5 text-[10px] text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
           >
-            Clear
+            {tr("workflow:clear")}
           </button>
         </div>
         <div className="max-h-[min(24rem,50vh)] overflow-y-auto">
@@ -55,7 +57,7 @@ export function PageErrorsMenu({ id, projectName, anchor, onClose }: PageErrorsM
           ))}
         </div>
         {more > 0 && (
-          <div className="px-3 py-1 text-[10px] text-[var(--text-muted)]">and {more.toLocaleString()} more not listed</div>
+          <div className="px-3 py-1 text-[10px] text-[var(--text-muted)]">{tr("workflow:andAlt")} {more.toLocaleString()} {tr("interface:moreNotListed")}</div>
         )}
         <ContextMenuSeparator />
         <FixWithAgentItems

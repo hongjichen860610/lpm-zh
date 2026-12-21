@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { closeVideoSettings, useVideoSettings } from "../../store/videoSettings";
 import { VideoIcon } from "../icons";
 import { Modal } from "../ui/Modal";
@@ -7,6 +8,7 @@ import { VideoSettingsBody } from "./VideoSettingsBody";
 // voice bills, and whether this Mac is ready for videos. Mounted once per
 // window, beside the setup window, which opens on top of it from the footer.
 export function VideoSettingsModal() {
+  const tr = useCoreText();
   const open = useVideoSettings((s) => s.open);
   return (
     <Modal
@@ -21,9 +23,9 @@ export function VideoSettingsModal() {
           <VideoIcon />
         </span>
         <div className="min-w-0 pt-0.5">
-          <h3 className="text-[15px] font-semibold tracking-[-0.01em] text-[var(--text-primary)]">Video settings</h3>
+          <h3 className="text-[15px] font-semibold tracking-[-0.01em] text-[var(--text-primary)]">{tr("interface:videoSettings")}</h3>
           <p className="mt-0.5 text-[12px] leading-relaxed text-[var(--text-muted)]">
-            Narrated video answers from the composer, recorded on this Mac.
+            {tr("interface:narratedVideoAnswersFromTheComposerRecorded")}
           </p>
         </div>
       </div>

@@ -1,8 +1,10 @@
+import { useCoreText } from "../../i18n";
 import { PALETTE_SCOPES, type PaletteScope } from "../../palette/types";
 
 export function PaletteScopes({ scope, onPick }: { scope: PaletteScope; onPick: (scope: PaletteScope) => void }) {
+  const tr = useCoreText();
   return (
-    <div role="tablist" aria-label="What to search" className="flex flex-wrap gap-1 px-3 pb-2">
+    <div role="tablist" aria-label={tr("interface:whatToSearch")} className="flex flex-wrap gap-1 px-3 pb-2">
       {PALETTE_SCOPES.map((s) => (
         <button
           key={s.id}

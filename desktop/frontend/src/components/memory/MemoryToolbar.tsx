@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import type { ReactNode } from "react";
 import { ChevronLeft } from "lucide-react";
 import type { MemorySession } from "../../types";
@@ -38,6 +39,7 @@ export function MemoryToolbar({
   onEdit,
   onDelete,
 }: MemoryToolbarProps) {
+  const tr = useCoreText();
   let lead: ReactNode;
   if (view === "list") {
     lead = (
@@ -46,8 +48,8 @@ export function MemoryToolbar({
           {count} {count === 1 ? "session" : "sessions"}
         </span>
         {sharedWith && (
-          <span title={`Copies share the memory of ${sharedWith}, so work carries over both ways`}>
-            <StatusChip>Shared with {sharedWith}</StatusChip>
+          <span title={tr("connected:copiesShareTheMemoryOfNameSo", { name: sharedWith })}>
+            <StatusChip>{tr("connected:sharedWith")} {sharedWith}</StatusChip>
           </span>
         )}
       </>
@@ -57,7 +59,7 @@ export function MemoryToolbar({
       <>
         <button type="button" onClick={onBack} className={`${TEXT_ACTION} -ml-1.5 h-7 gap-0.5`}>
           <ChevronLeft size={14} strokeWidth={2.2} />
-          All sessions
+          {tr("connected:allSessions")}
         </button>
         {detail && (
           <>
@@ -90,21 +92,21 @@ export function MemoryToolbar({
           <button
             type="button"
             onClick={() => onRename(detail)}
-            aria-label="Rename session"
-            title="Rename session"
+            aria-label={tr("connected:renameSession")}
+            title={tr("connected:renameSession")}
             className={ICON_ACTION}
           >
             <SquarePenIcon size={13} />
           </button>
           <button type="button" onClick={() => onEdit(detail)} className={`${BTN_SECONDARY} flex items-center gap-1.5`}>
             <PencilIcon size={12} />
-            Edit
+            {tr("connected:edit")}
           </button>
           <button
             type="button"
             onClick={() => onDelete(detail)}
-            aria-label="Delete session"
-            title="Delete session"
+            aria-label={tr("connected:deleteSession")}
+            title={tr("connected:deleteSession")}
             className={ICON_ACTION_DANGER}
           >
             <TrashIcon />
@@ -114,7 +116,7 @@ export function MemoryToolbar({
       {view === "list" && (
         <button type="button" onClick={onCreate} className={`${BTN_SECONDARY} flex items-center gap-1.5`}>
           <PlusIcon />
-          New session
+          {tr("connected:newSession")}
         </button>
       )}
     </div>

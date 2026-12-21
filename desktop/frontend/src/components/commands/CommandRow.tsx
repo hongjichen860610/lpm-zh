@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useState } from "react";
 import { useDraggable } from "@dnd-kit/core";
 import { Check } from "lucide-react";
@@ -23,6 +24,7 @@ interface CommandRowProps {
 // Shift-click picks it with others; drag it onto a folder or a list's heading
 // to move it, and right-click for everything else.
 export function CommandRow({ command, selected, depth, runs, onSelect }: CommandRowProps) {
+  const tr = useCoreText();
   const tree = useSkillTree();
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
   const key = commandKey(command);
@@ -78,8 +80,8 @@ export function CommandRow({ command, selected, depth, runs, onSelect }: Command
           </span>
           {tree.unsavedKey === key && (
             <span
-              title="Unsaved changes"
-              aria-label="Unsaved changes"
+              title={tr("workspace:unsavedChanges")}
+              aria-label={tr("workspace:unsavedChanges")}
               className="h-1.5 w-1.5 shrink-0 self-center rounded-full bg-[var(--accent-amber)]"
             />
           )}
@@ -91,7 +93,7 @@ export function CommandRow({ command, selected, depth, runs, onSelect }: Command
         </span>
         {snippet && (
           <span className="w-full truncate pl-2 pt-0.5 text-[11px] text-[var(--text-muted)]">
-            in prompt: {snippet.before}
+            {tr("workspace:inPrompt")} {snippet.before}
             <mark className={MATCH_CLASS}>{snippet.match}</mark>
             {snippet.after}
           </span>

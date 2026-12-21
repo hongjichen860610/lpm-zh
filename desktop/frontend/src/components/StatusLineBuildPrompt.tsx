@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { SlidersHorizontal } from "lucide-react";
 import { StatusLineSection } from "./StatusLineSection";
 import { BTN_SECONDARY } from "./ui/buttons";
@@ -14,10 +15,11 @@ export function StatusLineBuildPrompt({
   disabled: boolean;
   onBuild: () => void;
 }) {
+  const tr = useCoreText();
   return (
     <StatusLineSection
-      title="Arrange your items"
-      description="Pick, order and style each item of the line yourself."
+      title={tr("interface:arrangeYourItems")}
+      description={tr("interface:pickOrderAndStyleEachItemOf")}
     >
       <div className={`${CARD_CLASS} flex items-center gap-3 px-4 py-3.5`}>
         <SlidersHorizontal aria-hidden size={16} className="shrink-0 text-[var(--text-muted)]" />
@@ -27,7 +29,7 @@ export function StatusLineBuildPrompt({
             : "The status line is off. Build your own to choose what it shows."}
         </p>
         <button type="button" onClick={onBuild} disabled={disabled} className={BTN_SECONDARY}>
-          Build your own
+          {tr("interface:buildYourOwn")}
         </button>
       </div>
     </StatusLineSection>

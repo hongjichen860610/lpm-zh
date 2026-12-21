@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useEffect, useRef, useState } from "react";
 import { EventsOn } from "../../../bridge/runtime";
 import {
@@ -40,6 +41,7 @@ const PRIMARY =
 // offered first. Then it waits for the host to let this machine in, with the
 // four emoji they see too, and says plainly what happened if it doesn't work.
 export function JoinSharedTabDialog() {
+  const tr = useCoreText();
   const dialog = useTabShares((s) => s.joinDialog);
   const close = useTabShares((s) => s.closeJoinDialog);
   const openJoinDialog = useTabShares((s) => s.openJoinDialog);
@@ -140,7 +142,7 @@ export function JoinSharedTabDialog() {
   };
 
   const title =
-    phase.at === "joining" ? `Joining ${phase.label || "a shared tab"}` : "Join a shared tab";
+    phase.at === "joining" ? tr("connected:joiningTab", { tab: phase.label || tr("connected:aSharedTab") }) : tr("connected:joinASharedTab");
 
   return (
     <Modal
@@ -162,14 +164,13 @@ export function JoinSharedTabDialog() {
               />
               <div className="mb-2 mt-4 flex items-center gap-2.5 text-[11px] text-[var(--text-muted)]">
                 <span className="h-px flex-1 bg-[var(--border)]" />
-                or paste another link
+                {tr("connected:orPasteAnotherLink")}
                 <span className="h-px flex-1 bg-[var(--border)]" />
               </div>
             </div>
           ) : (
             <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
-              Paste the link you were sent. The person sharing the tab lets you in from their
-              machine.
+              {tr("connected:pasteTheLinkYouWereSentThe")}
             </p>
           )}
           <input
@@ -183,7 +184,7 @@ export function JoinSharedTabDialog() {
               }
             }}
             placeholder="https://lpm.cx/join#…"
-            aria-label="Invite link"
+            aria-label={tr("connected:inviteLink")}
             spellCheck={false}
             autoCapitalize="off"
             autoCorrect="off"
@@ -199,7 +200,7 @@ export function JoinSharedTabDialog() {
           />
           {invalid && (
             <p className="mt-1 text-[11px] text-[var(--text-muted)]">
-              That isn't a complete shared-tab link. Paste the whole thing.
+              {tr("connected:thatIsnTACompleteSharedTab")}
             </p>
           )}
         </>
@@ -214,7 +215,7 @@ export function JoinSharedTabDialog() {
             <div className="mt-[18px] rounded-xl bg-[var(--bg-secondary)] p-3.5 text-center">
               <div className="text-[28px] leading-none tracking-[0.12em]">{phase.code}</div>
               <p className="mt-2 text-xs text-[var(--text-muted)]">
-                {phase.host || "They"} sees these four too. Read them out if asked.
+                {phase.host || tr("connected:they")} {tr("connected:seesTheseFourTooReadThemOut")}
               </p>
             </div>
           )}
@@ -225,7 +226,7 @@ export function JoinSharedTabDialog() {
 
       <div className="mt-5 flex justify-end gap-2">
         <button type="button" onClick={cancel} className={BUTTON}>
-          {phase.at === "failed" ? "Close" : "Cancel"}
+          {phase.at === "failed" ? tr("connected:close") : tr("connected:cancel")}
         </button>
         {phase.at === "pick" && (
           <button
@@ -234,7 +235,7 @@ export function JoinSharedTabDialog() {
             disabled={!pasted}
             className={PRIMARY}
           >
-            Join
+            {tr("connected:join")}
           </button>
         )}
         {phase.at === "failed" && phase.failure.retry && (

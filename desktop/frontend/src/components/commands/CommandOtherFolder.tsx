@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useDroppable } from "@dnd-kit/core";
 import { ChevronDown, ChevronRight, FolderLock } from "lucide-react";
 import type { CommandScope, OtherSkill } from "../../lpmCommands";
@@ -18,6 +19,7 @@ interface CommandOtherFolderProps {
 // a group of its own at the end of the list, closed until asked for. Dropping one
 // here brings it back from a folder or the top of the list.
 export function CommandOtherFolder({ scope, skills, open, selectedKey, actions, onToggle }: CommandOtherFolderProps) {
+  const tr = useCoreText();
   const rootKey = folderKey(scope, null);
   const { setNodeRef, isOver } = useDroppable({
     id: `others:${rootKey}`,
@@ -39,7 +41,7 @@ export function CommandOtherFolder({ scope, skills, open, selectedKey, actions, 
       >
         <Chevron size={12} className="shrink-0 text-[var(--text-muted)]" />
         <FolderLock size={13} className="shrink-0 text-[var(--text-muted)]" />
-        <span className="min-w-0 flex-1 truncate">Other skills</span>
+        <span className="min-w-0 flex-1 truncate">{tr("workspace:otherSkills")}</span>
         <span className="shrink-0 text-[11px] tabular-nums text-[var(--text-muted)]">{skills.length}</span>
       </button>
       {open &&

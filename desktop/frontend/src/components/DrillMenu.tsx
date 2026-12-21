@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { useEventListener } from "../hooks/useEventListener";
 import { ChevronLeftIcon, XIcon } from "./icons";
@@ -36,6 +37,7 @@ export function DrillMenu({
   widthClassName?: string;
   showClose?: boolean;
 }) {
+  const tr = useCoreText();
   const [stack, setStack] = useState<DrillScreen[]>(initialStack ?? []);
   const panelRef = useRef<HTMLDivElement>(null);
   const api: DrillApi = {
@@ -95,7 +97,7 @@ export function DrillMenu({
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close"
+          aria-label={tr("navigation:close")}
           className="absolute right-2 top-2 z-10 flex h-6 w-6 items-center justify-center rounded-md text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
         >
           <XIcon />

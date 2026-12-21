@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useState } from "react";
 import { Smartphone } from "lucide-react";
 import { RowMenu } from "../connections/RowMenu";
@@ -20,6 +21,7 @@ export function PhoneRow({
   onRename: (id: string, name: string) => void;
   onRevoke: (id: string) => void;
 }) {
+  const tr = useCoreText();
   const words = useMachineWords();
   const [confirming, setConfirming] = useState(false);
   const [renaming, setRenaming] = useState(false);
@@ -44,10 +46,10 @@ export function PhoneRow({
           </p>
         </div>
         <RowMenu
-          ariaLabel={`Options for ${name}`}
+          ariaLabel={tr("connected:optionsForName", { name })}
           items={[
-            { label: "Rename…", onClick: () => setRenaming(true) },
-            { label: "Revoke…", onClick: () => setConfirming(true), destructive: true },
+            { label: tr("connected:renameAlt"), onClick: () => setRenaming(true) },
+            { label: tr("connected:revoke"), onClick: () => setConfirming(true), destructive: true },
           ]}
         />
       </div>
@@ -57,21 +59,21 @@ export function PhoneRow({
           style={{ backgroundColor: "color-mix(in srgb, var(--accent-red) 7%, transparent)" }}
         >
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-medium text-[var(--text-primary)]">Revoke {name}?</p>
+            <p className="text-sm font-medium text-[var(--text-primary)]">{tr("connected:revokeAlt")} {name}?</p>
             <p className="text-[11px] leading-relaxed text-[var(--text-muted)]">
               {device.connected
-                ? `It's connected right now. It disconnects at once, drops ${words.thisMachine} too, and needs a new pairing to come back.`
-                : `It drops ${words.thisMachine} too the next time it connects, and needs a new pairing to connect again.`}
+                ? tr("connected:itSConnectedRightNowItDisconnects", { device: words.thisMachine })
+                : tr("connected:itDropsDeviceTooTheNextTime", { device: words.thisMachine })}
             </p>
           </div>
           <button onClick={() => setConfirming(false)} className={QUIET_BUTTON}>
-            Cancel
+            {tr("connected:cancel")}
           </button>
           <button
             onClick={() => onRevoke(device.id)}
             className="shrink-0 rounded-lg bg-[var(--accent-red)] px-3 py-1.5 text-xs font-medium text-white transition-opacity hover:opacity-90"
           >
-            Revoke
+            {tr("connected:revokeAlt")}
           </button>
         </div>
       )}

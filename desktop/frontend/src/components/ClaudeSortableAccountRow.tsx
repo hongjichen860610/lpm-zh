@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import type { ComponentProps, KeyboardEvent } from "react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
@@ -15,6 +16,7 @@ interface ClaudeSortableAccountRowProps extends RowProps {
 
 /** An account in rotation, dragged by its handle to change who goes first. */
 export function ClaudeSortableAccountRow({ id, onMove, disabled = false, ...row }: ClaudeSortableAccountRowProps) {
+  const tr = useCoreText();
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
     id,
     disabled,
@@ -42,8 +44,8 @@ export function ClaudeSortableAccountRow({ id, onMove, disabled = false, ...row 
             {...listeners}
             onKeyDown={onKeyDown}
             disabled={disabled}
-            aria-label={`Reorder ${row.label}`}
-            title={disabled ? undefined : "Drag to reorder"}
+            aria-label={tr("workspace:reorder", { name: row.label })}
+            title={disabled ? undefined : tr("workspace:dragOrder")}
             className="flex h-6 w-4 shrink-0 cursor-grab touch-none items-center justify-center rounded text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)] active:cursor-grabbing disabled:cursor-default disabled:opacity-30"
           >
             <GripVertical size={14} />

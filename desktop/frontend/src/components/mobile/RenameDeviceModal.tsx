@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { RenameModal } from "../RenameModal";
 import { deviceName } from "../../mobile/pairingCode";
 import type { PhoneDevice } from "../../mobile/phoneStatus";
@@ -15,15 +16,16 @@ export function RenameDeviceModal({
   onClose: () => void;
   onRename: (id: string, name: string) => void;
 }) {
+  const tr = useCoreText();
   return (
     <RenameModal
       open={open}
-      title="Rename device"
-      description={`Only ${machine} uses this name. Nothing changes on the device.`}
+      title={tr("connected:renameDeviceAlt")}
+      description={tr("connected:onlyMachineUsesThisNameNothingChanges", { machine })}
       initialValue={deviceName(device)}
       placeholder={device.phoneName || "iPhone"}
       allowEmpty
-      submitLabel={(value) => (value ? "Save" : "Use the device's own name")}
+      submitLabel={(value) => (value ? tr("connected:save") : tr("connected:useTheDeviceSOwnName"))}
       onClose={onClose}
       onSubmit={(value) => {
         onClose();

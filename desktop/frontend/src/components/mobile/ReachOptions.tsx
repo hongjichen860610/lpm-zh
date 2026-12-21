@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useEffect, useState } from "react";
 import { ChevronDown, Coffee, Hash, ShieldCheck, Smartphone } from "lucide-react";
 import { Toggle } from "../ui/Toggle";
@@ -36,6 +37,7 @@ export function ReachOptions({
   /** Unfolds it, as when the port needs changing; folding it again stays up to the user. */
   open?: boolean;
 }) {
+  const tr = useCoreText();
   const words = useMachineWords();
   const [draft, setDraft] = useState(String(port));
   useEffect(() => setDraft(String(port)), [port]);
@@ -51,23 +53,23 @@ export function ReachOptions({
   return (
     <details className="group" open={open || undefined} data-settings-row={settingsRow}>
       <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-2.5 text-[11px] text-[var(--text-muted)] transition-colors hover:text-[var(--text-secondary)] [&::-webkit-details-marker]:hidden">
-        <span className="font-medium text-[var(--text-secondary)]">More options</span>
+        <span className="font-medium text-[var(--text-secondary)]">{tr("connected:moreOptions")}</span>
         <span className="min-w-0 flex-1 truncate text-right text-[var(--text-muted)]">
-          Port {port}
-          {supported && ` · ${keepAwake ? `${words.ThisMachine} stays awake` : `${words.ThisMachine} may sleep`}`}
-          {identityCode && " · Security code"}
+          {tr("connected:port")} {port}
+          {supported && ` · ${keepAwake ? tr("connected:deviceStaysAwake", { device: words.ThisMachine }) : tr("connected:deviceMaySleep", { device: words.ThisMachine })}`}
+          {identityCode && tr("connected:securityCode")}
         </span>
         <ChevronDown size={14} className="shrink-0 text-[var(--text-muted)] transition-transform group-open:rotate-180" />
       </summary>
       <div className="divide-y divide-[var(--border)] border-t border-[var(--border)]">
         <WayInRow
           icon={<Hash size={16} />}
-          title="Port"
-          subtitle={`Change it only if another app already uses ${port}.`}
+          title={tr("connected:port")}
+          subtitle={tr("connected:changeItOnlyIfAnotherAppAlready", { port })}
         >
           <input
             type="number"
-            aria-label="Port"
+            aria-label={tr("connected:port")}
             value={draft}
             min={1024}
             max={65535}
@@ -81,12 +83,12 @@ export function ReachOptions({
           <div data-settings-row={keepAwakeRow}>
             <WayInRow
               icon={<Coffee size={16} />}
-              title={`Keep ${words.thisMachine} awake`}
+              title={tr("connected:keepDeviceAwake", { device: words.thisMachine })}
               subtitle={keepAwakeText(keepAwakeStatus, words.thisMachine)}
               tone={awake ? "live" : keepAwakeStatus === "failed" ? "problem" : "idle"}
             >
               {supported && (
-                <Toggle enabled={keepAwake} onChange={onKeepAwake} aria-label={`Keep ${words.thisMachine} awake`} />
+                <Toggle enabled={keepAwake} onChange={onKeepAwake} aria-label={tr("connected:keepDeviceAwake", { device: words.thisMachine })} />
               )}
             </WayInRow>
           </div>
@@ -94,18 +96,18 @@ export function ReachOptions({
         {onOpenFromPhone && (
           <WayInRow
             icon={<Smartphone size={16} />}
-            title="Open lpm from your phone"
+            title={tr("connected:openLpmFromYourPhone")}
             subtitle={`When lpm is closed, lpm Link can start it again. A small helper starts with ${words.thisMachine} and answers only your paired devices, on the same network or over the Tailscale app.`}
             tone={openFromPhone ? "live" : "idle"}
           >
-            <Toggle enabled={openFromPhone} onChange={onOpenFromPhone} aria-label="Open lpm from your phone" />
+            <Toggle enabled={openFromPhone} onChange={onOpenFromPhone} aria-label={tr("connected:openLpmFromYourPhone")} />
           </WayInRow>
         )}
         {identityCode && (
           <WayInRow
             icon={<ShieldCheck size={16} />}
-            title="Security code"
-            subtitle={`lpm Link shows this code if ${words.thisMachine}'s identity changes. Compare them before trusting it.`}
+            title={tr("connected:securityCodeAlt")}
+            subtitle={tr("connected:lpmLinkShowsThisCodeIfDevice", { device: words.thisMachine })}
           >
             <span className="font-mono text-xs font-semibold tracking-wide text-[var(--text-primary)]">
               {identityCode}

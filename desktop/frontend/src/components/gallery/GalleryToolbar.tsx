@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { Search } from "lucide-react";
 import type { GalleryKindFilter } from "../../gallery/galleryModel";
 import { SegmentedControl } from "../ui/SegmentedControl";
@@ -26,10 +27,11 @@ const KINDS: { value: GalleryKindFilter; label: string }[] = [
 ];
 
 export function GalleryToolbar({ kind, counts, onKind, chips, onChip, query, onQuery }: GalleryToolbarProps) {
+  const tr = useCoreText();
   return (
     <div className="flex flex-wrap items-center gap-2.5">
       <SegmentedControl
-        ariaLabel="Kind"
+        ariaLabel={tr("interface:kind")}
         value={kind}
         onChange={onKind}
         options={KINDS.map((k) => ({
@@ -68,8 +70,8 @@ export function GalleryToolbar({ kind, counts, onKind, chips, onChip, query, onQ
           type="search"
           value={query}
           onChange={(e) => onQuery(e.target.value)}
-          placeholder="Search prompts and files"
-          aria-label="Search prompts and file names"
+          placeholder={tr("interface:searchPromptsAndFiles")}
+          aria-label={tr("interface:searchPromptsAndFileNames")}
           className="min-w-0 flex-1 bg-transparent text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
         />
       </label>

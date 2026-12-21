@@ -1,12 +1,14 @@
+import { useCoreText } from "../i18n";
 import { tailChip, tailChoices, tailHint } from "../keepAwake";
 import { KA_CHIP_OFF, KA_CHIP_ON, KA_CHIP_SNUG } from "./keepAwakeStyles";
 import { Tooltip } from "./ui/Tooltip";
 
 // How long to stay awake after the last agent finishes.
 export function KeepAwakeTailChips({ value, onChange }: { value: number; onChange: (minutes: number) => void }) {
+  const tr = useCoreText();
   return (
-    <div className="flex flex-wrap items-center gap-1" role="radiogroup" aria-label="After the last agent finishes">
-      <span className="mr-0.5">Then stay awake</span>
+    <div className="flex flex-wrap items-center gap-1" role="radiogroup" aria-label={tr("interface:afterTheLastAgentFinishes")}>
+      <span className="mr-0.5">{tr("interface:thenStayAwake")}</span>
       {tailChoices(value).map((m) => (
         <Tooltip key={m} content={tailHint(m)} delay={300}>
           <button

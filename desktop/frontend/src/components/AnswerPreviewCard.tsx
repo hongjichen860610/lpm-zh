@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import type { ReactNode } from "react";
 import type { AnswerKind } from "../answerKind";
 import type { AICLI } from "../types";
@@ -24,6 +25,7 @@ interface AnswerPreviewCardProps {
 // explains itself by example, then what it does and what makes it. It pads
 // itself, so the foot can end it as a band from edge to edge.
 export function AnswerPreviewCard({ kind, agent, question, reply, title, about, on, extra, foot }: AnswerPreviewCardProps) {
+  const tr = useCoreText();
   return (
     <div className="w-[318px]">
       <div className="flex flex-col gap-3 px-3.5 pb-3 pt-3.5">
@@ -45,14 +47,14 @@ export function AnswerPreviewCard({ kind, agent, question, reply, title, about, 
             {on && (
               <span className="flex h-[18px] items-center gap-1 rounded-full bg-[color-mix(in_srgb,var(--accent-violet)_18%,transparent)] px-[7px] text-[10.5px] font-semibold leading-none text-[var(--accent-violet-text)]">
                 <span aria-hidden className="h-[5px] w-[5px] rounded-full bg-[var(--accent-violet)]" />
-                On
+                {tr("workflow:on")}
               </span>
             )}
           </div>
           <span className="text-[12.5px] leading-[1.45] text-[var(--text-secondary)]">{about}</span>
           {on && (
             <span className="text-[12px] leading-[1.4] text-[var(--text-muted)]">
-              Click the button again for a text answer.
+              {tr("interface:clickTheButtonAgainForAText")}
             </span>
           )}
           {extra}

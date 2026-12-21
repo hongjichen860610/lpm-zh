@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { BellOff, BellRing, CalendarClock, Sun, Timer } from "lucide-react";
 import { isMuted, mutePresets, type ProjectNotify } from "../projectNotify";
 import { muteProject, unmuteProject, type NotifyTarget } from "../projectNotifyActions";
@@ -20,6 +21,7 @@ const ICON = { size: 13, strokeWidth: 1.75 } as const;
 /** "Mute ▸": quiet the project for a while, then it's back to its level by
  *  itself. Muted, it says until when and offers Unmute first. */
 export function ProjectMuteSubmenu({ target, label, policy, now, onClose }: ProjectMuteSubmenuProps) {
+  const tr = useCoreText();
   const muted = isMuted(policy, now);
   const then = (fn: () => void) => () => {
     fn();
@@ -33,7 +35,7 @@ export function ProjectMuteSubmenu({ target, label, policy, now, onClose }: Proj
       <div className="w-56">
         {muted && (
           <>
-            <ContextMenuItem label="Unmute" icon={<BellRing {...ICON} />} onClick={then(() => unmuteProject(target))} />
+            <ContextMenuItem label={tr("advanced:unmute")} icon={<BellRing {...ICON} />} onClick={then(() => unmuteProject(target))} />
             <ContextMenuSeparator />
           </>
         )}
@@ -47,7 +49,7 @@ export function ProjectMuteSubmenu({ target, label, policy, now, onClose }: Proj
         ))}
         <ContextMenuSeparator />
         <ContextMenuItem
-          label="Custom…"
+          label={tr("interface:custom")}
           icon={<CalendarClock {...ICON} />}
           onClick={then(() => useMuteDialog.getState().open({ ...target, label }))}
         />

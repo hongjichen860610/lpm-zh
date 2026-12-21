@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import type { CSSProperties, KeyboardEvent } from "react";
 import type { CodexStatusLineColorScheme } from "./codexStatusLineColors";
 import { CodexStatusLineItems } from "./CodexStatusLineItems";
@@ -126,6 +127,7 @@ export function CodexStatusLinePresetPicker({
   onSelect: (items: string[]) => void;
   onReset: () => void;
 }) {
+  const tr = useCoreText();
   const selected = codexStatusLineChoiceId(items, configured);
   const customSample = selected === "custom" ? items : customItems;
   const choices: Choice[] = [...CODEX_STATUS_LINE_PRESETS];
@@ -171,7 +173,7 @@ export function CodexStatusLinePresetPicker({
   return (
     <div
       role="radiogroup"
-      aria-label="Codex status line layouts"
+      aria-label={tr("interface:codexStatusLineLayouts")}
       className={`${CARD_CLASS} divide-y divide-[var(--border)] overflow-hidden`}
     >
       {choices.map((choice, index) => {

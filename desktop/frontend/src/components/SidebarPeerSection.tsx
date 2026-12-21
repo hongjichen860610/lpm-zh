@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useMemo, useState, type ReactNode } from "react";
 import { moveAllAgents } from "../agentMoves";
 import { toast } from "../notifications/toast";
@@ -29,7 +30,7 @@ import { SidebarHostEmptyRow } from "./SidebarHostEmptyRow";
 import type { UpdateChannel } from "../store/settings";
 import type { ProjectInfo } from "../types";
 import { useMacUpdateLine } from "../peer/useMacUpdateLine";
-import { MACHINE } from "../machineWords";
+import { MACHINE } from "../i18n/machineLabels";
 import { foldsOf, type EdgeAgents } from "../sidebarAgentEdges";
 
 // A machine's name is the one thing the header has to get across, and the width
@@ -109,6 +110,7 @@ export function SidebarPeerSection({
   /// The section's rows, shown while it is open.
   children: ReactNode;
 }) {
+  const tr = useCoreText();
   const clearSelection = useAppStore((s) => s.clearSelection);
   const addProjectForPeer = useAppStore((s) => s.addProjectForPeer);
   const openMachineSettings = useAppStore((s) => s.openMachineSettings);
@@ -232,11 +234,11 @@ export function SidebarPeerSection({
         <>
           {/* Not amber: amber is what a blocked agent wears, and a machine
               turned off here is not asking for anything. */}
-          <span>Off</span>
+          <span>{tr("connected:off")}</span>
           {strays.length > 0 && (
             <>
               <span className={ROLLUP_SEPARATOR_CLASS}>·</span>
-              <span>{strays.length === 1 ? "1 copy here" : `${strays.length} copies here`}</span>
+              <span>{strays.length === 1 ? tr("connected:1CopyHere") : tr("connected:totalCopiesHere", { total: strays.length })}</span>
             </>
           )}
         </>
@@ -269,7 +271,7 @@ export function SidebarPeerSection({
       active={holdsSelection}
       isContextTarget={menu !== null}
       showMore
-      moreLabel={`Options for ${alias}`}
+      moreLabel={tr("connected:optionsForName", { name: alias })}
       onToggle={toggle}
       onMore={(x, y) => setMenu({ x, y })}
     />
@@ -313,14 +315,13 @@ export function SidebarPeerSection({
       <ConfirmDialog
         open={confirmOpen}
         // On macOS a server's section keeps the title it has always had.
-        title={isMac && noun === "server" ? "Disconnect Mac" : `Disconnect ${noun}`}
+        title={isMac && noun === "server" ? tr("connected:disconnectMac") : tr("connected:disconnectDevice", { device: noun })}
         variant="destructive"
-        confirmLabel="Remove"
+        confirmLabel={tr("connected:remove")}
         body={
           <>
-            Disconnect from{" "}
-            <span className="font-medium text-[var(--text-primary)]">{alias}</span>? Its projects
-            will no longer appear here, and {MACHINE.thisMachine} is removed there too.
+            {tr("connected:disconnectFrom")}{" "}
+            <span className="font-medium text-[var(--text-primary)]">{alias}</span>{tr("connected:itsProjectsWillNoLongerAppearHere")} {MACHINE.thisMachine} {tr("connected:isRemovedThereToo")}
           </>
         }
         onCancel={() => setConfirmOpen(false)}
@@ -329,8 +330,8 @@ export function SidebarPeerSection({
 
       <RenameModal
         open={renameOpen}
-        title={`Rename ${noun}`}
-        description={`The name ${MACHINE.thisMachine} lists it under. Nothing changes on the machine itself.`}
+        title={tr("connected:renameDevice", { device: noun })}
+        description={tr("connected:theNameDeviceListsItUnderNothing", { device: MACHINE.thisMachine })}
         initialValue={alias}
         onClose={() => setRenameOpen(false)}
         onSubmit={(value) => void PeerSetAlias(slug, value)}
@@ -344,18 +345,17 @@ export function SidebarPeerSection({
         onClose={phonePairing.close}
         onNewCode={() => void pairPhone()}
         onRename={(id, name) =>
-          void phonePairing.rename(id, name).catch((err) => toast.error(`Couldn't rename it — ${String(err)}`))
+          void phonePairing.rename(id, name).catch((err) => toast.error(tr("connected:couldnTRenameItError", { error: String(err) })))
         }
       />
 
       <ConfirmDialog
         open={phonePairError !== null}
-        title="Couldn't get a pairing code"
-        confirmLabel="Try Again"
+        title={tr("connected:couldnTGetAPairingCode")}
+        confirmLabel={tr("connected:tryAgain")}
         body={
           <>
-            <span className="font-medium text-[var(--text-primary)]">{alias}</span> didn&#39;t hand
-            back a pairing code — {phonePairError}
+            <span className="font-medium text-[var(--text-primary)]">{alias}</span> {tr("connected:didnTHandBackAPairingCode")} {phonePairError}
           </>
         }
         onCancel={() => setPhonePairError(null)}

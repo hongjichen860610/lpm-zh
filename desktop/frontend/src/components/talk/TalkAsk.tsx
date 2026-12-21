@@ -1,3 +1,4 @@
+import { i18n, useCoreText } from "../../i18n";
 import { useEffect, useRef, useState } from "react";
 import { CornerDownLeft, Keyboard } from "lucide-react";
 import { VoiceToTextAvailable } from "../../../bridge/commands";
@@ -22,8 +23,8 @@ import { TalkVoiceTrace } from "./TalkVoiceTrace";
 import { TalkWaitFooter } from "./TalkWaitFooter";
 import { TALK_QUIET_ACTION } from "./talkStyles";
 
-const HINT = "Name the project, say if you want a copy, and what to do";
-const CHANGE_HINT = "Say what to change, like “use Codex” or “in a worktree”";
+const HINT = () => i18n.t("connected:nameTheProjectSayIfYouWant");
+const CHANGE_HINT = () => i18n.t("connected:sayWhatToChangeLikeUseCodex");
 // A warm model is ready in milliseconds; only a longer wait says so.
 const LOADING_REVEAL_MS = 300;
 
@@ -35,6 +36,7 @@ const talkHint = (): DictationHint => ({ projects: talkProjects(useAppStore.getS
 // installed, typed everywhere. A take shows as its recording, not its words,
 // and once transcribed it sends itself.
 export function TalkAsk() {
+  const tr = useCoreText();
   const text = useTalkStore((s) => s.text);
   const changing = useTalkStore((s) => s.base !== null);
   const { setText, submit, close } = useTalkStore.getState();
@@ -92,16 +94,16 @@ export function TalkAsk() {
 
   const loadingLine =
     voice === "connecting" || !modelName
-      ? "Starting VoiceToText…"
-      : `Loading ${modelName}…${progress != null ? ` ${Math.round(progress * 100)}%` : ""}`;
-  const hint = changing ? CHANGE_HINT : HINT;
+      ? tr("connected:startingVoicetotext")
+      : tr("connected:loadingModelProgress", { model: modelName, progress: progress != null ? ` ${Math.round(progress * 100)}%` : "" });
+  const hint = changing ? CHANGE_HINT() : HINT();
   const [tile, title, subtitle]: [TalkTile, string, string] = transcribing
-    ? ["working", "Transcribing", "Turning your recording into text"]
+    ? ["working", tr("connected:transcribing"), tr("connected:turningYourRecordingIntoText")]
     : loading
-      ? ["working", "Getting ready", loadingLine]
+      ? ["working", tr("connected:gettingReady"), loadingLine]
       : spoken
-        ? ["listening", "Listening", hint]
-        : ["rest", changing ? "What should change?" : "What should I do?", hint];
+        ? ["listening", tr("connected:listening"), hint]
+        : ["rest", changing ? tr("connected:whatShouldChange") : tr("connected:whatShouldIDo"), hint];
 
   return (
     <section
@@ -144,8 +146,8 @@ export function TalkAsk() {
           }}
           rows={2}
           autoFocus
-          placeholder={changing ? "Say or type the change" : "Say or type what to do"}
-          aria-label={changing ? "What to change" : "What to do"}
+          placeholder={changing ? tr("connected:sayOrTypeTheChange") : tr("connected:sayOrTypeWhatToDo")}
+          aria-label={changing ? tr("connected:whatToChange") : tr("connected:whatToDo")}
           className={
             spoken
               ? "sr-only"
@@ -161,12 +163,12 @@ export function TalkAsk() {
         ) : (
           DICTATION_AVAILABLE && (
             <div className="flex min-h-7 items-center justify-end">
-              <Tooltip content="Speak" delay={400}>
+              <Tooltip content={tr("connected:speak")} delay={400}>
                 <button
                   type="button"
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => void toggle(fieldRef.current, talkHint())}
-                  aria-label="Speak"
+                  aria-label={tr("connected:speak")}
                   className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
                 >
                   <MicIcon />
@@ -187,10 +189,10 @@ export function TalkAsk() {
             className={`${TALK_QUIET_ACTION} mr-auto`}
           >
             <Keyboard size={13} aria-hidden className="text-[var(--text-muted)]" />
-            Type instead
+            {tr("connected:typeInstead")}
           </button>
           <button type="button" onClick={close} className={BTN_QUIET}>
-            Cancel
+            {tr("connected:cancel")}
           </button>
           <button
             type="button"
@@ -200,14 +202,14 @@ export function TalkAsk() {
             className={`${BTN_PRIMARY} flex items-center gap-2`}
             title="Return"
           >
-            Done
+            {tr("connected:done")}
             <CornerDownLeft size={12} aria-hidden className="opacity-60" />
           </button>
         </div>
       ) : (
         <div className="flex items-center justify-end gap-2">
           <button type="button" onClick={close} className={BTN_QUIET}>
-            Cancel
+            {tr("connected:cancel")}
           </button>
           <button
             type="button"
@@ -216,7 +218,7 @@ export function TalkAsk() {
             className={`${BTN_PRIMARY} flex items-center gap-2`}
             title="Return"
           >
-            {changing ? "Change the plan" : "Make a plan"}
+            {changing ? tr("connected:changeThePlan") : tr("connected:makeAPlan")}
             <CornerDownLeft size={12} aria-hidden className="opacity-60" />
           </button>
         </div>

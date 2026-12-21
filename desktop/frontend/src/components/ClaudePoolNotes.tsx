@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { accountLabel, skipSentence } from "../claudePoolText";
 import { displayNameForProjectName } from "./ProjectNameDisplay";
 import { useAppStore } from "../store/app";
@@ -24,6 +25,7 @@ interface Props {
 /** One machine's notes from account switching: in ask mode, the question before
  *  new sessions move to another account; in any mode, why switching is paused. */
 export function ClaudePoolNotes({ pool, dismissed, machine, accounts, onAccept, onDismiss, onOpenSettings }: Props) {
+  const tr = useCoreText();
   const projects = useAppStore((s) => s.projects);
   if (!pool.active) return null;
   const machineName = machine && (
@@ -34,7 +36,7 @@ export function ClaudePoolNotes({ pool, dismissed, machine, accounts, onAccept, 
     return (
       <div className={`${BOX} border-[color-mix(in_srgb,var(--accent-red)_45%,var(--border))]`} role="status">
         {machineName}
-        <span className="font-semibold text-[var(--text-primary)]">Account switching is paused</span>
+        <span className="font-semibold text-[var(--text-primary)]">{tr("interface:accountSwitchingIsPaused")}</span>
         <span className="text-[var(--text-secondary)]">
           {pool.paused === "hold"
             ? `${accountLabel(pool.held ?? "", pool, accounts)} was put on hold. New sessions stay where they are until you turn switching back on.`
@@ -42,7 +44,7 @@ export function ClaudePoolNotes({ pool, dismissed, machine, accounts, onAccept, 
         </span>
         <span>
           <button type="button" className={BTN} onClick={onOpenSettings}>
-            Open settings
+            {tr("terminal:openSettings")}
           </button>
         </span>
       </div>
@@ -75,7 +77,7 @@ export function ClaudePoolNotes({ pool, dismissed, machine, accounts, onAccept, 
             </span>
             <span className="text-[var(--text-secondary)]">
               {pick.kind === "mostRoom" ? `Every account is close to a limit; ${to} has the most room. ` : ""}
-              Start new Claude sessions{where} on {to}? Sessions already running stay where they are.
+              {tr("interface:startNewClaudeSessions")}{where} {tr("interface:on")} {to}{tr("interface:sessionsAlreadyRunningStayWhereTheyAre")}
             </span>
             <span className="flex gap-1.5">
               <button
@@ -83,10 +85,10 @@ export function ClaudePoolNotes({ pool, dismissed, machine, accounts, onAccept, 
                 className="rounded-md bg-[var(--text-primary)] px-2 py-0.5 text-[11px] font-medium text-[var(--bg-primary)] transition-opacity hover:opacity-85"
                 onClick={() => onAccept(view.key)}
               >
-                Use {to}
+                {tr("workflow:use")} {to}
               </button>
               <button type="button" className={BTN} onClick={() => onDismiss(view.key)}>
-                Not now
+                {tr("workflow:notNow")}
               </button>
             </span>
           </div>

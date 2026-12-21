@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { enterHint } from "../shortcutHints";
 
 interface MemoryEditorProps {
@@ -25,6 +26,7 @@ export function MemoryEditor({
   onCancel,
   onSave,
 }: MemoryEditorProps) {
+  const tr = useCoreText();
   const dirty = draft !== baseline;
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -47,20 +49,20 @@ export function MemoryEditor({
       />
       <div className="flex items-center gap-2 border-t border-[var(--border)] px-4 py-2.5">
         <span className="flex-1 text-[11px] text-[var(--text-muted)]">
-          {enterHint({ meta: true }, "⏎")} save · esc cancel
+          {enterHint({ meta: true }, "⏎")} {tr("interface:saveEscCancel")}
         </span>
         <button
           onClick={onCancel}
           className="rounded-md border border-[var(--border)] px-2.5 py-1 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
         >
-          Cancel
+          {tr("workflow:cancel")}
         </button>
         <button
           onClick={onSave}
           disabled={saving || !dirty}
           className="rounded-md bg-[var(--text-primary)] px-2.5 py-1 text-xs font-medium text-[var(--bg-primary)] transition-opacity disabled:opacity-40 hover:opacity-85"
         >
-          Save
+          {tr("workspace:save")}
         </button>
       </div>
     </div>

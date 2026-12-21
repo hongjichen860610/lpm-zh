@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useEffect, useState, type ReactNode } from "react";
 import { Sparkles, Undo2 } from "lucide-react";
 import {
@@ -61,6 +62,7 @@ export function CustomStatusLineEditor({
   disabled: boolean;
   notice?: ReactNode;
 }) {
+  const tr = useCoreText();
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [undoSpec, setUndoSpec] = useState<CustomSpec | null>(null);
@@ -205,8 +207,8 @@ export function CustomStatusLineEditor({
 
   return (
     <StatusLineSection
-      title="Arrange your items"
-      description="Drag to reorder. Hover an item to edit or remove it."
+      title={tr("interface:arrangeYourItems")}
+      description={tr("interface:dragToReorderHoverAnItemTo")}
     >
       <section className={`${CARD_CLASS} @container overflow-hidden`}>
         <div className="p-4">
@@ -230,7 +232,7 @@ export function CustomStatusLineEditor({
                         disabled={disabled}
                         className={`${BTN_SECONDARY} inline-flex items-center gap-1.5`}
                       >
-                        <Undo2 size={13} /> Undo
+                        <Undo2 size={13} /> {tr("workflow:undo")}
                       </button>
                     )}
                     <button
@@ -239,7 +241,7 @@ export function CustomStatusLineEditor({
                       disabled={disabled}
                       className={`${BTN_SECONDARY} inline-flex items-center gap-1.5`}
                     >
-                      <Sparkles size={13} /> Randomize
+                      <Sparkles size={13} /> {tr("interface:randomize")}
                     </button>
                   </>
                 }
@@ -280,7 +282,7 @@ export function CustomStatusLineEditor({
             <div className="min-w-0">
               <div className="mb-1.5 flex items-center gap-2">
                 <span className="text-[12px] font-medium text-[var(--text-secondary)]">
-                  Add item
+                  {tr("interface:addItem")}
                 </span>
               </div>
               <div className="flex flex-wrap gap-1.5">
@@ -311,8 +313,7 @@ export function CustomStatusLineEditor({
                 }
               >
                 {invalidName ? `${invalidName}: ` : ""}
-                {validationError.message} Claude Code keeps your last working line
-                until it’s fixed.
+                {validationError.message} {tr("interface:claudeCodeKeepsYourLastWorkingLine")}
               </StatusLineAlert>
             </div>
           )}

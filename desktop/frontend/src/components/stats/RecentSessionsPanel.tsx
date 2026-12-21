@@ -36,7 +36,7 @@ export function RecentSessionsPanel({
         <h2 className="text-sm font-semibold">{tr("workflow:recentSessions")}</h2>
         {sessions.length > 0 && (
           <span className="flex items-center gap-3 text-[12px] tabular-nums text-[var(--text-muted)]">
-            {tr("workflow:latest")} {shown.length} of {Math.max(total, sessions.length).toLocaleString()}
+            {tr("workflow:latest")} {shown.length} {tr("workspace:of")} {Math.max(total, sessions.length).toLocaleString()}
             {sessions.length > COLLAPSED_COUNT && (
               <button
                 type="button"

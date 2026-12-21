@@ -1,3 +1,4 @@
+import { i18n, useCoreText } from "../../i18n";
 import { Fragment, useRef, useState } from "react";
 import { PanelLeft, PanelLeftClose, PanelRight, PanelRightClose } from "lucide-react";
 import type { ContentZoom } from "../../hooks/useContentZoom";
@@ -66,7 +67,7 @@ export function FilesHeader({
   viewOptions,
   onView,
   allChanges,
-  allChangesLabel = "All changes",
+  allChangesLabel = i18n.t("workspace:allChanges"),
   zoom,
   sideBySide,
   canSplit,
@@ -84,9 +85,10 @@ export function FilesHeader({
   onTreeSide,
   onClose,
 }: FilesHeaderProps) {
+  const tr = useCoreText();
   const folders = path && !allChanges ? ancestorsOf(path) : [];
   const decoration = status ? decorationOf(status) : null;
-  const treeLabel = treeOpen ? "Hide file tree" : "Show file tree";
+  const treeLabel = treeOpen ? tr("workspace:hideFileTree") : tr("workspace:showFileTree");
   const [sideMenu, setSideMenu] = useState<{ x: number; y: number } | null>(null);
   const moreRef = useRef<HTMLButtonElement>(null);
   const toggleMore = () => {
@@ -112,7 +114,7 @@ export function FilesHeader({
           the margin collapses and the end alignment keeps the file name in
           view, clipping the project name instead. */}
       <nav
-        aria-label="File path"
+        aria-label={tr("workspace:filePath")}
         className="flex min-w-0 flex-1 items-center justify-end overflow-hidden"
       >
         <div className="mr-auto flex shrink-0 items-center whitespace-nowrap">
@@ -120,7 +122,7 @@ export function FilesHeader({
             type="button"
             onClick={() => onRevealDir("")}
             className={CRUMB_CLASS}
-            title="Show the project root"
+            title={tr("workspace:showTheProjectRoot")}
           >
             {rootName}
           </button>
@@ -159,7 +161,7 @@ export function FilesHeader({
               {dirty && <DirtyDot />}
             </span>
           ) : (
-            <span className="shrink-0 px-1 text-xs text-[var(--text-muted)]">Select a file</span>
+            <span className="shrink-0 px-1 text-xs text-[var(--text-muted)]">{tr("workspace:selectAFile")}</span>
           )}
         </div>
       </nav>
@@ -188,16 +190,16 @@ export function FilesHeader({
             options={viewOptions}
             onChange={onView}
             variant="subtle"
-            ariaLabel="Editor view"
+            ariaLabel={tr("workspace:editorView")}
           />
         )
       )}
       {readOnly && path && !allChanges && (
         <span
           className="shrink-0 rounded bg-[var(--bg-hover)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--text-muted)]"
-          title="Files on an SSH host open read-only"
+          title={tr("workspace:filesOnAnSshHostOpenRead")}
         >
-          Read-only
+          {tr("workspace:readOnly")}
         </span>
       )}
       {dirty && !readOnly && !allChanges && (
@@ -207,7 +209,7 @@ export function FilesHeader({
           disabled={saving}
           className="shrink-0 rounded-md bg-[var(--text-primary)] px-3 py-1 text-[11px] font-medium text-[var(--bg-primary)] transition-opacity hover:opacity-90 disabled:opacity-50"
         >
-          {saving ? "Saving…" : "Save"}
+          {saving ? tr("workspace:saving") : tr("workspace:save")}
         </button>
       )}
       {absPath && !allChanges && (
@@ -236,12 +238,12 @@ export function FilesHeader({
       {/* The mousedown must not reach the menu's outside-click listener, or a
           click on the open button would close and reopen it. */}
       <span className="inline-flex" onMouseDown={(e) => e.stopPropagation()}>
-        <Tooltip content="More options" side="bottom" align="end" disabled={!!sideMenu}>
+        <Tooltip content={tr("workspace:moreOptions")} side="bottom" align="end" disabled={!!sideMenu}>
           <button
             ref={moreRef}
             type="button"
             onClick={toggleMore}
-            aria-label="More options"
+            aria-label={tr("workspace:moreOptions")}
             aria-haspopup="menu"
             aria-expanded={!!sideMenu}
             className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] ${
@@ -262,7 +264,7 @@ export function FilesHeader({
             {(["left", "right"] as const).map((side) => (
               <ContextMenuItem
                 key={side}
-                label={side === "left" ? "Tree on the left" : "Tree on the right"}
+                label={side === "left" ? tr("workspace:treeOnTheLeft") : tr("workspace:treeOnTheRight")}
                 trailing={treeSide === side ? <CheckIcon /> : undefined}
                 onClick={() => {
                   setSideMenu(null);
@@ -277,7 +279,7 @@ export function FilesHeader({
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close"
+          aria-label={tr("workspace:close")}
           className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
         >
           <XIcon />

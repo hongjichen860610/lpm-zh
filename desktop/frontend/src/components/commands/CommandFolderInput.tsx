@@ -1,3 +1,4 @@
+import { i18n, useCoreText } from "../../i18n";
 import { useEffect, useRef, useState } from "react";
 
 interface CommandFolderInputProps {
@@ -8,7 +9,8 @@ interface CommandFolderInputProps {
 
 // The inline field that names a new folder or renames one: Enter or leaving it
 // keeps the name, Escape drops it.
-export function CommandFolderInput({ initial = "", placeholder = "Folder name", onDone }: CommandFolderInputProps) {
+export function CommandFolderInput({ initial = "", placeholder = i18n.t("workspace:folderName"), onDone }: CommandFolderInputProps) {
+  const tr = useCoreText();
   const [value, setValue] = useState(initial);
   const done = useRef(false);
   const ref = useRef<HTMLInputElement>(null);
@@ -30,7 +32,7 @@ export function CommandFolderInput({ initial = "", placeholder = "Folder name", 
       ref={ref}
       value={value}
       placeholder={placeholder}
-      aria-label="Folder name"
+      aria-label={tr("workspace:folderName")}
       onChange={(e) => setValue(e.target.value)}
       onKeyDown={(e) => {
         e.stopPropagation();

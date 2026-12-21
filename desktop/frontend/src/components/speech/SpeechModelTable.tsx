@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useRef, type KeyboardEvent } from "react";
 import { useSpeechPricing } from "../../hooks/useSpeechPricing";
 import { familyTitle, monthPrice, PRICE_PER, speechPrice, type SpeechModel } from "../../speech";
@@ -30,6 +31,7 @@ export function SpeechModelTable({
   value: SpeechModel;
   onChange: (model: SpeechModel) => void;
 }) {
+  const tr = useCoreText();
   const { unit, monthHours } = useSpeechPricing();
   const radios = useRef(new Map<string, HTMLButtonElement>());
   const groups = grouped(models);
@@ -54,7 +56,7 @@ export function SpeechModelTable({
     <div className="mt-3">
       <div
         role="radiogroup"
-        aria-label="Speech model"
+        aria-label={tr("connected:speechModel")}
         onKeyDown={onKeyDown}
         className="overflow-hidden rounded-lg border border-[var(--border)]"
       >
@@ -62,10 +64,10 @@ export function SpeechModelTable({
           <thead>
             <tr className="text-[11px] text-[var(--text-muted)]">
               <th scope="col" className="w-[42%] px-3 py-1.5 font-medium">
-                Model
+                {tr("connected:model")}
               </th>
               <th scope="col" className="px-3 py-1.5 font-medium">
-                Good for
+                {tr("connected:goodFor")}
               </th>
               <th scope="col" className="w-[26%] px-3 py-1.5 text-right font-medium">
                 {PRICE_PER[unit].column}

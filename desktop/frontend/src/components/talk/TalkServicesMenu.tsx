@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { TalkMenu } from "./TalkMenu";
 import { TalkMenuOption } from "./TalkMenuOption";
 import { TALK_VALUE_MENU } from "./talkStyles";
@@ -12,6 +13,7 @@ interface TalkServicesMenuProps {
 // The services a step starts, stops or restarts, several at once; it stays
 // open while they're ticked.
 export function TalkServicesMenu({ services, picked, onChange }: TalkServicesMenuProps) {
+  const tr = useCoreText();
   const all = picked.length === 0;
   const toggle = (name: string) => {
     const next = picked.includes(name) ? picked.filter((s) => s !== name) : [...picked, name];
@@ -20,16 +22,16 @@ export function TalkServicesMenu({ services, picked, onChange }: TalkServicesMen
 
   return (
     <TalkMenu
-      ariaLabel="Change the services"
-      listLabel="Services"
+      ariaLabel={tr("connected:changeTheServices")}
+      listLabel={tr("connected:services")}
       multiple
       width={220}
       className={TALK_VALUE_MENU}
-      trigger={<span className="truncate">{all ? "every service" : picked.join(", ")}</span>}
+      trigger={<span className="truncate">{all ? tr("connected:everyService") : picked.join(", ")}</span>}
     >
       {() => (
         <>
-          <TalkMenuOption label="Every service" on={all} autoFocus onClick={() => onChange([])} />
+          <TalkMenuOption label={tr("connected:everyServiceAlt")} on={all} autoFocus onClick={() => onChange([])} />
           {services.map((name) => (
             <TalkMenuOption key={name} label={name} on={!all && picked.includes(name)} onClick={() => toggle(name)} />
           ))}

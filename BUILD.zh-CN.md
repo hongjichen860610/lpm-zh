@@ -95,3 +95,9 @@ mkdir -p "$P/phase4/home/.lpm"
 ```
 
 启动脚本继续使用隔离的 .phase0/phase2/home。切换版本前请退出旧版。
+
+## 4E 本机日用版
+
+在已准备好上述依赖的 Apple Silicon Mac 上，从仓库根目录运行 `./scripts/build-lpm-zh.command`。脚本按需复用本机工具链，设置两个构建开关 `LPM_ZH_PERSONAL=1` 和 `VITE_LPM_ZH_PERSONAL=1`，合并 `tauri.personal.conf.json`，编入上游版本 0.7.96 和 CLI 自身版本，最后执行本机临时签名及校验。更换上游版本时同步修改脚本与配置版本。输出位置见脚本最后一行。
+
+构建前端与 CLI 时需保持同一构建配置。日用版安装后可直接双击，不依赖仓库或测试环境。不要将开发构建覆盖日用包。

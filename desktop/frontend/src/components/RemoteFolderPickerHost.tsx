@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { RemoteFolderBrowserModal } from "./RemoteFolderBrowserModal";
 import { useAppStore } from "../store/app";
 
@@ -5,6 +6,7 @@ import { useAppStore } from "../store/app";
 // peer: choosing a folder adopts it as a project on that Mac. The clone flow
 // renders its own browser instance for its destination field.
 export function RemoteFolderPickerHost() {
+  const tr = useCoreText();
   const target = useAppStore((s) => s.addProjectTarget);
   const open = useAppStore((s) => s.remoteFolderPickerOpen);
   const onClose = useAppStore((s) => s.closeRemoteFolderPicker);
@@ -16,7 +18,7 @@ export function RemoteFolderPickerHost() {
       open={open}
       slug={target.slug}
       alias={target.alias}
-      confirmLabel="Add project"
+      confirmLabel={tr("connected:addProject")}
       onChoose={onChoose}
       onClose={onClose}
     />

@@ -1,3 +1,4 @@
+import { i18n } from "./i18n";
 import { resetText } from "./components/stats/limitsFormat";
 import { useAccountsStore } from "./store/accounts";
 import type { ClaudePool, PoolSkip } from "./store/claudePool";
@@ -10,21 +11,21 @@ export function accountLabel(
   pool?: ClaudePool | null,
   accounts: ClaudeAccount[] = useAccountsStore.getState().accounts,
 ): string {
-  if (id === MAIN_LOGIN) return "Main login";
+  if (id === MAIN_LOGIN) return i18n.t("workspace:mainLogin");
   const account = accounts.find((a) => a.id === id);
   if (account) return account.label;
-  return pool?.accounts.find((a) => a.id === id)?.email || "Removed account";
+  return pool?.accounts.find((a) => a.id === id)?.email || i18n.t("workspace:removed");
 }
 
 export function windowName(window: "fiveHour" | "weekly" | null): string {
-  if (window === "fiveHour") return "5-hour limit";
-  if (window === "weekly") return "weekly limit";
-  return "usage limit";
+  if (window === "fiveHour") return i18n.t("workspace:fiveLimit");
+  if (window === "weekly") return i18n.t("workspace:weekLimit");
+  return i18n.t("workspace:usageLimit");
 }
 
 function withReset(text: string, resetsAt: number, now: number): string {
   const reset = resetText(resetsAt, now);
-  return reset ? `${text}, ${reset}` : text;
+  return reset ? i18n.t("workspace:resetSuffix", { text, reset }) : text;
 }
 
 /** Why an account was passed over, as one sentence without a full stop. */
@@ -38,20 +39,20 @@ export function skipSentence(
   const name = accountLabel(id, pool, accounts);
   switch (skip.kind) {
     case "signedOut":
-      return `${name} is signed out`;
+      return i18n.t("workspace:out", { name });
     case "sameAccount":
-      return `${name} is signed in as the same Claude account as ${accountLabel(skip.as, pool, accounts)}`;
+      return i18n.t("workspace:same", { name, other: accountLabel(skip.as, pool, accounts) });
     case "notAllowed":
-      return `${name} is a team or work seat you haven't allowed`;
+      return i18n.t("workspace:denied", { name });
     case "unconfirmed":
-      return `${name} isn't confirmed as yours yet`;
+      return i18n.t("workspace:unverified", { name });
     case "onHold":
-      return `${name} is on hold`;
+      return i18n.t("workspace:pausedAccount", { name });
     case "hit":
-      return withReset(`${name} hit its ${windowName(skip.window)}`, skip.resetsAt, now);
+      return withReset(i18n.t("workspace:hitWindow", { name, limit: windowName(skip.window) }), skip.resetsAt, now);
     case "near":
       return withReset(
-        `${name} is at ${Math.round(skip.percent)}% of its ${windowName(skip.window)}`,
+        i18n.t("workspace:near", { name, percent: Math.round(skip.percent), limit: windowName(skip.window) }),
         skip.resetsAt,
         now,
       );
@@ -62,18 +63,18 @@ export function skipSentence(
 export function skipChip(skip: PoolSkip, now = Date.now()): { text: string; tone: "red" | "amber" | "muted" } {
   switch (skip.kind) {
     case "signedOut":
-      return { text: "Signed out", tone: "muted" };
+      return { text: i18n.t("workspace:signedOut"), tone: "muted" };
     case "sameAccount":
-      return { text: "Same account", tone: "muted" };
+      return { text: i18n.t("workspace:sameAccount"), tone: "muted" };
     case "notAllowed":
-      return { text: "Not allowed", tone: "muted" };
+      return { text: i18n.t("workspace:notAllowed"), tone: "muted" };
     case "unconfirmed":
-      return { text: "Not confirmed", tone: "muted" };
+      return { text: i18n.t("workspace:unconfirmed"), tone: "muted" };
     case "onHold":
-      return { text: "On hold", tone: "red" };
+      return { text: i18n.t("workspace:hold"), tone: "red" };
     case "hit":
-      return { text: withReset("Limit hit", skip.resetsAt, now), tone: "red" };
+      return { text: withReset(i18n.t("workspace:limitHit"), skip.resetsAt, now), tone: "red" };
     case "near":
-      return { text: withReset(`${Math.round(skip.percent)}% used`, skip.resetsAt, now), tone: "amber" };
+      return { text: withReset(i18n.t("workspace:usedPercent", { percent: Math.round(skip.percent) }), skip.resetsAt, now), tone: "amber" };
   }
 }

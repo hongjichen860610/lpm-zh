@@ -1,11 +1,12 @@
+import { i18n, useCoreText } from "../../i18n";
 import { Eye, Keyboard } from "lucide-react";
 import { PersonAvatar } from "./PersonAvatar";
 import type { JoinedTab } from "../../store/tabShares";
 
 function othersText(others: string[]): string {
-  if (others.length === 1) return `${others[0]} is here too`;
-  if (others.length === 2) return `${others[0]} and ${others[1]} are here too`;
-  return `${others[0]} and ${others.length - 1} others are here too`;
+  if (others.length === 1) return i18n.t("connected:nameIsHereToo", { name: others[0] });
+  if (others.length === 2) return i18n.t("connected:firstAndSecondAreHereToo", { first: others[0], second: others[1] });
+  return i18n.t("connected:nameAndTotalOthersAreHereToo", { name: others[0], total: others.length - 1 });
 }
 
 // Whose tab this is, whether it's live, who else is watching, and what this
@@ -19,8 +20,9 @@ export function SharedTabHeader({
   leaving: boolean;
   onLeave: () => void;
 }) {
+  const tr = useCoreText();
   const live = !tab.ended && tab.connected;
-  const state = tab.ended ? "Ended" : live ? "Live" : "Reconnecting…";
+  const state = tab.ended ? tr("connected:ended") : live ? tr("connected:live") : tr("connected:reconnecting");
   return (
     <div className="flex items-center gap-3">
       <PersonAvatar
@@ -30,7 +32,7 @@ export function SharedTabHeader({
       />
       <div className="min-w-0 flex-1">
         <div className="truncate text-sm font-semibold text-[var(--text-primary)]">
-          {tab.label || "Shared tab"}
+          {tab.label || tr("connected:sharedTab")}
         </div>
         <div className="flex min-w-0 items-center gap-1.5 text-xs text-[var(--text-muted)]">
           <span
@@ -71,7 +73,7 @@ export function SharedTabHeader({
           }`}
         >
           {tab.canType ? <Keyboard size={11} /> : <Eye size={11} />}
-          {tab.canType ? "You can type" : "View only"}
+          {tab.canType ? tr("connected:youCanType") : tr("connected:viewOnly")}
         </span>
       )}
       <button
@@ -80,7 +82,7 @@ export function SharedTabHeader({
         disabled={leaving}
         className="shrink-0 rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] disabled:opacity-50"
       >
-        {tab.ended ? "Remove" : "Leave"}
+        {tab.ended ? tr("connected:remove") : tr("connected:leave")}
       </button>
     </div>
   );

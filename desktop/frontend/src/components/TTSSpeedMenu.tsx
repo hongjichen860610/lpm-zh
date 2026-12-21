@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useSettingsStore } from "../store/settings";
@@ -20,6 +21,7 @@ const MENU_HEIGHT = 96;
  * page in another) and can style the open state through `data-open`.
  */
 export function TTSSpeedMenu({ className = "" }: { className?: string }) {
+  const tr = useCoreText();
   const speed = useSettingsStore((s) => (s.ttsSpeed && s.ttsSpeed > 0 ? s.ttsSpeed : 1));
   const applying = useTTSStore((s) => s.status === "loading");
   const setSpeed = useTTSStore((s) => s.setSpeed);
@@ -84,7 +86,7 @@ export function TTSSpeedMenu({ className = "" }: { className?: string }) {
         type="button"
         onClick={() => setOpen((v) => !v)}
         data-open={open}
-        title="Reading speed"
+        title={tr("interface:readingSpeed")}
         aria-label={`Reading speed ${formatSpeed(speed)}`}
         aria-haspopup="dialog"
         aria-expanded={open}
@@ -103,7 +105,7 @@ export function TTSSpeedMenu({ className = "" }: { className?: string }) {
           >
             <div className="flex items-baseline justify-between px-1.5">
               <span className="text-[11px] font-medium text-[var(--text-muted)]">
-                Reading speed
+                {tr("interface:readingSpeed")}
               </span>
               <span className="text-[12px] font-semibold tabular-nums text-[var(--text-primary)]">
                 {formatSpeed(live ?? speed)}

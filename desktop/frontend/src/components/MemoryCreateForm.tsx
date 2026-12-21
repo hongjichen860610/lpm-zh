@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 interface MemoryCreateFormProps {
   title: string;
   // The slug `title` becomes — the id agents continue the session by, and the
@@ -20,12 +21,13 @@ export function MemoryCreateForm({
   onChange,
   onSubmit,
 }: MemoryCreateFormProps) {
+  const tr = useCoreText();
   return (
     <div className="flex min-h-0 flex-1 justify-center px-6 pt-14">
       <div className="w-full max-w-md">
-        <h2 className="text-[15px] font-semibold text-[var(--text-primary)]">New memory session</h2>
+        <h2 className="text-[15px] font-semibold text-[var(--text-primary)]">{tr("connected:newMemorySession")}</h2>
         <p className="mb-3 mt-1 text-[12px] text-[var(--text-muted)]">
-          Agents pick a session up by its short name, so give it a few plain words.
+          {tr("interface:agentsPickASessionUpByIts")}
         </p>
         <form
           onSubmit={(e) => {
@@ -38,7 +40,7 @@ export function MemoryCreateForm({
             autoFocus
             value={title}
             onChange={(e) => onChange(e.target.value)}
-            placeholder="What is this session about?"
+            placeholder={tr("interface:whatIsThisSessionAbout")}
             className="min-w-0 flex-1 rounded-lg border border-[var(--border)] bg-[var(--bg-secondary)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--text-muted)] focus:outline-none"
           />
           <button
@@ -46,7 +48,7 @@ export function MemoryCreateForm({
             disabled={saving || !slug}
             className="rounded-lg bg-[var(--text-primary)] px-3 py-2 text-sm font-medium text-[var(--bg-primary)] transition-opacity disabled:opacity-40 hover:opacity-85"
           >
-            Create
+            {tr("services:create")}
           </button>
         </form>
         {slug && (

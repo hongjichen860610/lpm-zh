@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "../notifications/toast";
 import { EventsOn } from "../../bridge/runtime";
@@ -54,6 +55,7 @@ interface ScheduledViewProps {
 }
 
 export function ScheduledView({ project, visible = true, focused = true }: ScheduledViewProps) {
+  const tr = useCoreText();
   const projects = useAppStore((s) => s.projects);
   const selectProject = useAppStore((s) => s.selectProject);
   const { state: peerState } = usePeerState();
@@ -338,7 +340,7 @@ export function ScheduledView({ project, visible = true, focused = true }: Sched
             <>
               {error && (
                 <p className="mb-3 rounded-lg bg-[color-mix(in_srgb,var(--accent-red)_12%,var(--bg-primary))] px-3 py-2 text-[12px] leading-snug text-[var(--accent-red-text)]">
-                  Couldn't refresh scheduled jobs: {error}
+                  {tr("interface:couldnTRefreshScheduledJobs")} {error}
                 </p>
               )}
               {view === "week" ? (

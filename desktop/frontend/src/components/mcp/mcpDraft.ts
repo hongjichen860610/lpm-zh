@@ -1,3 +1,4 @@
+import { i18n } from "../../i18n";
 import {
   AGENT_LABEL,
   type McpAgent,
@@ -161,11 +162,11 @@ export function isDirty(d: McpDraft): boolean {
 // Why an agent can't be picked for what the form holds, else null.
 export function agentBlock(agent: McpAgent, d: McpDraft): string | null {
   if (agent !== "codex") return null;
-  if (d.transport === "sse") return "Codex doesn't support SSE servers.";
-  if (d.group === "project" && d.private) return "Codex has no servers kept just for you in one project.";
+  if (d.transport === "sse") return i18n.t("workspace:noSse");
+  if (d.group === "project" && d.private) return i18n.t("workspace:noPrivate");
   const renamed = d.env.find((e) => e.fromShell && e.value.trim() && e.value.trim() !== e.key.trim());
   if (d.transport === "stdio" && renamed) {
-    return `Codex passes a shell variable only under its own name: ${renamed.key} must come from $${renamed.key}.`;
+    return i18n.t("workspace:codexVar", { name: renamed.key });
   }
   return null;
 }
@@ -183,39 +184,39 @@ function entriesIssue(list: McpEntryDraft[], field: "env" | "headers"): McpIssue
     if (!valid) {
       return {
         field,
-        text: key ? `${key} can't be a ${field === "env" ? "variable" : "header"} name.` : "Give every value a name.",
+        text: key ? i18n.t(field === "env" ? "workspace:badVariable" : "workspace:badHeader", { name: key }) : i18n.t("workspace:needKey"),
       };
     }
-    if (seen.has(key.toLowerCase())) return { field, text: `${key} is there twice.` };
+    if (seen.has(key.toLowerCase())) return { field, text: i18n.t("workspace:duplicateKey", { name: key }) };
     seen.add(key.toLowerCase());
     if (e.fromShell && !VAR.test(e.value.trim())) {
-      return { field, text: `Name the shell variable ${key} comes from.` };
+      return { field, text: i18n.t("workspace:shellName", { name: key }) };
     }
-    if (!e.fromShell && !e.hidden && e.value === "") return { field, text: `Type a value for ${key}.` };
+    if (!e.fromShell && !e.hidden && e.value === "") return { field, text: i18n.t("workspace:typeValue", { name: key }) };
   }
   return null;
 }
 
 export function draftIssue(d: McpDraft, list: McpServerList | null): McpIssue | null {
   const name = d.name.trim();
-  if (!name) return { field: "name", text: "Name the server." };
+  if (!name) return { field: "name", text: i18n.t("workspace:needServer") };
   if (name !== d.original?.name && !NAME.test(name)) {
-    return { field: "name", text: "Use letters, digits, - and _ in the name." };
+    return { field: "name", text: i18n.t("workspace:serverChars") };
   }
   const key = `${d.group}:${name}`;
   if (key !== d.original?.key && list?.servers.some((r) => r.key === key)) {
-    return { field: "name", text: `There's already a server named ${name} ${d.group === "project" ? "in this project" : "in Global"}.` };
+    return { field: "name", text: i18n.t(d.group === "project" ? "workspace:duplicateProjectServer" : "workspace:duplicateGlobalServer", { name }) };
   }
   if (d.transport === "stdio") {
-    if (!d.command.trim()) return { field: "command", text: "Type the command that starts the server." };
+    if (!d.command.trim()) return { field: "command", text: i18n.t("workspace:serverCommand") };
     const issue = entriesIssue(d.env, "env");
     if (issue) return issue;
   } else {
-    if (!/^https?:\/\/\S+$/.test(d.url.trim())) return { field: "url", text: "Type the server's address, starting with https://." };
+    if (!/^https?:\/\/\S+$/.test(d.url.trim())) return { field: "url", text: i18n.t("workspace:serverUrl") };
     const issue = entriesIssue(d.headers, "headers");
     if (issue) return issue;
   }
-  if (d.agents.length === 0) return { field: "agents", text: "Pick at least one agent." };
+  if (d.agents.length === 0) return { field: "agents", text: i18n.t("workspace:pickAgent") };
   const blocked = d.agents.find((a) => agentBlock(a, d));
   if (blocked) return { field: "agents", text: agentBlock(blocked, d)! };
   return null;
@@ -236,7 +237,7 @@ export function committedSecrets(d: McpDraft): string[] {
 }
 
 export function agentsLabel(agents: McpAgent[]): string {
-  return agents.map((a) => AGENT_LABEL[a]).join(" and ");
+  return agents.map((a) => AGENT_LABEL[a]).join(i18n.t("workspace:listAnd"));
 }
 
 // The files a save writes, for the form's footer.
@@ -244,7 +245,7 @@ export function savedIn(d: McpDraft): string {
   const files = d.agents.map((agent) => {
     if (d.group === "global") return agent === "claude" ? "~/.claude.json" : "~/.codex/config.toml";
     if (agent === "codex") return ".codex/config.toml";
-    return d.private ? "~/.claude.json (this folder)" : ".mcp.json";
+    return d.private ? i18n.t("workspace:privateFile") : ".mcp.json";
   });
-  return files.length ? `Saved in ${files.join(" and ")}` : "";
+  return files.length ? i18n.t("workspace:savedFiles", { files: files.join(i18n.t("workspace:listAnd")) }) : "";
 }

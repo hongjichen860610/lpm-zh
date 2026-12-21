@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { Check, Folder, FolderMinus } from "lucide-react";
 import type { LpmCommand, LpmCommandLists } from "../../lpmCommands";
 import { ContextMenuItem } from "../ui/ContextMenuItem";
@@ -15,6 +16,7 @@ const INDENT = 10;
 // The places skills made in lpm can move to: No folder and each folder of each
 // list, the one they're all in already checked.
 export function SkillMoveItems({ targets, lists, onMove }: SkillMoveItemsProps) {
+  const tr = useCoreText();
   const [first] = targets;
   if (!first) return null;
   const here = targets.every((c) => c.scope === first.scope && c.folder === first.folder)
@@ -27,7 +29,7 @@ export function SkillMoveItems({ targets, lists, onMove }: SkillMoveItemsProps) 
         <div key={scope}>
           {titled && (
             <div className="px-3 pb-0.5 pt-1.5 text-[10px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
-              {scope === "project" ? "This project" : "Global"}
+              {scope === "project" ? tr("workspace:thisProject") : tr("workspace:global")}
             </div>
           )}
           {folders.map((folder) => {
@@ -39,7 +41,7 @@ export function SkillMoveItems({ targets, lists, onMove }: SkillMoveItemsProps) 
                 icon={folder ? <Folder size={12} /> : <FolderMinus size={12} />}
                 label={
                   <span style={{ paddingLeft: folder ? folderDepth(folder) * INDENT : 0 }}>
-                    {folder ? folderLabel(folder) : "No folder"}
+                    {folder ? folderLabel(folder) : tr("workspace:noFolder")}
                   </span>
                 }
                 disabled={current}

@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import type { CustomWorkStatus, WorkStatus } from "../types";
 import { useWorkStatusShortcutRecorder } from "../hooks/useWorkStatusShortcutRecorder";
 import { formatShortcut, parseShortcut } from "../shortcutParse";
@@ -48,6 +49,7 @@ export function WorkStatusMenuItems({
   onReorder,
   onClose,
 }: WorkStatusMenuItemsProps) {
+  const tr = useCoreText();
   const shortcuts = useWorkStatusesStore((s) => s.shortcuts);
   const recorder = useWorkStatusShortcutRecorder();
   const then = (fn: () => void) => () => {
@@ -85,7 +87,7 @@ export function WorkStatusMenuItems({
         })}
       </SortableList>
       <ContextMenuSeparator />
-      <ContextMenuItem label="Add status…" icon={<PlusIcon />} onClick={then(onAdd)} />
+      <ContextMenuItem label={tr("interface:addStatus")} icon={<PlusIcon />} onClick={then(onAdd)} />
       {current && (
         <ContextMenuItem
           label={`Clear ${workStatusLabel(current)}`}

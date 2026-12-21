@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import { CATALOG_LESSONS } from "../../lessonCatalog";
@@ -7,6 +8,7 @@ import { LessonTopicFilter } from "./LessonTopicFilter";
 import { LESSONS_SUMMARY, LESSONS_TAGLINE, isNewLesson, lessonGroups, type TopicFilter } from "./lessonsModel";
 
 export function LessonsView() {
+  const tr = useCoreText();
   const [query, setQuery] = useState("");
   const [topic, setTopic] = useState<TopicFilter>("all");
   const fresh = useMemo(() => {
@@ -25,11 +27,10 @@ export function LessonsView() {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <GlobalPageHeader
-        title="Lessons"
+        title={tr("navigation:LessonsNavEntry")}
         description={
           <>
-            <span className="text-[var(--text-secondary)]">{LESSONS_TAGLINE}.</span> {LESSONS_SUMMARY}.
-            Each one opens on YouTube.
+            <span className="text-[var(--text-secondary)]">{LESSONS_TAGLINE}.</span> {LESSONS_SUMMARY}{tr("interface:eachOneOpensOnYoutube")}
           </>
         }
         actions={
@@ -45,8 +46,8 @@ export function LessonsView() {
                   setQuery("");
                 }
               }}
-              placeholder="Search lessons"
-              aria-label="Search lessons"
+              placeholder={tr("interface:searchLessons")}
+              aria-label={tr("interface:searchLessons")}
               className="min-w-0 flex-1 bg-transparent text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
             />
           </label>
@@ -56,7 +57,7 @@ export function LessonsView() {
       <div className={`mt-5 pb-8 ${GLOBAL_SCROLL}`}>
         <div className={`${GLOBAL_COLUMN} flex flex-col gap-8`}>
           <LessonTopicFilter value={topic} onChange={setTopic} />
-          {browsing && fresh.length > 0 && <LessonSection title="New this week" lessons={fresh} newIds={freshIds} />}
+          {browsing && fresh.length > 0 && <LessonSection title={tr("interface:newThisWeek")} lessons={fresh} newIds={freshIds} />}
           {groups.map((group) => (
             <LessonSection
               key={group.topic.id}
@@ -68,13 +69,13 @@ export function LessonsView() {
           ))}
           {groups.length === 0 && (
             <p className="py-10 text-center text-[13px] text-[var(--text-muted)]">
-              No lesson matches “{query.trim()}”.{" "}
+              {tr("interface:noLessonMatches")}{query.trim()}”.{" "}
               <button
                 type="button"
                 onClick={showAll}
                 className="text-[var(--text-primary)] underline underline-offset-2 hover:text-[var(--accent-violet)]"
               >
-                Show all lessons
+                {tr("interface:showAllLessons")}
               </button>
             </p>
           )}

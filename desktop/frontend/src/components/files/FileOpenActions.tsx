@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { revealLabel } from "../../machineWords";
 import { OpenFileWithDropdown } from "../OpenFileWithDropdown";
 import { copyAbsolutePath, revealInFinder } from "./fileActions";
@@ -7,6 +8,7 @@ const BUTTON =
 
 // The ways on from a file this pane can't show: another app, its folder, its path.
 export function FileOpenActions({ absPath }: { absPath: string }) {
+  const tr = useCoreText();
   return (
     <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
       <OpenFileWithDropdown absPath={absPath} line={0} col={0} />
@@ -14,7 +16,7 @@ export function FileOpenActions({ absPath }: { absPath: string }) {
         {revealLabel()}
       </button>
       <button type="button" className={BUTTON} onClick={() => void copyAbsolutePath(absPath)}>
-        Copy path
+        {tr("workspace:copyPath")}
       </button>
     </div>
   );

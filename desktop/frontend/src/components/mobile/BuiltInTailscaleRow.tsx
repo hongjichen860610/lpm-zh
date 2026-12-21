@@ -1,3 +1,4 @@
+import { i18n, useCoreText } from "../../i18n";
 import { useEffect, useState, type ReactNode } from "react";
 import { Grip } from "lucide-react";
 import { RowMenu, type RowMenuItem } from "../connections/RowMenu";
@@ -9,7 +10,7 @@ import { BrowserOpenURL } from "../../../bridge/runtime";
 import { TAILSCALE_ADMIN_URL } from "../../tailnetStatus";
 import type { Tailnet } from "../../hooks/useTailnetState";
 import { useMachineWords } from "../settings/useMachineWords";
-import { MACHINE } from "../../machineWords";
+import { MACHINE } from "../../i18n/machineLabels";
 
 interface RowView {
   tone: TileTone;
@@ -42,6 +43,7 @@ export function BuiltInTailscaleRow({
   /** First-run steps further down the page set it up, so the row only says where it stands. */
   setupBelow?: boolean;
 }) {
+  const tr = useCoreText();
   const words = useMachineWords();
   const forMachines = audience === "machines";
   const { state: s, busy, failure, opened, setEnabled, signIn, signOut } = tailnet;
@@ -70,65 +72,65 @@ export function BuiltInTailscaleRow({
   const resuming = signingIn && opened;
   const showSetup = s.available && !pastSignIn && (setupOpen || signingIn);
   // A connected machine keeps these to itself (see TailnetCommands).
-  const turnOff: RowMenuItem[] = setEnabled ? [{ label: "Turn off", onClick: () => void setEnabled(false) }] : [];
+  const turnOff: RowMenuItem[] = setEnabled ? [{ label: tr("connected:turnOff"), onClick: () => void setEnabled(false) }] : [];
   const signOutItem: RowMenuItem[] = signOut
-    ? [{ label: "Sign out", onClick: () => void signOut(), destructive: true }]
+    ? [{ label: tr("connected:signOut"), onClick: () => void signOut(), destructive: true }]
     : [];
   const adminButton = (
     <button onClick={() => BrowserOpenURL(TAILSCALE_ADMIN_URL)} className={SECONDARY_BUTTON}>
-      Open admin console
+      {tr("connected:openAdminConsole")}
     </button>
   );
 
   const view = ((): RowView => {
     if (!s.available) {
-      return { tone: "idle", subtitle: s.error ?? "Not available on this computer.", menu: [] };
+      return { tone: "idle", subtitle: s.error ?? tr("connected:notAvailableOnThisComputer"), menu: [] };
     }
     if (!s.enabled) {
       return {
         tone: "idle",
-        badge: hasApp ? undefined : "Recommended",
+        badge: hasApp ? undefined : tr("connected:recommended"),
         subtitle: hasApp
-          ? "Optional while the Tailscale app runs here"
+          ? tr("connected:optionalWhileTheTailscaleAppRunsHere")
           : forMachines
-            ? `Reach your other ${MACHINE.plural} from anywhere. Your phones use it too`
-            : `Reach ${words.thisMachine} from anywhere, no Tailscale app needed`,
+            ? tr("connected:reachYourOtherDeviceFromAnywhereYour", { device: MACHINE.plural })
+            : tr("connected:reachDeviceFromAnywhereNoTailscaleApp", { device: words.thisMachine }),
         action: setupBelow ? (
-          <StatusChip>Not set up</StatusChip>
+          <StatusChip>{tr("connected:notSetUp")}</StatusChip>
         ) : (
           !showSetup && (
             <button onClick={() => setSetupOpen(true)} className={SECONDARY_BUTTON}>
-              Set up
+              {tr("connected:setUp")}
             </button>
           )
         ),
         menu: [],
       };
     }
-    if (finishing) return { tone: "idle", subtitle: "Finishing sign-in…", menu: [] };
+    if (finishing) return { tone: "idle", subtitle: tr("connected:finishingSignIn"), menu: [] };
     switch (s.state) {
       case "running":
         return {
           tone: s.error ? "warn" : "live",
-          subtitle: s.error ?? ([s.account, s.ip].filter(Boolean).join(" · ") || "Connected"),
+          subtitle: s.error ?? ([s.account, s.ip].filter(Boolean).join(" · ") || tr("connected:connected")),
           action: !s.error && <RouteChip state={live ? "ready" : "off"} />,
           menu: [
-            ...(s.ip ? [{ label: "Copy address", onClick: () => void navigator.clipboard.writeText(s.ip ?? "") }] : []),
+            ...(s.ip ? [{ label: tr("connected:copyAddress"), onClick: () => void navigator.clipboard.writeText(s.ip ?? "") }] : []),
             ...turnOff,
             ...signOutItem,
           ],
         };
       case "needsLogin":
-        return { tone: "warn", subtitle: "Waiting for you to sign in", menu: [] };
+        return { tone: "warn", subtitle: tr("connected:waitingForYouToSignIn"), menu: [] };
       case "needsApproval":
         return {
           tone: "warn",
-          subtitle: `${s.account ? `${s.account} · ` : ""}approve ${s.deviceName || words.thisMachine} in the admin console`,
+          subtitle: tr("connected:accountApproveDeviceInTheAdminConsole", { account: s.account ? `${s.account} · ` : "", device: s.deviceName || words.thisMachine }),
           action: adminButton,
           menu: [...turnOff, ...signOutItem],
         };
       case "stopped":
-        return { tone: "problem", subtitle: s.error ?? "Blocked by your Tailscale settings", action: adminButton, menu: turnOff };
+        return { tone: "problem", subtitle: s.error ?? tr("connected:blockedByYourTailscaleSettings"), action: adminButton, menu: turnOff };
       case "error":
         return retry(s.error);
       case "off":
@@ -141,14 +143,14 @@ export function BuiltInTailscaleRow({
   function retry(error: string | null): RowView {
     return {
       tone: "problem",
-      subtitle: error ?? "Couldn't connect to Tailscale",
+      subtitle: error ?? i18n.t("connected:couldnTConnectToTailscale"),
       action: (
         <button
           onClick={() => void (setEnabled ? setEnabled(true) : signIn())}
           disabled={busy !== null}
           className={SECONDARY_BUTTON}
         >
-          Try again
+          {i18n.t("connected:tryAgainAlt")}
         </button>
       ),
       menu: turnOff,
@@ -158,10 +160,10 @@ export function BuiltInTailscaleRow({
   function starting(): RowView {
     return {
       tone: "idle",
-      subtitle: "Starting…",
+      subtitle: i18n.t("connected:starting"),
       action: setEnabled && (
         <button onClick={() => void setEnabled(false)} disabled={busy !== null} className={QUIET_BUTTON}>
-          Cancel
+          {i18n.t("connected:cancel")}
         </button>
       ),
       menu: [],
@@ -182,16 +184,16 @@ export function BuiltInTailscaleRow({
 
   const steps = [
     resuming
-      ? "Finish signing in to Tailscale in your browser."
-      : `Sign in to Tailscale on ${words.thisMachine}. It's free for personal use.`,
+      ? tr("connected:finishSigningInToTailscaleInYour")
+      : tr("connected:signInToTailscaleOnDeviceIt", { device: words.thisMachine }),
     ...(forMachines
       ? [
-          `On your other ${MACHINE.plural}, turn it on with the same account: + above your projects → Another computer.`,
-          `${MACHINE.Plural} paired before pick up the new address the next time they connect.`,
+          tr("connected:onYourOtherDeviceTurnItOn", { device: MACHINE.plural }),
+          tr("connected:devicesPairedBeforePickUpTheNew", { devices: MACHINE.Plural }),
         ]
       : [
-          "On your phone, sign in with the same account: lpm Link → Built-in Tailscale.",
-          "Open lpm Link once on this Wi-Fi. It picks up the new address by itself.",
+          tr("connected:onYourPhoneSignInWithThe"),
+          tr("connected:openLpmLinkOnceOnThisWi"),
         ]),
   ];
 
@@ -199,13 +201,13 @@ export function BuiltInTailscaleRow({
     <div data-settings-row={forMachines ? "connections.tailscale" : "mobile.tailscale"}>
       <WayInRow
         icon={<Grip size={16} />}
-        title="Built-in Tailscale"
+        title={tr("connected:builtIn")}
         badge={view.badge}
         subtitle={view.subtitle}
         tone={view.tone}
       >
         {view.action}
-        {view.menu.length > 0 && <RowMenu items={view.menu} ariaLabel="Built-in Tailscale options" />}
+        {view.menu.length > 0 && <RowMenu items={view.menu} ariaLabel={tr("connected:builtInOptions")} />}
       </WayInRow>
       {showSetup && (
         <div className="px-4 pb-3.5 pl-16">
@@ -222,18 +224,18 @@ export function BuiltInTailscaleRow({
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <button onClick={() => void signIn()} disabled={busy !== null} className={PRIMARY_BUTTON}>
               {busy === "signIn"
-                ? "Opening Tailscale…"
+                ? tr("connected:openingTailscale")
                 : resuming
-                  ? "Open sign-in page again"
-                  : "Sign in with Tailscale"}
+                  ? tr("connected:openSignInPageAgain")
+                  : tr("connected:signInWithTailscale")}
             </button>
             {resuming && s.authUrl && (
               <button onClick={() => void copyLink()} className={SECONDARY_BUTTON}>
-                {copied ? "Copied" : "Copy link"}
+                {copied ? tr("connected:copied") : tr("connected:copyLink")}
               </button>
             )}
             <button onClick={notNow} disabled={busy !== null} className={QUIET_BUTTON}>
-              Not now
+              {tr("connected:notNow")}
             </button>
           </div>
         </div>
@@ -241,8 +243,8 @@ export function BuiltInTailscaleRow({
       {s.enabled && s.state === "running" && !deviceOnTailscale && (
         <p className="px-4 pb-3 pl-16 text-[11px] leading-relaxed text-[var(--text-muted)]">
           {forMachines
-            ? `Turn it on with the same account on your other ${MACHINE.plural} too. One paired before picks up this address the next time it connects.`
-            : "On your phone, sign in to Built-in Tailscale in lpm Link with the same account. A phone paired before picks up this address the next time it opens on your network."}
+            ? tr("connected:turnItOnWithTheSameAccount", { device: MACHINE.plural })
+            : tr("connected:phoneSignIn")}
         </p>
       )}
       {failure && (

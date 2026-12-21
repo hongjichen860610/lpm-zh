@@ -25,7 +25,7 @@ use security_framework_sys::keychain_item::{SecItemAdd, SecItemCopyMatching};
 
 use crate::vault::{KeyItem, VaultError, KEY_LEN};
 
-const SERVICE: &str = "lpm";
+const SERVICE: &str = if crate::personal::ENABLED { "cx.lpm.desktop.zh" } else { "lpm" };
 
 // kSecAttrAccessible (the attribute KEY) isn't re-exported by
 // security-framework-sys; declare it directly. Security.framework is already

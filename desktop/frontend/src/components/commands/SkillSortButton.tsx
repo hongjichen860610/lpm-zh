@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useRef, useState } from "react";
 import { ArrowUpDown, Check } from "lucide-react";
 import { ContextMenuItem } from "../ui/ContextMenuItem";
@@ -12,17 +13,18 @@ interface SkillSortButtonProps {
 // The order skills are listed in within each folder: by name, or by how
 // recently or how often they ran.
 export function SkillSortButton({ sort, onSort }: SkillSortButtonProps) {
+  const tr = useCoreText();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLButtonElement>(null);
-  const label = SKILL_SORTS.find((s) => s.value === sort)?.label ?? "Name";
+  const label = tr("workspace:sort_" + sort);
   return (
     <>
       <button
         ref={ref}
         type="button"
         onClick={() => setOpen((v) => !v)}
-        title={`Sort: ${label}`}
-        aria-label={`Sort skills: ${label}`}
+        title={tr("workspace:sortLabel", { label })}
+        aria-label={tr("workspace:sortSkillsLabel", { label })}
         aria-haspopup="menu"
         aria-expanded={open}
         className={`grid h-[26px] w-[26px] shrink-0 place-items-center rounded-md border border-[var(--border)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] ${
@@ -34,12 +36,12 @@ export function SkillSortButton({ sort, onSort }: SkillSortButtonProps) {
       {open && ref.current && (
         <ContextMenuShell anchor={ref.current} trigger={ref.current} align="end" onClose={() => setOpen(false)}>
           <div className="px-3 pb-0.5 pt-1.5 text-[10px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
-            Sort by
+            {tr("workspace:sortBy")}
           </div>
           {SKILL_SORTS.map((s) => (
             <ContextMenuItem
               key={s.value}
-              label={s.label}
+              label={tr("workspace:sort_" + s.value)}
               trailing={s.value === sort ? <Check size={11} /> : undefined}
               onClick={() => {
                 setOpen(false);

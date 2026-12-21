@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import type { RefObject } from "react";
 import { Play } from "lucide-react";
 import { useLastTodoAgent } from "../hooks/useLastTodoAgent";
@@ -32,6 +33,7 @@ const STATE: Partial<Record<Todo["status"], { word: string; tone: string }>> = {
 // The card beside a project's to-do count in the sidebar: its open to-dos, to
 // tick or run from here, and the way to its To-dos tab.
 export function SidebarTodosCard({ anchorRef, projectLabel, todos, onOpenTab, onPointerEnter, onPointerLeave, onClose }: SidebarTodosCardProps) {
+  const tr = useCoreText();
   const agent = useLastTodoAgent();
   const more = todos.length - SHOWN;
 
@@ -70,14 +72,14 @@ export function SidebarTodosCard({ anchorRef, projectLabel, todos, onOpenTab, on
                   className={`${BTN_PRIMARY_TONE} hidden h-6 shrink-0 items-center gap-1 rounded-md px-2 text-[11px] font-medium group-hover:inline-flex`}
                 >
                   <Play size={9} fill="currentColor" aria-hidden />
-                  Run with {shortAgent(agent)}
+                  {tr("workflow:runWith")} {shortAgent(agent)}
                 </button>
               </>
             )}
           </div>
         );
       })}
-      {more > 0 && <span className="px-3 pt-1 text-[11px] text-[var(--text-muted)]">and {more} more</span>}
+      {more > 0 && <span className="px-3 pt-1 text-[11px] text-[var(--text-muted)]">{tr("workflow:andAlt")} {more} {tr("workflow:more")}</span>}
     </SidebarRowCard>
   );
 }

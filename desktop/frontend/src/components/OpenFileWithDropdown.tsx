@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useMemo, useState } from "react";
 import { useOutsideClick } from "../hooks/useOutsideClick";
 import { launchOpenFileTarget, useOpenFileTargets } from "../hooks/useOpenFileTargets";
@@ -15,6 +16,7 @@ interface OpenFileWithDropdownProps {
 }
 
 export function OpenFileWithDropdown({ absPath, line, col, compact = false }: OpenFileWithDropdownProps) {
+  const tr = useCoreText();
   const [open, setOpen] = useState(false);
   const targets = useOpenFileTargets(absPath);
   const [selectedId, setSelectedId] = useState<string>(
@@ -52,7 +54,7 @@ export function OpenFileWithDropdown({ absPath, line, col, compact = false }: Op
         </button>
         <button
           onClick={() => setOpen((v) => !v)}
-          title="Choose app"
+          title={tr("interface:chooseApp")}
           className={`flex items-center transition-colors hover:bg-[var(--bg-hover)] ${compact ? "rounded-r-md px-1" : "rounded-r-lg px-1.5"} ${
             open ? "bg-[var(--bg-active)] text-[var(--text-primary)]" : "text-[var(--text-secondary)]"
           }`}

@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useEffect, useRef, useState } from "react";
 import { ArrowDown } from "lucide-react";
 import { copyToClipboard } from "../../copyToClipboard";
@@ -15,7 +16,7 @@ import { displayNameForProjectName } from "../ProjectNameDisplay";
 import { GLOBAL_TERMINALS_KEY } from "../../terminals";
 import { phoneShareLink, shareLink } from "../../share/invite";
 import { placeSharePopover } from "../../share/popoverPlace";
-import { MACHINE as M } from "../../machineWords";
+import { MACHINE as M } from "../../i18n/machineLabels";
 
 const WIDTH = 400;
 const COPIED_FOR_MS = 2400;
@@ -34,6 +35,7 @@ function errorText(err: unknown): string {
 // sending it is the next step. People ask to join through it and are let in by
 // hand (ShareKnocks); this lists them, with what each may do.
 export function ShareTabPopover() {
+  const tr = useCoreText();
   const target = useTabShares((s) => s.shareDialog);
   const close = useTabShares((s) => s.closeShareDialog);
   const share = useTabShares((s) =>
@@ -132,7 +134,7 @@ export function ShareTabPopover() {
     <div
       ref={panelRef}
       role="dialog"
-      aria-label={`Share ${target.label}`}
+      aria-label={tr("connected:shareLabel", { label: target.label })}
       style={{ left: place.left, top: place.top, maxHeight: place.maxHeight, width: WIDTH }}
       className="fixed z-[55] flex flex-col overflow-hidden rounded-[14px] border border-[var(--border)] bg-[var(--bg-primary)] shadow-2xl"
     >
@@ -140,21 +142,21 @@ export function ShareTabPopover() {
         <div className="flex items-start gap-2.5">
           <div className="min-w-0 flex-1">
             <h2 className="truncate text-[15px] font-semibold text-[var(--text-primary)]">
-              Share {target.label}
+              {tr("connected:share")} {target.label}
             </h2>
             <div className="mt-0.5 truncate text-xs text-[var(--text-muted)]">
-              {project ? `${project} · from ${from}` : `From ${from}`}
+              {project ? tr("connected:projectFromSource", { project, source: from }) : tr("connected:fromSource", { source: from })}
             </div>
           </div>
           {share ? (
             <span className="flex shrink-0 items-center gap-1.5 rounded-full bg-[var(--accent-cyan)]/12 px-2 py-0.5 text-[11px] font-semibold text-[var(--accent-cyan)]">
               <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent-cyan)]" />
-              Link ready
+              {tr("connected:linkReady")}
             </span>
           ) : (
             !error && (
               <span className="shrink-0 rounded-full bg-[var(--bg-secondary)] px-2 py-0.5 text-[11px] text-[var(--text-muted)]">
-                Making the link…
+                {tr("connected:makingTheLink")}
               </span>
             )
           )}
@@ -174,11 +176,11 @@ export function ShareTabPopover() {
             <p className="mt-1.5 text-xs text-[var(--text-muted)]">
               {copied
                 ? share.browser
-                  ? "On your clipboard. It opens in lpm, or in any browser."
-                  : "On your clipboard. It opens in lpm on their computer."
+                  ? tr("connected:onYourClipboardItOpensInLpm")
+                  : tr("connected:onYourClipboardItOpensInLpmAlt")
                 : share.browser
-                  ? "Opens in lpm, or in any browser with nothing to install."
-                  : "Opens in lpm on their computer."}
+                  ? tr("connected:opensInLpmOrInAnyBrowser")
+                  : tr("connected:opensInLpmOnTheirComputer")}
             </p>
             {qrOpen && (
               <div className="mt-3">
@@ -197,7 +199,7 @@ export function ShareTabPopover() {
             </div>
             <div className="mt-3 flex items-center gap-2 text-xs text-[var(--text-muted)]">
               <ArrowDown size={13} className="shrink-0" />
-              They see what happens from now on, not what's above.
+              {tr("connected:theySeeWhatHappensFromNowOn")}
             </div>
           </>
         )}
@@ -213,7 +215,7 @@ export function ShareTabPopover() {
             disabled={busy}
             className="rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-[var(--accent-red)] transition-colors hover:bg-[var(--bg-hover)] disabled:opacity-50"
           >
-            Stop sharing
+            {tr("connected:stopSharing")}
           </button>
         ) : (
           <span />
@@ -223,7 +225,7 @@ export function ShareTabPopover() {
           onClick={close}
           className="rounded-lg border border-[var(--border)] px-3.5 py-1.5 text-[13px] font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-hover)]"
         >
-          Done
+          {tr("connected:done")}
         </button>
       </div>
     </div>

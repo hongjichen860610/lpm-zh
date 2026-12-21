@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import type { ReactNode } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { useSpeechModels } from "../../hooks/useSpeechModels";
@@ -19,6 +20,7 @@ import { VIDEO_SPEECH } from "./videoSpeech";
 // Mounted only while the window is open, so the keys and folder are read fresh
 // each time it opens. Only the picked narrator's settings show under the cards.
 export function VideoSettingsBody({ onDone }: { onDone: () => void }) {
+  const tr = useCoreText();
   const { narrator, voice } = useVideoVoice();
   const picked = useSettingsStore(useShallow((s) => ({ openai: s.videoOpenAiModel, google: s.videoGoogleModel })));
   const { info, refresh } = useVideoSettingsInfo();
@@ -30,7 +32,7 @@ export function VideoSettingsBody({ onDone }: { onDone: () => void }) {
     <div className="flex items-center justify-between gap-3 border-t border-[var(--border)] px-5 py-3">
       {status}
       <button type="button" onClick={onDone} className={`${BTN_PRIMARY} ml-auto shrink-0`}>
-        Done
+        {tr("navigation:done")}
       </button>
     </div>
   );
@@ -39,7 +41,7 @@ export function VideoSettingsBody({ onDone }: { onDone: () => void }) {
     return (
       <>
         <p className="px-5 py-4 text-sm text-[var(--text-muted)]">
-          Video answers are recorded on a Mac, so there's nothing to set here.
+          {tr("interface:videoAnswersAreRecordedOnAMac")}
         </p>
         {footer(null)}
       </>
@@ -62,7 +64,7 @@ export function VideoSettingsBody({ onDone }: { onDone: () => void }) {
   return (
     <>
       <div className="max-h-[68vh] overflow-y-auto px-5 pb-5">
-        <p className={`mt-4 mb-2 px-0.5 ${CAPS_LABEL}`}>Who narrates</p>
+        <p className={`mt-4 mb-2 px-0.5 ${CAPS_LABEL}`}>{tr("interface:whoNarrates")}</p>
         <VideoNarratorCards
           value={narrator}
           onChange={(next) => void saveSettings({ videoNarrator: next })}

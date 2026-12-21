@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useState } from "react";
 import { AIButton } from "./AIButton";
 import { AICLIMenu } from "./AICLIMenu";
@@ -49,6 +50,7 @@ export function AIPickerButton({
   menuPlacement = "up",
   accountMenu,
 }: AIPickerButtonProps) {
+  const tr = useCoreText();
   const [menuOpen, setMenuOpen] = useState(false);
   const ref = useOutsideClick<HTMLDivElement>(() => setMenuOpen(false), menuOpen);
 
@@ -64,7 +66,7 @@ export function AIPickerButton({
           <button
             type="button"
             onClick={() => setMenuOpen(!menuOpen)}
-            title="Select AI CLI and model"
+            title={tr("interface:selectAiCliAndModel")}
           >
             <ChevronDownIcon />
           </button>

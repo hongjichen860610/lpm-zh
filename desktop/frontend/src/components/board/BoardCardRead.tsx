@@ -64,7 +64,7 @@ export function BoardCardRead({ projectName, agent, session, children }: BoardCa
         title={tr("workflow:readTheReplyAloud")}
       >
         <Play size={9} fill="currentColor" strokeWidth={0} />
-        Read
+        {tr("terminal:read")}
       </button>
       <span className="col-start-1 row-start-1 flex group-hover/card:invisible peer-focus-visible:invisible">
         {children}

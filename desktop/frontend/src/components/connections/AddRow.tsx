@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { Plus } from "lucide-react";
 import { BTN_SECONDARY } from "../ui/buttons";
 
@@ -20,6 +21,7 @@ export function AddRow({
   expanded?: boolean;
   onClick: () => void;
 }) {
+  const tr = useCoreText();
   return (
     <button
       type="button"
@@ -36,7 +38,7 @@ export function AddRow({
         <p className="text-[11px] text-[var(--text-muted)]">{description}</p>
       </div>
       <span aria-hidden className={`${BTN_SECONDARY} shrink-0 group-hover:bg-[var(--bg-active)]`}>
-        {expanded ? "Cancel" : action}
+        {expanded ? tr("connected:cancel") : action}
       </span>
     </button>
   );

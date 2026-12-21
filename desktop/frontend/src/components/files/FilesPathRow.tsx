@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import type { LocatedPath } from "../../locate";
 import { basename, folderAbove } from "../../path";
 import { stripMarker } from "../../peer/markers";
@@ -22,11 +23,12 @@ const ROW = "flex w-full select-none items-center gap-1.5 pr-2.5 text-left text-
 
 // The path typed in the filter box, above what its text also matches.
 export function FilesPathRow({ at, hostName, listed = false, onOpen }: FilesPathRowProps) {
+  const tr = useCoreText();
   const style = { height: FILES_ROW_PX, paddingLeft: `${BASE_LEFT_PX}px` };
   if (!at) {
     return (
       <p role="status" style={style} className={`${ROW} justify-center text-[11px] text-[var(--text-muted)]`}>
-        {hostName ? `Looking on ${hostName}…` : "Looking…"}
+        {hostName ? tr("workspace:lookingOnHost", { host: hostName }) : tr("workspace:looking")}
       </p>
     );
   }
@@ -34,7 +36,7 @@ export function FilesPathRow({ at, hostName, listed = false, onOpen }: FilesPath
   // Empty for the top of a filesystem.
   const name = basename(path);
   const isDir = kind === "dir";
-  const blocked = listed ? "Outside the project" : isDir && rel !== null && !inTree(rel) ? "Not in the tree" : null;
+  const blocked = listed ? tr("workspace:outsideTheProject") : isDir && rel !== null && !inTree(rel) ? tr("workspace:notInTheTree") : null;
   return (
     <button
       type="button"
@@ -56,7 +58,7 @@ export function FilesPathRow({ at, hostName, listed = false, onOpen }: FilesPath
         {rel === null ? name && stripMarker(folderAbove(path) ?? path) : parentPath(rel)}
       </span>
       <span className={`text-[11px] text-[var(--text-muted)] ${listed ? "min-w-0 shrink-[8] truncate" : "shrink-0"}`}>
-        {blocked ?? (isDir && rel !== null ? "↵ Show in tree" : "↵ Open")}
+        {blocked ?? (isDir && rel !== null ? tr("workspace:showInTree") : tr("workspace:open"))}
       </span>
     </button>
   );

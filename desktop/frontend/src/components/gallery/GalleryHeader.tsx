@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { Images } from "lucide-react";
 import { GlobalPageHeader } from "../GlobalPageHeader";
 import { PageHeader, type PageBack } from "../ui/PageHeader";
@@ -18,6 +19,7 @@ interface GalleryHeaderProps {
 }
 
 export function GalleryHeader({ global, scope, currentLabel, back, onScope, summary }: GalleryHeaderProps) {
+  const tr = useCoreText();
   const props = {
     title: "Gallery",
     icon: scope === "all" ? Images : undefined,
@@ -25,7 +27,7 @@ export function GalleryHeader({ global, scope, currentLabel, back, onScope, summ
     description: summary,
     actions: currentLabel && (
       <SegmentedControl
-        ariaLabel="Show media from"
+        ariaLabel={tr("interface:showMediaFrom")}
         value={scope}
         onChange={onScope}
         options={[

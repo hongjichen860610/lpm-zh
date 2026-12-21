@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useState } from "react";
 import { useDraggable } from "@dnd-kit/core";
 import type { CommandScope, OtherSkill } from "../../lpmCommands";
@@ -24,6 +25,7 @@ interface CommandOtherRowProps {
 // A skill not made in lpm, wherever its list shows it. Drag it, or right-click to
 // move it or to turn it into an lpm skill, which one behind a link can't be.
 export function CommandOtherRow({ scope, skill, selected, actions, depth = 1 }: CommandOtherRowProps) {
+  const tr = useCoreText();
   const { query, cursorKey } = useSkillTree();
   const { sourceOf } = useSkillUpdatesView();
   const behind = scope === "global" && !!sourceOf(skill.name)?.updateAvailable;
@@ -96,12 +98,12 @@ export function CommandOtherRow({ scope, skill, selected, actions, depth = 1 }: 
           />
           {!skill.linked && (
             <ContextMenuItem
-              label="Convert to lpm skill"
-              description="You can edit it here"
+              label={tr("workspace:convertToLpmSkill")}
+              description={tr("workspace:youCanEditItHere")}
               onClick={pick(() => actions.onConvert(scope, skill.name, true))}
             />
           )}
-          <ContextMenuItem label="Open in Agent setup" onClick={pick(() => actions.onOpenInAgentSetup(skill))} />
+          <ContextMenuItem label={tr("workspace:openInAgentSetup")} onClick={pick(() => actions.onOpenInAgentSetup(skill))} />
         </ContextMenuShell>
       )}
     </>

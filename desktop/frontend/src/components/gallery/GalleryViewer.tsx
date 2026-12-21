@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useState } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useViewerArrows } from "../../hooks/useViewerArrows";
@@ -29,6 +30,7 @@ interface GalleryViewerProps {
 }
 
 export function GalleryViewer({ items, path, where, src, projectName, fallbackProject, onPick, onClose }: GalleryViewerProps) {
+  const tr = useCoreText();
   const index = items.findIndex((i) => i.path === path);
   const item = index >= 0 ? items[index] : null;
   const video = useMediaPreview(path, item?.kind === "video" ? "video" : null);
@@ -75,7 +77,7 @@ export function GalleryViewer({ items, path, where, src, projectName, fallbackPr
     >
       <div className="flex min-w-0 flex-1 flex-col bg-[rgba(10,10,10,0.95)] text-white">
         <div className="flex items-center gap-2.5 px-3.5 py-3">
-          <button type="button" onClick={onClose} aria-label="Close" title="Close (Esc)" className={`${BUTTON} h-7 w-7 shrink-0`}>
+          <button type="button" onClick={onClose} aria-label={tr("navigation:close")} title={tr("terminal:closeEsc")} className={`${BUTTON} h-7 w-7 shrink-0`}>
             <X size={14} />
           </button>
           <span className="min-w-0 truncate text-[13px] font-medium">{itemLabel(item)}</span>
@@ -90,8 +92,8 @@ export function GalleryViewer({ items, path, where, src, projectName, fallbackPr
             type="button"
             onClick={() => step(-1)}
             disabled={index === 0}
-            aria-label="Previous"
-            title="Previous (←)"
+            aria-label={tr("terminal:previous")}
+            title={tr("terminal:previousMore")}
             className={`${BUTTON} absolute left-4 top-1/2 h-9 w-9 -translate-y-1/2 rounded-full`}
           >
             <ChevronLeft size={18} />
@@ -110,8 +112,8 @@ export function GalleryViewer({ items, path, where, src, projectName, fallbackPr
             type="button"
             onClick={() => step(1)}
             disabled={index === items.length - 1}
-            aria-label="Next"
-            title="Next (→)"
+            aria-label={tr("workflow:next")}
+            title={tr("terminal:nextMore")}
             className={`${BUTTON} absolute right-4 top-1/2 h-9 w-9 -translate-y-1/2 rounded-full`}
           >
             <ChevronRight size={18} />

@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { Wifi } from "lucide-react";
 import { PRIMARY_BUTTON, QUIET_BUTTON, SECONDARY_BUTTON } from "./styles";
 
@@ -16,6 +17,7 @@ export function LocalOnlyGate({
   onAccept: () => void;
   onCancel: () => void;
 }) {
+  const tr = useCoreText();
   return (
     <div className="mt-4">
       <div className="flex gap-3 rounded-lg border border-[var(--border)] px-3.5 py-3">
@@ -29,24 +31,22 @@ export function LocalOnlyGate({
           <Wifi size={15} />
         </div>
         <div className="min-w-0">
-          <p className="text-sm font-medium text-[var(--text-primary)]">This code won't work away from home</p>
+          <p className="text-sm font-medium text-[var(--text-primary)]">{tr("connected:thisCodeWonTWorkAwayFrom")}</p>
           <p className="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">
-            {isThisMachine ? "Tailscale isn't set up" : `Tailscale isn't set up on ${machine}`}, so your device can
-            reach {isThisMachine ? machine : "it"} only while it's on the same network. It won't connect from cellular
-            or another Wi-Fi.
+            {tr(isThisMachine ? "connected:localOnly" : "connected:remoteOnly", { machine })}
           </p>
         </div>
       </div>
       <div className="mt-5 flex flex-wrap items-center justify-end gap-2">
         <button onClick={onCancel} className={QUIET_BUTTON}>
-          Cancel
+          {tr("connected:cancel")}
         </button>
         <button onClick={onAccept} className={onSetUpTailscale ? SECONDARY_BUTTON : PRIMARY_BUTTON}>
-          Pair for this network only
+          {tr("connected:pairForThisNetworkOnly")}
         </button>
         {onSetUpTailscale && (
           <button onClick={onSetUpTailscale} className={PRIMARY_BUTTON}>
-            Set up Tailscale
+            {tr("connected:setUpTailscale")}
           </button>
         )}
       </div>

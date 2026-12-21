@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import type { ReactNode } from "react";
 import { FileDiff, GitCommitHorizontal, Map as MapIcon, MonitorPlay, RotateCcw } from "lucide-react";
 import { enterHint } from "../shortcutHints";
@@ -15,10 +16,11 @@ const ICONS: Record<VideoSubjectId, ReactNode> = {
 // Send's menu while video is on and the field is empty: each thing a video
 // can be about right now, one click from asked for. The one ↵ asks for says so.
 export function VideoSubjectMenuItems({ items, onPick }: { items: VideoSubject[]; onPick: (s: VideoSubject) => void }) {
+  const tr = useCoreText();
   return (
     <>
       <div className="px-3 pb-0.5 pt-1.5 text-[10px] font-medium uppercase tracking-wide text-[var(--text-muted)]">
-        Video of
+        {tr("interface:videoOf")}
       </div>
       {items.map((s) => (
         <ContextMenuItem

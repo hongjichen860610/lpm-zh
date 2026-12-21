@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { FIELD_CLASS } from "../ui/fields";
@@ -14,10 +15,11 @@ export function PasswordField({
   placeholder: string;
   disabled: boolean;
 }) {
+  const tr = useCoreText();
   const [shown, setShown] = useState(false);
   return (
     <label className="flex min-w-0 flex-col gap-1 text-[11px] font-medium text-[var(--text-secondary)]">
-      Password
+      {tr("connected:password")}
       <span className="relative block">
         <input
           type={shown ? "text" : "password"}
@@ -31,7 +33,7 @@ export function PasswordField({
         />
         <button
           type="button"
-          aria-label={shown ? "Hide password" : "Show password"}
+          aria-label={shown ? tr("connected:hidePassword") : tr("connected:showPassword")}
           aria-pressed={shown}
           disabled={disabled}
           onClick={() => setShown(!shown)}

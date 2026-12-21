@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useMemo, useState } from "react";
 import { AlertCircle } from "lucide-react";
 import {
@@ -26,6 +27,7 @@ const noop = () => {};
 // editor: both side by side, and a warning naming what the user wrote that the
 // new one leaves out.
 export function AIConfigReview({ current, generated, onDiscard, onApply }: AIConfigReviewProps) {
+  const tr = useCoreText();
   const [keepActions, setKeepActions] = useState(false);
   const initialLost = useMemo(() => lostEntries(current, generated), [current, generated]);
   const canKeep = initialLost !== null && lostActionCount(initialLost) > 0;
@@ -42,7 +44,7 @@ export function AIConfigReview({ current, generated, onDiscard, onApply }: AICon
   return (
     <div className="flex min-h-0 flex-col">
       <div className="flex items-baseline gap-3">
-        <h3 className="text-base font-semibold text-[var(--text-primary)]">Review generated config</h3>
+        <h3 className="text-base font-semibold text-[var(--text-primary)]">{tr("interface:reviewGeneratedConfig")}</h3>
         <LineCounts added={stats.added} removed={stats.removed} className="text-xs" />
       </div>
 
@@ -59,7 +61,7 @@ export function AIConfigReview({ current, generated, onDiscard, onApply }: AICon
                 checked={keepActions}
                 onChange={(e) => setKeepActions(e.target.checked)}
               />
-              Keep my actions too
+              {tr("interface:keepMyActionsToo")}
             </label>
           )}
         </div>
@@ -72,8 +74,8 @@ export function AIConfigReview({ current, generated, onDiscard, onApply }: AICon
       )}
 
       <div className="mt-4 grid grid-cols-2 text-[10px] font-medium uppercase tracking-[0.08em] text-[var(--text-secondary)]">
-        <span>Current</span>
-        <span className="pl-3">Generated</span>
+        <span>{tr("git:current")}</span>
+        <span className="pl-3">{tr("interface:generated")}</span>
       </div>
       <div className="mt-1.5 h-[min(56vh,560px)] overflow-hidden rounded-md border border-[var(--border)]">
         <FilesDiffEditor
@@ -91,14 +93,14 @@ export function AIConfigReview({ current, generated, onDiscard, onApply }: AICon
           onClick={onDiscard}
           className="rounded-md px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
         >
-          Discard
+          {tr("workspace:discard")}
         </button>
         <div className="flex gap-2">
           <button
             onClick={() => onApply(result, false)}
             className="rounded-md border border-[var(--border)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-hover)]"
           >
-            Apply
+            {tr("interface:apply")}
           </button>
           <button
             onClick={() => onApply(result, true)}
@@ -106,7 +108,7 @@ export function AIConfigReview({ current, generated, onDiscard, onApply }: AICon
             title={invalid ? "Fix it in the editor with Apply first" : undefined}
             className="rounded-md bg-[var(--text-primary)] px-3 py-1.5 text-xs font-medium text-[var(--bg-primary)] transition-all hover:opacity-90 disabled:opacity-40"
           >
-            Apply &amp; Save
+            {tr("interface:applySave")}
           </button>
         </div>
       </div>

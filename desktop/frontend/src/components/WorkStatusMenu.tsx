@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useEffect, useRef } from "react";
 import { ContextMenuShell } from "./ui/ContextMenuShell";
 import { WorkStatusMenuItems, type WorkStatusMenuItemsProps } from "./WorkStatusMenuItems";
@@ -14,6 +15,7 @@ const HALF_WIDTH = 100;
 /** The Status menu on its own, as its key opens it: beside the project's row,
  *  or at the top of the window when the sidebar doesn't show it. */
 export function WorkStatusMenu({ anchor, projectLabel, ...items }: WorkStatusMenuProps) {
+  const tr = useCoreText();
   const body = useRef<HTMLDivElement>(null);
   // Opened from the keyboard, so the arrow keys and Enter work on it at once.
   useEffect(() => {
@@ -25,7 +27,7 @@ export function WorkStatusMenu({ anchor, projectLabel, ...items }: WorkStatusMen
   return (
     <ContextMenuShell {...place} minWidth={200} onClose={items.onClose}>
       <div className="truncate px-3 pb-1 pt-0.5 text-[10px] font-medium text-[var(--text-muted)]">
-        Status · {projectLabel}
+        {tr("interface:status")} {projectLabel}
       </div>
       <div ref={body}>
         <WorkStatusMenuItems {...items} />

@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
 import { Plus, Search } from "lucide-react";
 import { allCommands, commandKey, type CommandScope, type LpmCommand, type LpmCommandLists } from "../../lpmCommands";
@@ -70,6 +71,7 @@ export function CommandTree({
   onRenameFolder,
   onDeleteFolder,
 }: CommandTreeProps) {
+  const tr = useCoreText();
   const tree = useMemo(() => commandTree(lists, query, sort), [lists, query, sort]);
   const running = useMemo(() => runningKeys(lists), [lists]);
   const folds = useSkillFolds(projectName, visible);
@@ -194,14 +196,14 @@ export function CommandTree({
               onKeyDown={onSearchKey}
               onFocus={() => setSearchFocused(true)}
               onBlur={() => setSearchFocused(false)}
-              placeholder="Search skills"
-              aria-label="Search skills"
-              title={`Search skills (${chordLabel(FIND)})`}
+              placeholder={tr("workspace:searchSkills")}
+              aria-label={tr("workspace:searchSkills")}
+              title={tr("workspace:searchSkillsKeys", { keys: chordLabel(FIND) })}
               className="min-w-0 flex-1 bg-transparent text-[12.5px] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)]"
             />
             {searching && (
               <span className="shrink-0 text-[11px] tabular-nums" aria-live="polite">
-                {matched} {matched === 1 ? "skill" : "skills"}
+                {tr("workspace:skillCount", { count: matched })}
               </span>
             )}
           </label>
@@ -212,7 +214,7 @@ export function CommandTree({
             className="flex shrink-0 items-center gap-1 rounded-md bg-[var(--accent-cyan)] px-2.5 py-1 text-[11.5px] font-semibold text-[var(--bg-primary)] hover:brightness-110"
           >
             <Plus size={12} strokeWidth={2.5} />
-            New
+            {tr("workspace:new")}
           </button>
         </div>
         <div
@@ -222,11 +224,11 @@ export function CommandTree({
         >
           {lists.projectError && (
             <p className="mx-1 rounded-md bg-[var(--accent-amber)]/10 px-2 py-1.5 text-[11px] leading-snug text-[var(--accent-amber-text)]">
-              Couldn't read this project's commands: {lists.projectError}
+              {tr("workspace:couldnTReadThisProjectSCommands")} {lists.projectError}
             </p>
           )}
           {tree.length === 0 ? (
-            <p className="px-2 py-6 text-center text-[12px] text-[var(--text-muted)]">No skills match.</p>
+            <p className="px-2 py-6 text-center text-[12px] text-[var(--text-muted)]">{tr("workspace:noSkillsMatch")}</p>
           ) : (
             tree.map((node) => (
               <CommandTreeScope

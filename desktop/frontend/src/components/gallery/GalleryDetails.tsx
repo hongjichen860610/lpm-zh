@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { AtSign, Copy, FolderOpen, Trash2 } from "lucide-react";
 import { agentName } from "../../agentHandoff";
 import type { GalleryItem } from "../../gallery/galleryModel";
@@ -42,6 +43,7 @@ export function GalleryDetails({
   onMention,
   onTrash,
 }: GalleryDetailsProps) {
+  const tr = useCoreText();
   const own: [string, string][] =
     item.kind === "image"
       ? [
@@ -65,27 +67,27 @@ export function GalleryDetails({
 
   return (
     <aside
-      aria-label="About this file"
+      aria-label={tr("interface:aboutThisFile")}
       className="flex w-[320px] shrink-0 flex-col border-l border-[var(--border)] bg-[var(--bg-primary)] text-[var(--text-primary)]"
     >
       <div className="flex min-h-0 flex-1 flex-col gap-[22px] overflow-y-auto p-[18px]">
         {item.prompt && (
           <section className="flex flex-col gap-2">
-            <h2 className={DETAILS_HEADING}>Prompt</h2>
+            <h2 className={DETAILS_HEADING}>{tr("workflow:prompt")}</h2>
             <p className="whitespace-pre-wrap break-words text-[13px] leading-[1.55]">{item.prompt}</p>
             <button
               type="button"
               onClick={() => void copyText(item.prompt, "Prompt copied")}
               className="self-start rounded-md border border-[var(--border)] px-2 py-1 text-[11px] font-medium transition-colors hover:bg-[var(--bg-active)]"
             >
-              Copy prompt
+              {tr("interface:copyPrompt")}
             </button>
           </section>
         )}
         {item.kind === "video" && item.chapters.length > 0 && <GalleryChapters chapters={item.chapters} video={video} />}
         {facts.length > 0 && (
           <section className="flex flex-col gap-2">
-            <h2 className={DETAILS_HEADING}>Made with lpm</h2>
+            <h2 className={DETAILS_HEADING}>{tr("interface:madeWithLpm")}</h2>
             <dl className="flex flex-col gap-1.5 text-[12px]">
               {facts.map(([k, v]) => (
                 <div key={k} className="flex justify-between gap-4">
@@ -97,7 +99,7 @@ export function GalleryDetails({
           </section>
         )}
         <section className="flex flex-col gap-2">
-          <h2 className={DETAILS_HEADING}>File</h2>
+          <h2 className={DETAILS_HEADING}>{tr("interface:fileAlt")}</h2>
           <code className="block break-all rounded-md border border-[var(--border)] bg-[var(--bg-secondary)] px-[9px] py-[7px] font-mono text-[11px] leading-normal">
             {path}
           </code>
@@ -108,7 +110,7 @@ export function GalleryDetails({
             </button>
             <button type="button" onClick={() => void copyText(path, "Path copied")} className={ACTION}>
               <Copy size={12} />
-              Copy path
+              {tr("workflow:copyPath")}
             </button>
             <button
               type="button"
@@ -130,7 +132,7 @@ export function GalleryDetails({
           className={`flex h-8 items-center justify-center gap-1.5 rounded-lg text-[12px] font-medium ${BTN_PRIMARY_TONE} disabled:cursor-default disabled:opacity-40`}
         >
           <AtSign size={13} strokeWidth={2.2} />
-          Use in prompt
+          {tr("interface:useInPrompt")}
         </button>
         <p className="text-center text-[11px] leading-[1.45] text-[var(--text-muted)]">{mentionHint}</p>
       </div>

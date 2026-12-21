@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LoaderCircle, RefreshCw } from "lucide-react";
 import { AgentUsageMachines } from "../../bridge/commands";
@@ -29,6 +30,7 @@ import { useAppStore } from "../store/app";
 import { displayNameForProjectName } from "./ProjectNameDisplay";
 
 export function StatsView() {
+  const tr = useCoreText();
   const [days, setDays] = useState(30);
   const [machine, setMachine] = useState(ALL_MACHINES);
   const [stats, setStats] = useState<AgentUsageStats | null>(null);
@@ -92,7 +94,7 @@ export function StatsView() {
     >
       <GlobalPageHeader
         wide
-        title="Stats"
+        title={tr("navigation:stats")}
         badge={
           (scope.project || view.rangeText) && (
             <span className="flex min-w-0 items-center gap-1.5">
@@ -136,8 +138,8 @@ export function StatsView() {
             <button
               onClick={() => void load(true)}
               disabled={loading}
-              aria-label="Refresh stats"
-              title="Refresh"
+              aria-label={tr("interface:refreshStats")}
+              title={tr("terminal:refresh")}
               className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] text-[var(--text-muted)] transition-colors duration-[120ms] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--accent-blue)] disabled:opacity-50"
             >
               {loading ? <LoaderCircle size={14} className="animate-spin" /> : <RefreshCw size={14} />}
@@ -149,12 +151,12 @@ export function StatsView() {
       <StatsScroll>
         {error && (
           <div className="flex items-center justify-between gap-4 rounded-xl border border-[var(--accent-red)]/30 bg-[var(--accent-red)]/8 px-4 py-3 text-sm text-[var(--accent-red-text)]">
-            <span>Could not load agent stats: {error}</span>
+            <span>{tr("interface:couldNotLoadAgentStats")} {error}</span>
             <button
               onClick={() => void load()}
               className="shrink-0 rounded font-medium underline underline-offset-2 hover:no-underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--accent-blue)]"
             >
-              Try again
+              {tr("workflow:tryAgain")}
             </button>
           </div>
         )}
@@ -224,11 +226,11 @@ export function StatsView() {
                 {several
                   ? `Each ${noun.one} reads its own history and shares only usage numbers.`
                   : `Usage metadata stays on ${MACHINE.thisMachine}.`}{" "}
-                Prompts and responses are not included.
+                {tr("interface:promptsAndResponsesAreNotIncluded")}
               </span>
               <span>
-                {totalFiles.toLocaleString()} {several ? "" : "local "}history files scanned
-                {several && filesWhere ? ` ${filesWhere}` : ""} · SSH projects excluded
+                {totalFiles.toLocaleString()} {several ? "" : "local "}{tr("interface:historyFilesScanned")}
+                {several && filesWhere ? ` ${filesWhere}` : ""} {tr("interface:sshProjectsExcluded")}
               </span>
             </div>
           </div>

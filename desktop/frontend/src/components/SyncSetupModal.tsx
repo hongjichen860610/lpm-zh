@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "../notifications/toast";
 import { FolderSync, X } from "lucide-react";
@@ -43,6 +44,7 @@ export function SyncSetupModal({
   macName,
   onClose,
 }: SyncSetupModalProps) {
+  const tr = useCoreText();
   const [run, setRun] = useState<SyncProgress | null>(null);
   const [error, setError] = useState("");
   const idRef = useRef<string | null>(null);
@@ -138,17 +140,17 @@ export function SyncSetupModal({
         </div>
         <div className="min-w-0">
           <h3 className="text-[15px] font-semibold leading-tight text-[var(--text-primary)]">
-            Sync to {MACHINE.thisMachine}
+            {tr("interface:syncTo")} {MACHINE.thisMachine}
           </h3>
           <p className="mt-1 text-[12px] leading-snug text-[var(--text-muted)]">
-            <span className="font-mono text-[var(--text-secondary)]">{remoteName}</span> from{" "}
+            <span className="font-mono text-[var(--text-secondary)]">{remoteName}</span> {tr("connected:from")}{" "}
             <span className="text-[var(--text-secondary)]">{macName}</span>
           </p>
         </div>
         <button
           type="button"
           onClick={requestClose}
-          aria-label="Close"
+          aria-label={tr("navigation:close")}
           className="-mr-1 -mt-1 ml-auto shrink-0 rounded-md p-1 text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
         >
           <X size={16} />

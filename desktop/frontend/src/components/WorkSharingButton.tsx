@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useAnchoredPanel } from "../hooks/useAnchoredPanel";
@@ -15,6 +16,7 @@ const MENU_WIDTH = 372;
 // The footer's button for which computers take the project's heavy work, there
 // only once a connected one lets agents here run commands on it.
 export function WorkSharingButton({ projectName, active }: { projectName: string; active: boolean }) {
+  const tr = useCoreText();
   const controls = useWorkSharing(projectName, active);
   const { work, refresh } = controls;
   const { computers } = work;
@@ -50,7 +52,7 @@ export function WorkSharingButton({ projectName, active }: { projectName: string
         }}
         aria-expanded={open}
         aria-haspopup="dialog"
-        title="Computers that run this project's heavy work"
+        title={tr("interface:computersThatRunThisProjectSHeavy")}
         className={`${FOOTER_PILL_CLASS} rounded-md ${
           on.length > 1 ? "!border-[color-mix(in_srgb,var(--accent-green)_45%,transparent)]" : ""
         }`}

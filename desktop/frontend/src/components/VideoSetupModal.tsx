@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { BrowserOpenURL } from "../../bridge/runtime";
 import { closeVideoSetup, installVideoSetup, useVideoSetup } from "../store/videoSetup";
 import { videoSetupQueue, videoSetupRows } from "../videoSetup";
@@ -16,6 +17,7 @@ const PRIMARY_BTN =
 // leaves an install running; Video turns on when it's done. Mounted once per
 // window: the setup is the Mac's, not one terminal's.
 export function VideoSetupModal() {
+  const tr = useCoreText();
   const open = useVideoSetup((s) => s.open);
   const parts = useVideoSetup((s) => s.parts);
   const running = useVideoSetup((s) => s.running);
@@ -42,9 +44,9 @@ export function VideoSetupModal() {
           <VideoIcon />
         </span>
         <div className="min-w-0 pt-0.5">
-          <h3 className="text-[15px] font-semibold tracking-[-0.01em] text-[var(--text-primary)]">Set up video answers</h3>
+          <h3 className="text-[15px] font-semibold tracking-[-0.01em] text-[var(--text-primary)]">{tr("interface:setUpVideoAnswers")}</h3>
           <p className="mt-0.5 text-[12px] leading-relaxed text-[var(--text-muted)]">
-            A one-time setup on this Mac. After it, any prompt can come back as a narrated video.
+            {tr("interface:aOneTimeSetupOnThisMac")}
           </p>
         </div>
       </div>
@@ -60,7 +62,7 @@ export function VideoSetupModal() {
             onClick={() => BrowserOpenURL(HOMEBREW_URL)}
             className="mr-auto text-left text-[11px] text-[var(--text-muted)] underline-offset-2 hover:text-[var(--text-primary)] hover:underline"
           >
-            Install Homebrew from brew.sh, then try again
+            {tr("interface:installHomebrewFromBrewShThenTry")}
           </button>
         ) : (
           <span className="mr-auto text-[11px] text-[var(--text-muted)]">

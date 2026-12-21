@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { Braces, FolderSearch, Globe, Pencil, Trash2 } from "lucide-react";
 import { revealLabel } from "../../machineWords";
 import { everywhereAgents, sourcePath, type McpAgent, type McpServerRow } from "../../mcpServers";
@@ -25,6 +26,7 @@ const ICON = 12;
 // A server's ⋯ menu: Edit, Remove, Reveal its file, Copy JSON, and the switch
 // of an agent that runs it in every project.
 export function McpServerMenu({ row, anchor, actions, onClose }: McpServerMenuProps) {
+  const tr = useCoreText();
   const run = (action: () => void) => () => {
     onClose();
     action();
@@ -34,7 +36,7 @@ export function McpServerMenu({ row, anchor, actions, onClose }: McpServerMenuPr
     <ContextMenuShell anchor={anchor} align="end" onClose={onClose}>
       <ContextMenuItem
         icon={<Pencil size={ICON} />}
-        label="Edit"
+        label={tr("workspace:edit")}
         disabled={!row.editable}
         title={row.editable ? undefined : row.problem?.text}
         onClick={run(() => actions.open(row))}
@@ -43,7 +45,7 @@ export function McpServerMenu({ row, anchor, actions, onClose }: McpServerMenuPr
         <ContextMenuItem
           key={a.agent}
           icon={<Globe size={ICON} />}
-          label={a.on ? "Turn off in Codex, all projects" : "Turn on in Codex, all projects"}
+          label={a.on ? tr("workspace:turnOffInCodexAllProjects") : tr("workspace:turnOnInCodexAllProjects")}
           onClick={run(() => actions.setOn(row, !a.on, a.agent))}
         />
       ))}
@@ -53,13 +55,13 @@ export function McpServerMenu({ row, anchor, actions, onClose }: McpServerMenuPr
       )}
       <ContextMenuItem
         icon={<Braces size={ICON} />}
-        label="Copy JSON"
-        description="Written values become ${NAME}"
+        label={tr("workspace:copyJson")}
+        description={tr("workspace:writtenValuesBecomeName")}
         disabled={!row.editable}
         onClick={run(() => actions.copyJson(row))}
       />
       <ContextMenuSeparator />
-      <ContextMenuItem icon={<Trash2 size={ICON} />} label="Remove" destructive onClick={run(() => actions.remove(row))} />
+      <ContextMenuItem icon={<Trash2 size={ICON} />} label={tr("workspace:removeAlt")} destructive onClick={run(() => actions.remove(row))} />
     </ContextMenuShell>
   );
 }

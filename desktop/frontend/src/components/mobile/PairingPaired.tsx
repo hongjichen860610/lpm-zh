@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useState } from "react";
 import { Check } from "lucide-react";
 import { RenameDeviceModal } from "./RenameDeviceModal";
@@ -17,6 +18,7 @@ export function PairingPaired({
   onRename?: (id: string, name: string) => void;
   onDone: () => void;
 }) {
+  const tr = useCoreText();
   const [renaming, setRenaming] = useState(false);
   const name = deviceName(device);
 
@@ -32,17 +34,17 @@ export function PairingPaired({
         >
           <Check size={20} strokeWidth={2.5} />
         </div>
-        <h3 className="mt-3 text-base font-semibold text-[var(--text-primary)]">{name} paired</h3>
-        <p className="mt-1 text-xs text-[var(--text-muted)]">It can now see and control {machine}.</p>
+        <h3 className="mt-3 text-base font-semibold text-[var(--text-primary)]">{name} {tr("connected:paired")}</h3>
+        <p className="mt-1 text-xs text-[var(--text-muted)]">{tr("connected:itCanNowSeeAndControl")} {machine}.</p>
       </div>
       <div className="mt-5 flex justify-end gap-2">
         {onRename && (
           <button onClick={() => setRenaming(true)} className={SECONDARY_BUTTON}>
-            Rename
+            {tr("connected:rename")}
           </button>
         )}
         <button onClick={onDone} className={PRIMARY_BUTTON}>
-          Done
+          {tr("connected:done")}
         </button>
       </div>
       {onRename && (

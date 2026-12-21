@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useCallback } from "react";
 import { Grip, Wifi } from "lucide-react";
 import { PeerHostSetConfig } from "../../../bridge/commands";
@@ -16,7 +17,7 @@ import { BuiltInTailscaleRow } from "../mobile/BuiltInTailscaleRow";
 import { ReachOptions } from "../mobile/ReachOptions";
 import { RemoteNotice } from "../RemoteNotice";
 import { REMOTE_TONE_STYLE } from "../../remoteStatus";
-import { MACHINE as M } from "../../machineWords";
+import { MACHINE as M } from "../../i18n/machineLabels";
 
 /** Allow control of this machine, and every way another one reaches it, in one
  *  card laid out like the Phone pane's. */
@@ -30,6 +31,7 @@ export function ThisMachineCard({
   // A machine this one connects to is reached over Tailscale right now.
   peersOverTailscale: boolean;
 }) {
+  const tr = useCoreText();
   const tailnet = useTailnetState();
   const keepAwake = useKeepAwake();
   const appIp = tailnet.state.systemIp;
@@ -63,12 +65,12 @@ export function ThisMachineCard({
             <LaptopIcon size={17} />
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-semibold text-[var(--text-primary)]">Allow control of {M.thisMachine}</p>
+            <p className="text-sm font-semibold text-[var(--text-primary)]">{tr("connected:allowControlOf")} {M.thisMachine}</p>
             <StatusLine tone={headline.tone} text={headline.text} className="mt-0.5 text-[12px]" />
           </div>
           <Toggle
             enabled={host.enabled}
-            aria-label={`Allow control of ${M.thisMachine}`}
+            aria-label={tr("connected:allowControlOfDevice", { device: M.thisMachine })}
             onChange={(v) => void applyHost({ enabled: v })}
           />
         </div>
@@ -81,19 +83,19 @@ export function ThisMachineCard({
             deviceOnTailscale={peersOverTailscale}
           />
           {appIp && (
-            <WayInRow icon={<Grip size={16} />} title="Tailscale app" subtitle={`Running on ${M.thisMachine} · ${appIp}`}>
+            <WayInRow icon={<Grip size={16} />} title={tr("connected:tailscaleApp")} subtitle={tr("connected:runningOnDeviceIp", { device: M.thisMachine, ip: appIp })}>
               <RouteChip state={route} />
             </WayInRow>
           )}
           <WayInRow
             icon={<Wifi size={16} />}
-            title="Same network"
+            title={tr("connected:sameNetwork")}
             subtitle={
               host.lanHost
-                ? `${host.lanHost} · only while ${M.otherMachine} is on this network`
+                ? tr("connected:hostOnlyWhileDeviceIsOnThis", { host: host.lanHost, device: M.otherMachine })
                 : host.enabled
-                  ? "No network address yet"
-                  : "Turns on with Allow control"
+                  ? tr("connected:noNetworkAddressYet")
+                  : tr("connected:turnsOnWithAllowControl")
             }
           >
             <RouteChip state={host.lanHost ? route : "off"} />

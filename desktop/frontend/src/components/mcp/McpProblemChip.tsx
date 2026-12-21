@@ -1,15 +1,16 @@
+import { i18n } from "../../i18n";
 import { AlertTriangle } from "lucide-react";
 import type { McpProblem, McpProblemKind } from "../../mcpServers";
 
 const SHORT: Record<McpProblemKind, string> = {
-  unreadable: "Can't edit",
-  approval: "Not allowed yet",
-  trust: "Folder not trusted",
-  differs: "Set up differently",
-  accounts: "Some accounts",
-  secret: "Secret in file",
-  shadowed: "Replaced here",
-  twice: "Defined twice",
+  get unreadable() { return i18n.t("workspace:canTEdit"); },
+  get approval() { return i18n.t("workspace:notAllowedYet"); },
+  get trust() { return i18n.t("workspace:folderNotTrusted"); },
+  get differs() { return i18n.t("workspace:setUpDifferently"); },
+  get accounts() { return i18n.t("workspace:someAccounts"); },
+  get secret() { return i18n.t("workspace:secretInFile"); },
+  get shadowed() { return i18n.t("workspace:replacedHere"); },
+  get twice() { return i18n.t("workspace:definedTwice"); },
 };
 
 // The one thing worth knowing about a server, short; the whole sentence on hover.

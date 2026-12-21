@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useState } from "react";
 import {
   DndContext,
@@ -41,6 +42,7 @@ export function CodexStatusLineEditor({
   onItemsChange: (items: string[], undoLabel?: string) => void;
   onUndo: () => void;
 }) {
+  const tr = useCoreText();
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const sortableIds = items.map((item, index) => `${item}:${index}`);
   const used = new Set(items);
@@ -67,8 +69,8 @@ export function CodexStatusLineEditor({
 
   return (
     <StatusLineSection
-      title="Arrange your items"
-      description="Drag to reorder. Remove every item to hide the line."
+      title={tr("interface:arrangeYourItems")}
+      description={tr("interface:dragToReorderRemoveEveryItemTo")}
     >
       <section className={`${CARD_CLASS} @container overflow-hidden`}>
         <div className="space-y-4 p-4">
@@ -91,7 +93,7 @@ export function CodexStatusLineEditor({
                       disabled={disabled}
                       className={`${BTN_SECONDARY} inline-flex shrink-0 items-center gap-1.5`}
                     >
-                      <Undo2 size={13} /> Undo
+                      <Undo2 size={13} /> {tr("workflow:undo")}
                     </button>
                   </span>
                 )
@@ -100,7 +102,7 @@ export function CodexStatusLineEditor({
               <SortableContext items={sortableIds} strategy={rectSortingStrategy}>
                 {items.length === 0 ? (
                   <span className="m-auto text-[12px] text-[var(--text-muted)]">
-                    No status line. Pick a layout above or add an item to bring it back.
+                    {tr("interface:noStatusLinePickALayoutAbove")}
                   </span>
                 ) : (
                   items.map((item, index) => (
@@ -134,10 +136,10 @@ export function CodexStatusLineEditor({
           <div>
             <div className="mb-2">
               <h3 className="text-[12px] font-medium text-[var(--text-secondary)]">
-                Add an item
+                {tr("interface:addAnItem")}
               </h3>
               <p className="mt-0.5 text-[12px] text-[var(--text-muted)]">
-                Codex omits items when their value is unavailable.
+                {tr("interface:codexOmitsItemsWhenTheirValueIs")}
               </p>
             </div>
             <div className="divide-y divide-[var(--border)]/60">
@@ -179,7 +181,7 @@ export function CodexStatusLineEditor({
             </div>
             {CODEX_STATUS_LINE_OPTIONS.every((option) => used.has(option.id)) && (
               <p className="py-2 text-[12px] text-[var(--text-muted)]">
-                Every supported Codex item is already in your status line.
+                {tr("interface:everySupportedCodexItemIsAlreadyIn")}
               </p>
             )}
           </div>

@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { LoaderCircle, X } from "lucide-react";
 import { CheckIcon } from "../icons";
 import {
@@ -46,9 +47,10 @@ export function ServerSetupSteps({
   host: string;
   waiting: boolean;
 }) {
+  const tr = useCoreText();
   return (
     <ol
-      aria-label={`Setting up ${host}`}
+      aria-label={tr("connected:settingUpHost", { host })}
       aria-live="polite"
       className="flex flex-col gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--bg-secondary)] px-3 py-2.5"
     >
@@ -68,7 +70,7 @@ export function ServerSetupSteps({
             {percent != null && (
               <div
                 role="progressbar"
-                aria-label="Downloading lpm"
+                aria-label={tr("connected:downloadingLpm")}
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={percent}

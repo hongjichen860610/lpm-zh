@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { ChevronRight } from "lucide-react";
 import { useClaudeAccountsOf } from "../../hooks/useClaudeAccountsOf";
 import { peerSlugOf } from "../../peer/markers";
@@ -37,23 +38,24 @@ export function ClaudeAccountField({
   onChange: (patch: Partial<ConfigForm>) => void;
 }) {
   // Null while a paired machine's are loading, or from one too old to share them.
+  const tr = useCoreText();
   const machine = useClaudeAccountsOf(projectName);
   const accounts = machine?.accounts ?? [];
   const unlisted = Boolean(form.claudeAccount) && !accounts.some((a) => a.id === form.claudeAccount);
 
   return (
     <div className="min-w-0">
-      <ConfigField label="Claude account">
+      <ConfigField label={tr("workspace:claudeAccount")}>
         <ConfigSelect
           value={claudeChoiceValue(form)}
           onChange={(v) => onChange(claudeChoicePatch(v, form))}
           invalid={unlisted && machine !== null}
           options={[
-            ...(form.parentName ? [{ value: INHERIT_OPTION, label: "Inherit from parent" }] : []),
+            ...(form.parentName ? [{ value: INHERIT_OPTION, label: tr("workspace:inherit") }] : []),
             // With no account added yet the main pool is the main login alone.
-            { value: MAIN_OPTION, label: accounts.length === 0 ? "Main account" : "Main accounts" },
-            ...(form.claudeAccounts?.length ? [{ value: LIST_OPTION, label: "Own list (set in the project menu)" }] : []),
-            { value: "", label: "Main login only" },
+            { value: MAIN_OPTION, label: accounts.length === 0 ? tr("workspace:primary") : tr("workspace:mainAccounts") },
+            ...(form.claudeAccounts?.length ? [{ value: LIST_OPTION, label: tr("workspace:ownList") }] : []),
+            { value: "", label: tr("workspace:mainLoginOnly") },
             ...accounts.map((a) => {
               const email = machine?.statuses[a.id]?.email;
               return { value: a.id, label: email ? `${a.label} — ${email}` : a.label };
@@ -62,7 +64,7 @@ export function ClaudeAccountField({
               ? [
                   {
                     value: form.claudeAccount,
-                    label: machine ? "Removed account" : "Own account (set in the project menu)",
+                    label: machine ? tr("workspace:removed") : tr("workspace:ownAccount"),
                   },
                 ]
               : []),
@@ -74,7 +76,7 @@ export function ClaudeAccountField({
         onClick={() => openClaudeAccountSettings(peerSlugOf(projectName))}
         className={`-ml-1.5 mt-1 ${TEXT_ACTION}`}
       >
-        Manage accounts
+        {tr("workspace:manage")}
         <ChevronRight size={12} strokeWidth={2} className="-mr-0.5" />
       </button>
     </div>

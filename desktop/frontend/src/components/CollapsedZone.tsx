@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useDroppable } from "@dnd-kit/core";
 import { type KeyboardEvent, type MouseEvent, type ReactNode, useCallback, useEffect, useRef } from "react";
 import { useHoverPopup } from "../hooks/useHoverPopup";
@@ -37,6 +38,7 @@ interface CollapsedZoneProps {
 }
 
 export function CollapsedZone({ zone, display, dragging, buttonDrag, ownsDrag, onExpand, onContextMenu, children }: CollapsedZoneProps) {
+  const tr = useCoreText();
   const anchorRef = useRef<HTMLDivElement>(null);
   const labelRef = useRef<HTMLButtonElement>(null);
   // Mounted by a fold, often under the pointer that folded it.
@@ -123,8 +125,8 @@ export function CollapsedZone({ zone, display, dragging, buttonDrag, ownsDrag, o
       </button>
       <button
         type="button"
-        aria-label="Expand zone"
-        title="Expand zone"
+        aria-label={tr("services:expandZone")}
+        title={tr("services:expandZone")}
         onClick={onExpand}
         onPointerDown={(e) => e.stopPropagation()}
         className={`${classes.expand} transition-colors duration-100 ${classes.text} ${classes.hover}`}

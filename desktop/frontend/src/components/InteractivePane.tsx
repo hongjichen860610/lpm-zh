@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useRef, useEffect, useImperativeHandle, useState, type Ref } from "react";
 import { Terminal, type IDisposable, type ITheme } from "@xterm/xterm";
 import { FitAddon } from "@xterm/addon-fit";
@@ -1458,6 +1459,7 @@ export function InteractivePane({
   sshRoot = "",
   ref,
 }: InteractivePaneProps) {
+  const tr = useCoreText();
   const containerRef = useRef<HTMLDivElement>(null);
   const sessionRef = useRef<InteractiveSession | null>(null);
   const filterRef = useRef<FilterMirror | null>(null);
@@ -1759,7 +1761,7 @@ export function InteractivePane({
       >
         {!atBottom && (
           <button
-            aria-label="Scroll to bottom"
+            aria-label={tr("interface:scrollToBottom")}
             onClick={scrollToBottom}
             className="absolute bottom-3 right-3 z-10 flex items-center justify-center rounded-full border border-[var(--border)] bg-[var(--terminal-header)] p-1.5 text-[var(--terminal-header-text)] shadow-md transition-colors hover:text-[var(--terminal-tab-active)]"
           >

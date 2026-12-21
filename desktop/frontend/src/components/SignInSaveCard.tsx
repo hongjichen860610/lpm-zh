@@ -1,3 +1,5 @@
+import { MACHINE } from "../i18n/machineLabels";
+import { useCoreText } from "../i18n";
 import { useState } from "react";
 import {
   Folders,
@@ -8,7 +10,6 @@ import {
   UserRound,
 } from "lucide-react";
 import {
-  THIS_COMPUTER,
   type SignInCode,
   type SignInOffer,
   type SignInRule,
@@ -51,6 +52,7 @@ export function SignInSaveCard({
   onSave: (save: SignInSave) => Promise<boolean>;
   onDismiss: () => void;
 }) {
+  const tr = useCoreText();
   const [username, setUsername] = useState(offer.username);
   const [share, setShare] = useState<SignInShare>(offer.share);
   const [picked, setPicked] = useState<string[]>(offer.sharedWith);
@@ -117,16 +119,16 @@ export function SignInSaveCard({
             className="text-sm font-semibold text-[var(--text-primary)]"
           >
             {offer.update
-              ? "Update the saved login for agents"
-              : "Save this login for agents"}
+              ? tr("interface:updateTheSavedLoginForAgents")
+              : tr("interface:saveThisLoginForAgents")}
           </h2>
           <p className="truncate text-[11px] text-[var(--text-muted)]">
-            {`${name} · you signed in to ${offer.site}`}
+            {tr("interface:nameYouSignedInToSite", { name, site: offer.site })}
           </p>
           <p className="mt-1 text-[12px] leading-snug text-[var(--text-secondary)]">
             {offer.asked
-              ? `lpm fills it only on this exact address, and uses it when an agent asks for ${offer.asked}.`
-              : "lpm fills it only on this exact address."}
+              ? tr("interface:lpmFillsItOnlyOnThisExactAlt", { site: offer.asked })
+              : tr("interface:lpmFillsItOnlyOnThisExact")}
           </p>
         </div>
       </div>
@@ -135,12 +137,12 @@ export function SignInSaveCard({
         <div className="rounded-lg border border-[var(--border)] bg-[var(--bg-primary)]">
           <SignInSettingRow
             icon={<Folders size={14} />}
-            label="Which projects"
+            label={tr("workflow:whichProjects")}
             value={
               <>
                 {shareSummary(share, name, picked.map(nameOf))}
                 {share === "pick" && picked.length === 0 && (
-                  <span className={AMBER}>{" · pick at least one"}</span>
+                  <span className={AMBER}>{tr("interface:pickAtLeastOne")}</span>
                 )}
               </>
             }
@@ -148,7 +150,7 @@ export function SignInSaveCard({
           >
             <SignInSegmented
               hideLegend
-              legend="Which projects"
+              legend={tr("workflow:whichProjects")}
               value={share}
               choices={shares}
               onChange={setShare}
@@ -169,20 +171,19 @@ export function SignInSaveCard({
 
           <SignInSettingRow
             icon={<ShieldCheck size={14} />}
-            label="When an agent needs it"
+            label={tr("connected:whenAnAgentNeedsIt")}
             value={
               <>
                 {label(rules, rule)}
                 {offer.sensitive && rule === "touchId" && (
                   <span className={AMBER}>
-                    {" · suggested: it reaches email or money"}
+                    {tr("interface:suggestedItReachesEmailOrMoney")}
                   </span>
                 )}
                 {offer.sensitive && rule === "always" && (
                   <span className={`mt-1 flex items-start gap-1.5 leading-snug ${AMBER}`}>
                     <TriangleAlert size={12} className="mt-0.5 shrink-0" />
-                    This account can reach your email, money or other accounts.
-                    Agents could sign in to it with no one watching.
+                    {tr("interface:thisAccountCanReachYourEmailMoney")}
                   </span>
                 )}
               </>
@@ -191,7 +192,7 @@ export function SignInSaveCard({
           >
             <SignInSegmented
               hideLegend
-              legend="When an agent needs it"
+              legend={tr("connected:whenAnAgentNeedsIt")}
               value={rule}
               choices={rules}
               onChange={setRule}
@@ -202,17 +203,17 @@ export function SignInSaveCard({
           {fills && (
             <SignInSettingRow
               icon={<Smartphone size={14} />}
-              label="Two-factor code"
+              label={tr("interface:twoFactorCode")}
               value={
                 <>
                   {label(CODE_CHOICES, code)}
                   {code === "key" && offer.hasKey && !key.trim() && (
                     <span className="text-[11.5px] text-[var(--text-muted)]">
-                      {" · saved key kept"}
+                      {tr("interface:savedKeyKept")}
                     </span>
                   )}
                   {needsKey && (
-                    <span className={AMBER}>{" · paste its setup key"}</span>
+                    <span className={AMBER}>{tr("interface:pasteItsSetupKey")}</span>
                   )}
                 </>
               }
@@ -220,7 +221,7 @@ export function SignInSaveCard({
             >
               <SignInSegmented
                 hideLegend
-                legend="Two-factor code"
+                legend={tr("interface:twoFactorCode")}
                 value={code}
                 choices={CODE_CHOICES}
                 onChange={setCode}
@@ -228,15 +229,15 @@ export function SignInSaveCard({
                 detail={
                   code === "key" && (
                     <input
-                      aria-label="Authenticator setup key"
+                      aria-label={tr("connected:authenticatorSetupKey")}
                       value={key}
                       spellCheck={false}
                       autoComplete="off"
                       onChange={(e) => setKey(e.target.value)}
                       placeholder={
                         offer.hasKey
-                          ? "Saved key kept · paste a new one to replace it"
-                          : "Setup key or otpauth:// link"
+                          ? tr("interface:savedKeyKeptPasteANewOne")
+                          : tr("interface:setupKeyOrOtpauthLink")
                       }
                       className={`${FIELD_CLASS} px-2 py-1 font-mono text-[12px]`}
                     />
@@ -248,12 +249,12 @@ export function SignInSaveCard({
 
           <SignInSettingRow
             icon={<UserRound size={14} />}
-            label="Username and password"
+            label={tr("interface:usernameAndPassword")}
             value={
               <span className="flex min-w-0 items-baseline gap-1.5">
                 <span className="truncate">
                   {username.trim() || (
-                    <span className={AMBER}>Type the username</span>
+                    <span className={AMBER}>{tr("interface:typeTheUsername")}</span>
                   )}
                 </span>
                 <span className="shrink-0 text-[var(--text-muted)]">·</span>
@@ -266,7 +267,7 @@ export function SignInSaveCard({
           >
             <div className="flex flex-col gap-1.5">
               <input
-                aria-label="Username"
+                aria-label={tr("interface:username")}
                 value={username}
                 disabled={busy}
                 spellCheck={false}
@@ -275,7 +276,7 @@ export function SignInSaveCard({
                 className={`${FIELD_CLASS} px-2 py-1`}
               />
               <p className="text-[11.5px] text-[var(--text-muted)]">
-                The password is the one you just signed in with.
+                {tr("interface:thePasswordIsTheOneYouJust")}
               </p>
             </div>
           </SignInSettingRow>
@@ -284,7 +285,7 @@ export function SignInSaveCard({
 
       <div className="flex shrink-0 flex-wrap items-center gap-2">
         <span className="min-w-0 flex-[1_1_200px] text-[11px] text-[var(--text-muted)]">
-          {`Kept encrypted on ${THIS_COMPUTER}. Agents never see the password.`}
+          {tr("interface:keptEncryptedOnDeviceAgentsNeverSee", { device: MACHINE.thisMachine })}
         </span>
         <button
           type="button"
@@ -292,7 +293,7 @@ export function SignInSaveCard({
           onClick={onDismiss}
           className={BTN_QUIET}
         >
-          Not now
+          {tr("workflow:notNow")}
         </button>
         <button
           type="button"
@@ -300,7 +301,7 @@ export function SignInSaveCard({
           onClick={() => void save()}
           className={BTN_PRIMARY}
         >
-          {offer.update ? "Update login" : "Save login"}
+          {offer.update ? tr("interface:updateLogin") : tr("interface:saveLogin")}
         </button>
       </div>
     </section>

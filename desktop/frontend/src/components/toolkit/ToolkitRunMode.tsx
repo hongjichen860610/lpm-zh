@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { Plate, agentMark } from "./OptionCard";
 import { OptionSelect } from "./OptionSelect";
 
@@ -24,17 +25,18 @@ export function ToolkitRunMode({
   onManual,
   invocation,
 }: ToolkitRunModeProps) {
+  const tr = useCoreText();
   // The shared folder is read by three CLIs and only Codex is holding back, so
   // saying "agents never trigger it" there would be a promise lpm cannot keep.
   const manualNote = !manualAllowed
-    ? "Skills here always stay open to the agent."
+    ? tr("connected:skillsHereAlwaysStayOpenToThe")
     : shared
-      ? `Runs when you type ${invocation} — only Codex holds it back. Gemini and OpenCode still pick it up on their own.`
-      : `Runs when you type ${invocation} — agents never trigger it, and it costs no context.`;
+      ? tr("connected:runsWhenYouTypeCommandOnlyCodex", { command: invocation })
+      : tr("connected:runsWhenYouTypeCommandAgentsNever", { command: invocation });
 
   return (
     <OptionSelect
-      label="Who runs it"
+      label={tr("connected:whoRunsIt")}
       tone="mode"
       value={manual ? "manual" : "auto"}
       onChange={(id) => onManual(id === "manual")}
@@ -44,13 +46,13 @@ export function ToolkitRunMode({
         {
           id: "auto",
           mark: <Plate kind={agentMark(cli, shared)} quiet />,
-          title: "Your agent, when it fits",
-          note: "Picked up on its own whenever the description matches the task.",
+          title: tr("connected:yourAgentWhenItFits"),
+          note: tr("connected:pickedUpOnItsOwnWheneverThe"),
         },
         {
           id: "manual",
           mark: <Plate kind="prompt" quiet />,
-          title: "Only you",
+          title: tr("connected:onlyYou"),
           note: manualNote,
           disabled: !manualAllowed,
         },

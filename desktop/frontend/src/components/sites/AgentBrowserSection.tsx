@@ -1,7 +1,8 @@
+import { i18n, useCoreText } from "../../i18n";
 import { useState } from "react";
 import { TriangleAlert } from "lucide-react";
 import { AgentBrowserAct } from "../../../bridge/commands";
-import { copiesWord, plural } from "../../projectArchive";
+import { copiesWord } from "../../projectArchive";
 import type {
   AgentBrowserAction,
   AgentBrowserInfo,
@@ -25,32 +26,32 @@ function runningLine(info: AgentBrowserInfo): {
     if (!info.myChrome?.connected)
       return {
         tone: "attention",
-        state: "Not connected",
-        detail: "The lpm extension isn't connected to Chrome",
+        state: i18n.t("workspace:disconnected"),
+        detail: i18n.t("workspace:browserExtension"),
       };
     return {
       tone: "success",
-      state: "Connected",
-      detail: `${info.myChrome.browser || "Chrome"} · agents get their own window`,
+      state: i18n.t("workspace:connected"),
+      detail: i18n.t("workspace:browserWindow", { browser: info.myChrome.browser || "Chrome" }),
     };
   }
   if (!info.running)
     return {
       tone: "neutral",
-      state: "Closed",
-      detail: "Opens when an agent needs it, signed in as before",
+      state: i18n.t("workspace:closed"),
+      detail: i18n.t("workspace:opensLater"),
     };
-  const agents = `${plural(info.connected ?? 0, "agent")} connected`;
+  const agents = i18n.t("workspace:connectedAgents", { count: info.connected ?? 0 });
   if (info.keptOpen)
     return {
       tone: "success",
-      state: "Open",
-      detail: `${agents} · stays until you close it`,
+      state: i18n.t("workspace:browserOpen"),
+      detail: i18n.t("workspace:stays", { agents }),
     };
   return {
     tone: "success",
-    state: "Running",
-    detail: `${agents} · closes after 10 idle minutes, sign-ins stay`,
+    state: i18n.t("workspace:browserRunning"),
+    detail: i18n.t("workspace:idle", { agents }),
   };
 }
 
@@ -72,6 +73,7 @@ export function AgentBrowserSection({
   onServer?: boolean;
   onChanged: () => void;
 }) {
+  const tr = useCoreText();
   const [busy, setBusy] = useState(false);
   const [clearing, setClearing] = useState(false);
   const [extension, setExtension] = useState("");
@@ -83,9 +85,9 @@ export function AgentBrowserSection({
     try {
       const reply = await AgentBrowserAct(project, action, next);
       if (action === "extension") setExtension(reply.myChrome?.extension ?? "");
-      if (action === "clear") toast.success(`Cleared ${name}'s agent browser`);
+      if (action === "clear") toast.success(tr("workspace:browserCleared", { name }));
     } catch (err) {
-      toast.error("The agent browser didn't do that", {
+      toast.error(i18n.t("workspace:browserFail"), {
         description: String(err),
       });
     } finally {
@@ -96,39 +98,36 @@ export function AgentBrowserSection({
 
   return (
     <section className="flex flex-col gap-3">
-      <SitesSectionTitle title="Which browser agents use" />
+      <SitesSectionTitle title={tr("workspace:whichBrowser")} />
       {!info.ok && (
         <p className="text-[12px] text-[var(--accent-red)]">{info.error}</p>
       )}
       <div className="flex flex-wrap gap-2.5">
         <BrowserModeOption
-          title="lpm agent browser"
-          badge="Recommended"
+          title={tr("workspace:agentBrowser")}
+          badge={tr("workspace:recommended")}
           picked={mode === "lpm"}
           disabled={busy}
           onPick={() => void act("use", "lpm")}
         >
           <span className="text-[12px] leading-snug text-[var(--text-muted)]">
-            Chrome with its own profile, just for {name}'s agents. Your everyday
-            Chrome stays private.
+            {tr("workspace:isolatedChrome", { name })}
           </span>
         </BrowserModeOption>
         {!onServer && (
           <BrowserModeOption
-            title="My Chrome"
+            title={tr("workspace:myChrome")}
             picked={mode === "my-chrome"}
             disabled={busy}
             onPick={() => void act("use", "my-chrome")}
           >
             <span className="text-[12px] leading-snug text-[var(--text-muted)]">
-              Agents use your real Chrome, signed in as you, in a window of
-              their own, through the lpm extension.
+              {tr("workspace:yourChrome")}
             </span>
             {mode === "my-chrome" && (
               <span className="mt-1 flex gap-1.5 text-[11.5px] leading-snug text-[var(--accent-amber)]">
                 <TriangleAlert size={13} className="mt-px shrink-0" />
-                Agents can act on every account in that profile and read any
-                password Chrome fills in. Pick a profile just for work.
+                {tr("workspace:browserRisk")}
               </span>
             )}
           </BrowserModeOption>
@@ -140,8 +139,10 @@ export function AgentBrowserSection({
         <div className="flex min-w-0 flex-[1_1_16rem] flex-col gap-0.5">
           <span className="text-[12px] text-[var(--text-secondary)]">
             {mode === "lpm"
-              ? `Profile: ${name}${family.length ? ` · shared with ${copiesWord(family.length)}` : ""}`
-              : "Your own Chrome profile"}
+              ? family.length
+                ? tr("workspace:sharedProfile", { name, copies: copiesWord(family.length) })
+                : tr("workspace:profile", { name })
+              : i18n.t("workspace:yourProfile")}
           </span>
           <span className="flex min-w-0 items-start gap-1.5 text-[12px] leading-[18px] text-[var(--text-muted)]">
             <StatusChip tone={line.tone} dot>
@@ -159,7 +160,7 @@ export function AgentBrowserSection({
                 disabled={busy}
                 onClick={() => void act("open")}
               >
-                Open browser
+                {tr("workspace:openBrowser")}
               </button>
             )}
             {info.running && (
@@ -169,7 +170,7 @@ export function AgentBrowserSection({
                 disabled={busy}
                 onClick={() => void act("stop")}
               >
-                Close
+                {tr("workspace:close")}
               </button>
             )}
             <button
@@ -178,7 +179,7 @@ export function AgentBrowserSection({
               disabled={busy}
               onClick={() => setClearing(true)}
             >
-              Clear browser data
+              {tr("workspace:clearBrowser")}
             </button>
           </>
         ) : (
@@ -189,15 +190,14 @@ export function AgentBrowserSection({
               disabled={busy}
               onClick={() => void act("extension")}
             >
-              Set up the extension
+              {tr("workspace:setupExtension")}
             </button>
           )
         )}
       </div>
       {extension && mode === "my-chrome" && (
         <p className="text-[12px] leading-relaxed text-[var(--text-muted)]">
-          In Chrome, open chrome://extensions, turn on Developer mode, choose
-          Load unpacked and pick{" "}
+          {tr("workspace:extensionSetup")}{" "}
           <span className="select-text break-all font-mono text-[11.5px] text-[var(--text-secondary)]">
             {extension}
           </span>
@@ -205,9 +205,9 @@ export function AgentBrowserSection({
       )}
       <ConfirmDialog
         open={clearing}
-        title={`Clear ${name}'s agent browser?`}
-        body={`lpm closes it and deletes its profile, so ${name}'s agents are signed out of every site and start fresh. Saved logins stay.`}
-        confirmLabel="Clear browser data"
+        title={tr("workspace:clearQuestion", { name })}
+        body={tr("workspace:clearWarning", { name })}
+        confirmLabel={tr("workspace:clearBrowser")}
         variant="destructive"
         onCancel={() => setClearing(false)}
         onConfirm={() => {

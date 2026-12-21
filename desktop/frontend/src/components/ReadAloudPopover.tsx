@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useMemo } from "react";
 import { CornerDownLeft, LoaderCircle, Pause, Play, RotateCcw, Square } from "lucide-react";
 import { GLOBAL_TERMINALS_KEY } from "../terminals";
@@ -25,6 +26,7 @@ export function ReadAloudPopover({
   projectName: string;
   onClose: () => void;
 }) {
+  const tr = useCoreText();
   const status = useTTSStore((s) => s.status);
   const origin = useTTSStore((s) => s.origin);
   const text = useTTSStore((s) => s.text);
@@ -43,7 +45,7 @@ export function ReadAloudPopover({
 
   return (
     <ContextMenuShell anchor={anchor} side="top" minWidth={340} onClose={onClose}>
-      <div role="dialog" aria-label="Reading aloud" className="flex w-[360px] max-w-[calc(100vw-32px)] flex-col gap-3 px-3 py-2">
+      <div role="dialog" aria-label={tr("terminal:readingAloud")} className="flex w-[360px] max-w-[calc(100vw-32px)] flex-col gap-3 px-3 py-2">
         <div className="flex items-center gap-2.5">
           <ReadingBars playing={playing} className={playing ? "text-[var(--accent-blue)]" : "text-[var(--text-muted)]"} />
           <div className="min-w-0 flex-1">
@@ -62,7 +64,7 @@ export function ReadAloudPopover({
               className="flex h-7 shrink-0 items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--bg-secondary)] px-2.5 text-[12px] font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-hover)]"
             >
               <CornerDownLeft size={13} aria-hidden="true" />
-              Back to chat
+              {tr("interface:backToChat")}
             </button>
           )}
         </div>
@@ -123,7 +125,7 @@ export function ReadAloudPopover({
             className={`${QUIET} h-7 gap-1.5 px-2.5 text-[12px]`}
           >
             <Square size={11} fill="currentColor" aria-hidden="true" />
-            Stop
+            {tr("workflow:stop")}
           </button>
         </div>
       </div>

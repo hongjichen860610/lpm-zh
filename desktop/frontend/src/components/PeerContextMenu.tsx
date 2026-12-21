@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { Link, MonitorUp, Power } from "lucide-react";
 import {
   DownloadIcon,
@@ -61,39 +62,40 @@ export function PeerContextMenu({
   onDisconnect,
   onClose,
 }: PeerContextMenuProps) {
+  const tr = useCoreText();
   const close = (fn: () => void) => () => {
     fn();
     onClose();
   };
   return (
     <ContextMenuShell x={x} y={y} minWidth={180} onClose={onClose}>
-      {onTurnOn && <ContextMenuItem label={`Turn on ${alias}`} icon={<Power size={13} />} onClick={close(onTurnOn)} />}
-      {onPairAgain && <ContextMenuItem label="Pair again…" icon={<Link size={13} />} onClick={close(onPairAgain)} />}
-      {onWake && <ContextMenuItem label={`Wake ${alias}`} icon={<Power size={13} />} onClick={close(onWake)} />}
+      {onTurnOn && <ContextMenuItem label={tr("connected:turnOnName", { name: alias })} icon={<Power size={13} />} onClick={close(onTurnOn)} />}
+      {onPairAgain && <ContextMenuItem label={tr("connected:pairAgain")} icon={<Link size={13} />} onClick={close(onPairAgain)} />}
+      {onWake && <ContextMenuItem label={tr("connected:wakeName", { name: alias })} icon={<Power size={13} />} onClick={close(onWake)} />}
       {connected && (
         <ContextMenuItem
-          label={`Add project on ${alias}`}
+          label={tr("connected:addProjectOnName", { name: alias })}
           icon={<PlusIcon />}
           onClick={close(onAddProject)}
         />
       )}
       {connected && onMoveAgents && (
         <ContextMenuItem
-          label={`Move agents to ${alias}`}
+          label={tr("connected:moveAgentsToName", { name: alias })}
           icon={<MonitorUp size={13} />}
           onClick={close(onMoveAgents)}
         />
       )}
       {connected && (
         <ContextMenuItem
-          label="Pair a phone…"
+          label={tr("connected:pairAPhone")}
           icon={<SmartphoneIcon />}
           onClick={close(onPairPhone)}
         />
       )}
       {connected && (
         <ContextMenuItem
-          label={`Settings on ${alias}…`}
+          label={tr("connected:settingsOnName", { name: alias })}
           icon={<SettingsIcon />}
           onClick={close(onSettings)}
         />
@@ -102,20 +104,20 @@ export function PeerContextMenu({
         <ContextMenuItem label={updateLabel} icon={<DownloadIcon />} onClick={close(onUpdate)} />
       )}
       {canReconnect && (
-        <ContextMenuItem label="Reconnect" icon={<RefreshIcon />} onClick={close(onReconnect)} />
+        <ContextMenuItem label={tr("connected:reconnect")} icon={<RefreshIcon />} onClick={close(onReconnect)} />
       )}
       {!connected && (
         <ContextMenuItem
-          label="Connection settings…"
+          label={tr("connected:connectionSettings")}
           icon={<SettingsIcon />}
           onClick={close(onConnectionSettings)}
         />
       )}
-      <ContextMenuItem label="Rename" icon={<PencilIcon />} onClick={close(onRename)} />
+      <ContextMenuItem label={tr("connected:rename")} icon={<PencilIcon />} onClick={close(onRename)} />
       <ContextMenuSeparator />
       <ContextMenuItem
         destructive
-        label="Disconnect…"
+        label={tr("connected:disconnect")}
         icon={<XIcon />}
         onClick={close(onDisconnect)}
       />

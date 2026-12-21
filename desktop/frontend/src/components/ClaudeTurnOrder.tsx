@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useState, type ComponentProps, type ReactNode } from "react";
 import { needsAllowing } from "../claudeOrgAccount";
 import { MAIN_LOGIN, accountLabel, skipChip } from "../claudePoolText";
@@ -43,6 +44,7 @@ interface ClaudeTurnOrderProps {
 /** Settings › Accounts & usage › Turn order: which accounts new sessions take
  *  turns across, first to last. Shown, but out of reach, while switching is off. */
 export function ClaudeTurnOrder({ pool, source, busy, run, account, signInButton }: ClaudeTurnOrderProps) {
+  const tr = useCoreText();
   const { accounts, dismissed, askConsent } = source;
   const [pendingMain, setPendingMain] = useState<string[] | null>(null);
   const main = pendingMain ?? pool.main;
@@ -73,7 +75,7 @@ export function ClaudeTurnOrder({ pool, source, busy, run, account, signInButton
             disabled={busy}
             onClick={() => askConsent({ patch: {}, members: [id] })}
           >
-            Confirm
+            {tr("common:confirm")}
           </button>
         )}
         <span className="flex" title={last ? "At least one account takes turns" : undefined}>
@@ -101,7 +103,7 @@ export function ClaudeTurnOrder({ pool, source, busy, run, account, signInButton
           title={fullTitle}
           onClick={() => askConsent({ patch: { allowed: [...pool.allowed, id], main: [...pool.main, id] } })}
         >
-          Allow
+          {tr("connected:allow")}
         </button>
       );
     }
@@ -128,7 +130,7 @@ export function ClaudeTurnOrder({ pool, source, busy, run, account, signInButton
   return (
     <>
       <SettingsRow
-        label="Turn order"
+        label={tr("interface:turnOrder")}
         description={
           pool.enabled
             ? "Drag to choose which account goes next. Turn one off to leave it out"
@@ -154,7 +156,7 @@ export function ClaudeTurnOrder({ pool, source, busy, run, account, signInButton
         </SortableList>
         {others.length > 0 && (
           <div>
-            <div className={HEADING}>Not taking turns</div>
+            <div className={HEADING}>{tr("interface:notTakingTurns")}</div>
             {others.map((id) => (
               <ClaudeAccountListRow
                 key={id}

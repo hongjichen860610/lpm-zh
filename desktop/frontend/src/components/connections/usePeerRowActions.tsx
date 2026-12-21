@@ -1,3 +1,4 @@
+import { i18n } from "../../i18n";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { PeerInvoke, PeerReconnect, PeerSetAlias, PeerUninstallHost, PeerUpdateHost } from "../../../bridge/commands";
 import type { PeerClient } from "../../peer/usePeerState";
@@ -82,12 +83,12 @@ export function usePeerRowActions({
   const skillsActionable = live && isLinuxHost(peer) && !behind;
   // One action either way — it always installs the current release — so the label
   // only says which of the two the user is really doing.
-  const actionLabel = behind ? "Update" : "Reinstall";
+  const actionLabel = behind ? i18n.t("connected:update") : i18n.t("connected:reinstall");
   // Also true while this app updates the host on its own, which no click here
   // started — the row has to say so all the same.
   const installing = updating || !!peer.updating;
   const shownError =
-    actionError ?? (peer.updateError ? `Automatic update failed: ${peer.updateError}` : null);
+    actionError ?? (peer.updateError ? i18n.t("connected:automaticUpdateFailedError", { error: peer.updateError }) : null);
 
   // A retry either lands (the peer goes connected) or falls back into whatever
   // it was failing with. The dial gets a few seconds to say which before the row
@@ -168,7 +169,7 @@ export function usePeerRowActions({
     setSkillsDone(false);
     try {
       const result = await PeerUninstallHost(peer.slug, purge, sudoPassword);
-      if (sudo.askIfNeeded(result, "Remove lpm", (pw) => void uninstall(purge, pw))) {
+      if (sudo.askIfNeeded(result, i18n.t("connected:removeLpm"), (pw) => void uninstall(purge, pw))) {
         setRemoving(false);
         return;
       }
@@ -204,13 +205,13 @@ export function usePeerRowActions({
     (status.tone === "error" && peerFix(status) !== "pairAgain") || !!status.reconnect;
 
   const statusLine = removing ? (
-    <StatusLine tone="pending" text="Removing lpm over SSH…" />
+    <StatusLine tone="pending" text={i18n.t("connected:removingLpmOverSsh")} />
   ) : installing ? (
-    <StatusLine tone="pending" text={behind ? "Updating lpm over SSH…" : "Reinstalling lpm over SSH…"} />
+    <StatusLine tone="pending" text={behind ? i18n.t("connected:updatingLpmOverSsh") : i18n.t("connected:reinstallingLpmOverSsh")} />
   ) : installingSkills ? (
-    <StatusLine tone="pending" text="Installing skills…" />
+    <StatusLine tone="pending" text={i18n.t("connected:installingSkills")} />
   ) : retrying ? (
-    <StatusLine tone="pending" text="Reconnecting…" />
+    <StatusLine tone="pending" text={i18n.t("connected:reconnecting")} />
   ) : skillsDone ? (
     <StatusLine tone="live" text={hostSkillDone(skills)} />
   ) : macLine ? (
@@ -239,16 +240,16 @@ export function usePeerRowActions({
       <span className="flex shrink-0 gap-1.5">
         {status.wake && (
           <button onClick={() => wakePeer(peer.slug, name)} className={OUTLINE_PILL}>
-            Wake
+            {i18n.t("connected:wake")}
           </button>
         )}
         <button onClick={() => void reconnect()} className={OUTLINE_PILL}>
-          Reconnect
+          {i18n.t("connected:reconnect")}
         </button>
       </span>
     ) : behind && !installing && !removing ? (
       <button onClick={() => setConfirming(true)} className={OUTLINE_PILL}>
-        Update
+        {i18n.t("connected:update")}
       </button>
     ) : null;
 
@@ -256,7 +257,7 @@ export function usePeerRowActions({
     ...(reachable
       ? [
           {
-            label: behind ? "Update lpm there" : "Reinstall lpm there",
+            label: behind ? i18n.t("connected:updateLpmThere") : i18n.t("connected:reinstallLpmThere"),
             disabled: installing || removing,
             onClick: () => setConfirming(true),
           },
@@ -276,14 +277,14 @@ export function usePeerRowActions({
         ]
       : []),
   ];
-  const rename: RowMenuItem = { label: "Rename…", onClick: () => setRenaming(true) };
-  const disconnect: RowMenuItem = { label: "Disconnect…", destructive: true, onClick: () => onRemove(peer) };
+  const rename: RowMenuItem = { label: i18n.t("connected:renameAlt"), onClick: () => setRenaming(true) };
+  const disconnect: RowMenuItem = { label: i18n.t("connected:disconnect"), destructive: true, onClick: () => onRemove(peer) };
   // Only for a machine we can reach: taking lpm off someone else's Mac isn't
   // ours to do, and there is no way to do it there anyway.
   const removal: RowMenuItem[] = reachable
     ? [
         {
-          label: "Remove lpm from this host…",
+          label: i18n.t("connected:removeLpmFromThisHost"),
           destructive: true,
           disabled: installing || removing,
           onClick: () => {
@@ -298,16 +299,15 @@ export function usePeerRowActions({
     <>
       <ConfirmDialog
         open={confirming}
-        title={behind ? `Update ${name}` : `Reinstall lpm on ${name}`}
+        title={behind ? i18n.t("connected:updateName", { name }) : i18n.t("connected:reinstallLpmOnName", { name })}
         variant="destructive"
         confirmLabel={actionLabel}
         body={
           <>
-            This installs the current release on{" "}
-            <span className="font-medium text-[var(--text-primary)]">{name}</span> and restarts lpm
-            there.{" "}
+            {i18n.t("connected:thisInstallsTheCurrentReleaseOn")}{" "}
+            <span className="font-medium text-[var(--text-primary)]">{name}</span> {i18n.t("connected:andRestartsLpmThere")}{" "}
             {peer.keepsTerminals
-              ? "Its terminals, agents and services keep running through the restart."
+              ? i18n.t("connected:itsTerminalsAgentsAndServicesKeepRunning")
               : "Its terminals close and agents stop mid-task; Claude Code and Codex tabs can resume their conversations when you reopen the project. Services keep running."}
           </>
         }
@@ -319,9 +319,9 @@ export function usePeerRowActions({
       />
       <ConfirmDialog
         open={confirmingRemoval}
-        title={`Remove lpm from ${name}`}
+        title={i18n.t("connected:removeLpmFromName", { name })}
         variant="destructive"
-        confirmLabel="Remove lpm"
+        confirmLabel={i18n.t("connected:removeLpm")}
         // Deleting the machine's data is the one step nothing can undo, so it is
         // the one that asks for the name to be typed. Removing the install alone
         // is as reversible as reinstalling it.
@@ -329,10 +329,8 @@ export function usePeerRowActions({
         body={
           <div className="space-y-3">
             <p>
-              This uninstalls lpm from{" "}
-              <span className="font-medium text-[var(--text-primary)]">{name}</span> and disconnects
-              it. Services and agents running there stop. Your projects and files on that machine
-              are left alone.
+              {i18n.t("connected:thisUninstallsLpmFrom")}{" "}
+              <span className="font-medium text-[var(--text-primary)]">{name}</span> {i18n.t("connected:andDisconnectsItServicesAndAgentsRunning")}
             </p>
             <label className="flex items-start gap-2 text-[12px] text-[var(--text-muted)]">
               <input
@@ -342,8 +340,7 @@ export function usePeerRowActions({
                 className="mt-0.5 accent-[var(--accent-cyan)]"
               />
               <span>
-                Also delete its lpm data — project configuration, session memory, and the identity
-                it pairs with. Can&rsquo;t be undone.
+                {i18n.t("connected:alsoDeleteItsLpmDataProjectConfiguration")}
               </span>
             </label>
           </div>
@@ -357,8 +354,8 @@ export function usePeerRowActions({
       {sudo.dialog}
       <RenameModal
         open={renaming}
-        title={`Rename ${peerNoun(peer)}`}
-        description={`The name this ${isMac ? "Mac" : "computer"} lists it under. Nothing changes on the machine itself.`}
+        title={i18n.t("connected:renameDevice", { device: peerNoun(peer) })}
+        description={i18n.t("connected:theNameThisDeviceListsItUnder", { device: isMac ? "Mac" : "computer" })}
         initialValue={name}
         onClose={() => setRenaming(false)}
         onSubmit={(value) => void PeerSetAlias(peer.slug, value).then(refresh)}
@@ -399,6 +396,6 @@ function versionNote(peer: PeerClient, behind: boolean, skills: HostSkillState):
   // One thing to fix at a time. A host that is behind gets told that and nothing
   // else — its skills come with the update, so naming them too would be two
   // problems where there is one.
-  if (behind) return ` · lpm ${peer.version} (update available)`;
+  if (behind) return i18n.t("connected:lpmVersionUpdateAvailable", { version: peer.version });
   return ` · lpm ${peer.version}${hostSkillNote(skills)}`;
 }

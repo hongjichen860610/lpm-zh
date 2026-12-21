@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useMemo, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { importKey, suggestedImport, type ChromeImportRow } from "../../sites";
@@ -23,6 +24,7 @@ export function ChromeImportPick({
   onChange: (picked: Set<string>) => void;
   disabled: boolean;
 }) {
+  const tr = useCoreText();
   const [query, setQuery] = useState("");
   const [more, setMore] = useState(false);
   const suggested = useMemo(() => rows.filter(suggestedImport), [rows]);
@@ -76,8 +78,8 @@ export function ChromeImportPick({
           className={`${FIELD_CLASS} px-2.5 py-1.5`}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search sites"
-          aria-label="Search sites"
+          placeholder={tr("connected:searchSites")}
+          aria-label={tr("connected:searchSites")}
           spellCheck={false}
           autoCapitalize="off"
           disabled={disabled}
@@ -88,7 +90,7 @@ export function ChromeImportPick({
           {found.map(item)}
           {found.length === 0 && (
             <li className="px-3 py-5 text-center text-[12px] text-[var(--text-muted)]">
-              No site matches “{query.trim()}”.
+              {tr("connected:noSiteMatches")}{query.trim()}”.
             </li>
           )}
         </ul>
@@ -97,14 +99,14 @@ export function ChromeImportPick({
       ) : (
         <ul className={LIST}>
           <li className={SECTION}>
-            <span>{`Suggested · ${suggested.length}`}</span>
+            <span>{tr("connected:suggestedTotal", { total: suggested.length })}</span>
             <button
               type="button"
               disabled={disabled}
               onClick={tickSuggested}
               className="rounded px-1.5 py-0.5 text-[11px] font-medium text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
             >
-              {allSuggested ? "Untick all" : "Tick all"}
+              {allSuggested ? tr("connected:untickAll") : tr("connected:tickAll")}
             </button>
           </li>
           {suggested.map(item)}
@@ -117,7 +119,7 @@ export function ChromeImportPick({
                 className="flex w-full items-center gap-2 bg-[var(--bg-secondary)] px-3 py-2 text-left text-[12px] text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
               >
                 <span className="min-w-0 flex-1 truncate">
-                  {`${rest.length} more in the file · ${preview}${rest.length > 3 ? "…" : ""}`}
+                  {tr("connected:totalMoreInTheFilePreviewEllipsis", { total: rest.length, preview, ellipsis: rest.length > 3 ? "…" : "" })}
                 </span>
                 <ChevronDown
                   size={13}

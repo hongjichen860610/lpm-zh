@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import type { CSSProperties } from "react";
 import type { ActionInfo, ZoneDisplay, ZoneInfo } from "../types";
 import type { ActionsModel, ZoneLayerView } from "../actionsLayoutModel";
@@ -83,6 +84,7 @@ function OverlayBody({
   projectName,
   display,
 }: ActionDragOverlayProps & { display: ZoneDisplay }) {
+  const tr = useCoreText();
   if (isZoneItemId(id)) {
     const found = zoneNamed(model, zoneNameOfItem(id));
     if (!found) return null;
@@ -137,7 +139,7 @@ function OverlayBody({
       <div
         className={`absolute left-1/2 ${side} -translate-x-1/2 whitespace-nowrap rounded-md bg-[var(--accent-blue)] px-2 py-0.5 text-[11px] font-medium text-white shadow-md`}
       >
-        Add to {target?.label || nestInto}
+        {tr("interface:addTo")} {target?.label || nestInto}
       </div>
     </div>
   );

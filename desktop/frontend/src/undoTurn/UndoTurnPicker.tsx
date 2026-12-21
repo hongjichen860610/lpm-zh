@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useEffect, useState } from "react";
 import { AgentCheckpoints } from "../../bridge/commands";
 import { Modal } from "../components/ui/Modal";
@@ -18,6 +19,7 @@ export function UndoTurnPicker({
   terminalId: string;
   onClose: () => void;
 }) {
+  const tr = useCoreText();
   const [turns, setTurns] = useState<TurnCheckpoint[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const { ask, checking, start, answer } = useUndoTurn();
@@ -48,7 +50,7 @@ export function UndoTurnPicker({
         onClose={onClose}
         contentClassName="w-[360px] rounded-xl border border-[var(--border)] bg-[var(--bg-primary)] p-5 shadow-xl"
       >
-        <h3 className="text-base font-semibold text-[var(--text-primary)]">Undo a turn</h3>
+        <h3 className="text-base font-semibold text-[var(--text-primary)]">{tr("interface:undoATurn")}</h3>
         <p className="mt-1 text-sm text-[var(--text-secondary)]">
           {error ?? (empty ? "lpm has no turns of this agent to undo. It saves the files as each turn starts, in a Git repository." : "Pick a turn to take back what it changed.")}
         </p>
@@ -62,7 +64,7 @@ export function UndoTurnPicker({
                   onClick={() => pick(turn)}
                   className="flex w-full items-center justify-between gap-3 rounded-md px-2 py-1.5 text-left text-sm text-[var(--text-primary)] hover:bg-[var(--bg-hover)] disabled:opacity-50"
                 >
-                  <span>Started {relativeAgo(Math.floor(turn.at / 1000))}</span>
+                  <span>{tr("workflow:startedAlt")} {relativeAgo(Math.floor(turn.at / 1000))}</span>
                   <span className="shrink-0 text-xs text-[var(--text-muted)]">{turnLabel(turn)}</span>
                 </button>
               </li>
@@ -75,7 +77,7 @@ export function UndoTurnPicker({
             onClick={onClose}
             className="rounded-lg px-3 py-1.5 text-sm text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"
           >
-            Cancel
+            {tr("workflow:cancel")}
           </button>
         </div>
       </Modal>

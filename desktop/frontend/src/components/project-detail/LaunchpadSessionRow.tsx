@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import type { SessionRow } from "../../agentSessions";
 import { providerMeta } from "../../agentStatus";
 import { relativeAgo } from "../../relativeTime";
@@ -5,6 +6,7 @@ import { AgentGlyph } from "../terminal/AgentGlyph";
 
 // A recent conversation on an empty project's launchpad; the row resumes it.
 export function LaunchpadSessionRow({ row, onResume }: { row: SessionRow; onResume: (row: SessionRow) => void }) {
+  const tr = useCoreText();
   const meta = providerMeta(row.provider ?? "unknown");
   return (
     <button
@@ -24,7 +26,7 @@ export function LaunchpadSessionRow({ row, onResume }: { row: SessionRow; onResu
       </span>
       <span className="shrink-0 text-[11px] tabular-nums text-[var(--text-muted)]">{relativeAgo(Math.floor(row.updatedAt / 1000))}</span>
       <span className="shrink-0 rounded-md border border-[var(--border)] px-2 py-0.5 text-[11px] font-medium text-[var(--text-secondary)] transition-colors group-hover:border-[var(--text-muted)] group-hover:text-[var(--text-primary)]">
-        Resume
+        {tr("connected:resume")}
       </span>
     </button>
   );

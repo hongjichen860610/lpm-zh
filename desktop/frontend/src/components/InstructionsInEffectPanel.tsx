@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { SOURCE_LABEL, type InstructionsInEffect } from "../instructionSources";
 import type { InstructionsScope } from "../store/instructionsDialog";
 import { BTN_SECONDARY } from "./ui/buttons";
@@ -9,15 +10,16 @@ interface InstructionsInEffectPanelProps {
 }
 
 export function InstructionsInEffectPanel({ projectLabel, inEffect, onEdit }: InstructionsInEffectPanelProps) {
+  const tr = useCoreText();
   const labelled = inEffect.parts.length > 1;
   return (
     <div
       role="dialog"
-      aria-label="AI instructions in effect"
+      aria-label={tr("interface:aiInstructionsInEffect")}
       className="absolute bottom-full left-0 z-20 mb-1.5 w-[340px] rounded-lg border border-[var(--border)] bg-[var(--bg-primary)] p-3 shadow-lg"
     >
       <p className="truncate text-[10px] font-semibold uppercase tracking-wide text-[var(--text-muted)]">
-        In effect for {projectLabel}
+        {tr("interface:inEffectFor")} {projectLabel}
       </p>
       <div className="mt-2 flex flex-col gap-2">
         {inEffect.parts.map((part) => (
@@ -38,15 +40,15 @@ export function InstructionsInEffectPanel({ projectLabel, inEffect, onEdit }: In
       </div>
       {inEffect.source === "project" && (
         <p className="mt-2 text-[11px] text-[var(--text-secondary)]">
-          This project overrides the global instructions.
+          {tr("interface:thisProjectOverridesTheGlobalInstructions")}
         </p>
       )}
       <div className="mt-3 flex gap-2">
         <button type="button" onClick={() => onEdit("project")} className={BTN_SECONDARY}>
-          Edit for this project
+          {tr("interface:editForThisProject")}
         </button>
         <button type="button" onClick={() => onEdit("global")} className={BTN_SECONDARY}>
-          Edit global
+          {tr("interface:editGlobal")}
         </button>
       </div>
     </div>

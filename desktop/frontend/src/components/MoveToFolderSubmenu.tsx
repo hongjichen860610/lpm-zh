@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { FolderIcon } from "./icons";
 import { ContextMenuSubmenu } from "./ui/ContextMenuSubmenu";
 import { MoveToFolderItems, type MoveToFolderItemsProps } from "./MoveToFolderItems";
@@ -8,8 +9,9 @@ interface MoveToFolderSubmenuProps extends MoveToFolderItemsProps {
 }
 
 export function MoveToFolderSubmenu({ disabled, ...items }: MoveToFolderSubmenuProps) {
+  const tr = useCoreText();
   return (
-    <ContextMenuSubmenu label="Move to folder" icon={<FolderIcon />} disabled={disabled}>
+    <ContextMenuSubmenu label={tr("workspace:moveToFolder")} icon={<FolderIcon />} disabled={disabled}>
       <MoveToFolderItems {...items} />
     </ContextMenuSubmenu>
   );

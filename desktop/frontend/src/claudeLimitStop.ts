@@ -1,3 +1,4 @@
+import { i18n } from "./i18n";
 import { windowName } from "./claudePoolText";
 import { fmtPct, resetDurationShort, resetText } from "./components/stats/limitsFormat";
 
@@ -37,9 +38,9 @@ export interface LimitStop {
 
 export function limitStopHeadline(stop: LimitStop): string {
   const who = stop.accountLabel;
-  if (stop.kind === "hold") return `${who} was put on hold`;
-  if (stop.kind === "model") return `${who} hit its weekly ${stop.model ?? "model"} limit`;
-  return `${who} hit its ${windowName(stop.window ?? null)}`;
+  if (stop.kind === "hold") return i18n.t("workspace:putOnHold", { name: who });
+  if (stop.kind === "model") return i18n.t("workspace:modelLimit", { name: who, model: stop.model ?? i18n.t("workspace:modelLabel") });
+  return i18n.t("workspace:hitWindow", { name: who, limit: windowName(stop.window ?? null) });
 }
 
 // "resets in 2d 14h", or "" for a hold or an unknown reset.

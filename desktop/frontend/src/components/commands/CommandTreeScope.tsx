@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useState } from "react";
 import { useDroppable } from "@dnd-kit/core";
 import { FolderGit2, FolderPlus, Globe } from "lucide-react";
@@ -53,6 +54,7 @@ export function CommandTreeScope({
   onRenameFolder,
   onDeleteFolder,
 }: CommandTreeScopeProps) {
+  const tr = useCoreText();
   const [adding, setAdding] = useState(false);
   // A drop here takes a skill out of its folder.
   const rootKey = folderKey(node.scope, null);
@@ -82,13 +84,13 @@ export function CommandTreeScope({
         }`}
       >
         {node.scope === "project" ? <FolderGit2 size={12} /> : <Globe size={12} />}
-        <span className="min-w-0 flex-1 truncate">{node.scope === "project" ? "This project" : "Global"}</span>
+        <span className="min-w-0 flex-1 truncate">{node.scope === "project" ? tr("workspace:thisProject") : tr("workspace:global")}</span>
         <span className="tabular-nums">{node.count}</span>
         <button
           type="button"
           onClick={() => setAdding(true)}
-          title="New folder"
-          aria-label={`New folder in ${title}`}
+          title={tr("workspace:newFolder")}
+          aria-label={tr("workspace:newFolderInTitle", { title })}
           className="grid h-5 w-5 place-items-center rounded text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
         >
           <FolderPlus size={13} />
@@ -137,7 +139,7 @@ export function CommandTreeScope({
           />
         ))}
       </div>
-      {empty && <p className="px-2 py-1 text-[11.5px] text-[var(--text-muted)]">No skills yet.</p>}
+      {empty && <p className="px-2 py-1 text-[11.5px] text-[var(--text-muted)]">{tr("workspace:noSkillsYet")}</p>}
       {node.others.length > 0 && (
         <CommandOtherFolder
           scope={node.scope}

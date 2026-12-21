@@ -1,3 +1,4 @@
+import { i18n } from "./i18n";
 // The choices a saved login is made with, the same wherever one is saved: the
 // card after signing in, the Sites page's dialog and Import from Chrome. lpm
 // Link shows the same words.
@@ -15,34 +16,34 @@ export interface SignInChoice<T extends string> {
 
 export function shareChoices(project: string): SignInChoice<SignInShare>[] {
   return [
-    { value: "only", label: `Only ${project}`, short: `Only ${project}` },
+    { value: "only", label: i18n.t("interface:onlyProject", { project }), short: i18n.t("interface:onlyProject", { project }) },
     {
       value: "pick",
-      label: `${project} and other projects I pick`,
-      short: `${project} + picked`,
+      label: i18n.t("interface:projectAndOtherProjectsIPick", { project }),
+      short: i18n.t("interface:projectPicked", { project }),
     },
-    { value: "all", label: "All projects", short: "All projects" },
+    { value: "all", get label() { return i18n.t("interface:allProjects"); }, get short() { return i18n.t("interface:allProjects"); } },
   ];
 }
 
 export const CODE_CHOICES: SignInChoice<SignInCode>[] = [
   {
     value: "none",
-    label: "None",
-    short: "None",
-    hint: "The site asks for no code after the password.",
+    get label() { return i18n.t("interface:none"); },
+    get short() { return i18n.t("interface:none"); },
+    get hint() { return i18n.t("interface:theSiteAsksForNoCodeAfter"); },
   },
   {
     value: "key",
-    label: "Authenticator key",
-    short: "Authenticator key",
-    hint: "lpm makes the 6-digit codes from the site’s setup key.",
+    get label() { return i18n.t("interface:authenticatorKey"); },
+    get short() { return i18n.t("interface:authenticatorKey"); },
+    get hint() { return i18n.t("interface:lpmMakesThe6DigitCodesFrom"); },
   },
   {
     value: "ask",
-    label: "Ask me for the code",
-    short: "Ask me",
-    hint: "You type it here or on your phone. lpm keeps it nowhere.",
+    get label() { return i18n.t("interface:askMeForTheCode"); },
+    get short() { return i18n.t("interface:askMe"); },
+    get hint() { return i18n.t("interface:youTypeItHereOrOnYour"); },
   },
 ];
 
@@ -53,34 +54,34 @@ export function ruleChoices(
   return [
     {
       value: "ask",
-      label: "Ask me each time",
-      short: "Ask me",
-      hint: "Allow or Deny, here or on your phone.",
+      get label() { return i18n.t("interface:askMeEachTime"); },
+      get short() { return i18n.t("interface:askMe"); },
+      get hint() { return i18n.t("interface:allowOrDenyHereOrOnYour"); },
     },
     ...(touchId
       ? [
           {
             value: "touchId" as const,
-            label: "Ask with Touch ID",
-            short: "Touch ID",
-            hint: "Touch ID or your Mac password here, Face ID on your phone.",
+            get label() { return i18n.t("interface:askWithTouchId"); },
+            get short() { return i18n.t("interface:touchId"); },
+            get hint() { return i18n.t("interface:touchIdOrYourMacPasswordHere"); },
           },
         ]
       : []),
     {
       value: "always",
-      label: "Always, without asking",
-      short: "Always",
-      hint: "lpm signs agents in and tells you it did.",
+      get label() { return i18n.t("interface:alwaysWithoutAsking"); },
+      get short() { return i18n.t("interface:always"); },
+      get hint() { return i18n.t("interface:lpmSignsAgentsInAndTellsYou"); },
     },
   ];
 }
 
 export const SELF_CHOICE: SignInChoice<SignInRule> = {
   value: "self",
-  label: "Don’t fill it: I always sign in myself",
-  short: "I sign in",
-  hint: "lpm keeps no password for it: you sign in yourself each time.",
+  get label() { return i18n.t("interface:donTFillItIAlwaysSign"); },
+  get short() { return i18n.t("interface:iSignIn"); },
+  get hint() { return i18n.t("interface:lpmKeepsNoPasswordForItYou"); },
 };
 
 /** Who may use the login, in a few words. */
@@ -89,9 +90,9 @@ export function shareSummary(
   project: string,
   picked: string[],
 ): string {
-  if (share === "all") return "All projects";
-  if (share === "only") return `Only ${project}`;
-  if (picked.length === 0) return `${project} and projects you pick`;
+  if (share === "all") return i18n.t("interface:allProjects");
+  if (share === "only") return i18n.t("interface:onlyProject", { project });
+  if (picked.length === 0) return i18n.t("interface:projectAndProjectsYouPick", { project });
   return [project, ...picked].join(", ");
 }
 

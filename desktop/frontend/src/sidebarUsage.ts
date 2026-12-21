@@ -1,3 +1,4 @@
+import { i18n } from "./i18n";
 import { providerMeta } from "./agentStatus";
 import { formatTokenCount } from "./agentUsageFormat";
 import {
@@ -183,13 +184,13 @@ function pickWindow(
 ): PickedWindow & { other: PickedWindow | null } {
   const five: PickedWindow = {
     win: live(data?.fiveHour, now),
-    windowLabel: "5-hour",
+    windowLabel: i18n.t("interface:fiveHourWindow"),
     windowShort: "5h",
     windowMs: FIVE_HOUR_MS,
   };
   const week: PickedWindow = {
     win: live(data?.weekly, now),
-    windowLabel: "weekly",
+    windowLabel: i18n.t("interface:weeklyWindow"),
     windowShort: "",
     windowMs: WEEKLY_MS,
   };
@@ -298,7 +299,7 @@ export function usageRows(
           percentText: "",
           // The day's spend keeps its unit, which is the word that makes it a
           // token count rather than a countdown.
-          detail: row.tokens > 0 ? `${formatTokenCount(row.tokens)} today` : "—",
+          detail: row.tokens > 0 ? i18n.t("interface:todayTokens", { tokens: formatTokenCount(row.tokens) }) : "—",
           windowShort: "",
         };
     return {
@@ -309,7 +310,7 @@ export function usageRows(
       subtitle: row.subtitle,
       color: meta.color,
       windowLabel: win ? row.windowLabel : "",
-      laneText: row.other && other ? `${row.other.windowLabel} ${fmtPct(other.usedPercent)} used` : "",
+      laneText: row.other && other ? i18n.t("interface:usedInWindow", { period: row.other.windowLabel, percent: fmtPct(other.usedPercent) }) : "",
       percent: win ? win.usedPercent : null,
       tokens: row.tokens,
       sessions: row.sessions,
@@ -355,7 +356,7 @@ export function accountUsage(
   const main = pickWindow(data, choice, now);
   if (!data || !main.win) return null;
   const used = [main, main.other].flatMap((w) =>
-    w?.win ? [`${w.windowLabel} ${fmtPct(w.win.usedPercent)} used`] : [],
+    w?.win ? [i18n.t("interface:usedInWindow", { period: w.windowLabel, percent: fmtPct(w.win.usedPercent) })] : [],
   );
   return { ...windowView(main.win, main, now), summary: used.join(" · "), stale: isStale(data, now) };
 }

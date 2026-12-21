@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useState } from "react";
 import { parseSshTarget } from "../../peer/sshTarget";
 import { useServerSetup } from "../../peer/useServerSetup";
@@ -15,13 +16,14 @@ import { ServerSetupQuestion } from "./ServerSetupQuestion";
 // string, and asking them to do it by hand is asking them to move a pairing secret
 // through a clipboard.
 export function AddLinuxHost({ refresh }: { refresh: () => Promise<void> }) {
+  const tr = useCoreText();
   const [open, setOpen] = useState(false);
   const [value, setValue] = useState("");
   const [install, setInstall] = useState(true);
   const setup = useServerSetup();
 
   const target = parseSshTarget(value);
-  const host = target?.host ?? "the server";
+  const host = target?.host ?? tr("connected:theServer");
 
   // The host names itself during pairing, the same way a pasted invite does,
   // rather than being pinned to the address typed here.
@@ -41,9 +43,9 @@ export function AddLinuxHost({ refresh }: { refresh: () => Promise<void> }) {
   return (
     <>
       <AddRow
-        title="Add a Linux host"
-        action="Add host…"
-        description="Type what you'd type after ssh — lpm installs and pairs itself there."
+        title={tr("connected:addALinuxHost")}
+        action={tr("connected:addHost")}
+        description={tr("connected:typeWhatYouDTypeAfterSsh")}
         expanded={open}
         onClick={() => setOpen((v) => !v)}
       />
@@ -70,13 +72,13 @@ export function AddLinuxHost({ refresh }: { refresh: () => Promise<void> }) {
               disabled={!target || setup.locked}
               className={`shrink-0 ${BTN_PRIMARY}`}
             >
-              {setup.busy ? "Setting up…" : "Connect"}
+              {setup.busy ? tr("connected:settingUp") : tr("connected:connect")}
             </button>
           </Row>
           <Row>
             <label className="flex items-center gap-2 text-[12px] text-[var(--text-muted)]">
               <CheckboxInput checked={install} onChange={setInstall} />
-              Install lpm on the server if it isn't there yet
+              {tr("connected:installLpmOnTheServerIfIt")}
             </label>
           </Row>
           {setup.steps && (

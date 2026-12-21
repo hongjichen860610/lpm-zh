@@ -1,3 +1,4 @@
+import { i18n, useCoreText } from "../i18n";
 import { useAppStore } from "../store/app";
 import { answerOrgAccountQuestion, useOrgAccountQuestion, type OrgAccountUse } from "../store/orgAccountQuestion";
 import type { ProjectInfo } from "../types";
@@ -8,13 +9,13 @@ function wording(use: OrgAccountUse, name: string, projects: ProjectInfo[]): { t
   switch (use.kind) {
     case "project":
       return {
-        title: `Use ${name} for ${displayNameForProjectName(use.projectName, projects)}?`,
-        confirm: `Use ${name}`,
+        title: i18n.t("workspace:orgProject", { name, project: displayNameForProjectName(use.projectName, projects) }),
+        confirm: i18n.t("workspace:orgUse", { name }),
       };
     case "tab":
-      return { title: `Continue this conversation on ${name}?`, confirm: `Continue on ${name}` };
+      return { title: i18n.t("workspace:orgChat", { name }), confirm: i18n.t("workspace:orgContinue", { name }) };
     case "automation":
-      return { title: `Run this automation on ${name}?`, confirm: `Run on ${name}` };
+      return { title: i18n.t("workspace:orgRun", { name }), confirm: i18n.t("workspace:orgRunOn", { name }) };
   }
 }
 
@@ -22,6 +23,7 @@ function wording(use: OrgAccountUse, name: string, projects: ProjectInfo[]): { t
  *  account an organization may pay for: one click in a menu shouldn't put
  *  personal work on the company's bill. */
 export function ClaudeOrgAccountQuestion() {
+  const tr = useCoreText();
   const question = useOrgAccountQuestion((s) => s.question);
   const projects = useAppStore((s) => s.projects);
   if (!question) return null;
@@ -36,11 +38,10 @@ export function ClaudeOrgAccountQuestion() {
       body={
         <>
           <p>
-            <span className="font-medium text-[var(--text-primary)]">{name}</span> isn't a personal Pro or Max plan. Its
-            use counts against, and can be billed to, the organization that owns it.
+            <span className="font-medium text-[var(--text-primary)]">{name}</span> {tr("workspace:orgBilling")}
           </p>
           <p className="mt-2 text-xs text-[var(--text-muted)]">
-            You can turn this question off in Settings › Accounts & usage.
+            {tr("workspace:orgOff")}
           </p>
         </>
       }

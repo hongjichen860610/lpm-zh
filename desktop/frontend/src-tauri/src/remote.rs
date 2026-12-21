@@ -168,7 +168,7 @@ impl Write for RemoteStream {
 
 pub(crate) type ClientWs = WebSocket<RemoteStream>;
 
-const DEFAULT_PORT: u16 = 8765;
+const DEFAULT_PORT: u16 = if crate::personal::ENABLED { 18765 } else { 8765 };
 // Output history kept per terminal. A phone that was away (locked, backgrounded,
 // briefly offline) resumes from its own byte offset, so the ring is sized for how
 // much output a chatty agent produces while the screen is off — well beyond what

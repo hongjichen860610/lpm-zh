@@ -1,0 +1,12 @@
+{
+  "productName": "lpm 中文版",
+  "identifier": "cx.lpm.desktop.zh",
+  "version": "0.7.96",
+  "plugins": {
+    "deep-link": { "desktop": { "schemes": ["lpm-zh"] } }
+  },
+  "bundle": {
+    "icon": ["icons/zh.icns", "icons/icon.png"],
+    "resources": { "../../../LICENSE": "LICENSE" }
+  }
+}

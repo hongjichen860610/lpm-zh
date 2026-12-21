@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useState } from "react";
 import { Ellipsis } from "lucide-react";
 import { ContextMenuItem } from "./ui/ContextMenuItem";
@@ -13,6 +14,7 @@ interface ClaudeAccountMenuProps {
 
 /** The ⋯ menu on an added Claude account. */
 export function ClaudeAccountMenu({ label, onRename, onCopyId, onRemove }: ClaudeAccountMenuProps) {
+  const tr = useCoreText();
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const close = () => setAnchor(null);
   const pick = (fn: () => void) => () => {
@@ -24,7 +26,7 @@ export function ClaudeAccountMenu({ label, onRename, onCopyId, onRemove }: Claud
     <>
       <button
         type="button"
-        aria-label={`More for ${label}`}
+        aria-label={tr("workspace:moreForLabel", { label })}
         aria-haspopup="menu"
         aria-expanded={anchor !== null}
         // The menu closes itself on an outside mousedown; let this click do it instead.
@@ -38,10 +40,10 @@ export function ClaudeAccountMenu({ label, onRename, onCopyId, onRemove }: Claud
       </button>
       {anchor && (
         <ContextMenuShell anchor={anchor} align="end" onClose={close}>
-          <ContextMenuItem label="Rename" onClick={pick(onRename)} />
-          <ContextMenuItem label="Copy account id" onClick={pick(onCopyId)} />
+          <ContextMenuItem label={tr("workspace:rename")} onClick={pick(onRename)} />
+          <ContextMenuItem label={tr("workspace:copyAccountId")} onClick={pick(onCopyId)} />
           <ContextMenuSeparator />
-          <ContextMenuItem label="Remove…" destructive onClick={pick(onRemove)} />
+          <ContextMenuItem label={tr("workspace:remove")} destructive onClick={pick(onRemove)} />
         </ContextMenuShell>
       )}
     </>

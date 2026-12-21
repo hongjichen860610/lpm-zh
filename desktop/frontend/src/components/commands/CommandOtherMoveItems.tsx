@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { Check, FolderInput } from "lucide-react";
 import { ContextMenuItem } from "../ui/ContextMenuItem";
 import { ContextMenuSeparator } from "../ui/ContextMenuSeparator";
@@ -15,13 +16,14 @@ interface CommandOtherMoveItemsProps {
 // Where a skill not made in lpm can go from its row's menu. Its file stays as it
 // is, so none of this asks anything of the skill.
 export function CommandOtherMoveItems({ folders, current, onMove, onNewFolder }: CommandOtherMoveItemsProps) {
+  const tr = useCoreText();
   const spots: { label: string; spot: OtherSpot }[] = [
     ...folders.map((folder) => ({ label: folder, spot: { folder, root: false } })),
-    { label: "No folder", spot: { folder: null, root: true } },
-    { label: "Other skills", spot: { folder: null, root: false } },
+    { label: tr("workspace:noFolder"), spot: { folder: null, root: true } },
+    { label: tr("workspace:otherSkills"), spot: { folder: null, root: false } },
   ];
   return (
-    <ContextMenuSubmenu label="Move to folder" icon={<FolderInput size={12} />}>
+    <ContextMenuSubmenu label={tr("workspace:moveToFolder")} icon={<FolderInput size={12} />}>
       {spots.map(({ label, spot }) => {
         const here = sameSpot(spot, current);
         return (
@@ -35,7 +37,7 @@ export function CommandOtherMoveItems({ folders, current, onMove, onNewFolder }:
         );
       })}
       <ContextMenuSeparator />
-      <ContextMenuItem label="New folder" onClick={onNewFolder} />
+      <ContextMenuItem label={tr("workspace:newFolder")} onClick={onNewFolder} />
     </ContextMenuSubmenu>
   );
 }

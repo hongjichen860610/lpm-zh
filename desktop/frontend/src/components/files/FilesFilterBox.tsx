@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import type { KeyboardEvent, RefObject } from "react";
 import { PlusIcon, SearchIcon, XIcon } from "../icons";
 import { Tooltip } from "../ui/Tooltip";
@@ -21,6 +22,7 @@ export function FilesFilterBox({
   changesOnly,
   newFile,
 }: FilesFilterBoxProps) {
+  const tr = useCoreText();
   return (
     <div className="flex shrink-0 items-center gap-1 px-2 pb-1 pt-2">
       <div className="relative min-w-0 flex-1">
@@ -33,8 +35,8 @@ export function FilesFilterBox({
           value={query}
           onChange={(e) => onQueryChange(e.target.value)}
           onKeyDown={onKeyDown}
-          placeholder={changesOnly ? "Filter changed files…" : "Filter files…"}
-          aria-label="Filter files"
+          placeholder={changesOnly ? tr("workspace:filterChangedFiles") : tr("workspace:filterFiles")}
+          aria-label={tr("workspace:filterFilesAlt")}
           className={`${fieldInputClass(false)} pl-7 pr-6`}
         />
         {query && (
@@ -44,7 +46,7 @@ export function FilesFilterBox({
               onQueryChange("");
               inputRef.current?.focus();
             }}
-            aria-label="Clear filter"
+            aria-label={tr("workspace:clearFilter")}
             className="absolute right-1 top-1/2 -translate-y-1/2 rounded p-0.5 text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)] [&>svg]:h-3 [&>svg]:w-3"
           >
             <XIcon />
@@ -52,12 +54,12 @@ export function FilesFilterBox({
         )}
       </div>
       {newFile && (
-        <Tooltip content={newFile.blocked ?? "New file"} side="bottom">
+        <Tooltip content={newFile.blocked ?? tr("workspace:newFile")} side="bottom">
           <button
             type="button"
             onClick={newFile.onCreate}
             disabled={newFile.blocked !== null}
-            aria-label="New file"
+            aria-label={tr("workspace:newFile")}
             className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] disabled:opacity-40 disabled:hover:bg-transparent [&>svg]:h-3.5 [&>svg]:w-3.5"
           >
             <PlusIcon />

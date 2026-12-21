@@ -1,6 +1,7 @@
+import { useCoreText } from "../i18n";
 import { usePeerState } from "../peer/usePeerState";
 import { isLinuxHost } from "../peer/platform";
-import { MACHINE } from "../machineWords";
+import { MACHINE } from "../i18n/machineLabels";
 import { ThisMachineCard } from "./connections/ThisMachineCard";
 import { MachinesSection } from "./connections/MachinesSection";
 import { LinuxHostsSection } from "./connections/LinuxHostsSection";
@@ -19,6 +20,7 @@ export function ConnectionsPane({
   cancelPairingOnLeave?: boolean;
   showLinuxHosts?: boolean;
 }) {
+  const tr = useCoreText();
   const { state, refresh } = usePeerState();
   const linuxHosts = state.peers.filter(isLinuxHost);
   const macs = state.peers.filter((p) => !isLinuxHost(p));
@@ -26,9 +28,8 @@ export function ConnectionsPane({
   return (
     <div className="mt-2">
       <p className="mb-5 text-[12px] leading-relaxed text-[var(--text-muted)]">
-        Connect {MACHINE.thisMachine} to {MACHINE.anotherMachine}
-        {showLinuxHosts && ", or to a Linux server,"} and work across both from one place.
-        A connected machine's projects appear in your sidebar and open just like local ones.
+        {tr("connected:connect")} {MACHINE.thisMachine} {tr("connected:to")} {MACHINE.anotherMachine}
+        {showLinuxHosts && tr("connected:orToALinuxServer")} {tr("connected:andWorkAcrossBothFromOnePlace")}
       </p>
       <ThisMachineCard
         host={state.host}

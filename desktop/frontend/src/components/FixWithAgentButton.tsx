@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useRef, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { startFix } from "../ciFix";
@@ -26,6 +27,7 @@ export function FixWithAgentButton({
   align = "end",
   side = "bottom",
 }: FixWithAgentButtonProps) {
+  const tr = useCoreText();
   const [open, setOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
@@ -42,10 +44,10 @@ export function FixWithAgentButton({
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="menu"
         aria-expanded={open}
-        title="Start an agent in a new tab to fix this"
+        title={tr("interface:startAnAgentInANewTab")}
         className={className}
       >
-        Fix
+        {tr("interface:fix")}
         <ChevronDown size={11} className="opacity-70" />
       </button>
       {open && buttonRef.current && (

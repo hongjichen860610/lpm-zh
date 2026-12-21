@@ -1,11 +1,12 @@
+import { i18n, useCoreText } from "../i18n";
 import type { ReactNode } from "react";
 import type { SendToTarget } from "../sendTo";
 
 const KIND_LABEL: Record<string, string> = {
-  private: "Private chat",
-  group: "Group",
-  supergroup: "Group",
-  channel: "Channel",
+  get private() { return i18n.t("connected:privateChat"); },
+  get group() { return i18n.t("connected:group"); },
+  get supergroup() { return i18n.t("connected:group"); },
+  get channel() { return i18n.t("connected:channel"); },
 };
 
 // The chats Telegram can post in, each with what kind of chat it is and any
@@ -20,6 +21,7 @@ export function TelegramChatList({
   // Keys of chats that just turned up, marked so the user sees what changed.
   fresh?: string[];
 }) {
+  const tr = useCoreText();
   if (chats.length === 0) return null;
   return (
     <ul className="divide-y divide-[var(--border)]/70 overflow-hidden rounded-xl border border-[var(--border)]/70 bg-[var(--bg-secondary)]/40">
@@ -30,13 +32,13 @@ export function TelegramChatList({
               {chat.name}
               {fresh.includes(chat.key) && (
                 <span className="ml-2 text-[11px] font-medium text-[var(--accent-cyan-text)]">
-                  Just added
+                  {tr("connected:justAdded")}
                 </span>
               )}
             </p>
             <p className="text-[11.5px] text-[var(--text-muted)]">
-              {KIND_LABEL[chat.kind ?? ""] ?? "Chat"}
-              {i === 0 && chats.length > 1 ? " · default" : ""}
+              {KIND_LABEL[chat.kind ?? ""] ?? tr("connected:chat")}
+              {i === 0 && chats.length > 1 ? tr("connected:default") : ""}
             </p>
           </div>
           {actions && <div className="flex shrink-0 items-center gap-2">{actions(chat)}</div>}

@@ -30,7 +30,7 @@ export function SettingsRow({
   const key = generalRow(id);
   const translated = key && i18n.language === "zh-CN";
   const showHint = translated && id !== "git.pullStrategy" && id !== "git.pushMode" && id !== "general.updates" && id !== "general.servicesBuild"
-    && id !== "general.crashReports" && id !== "general.dailyPing" && id !== "general.idleUpdates";
+    && id !== "general.crashReports" && id !== "general.dailyPing";
   const [detailsOpen, setDetailsOpen] = useState(false);
   return (
     <div className={nested ? "relative py-3 pr-4 pl-10" : "px-4 py-3"} data-settings-row={id}>

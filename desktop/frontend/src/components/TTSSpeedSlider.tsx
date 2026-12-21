@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 export const MIN_SPEED = 0.5;
@@ -37,6 +38,7 @@ export function TTSSpeedSlider({
   onChange: (speed: number) => void;
   onDraft?: (speed: number) => void;
 }) {
+  const tr = useCoreText();
   const [draft, setDraft] = useState<number | null>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const knobRef = useRef<HTMLDivElement>(null);
@@ -137,7 +139,7 @@ export function TTSSpeedSlider({
             ref={knobRef}
             role="slider"
             tabIndex={0}
-            aria-label="Reading speed"
+            aria-label={tr("interface:readingSpeed")}
             aria-valuemin={MIN_SPEED}
             aria-valuemax={MAX_SPEED}
             aria-valuenow={shown}

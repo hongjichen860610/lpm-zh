@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import { ChevronRight } from "lucide-react";
@@ -24,11 +25,12 @@ export function PageHeader({
   actions?: ReactNode;
   className?: string;
 }) {
+  const tr = useCoreText();
   return (
     <header className={className}>
       <div className="flex min-w-0 items-center gap-2.5">
         {Icon && <Icon size={18} strokeWidth={1.9} className="shrink-0 text-[var(--text-secondary)]" />}
-        <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5">
+        <nav aria-label={tr("interface:breadcrumb")} className="flex min-w-0 items-center gap-1.5">
           {back && (
             <>
               <button

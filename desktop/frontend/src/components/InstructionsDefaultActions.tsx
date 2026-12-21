@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { insertDefault } from "../instructionSources";
 import { BTN_SECONDARY } from "./ui/buttons";
 
@@ -17,6 +18,7 @@ export function InstructionsDefaultActions({
   resetClears = false,
   onChange,
 }: InstructionsDefaultActionsProps) {
+  const tr = useCoreText();
   const resetText = resetClears ? "" : defaultText;
   const canInsert = !content.includes(defaultText.trim());
   const canReset = content.trim() !== resetText.trim();
@@ -27,10 +29,10 @@ export function InstructionsDefaultActions({
         <button
           type="button"
           onClick={() => onChange(insertDefault(content, defaultText))}
-          title="Add lpm's built-in instructions to edit from"
+          title={tr("interface:addLpmSBuiltInInstructionsTo")}
           className={BTN_SECONDARY}
         >
-          Insert default
+          {tr("interface:insertDefault")}
         </button>
       )}
       {canReset && (

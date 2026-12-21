@@ -1,9 +1,11 @@
+import { useCoreText } from "../../i18n";
 import { starOnGithub } from "../../githubStarred";
 import { useSettingsStore } from "../../store/settings";
 import { StarIcon } from "../icons";
 
 /** Asks for a star under a week of real work, until the star is given. */
 export function RecapStarLink() {
+  const tr = useCoreText();
   const starred = useSettingsStore((s) => s.githubStarred === true);
   if (starred) return null;
   return (
@@ -15,7 +17,7 @@ export function RecapStarLink() {
       <span className="group-hover:text-[var(--accent-amber)]">
         <StarIcon size={12} />
       </span>
-      Star on GitHub
+      {tr("connected:starOnGithub")}
     </button>
   );
 }

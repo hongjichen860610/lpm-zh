@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { Check, Link2, QrCode } from "lucide-react";
 import { shortShareLink } from "../../share/invite";
 
@@ -15,6 +16,7 @@ export function ShareLinkRow({
   // Absent when the link can't open on a phone (no relay for this share).
   onToggleQr?: () => void;
 }) {
+  const tr = useCoreText();
   return (
     <div className="flex items-center gap-2 rounded-[10px] border border-[var(--border)] bg-[var(--bg-secondary)] py-1.5 pl-3 pr-1.5">
       <Link2 size={14} className="shrink-0 text-[var(--text-muted)]" />
@@ -28,7 +30,7 @@ export function ShareLinkRow({
         <button
           type="button"
           onClick={onToggleQr}
-          aria-label={qrOpen ? "Hide QR code" : "Show QR code"}
+          aria-label={qrOpen ? tr("connected:hideQrCode") : tr("connected:showQrCode")}
           aria-pressed={qrOpen}
           className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] ${
             qrOpen ? "bg-[var(--bg-active)]" : ""
@@ -47,7 +49,7 @@ export function ShareLinkRow({
         }`}
       >
         {copied && <Check size={13} strokeWidth={2.5} />}
-        {copied ? "Copied" : "Copy link"}
+        {copied ? tr("connected:copied") : tr("connected:copyLink")}
       </button>
     </div>
   );

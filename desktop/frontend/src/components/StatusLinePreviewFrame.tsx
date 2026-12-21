@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { Terminal, type LucideIcon } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
 
@@ -38,13 +39,14 @@ export function StatusLinePreviewFrame({
   // A control for the line itself, on the right of the note.
   footerAccessory?: ReactNode;
 }) {
+  const tr = useCoreText();
   const tone = status ? TONE_CLASS[status.tone] : null;
   return (
     <section className="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--bg-secondary)] shadow-sm">
       <div className="flex min-h-11 items-center justify-between gap-3 px-4 py-2">
         <div className="flex min-w-0 items-center gap-2">
           <Terminal aria-hidden size={14} className="shrink-0 text-[var(--text-muted)]" />
-          <h2 className="text-[13px] font-semibold text-[var(--text-primary)]">Preview</h2>
+          <h2 className="text-[13px] font-semibold text-[var(--text-primary)]">{tr("workspace:preview")}</h2>
           {selectionLabel && (
             <>
               <span aria-hidden className="text-[var(--text-muted)]">·</span>

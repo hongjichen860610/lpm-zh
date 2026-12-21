@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useEffect, useState } from "react";
 import { needsAllowing } from "../claudeOrgAccount";
 import { accountLabel } from "../claudePoolText";
@@ -20,6 +21,7 @@ const ARROW =
 /** "Choose accounts…" for one project: an ordered list its new Claude
  *  sessions take turns on. The project never uses accounts outside it. */
 export function ClaudeAccountPoolDialog() {
+  const tr = useCoreText();
   const project = useClaudePoolStore((s) => s.listDialogFor);
   const close = useClaudePoolStore((s) => s.closeListDialog);
   const askConsent = useClaudePoolStore((s) => s.askConsent);
@@ -45,8 +47,8 @@ export function ClaudeAccountPoolDialog() {
   const rows = [...ticked, ...ids.filter((id) => !ticked.includes(id))];
   const accountOf = (id: string) => pool.accounts.find((a) => a.id === id);
   const usable = (id: string) => {
-    if (!accountOf(id)?.signedIn) return "Sign in first";
-    return needsAllowing(pool, id) ? "Allow it under Settings → Claude accounts first" : null;
+    if (!accountOf(id)?.signedIn) return tr("workspace:signInFirst");
+    return needsAllowing(pool, id) ? tr("workspace:allowItUnderSettingsClaudeAccountsFirst") : null;
   };
   const toggle = (id: string, on: boolean) =>
     setTicked((t) => (on ? (t.length < max ? [...t, id] : t) : t.filter((x) => x !== id)));
@@ -87,10 +89,9 @@ export function ClaudeAccountPoolDialog() {
       zIndexClassName="z-[55]"
       contentClassName="w-[480px] max-w-[92vw] rounded-xl border border-[var(--border)] bg-[var(--bg-primary)] p-5 shadow-xl"
     >
-      <h3 className="mb-1 text-[15px] font-semibold text-[var(--text-primary)]">Claude accounts for {name}</h3>
+      <h3 className="mb-1 text-[15px] font-semibold text-[var(--text-primary)]">{tr("workspace:claudeAccountsFor")} {name}</h3>
       <p className="mb-3 text-[12.5px] leading-relaxed text-[var(--text-secondary)]">
-        New sessions start on the first ticked account that is under 90% of its 5-hour and weekly limits. This
-        project only uses the accounts ticked here, up to {max}.
+        {tr("workspace:newSessionsStartOnTheFirstTicked")} {max}.
       </p>
       <div className="mb-3 divide-y divide-[var(--border)] overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--bg-secondary)]">
         {rows.map((id) => {
@@ -103,7 +104,7 @@ export function ClaudeAccountPoolDialog() {
             <div key={id} className="flex items-center gap-3 px-3 py-2 text-[12.5px]">
               <input
                 type="checkbox"
-                aria-label={`Use ${accountLabel(id, pool, accounts)}`}
+                aria-label={tr("workspace:useAccount", { account: accountLabel(id, pool, accounts) })}
                 checked={on}
                 disabled={(!on && (!!blocked || ticked.length >= max))}
                 onChange={(e) => toggle(id, e.target.checked)}
@@ -118,7 +119,7 @@ export function ClaudeAccountPoolDialog() {
                   )}
                   {on && current === id && (
                     <span className="shrink-0 rounded-full bg-[color-mix(in_srgb,var(--accent-claude)_16%,transparent)] px-1.5 text-[10px] text-[var(--accent-claude-text)]">
-                      New sessions
+                      {tr("workspace:newSessions")}
                     </span>
                   )}
                 </span>
@@ -129,7 +130,7 @@ export function ClaudeAccountPoolDialog() {
               {usage && <AccountUsageColumn usage={usage} className="w-28" />}
               {on ? (
                 <span className="flex shrink-0 flex-col">
-                  <button type="button" className={ARROW} disabled={i === 0} onClick={() => move(i, -1)} aria-label="Move up">
+                  <button type="button" className={ARROW} disabled={i === 0} onClick={() => move(i, -1)} aria-label={tr("workspace:moveUp")}>
                     <ChevronUpIcon />
                   </button>
                   <button
@@ -137,7 +138,7 @@ export function ClaudeAccountPoolDialog() {
                     className={ARROW}
                     disabled={i === ticked.length - 1}
                     onClick={() => move(i, 1)}
-                    aria-label="Move down"
+                    aria-label={tr("workspace:moveDown")}
                   >
                     <ChevronDownIcon />
                   </button>
@@ -151,7 +152,7 @@ export function ClaudeAccountPoolDialog() {
       </div>
       {!pool.enabled && (
         <p className="text-[11.5px] text-[var(--text-muted)]">
-          Switching is off, so new sessions use the first ticked account.{" "}
+          {tr("workspace:switchingIsOffSoNewSessionsUse")}{" "}
           <button
             type="button"
             className="text-[var(--text-secondary)] underline-offset-2 hover:underline"
@@ -160,7 +161,7 @@ export function ClaudeAccountPoolDialog() {
               openClaudeAccountSettings(slug);
             }}
           >
-            Turn it on in Settings
+            {tr("workspace:turnItOnInSettings")}
           </button>
         </p>
       )}
@@ -170,7 +171,7 @@ export function ClaudeAccountPoolDialog() {
           onClick={close}
           className="rounded-md border border-[var(--border)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-active)]"
         >
-          Cancel
+          {tr("workspace:cancel")}
         </button>
         <button
           type="button"
@@ -178,7 +179,7 @@ export function ClaudeAccountPoolDialog() {
           onClick={() => void save()}
           className="rounded-md bg-[var(--text-primary)] px-3 py-1.5 text-xs font-medium text-[var(--bg-primary)] transition-opacity hover:opacity-85 disabled:opacity-40"
         >
-          Save
+          {tr("workspace:save")}
         </button>
       </div>
     </Modal>

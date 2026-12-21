@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { activityLine, activityTime, type SiteActivity } from "../../sites";
 import { CARD_CLASS } from "../ui/fields";
 import { SitesSectionTitle } from "./SitesSectionTitle";
@@ -11,11 +12,12 @@ export function SitesActivity({
   name: string;
   activity: SiteActivity[];
 }) {
+  const tr = useCoreText();
   return (
     <section className="flex flex-col gap-3">
       <SitesSectionTitle
-        title="Activity"
-        caption="Passwords and codes are never written here."
+        title={tr("connected:activity")}
+        caption={tr("connected:passwordsAndCodesAreNeverWrittenHere")}
       />
       <ol className={`${CARD_CLASS} flex flex-col py-1`}>
         {activity.map((act, i) => (
@@ -33,7 +35,7 @@ export function SitesActivity({
         ))}
         {activity.length === 0 && (
           <li className="px-3 py-4 text-center text-[12.5px] text-[var(--text-muted)]">
-            Nothing yet.
+            {tr("connected:nothingYet")}
           </li>
         )}
       </ol>

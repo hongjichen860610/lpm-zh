@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "../notifications/toast";
 import {
@@ -52,6 +53,7 @@ const SKELETON = (title: string) =>
 // follows the memory watcher. A duplicate shows its original's memory — the
 // backend decides that, so the folder it answers with names the owner.
 export function MemoryView({ projectName, visible, focused, target }: MemoryViewProps) {
+  const tr = useCoreText();
   const [sessions, setSessions] = useState<MemorySession[]>([]);
   const [dir, setDir] = useState("");
   const [loaded, setLoaded] = useState(false);
@@ -226,7 +228,7 @@ export function MemoryView({ projectName, visible, focused, target }: MemoryView
 
       {view.kind === "detail" && !detail && loaded && (
         <div className="flex min-h-0 flex-1 items-center justify-center px-6 pb-16 text-sm text-[var(--text-muted)]">
-          This session was removed.
+          {tr("interface:thisSessionWasRemoved")}
         </div>
       )}
 
@@ -275,17 +277,16 @@ export function MemoryView({ projectName, visible, focused, target }: MemoryView
 
       <ConfirmDialog
         open={pendingDelete !== null}
-        title="Delete session?"
+        title={tr("terminal:deleteSession")}
         body={
           <>
             <span className="font-medium text-[var(--text-primary)]">
               {pendingDelete?.title}
             </span>{" "}
-            will be gone for good — agents won't be able to pick this work up
-            again.
+            {tr("interface:willBeGoneForGoodAgentsWon")}
           </>
         }
-        confirmLabel="Delete"
+        confirmLabel={tr("workflow:delete")}
         variant="destructive"
         onCancel={() => setPendingDelete(null)}
         onConfirm={() => void confirmDelete()}

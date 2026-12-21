@@ -1,3 +1,4 @@
+import { i18n, useCoreText } from "../../i18n";
 import { useCallback, useRef, useState } from "react";
 import type * as monacoNs from "monaco-editor";
 import { useAIGeneration } from "../../hooks/useAIGeneration";
@@ -22,11 +23,11 @@ interface SkillPromptEditorProps {
 type View = "edit" | "preview";
 
 const VIEWS = [
-  { value: "edit" as const, label: "Edit" },
-  { value: "preview" as const, label: "Preview" },
+  { value: "edit" as const, get label() { return i18n.t("workspace:edit"); } },
+  { value: "preview" as const, get label() { return i18n.t("workspace:preview"); } },
 ];
 
-const PLACEHOLDER = "Review my uncommitted changes for bugs and list blocking issues first.";
+const PLACEHOLDER = () => i18n.t("workspace:reviewMyUncommittedChangesForBugsAnd");
 
 // Marks each {{name}} as it's typed: cyan for a value a run asks for, green for
 // one lpm fills in itself.
@@ -43,7 +44,7 @@ function markVariables(editor: monacoNs.editor.IStandaloneCodeEditor, monaco: ty
           range: new monaco.Range(from.lineNumber, from.column, to.lineNumber, to.column),
           options: {
             inlineClassName: auto ? "lpm-skill-var-auto" : "lpm-skill-var-ask",
-            hoverMessage: { value: auto ? "lpm fills this in" : "Asked for when the skill runs" },
+            hoverMessage: { value: auto ? i18n.t("workspace:lpmFillsThisIn") : i18n.t("workspace:askedForWhenTheSkillRuns") },
           },
         };
       }),
@@ -68,6 +69,7 @@ export function SkillPromptEditor({
   onChange,
   onSave,
 }: SkillPromptEditorProps) {
+  const tr = useCoreText();
   const [view, setView] = useState<View>("edit");
   const gen = useAIGeneration(projectName);
   const refining = gen.generating;
@@ -95,13 +97,13 @@ export function SkillPromptEditor({
     <div className="flex min-h-[180px] flex-1 flex-col gap-1.5">
       <div className="flex items-center gap-2">
         <span id="lpm-command-body-label" className="text-[11.5px] font-medium text-[var(--text-muted)]">
-          Prompt
+          {tr("workspace:prompt")}
         </span>
         <SegmentedControl
           value={view}
           options={VIEWS}
           onChange={setView}
-          ariaLabel="Prompt view"
+          ariaLabel={tr("workspace:promptView")}
           className="ml-auto"
           variant="subtle"
         />
@@ -134,8 +136,8 @@ export function SkillPromptEditor({
                   perInstance
                   readOnly={refining}
                   wordWrap
-                  ariaLabel="Prompt"
-                  placeholder={PLACEHOLDER}
+                  ariaLabel={tr("workspace:prompt")}
+                  placeholder={PLACEHOLDER()}
                   onReady={onReady}
                 />
               </div>
@@ -144,7 +146,7 @@ export function SkillPromptEditor({
                 {value.trim() ? (
                   <MessageMarkdown text={value} />
                 ) : (
-                  <p className="text-[12px] text-[var(--text-muted)]">Nothing to preview yet.</p>
+                  <p className="text-[12px] text-[var(--text-muted)]">{tr("workspace:nothingToPreviewYet")}</p>
                 )}
               </div>
             )}

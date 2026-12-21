@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import type { notes } from "../../../bridge/models";
 import { formatHitDate } from "./notesFormat";
 import { highlightTokens, type Highlighter } from "./notesHighlight";
@@ -14,13 +15,14 @@ interface NotesSearchResultsProps {
 const STATUS = "px-6 py-10 text-center text-[13px] text-[var(--text-muted)]";
 
 export function NotesSearchResults({ query, hits, pending, error, highlighter, onPick }: NotesSearchResultsProps) {
+  const tr = useCoreText();
   return (
     <div className="-mx-3 min-h-0 flex-1 overflow-y-auto pb-3">
-      {pending && <div className={STATUS}>Searching…</div>}
+      {pending && <div className={STATUS}>{tr("connected:searching")}</div>}
       {!pending && error != null && (
-        <div className={`${STATUS} text-[var(--accent-red)]`}>{`Search failed: ${String(error)}`}</div>
+        <div className={`${STATUS} text-[var(--accent-red)]`}>{tr("connected:searchFailedError", { error: String(error) })}</div>
       )}
-      {!pending && error == null && hits.length === 0 && <div className={STATUS}>No notes match “{query}”</div>}
+      {!pending && error == null && hits.length === 0 && <div className={STATUS}>{tr("connected:noNotesMatch")}{query}”</div>}
       {hits.length > 0 && (
         <ul className="flex flex-col gap-0.5">
           {hits.map((hit) => (

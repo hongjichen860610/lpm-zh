@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { BrowserOpenURL } from "../../bridge/runtime";
 import { LESSONS, lessonDate, lessonUrl } from "../lessons";
 import { TUTORIAL_PLAYLIST_URL } from "../sidebarNav";
@@ -8,9 +9,10 @@ import { TEXT_ACTION } from "./ui/buttons";
 const CARD_LESSONS = LESSONS.slice(0, 3);
 
 export function FeedbackLessonCards() {
+  const tr = useCoreText();
   return (
     <>
-      <ul aria-label="Lessons" className="mt-2 flex flex-wrap gap-2">
+      <ul aria-label={tr("navigation:LessonsNavEntry")} className="mt-2 flex flex-wrap gap-2">
         {CARD_LESSONS.map((lesson) => (
           <li key={lesson.id}>
             <button
@@ -35,7 +37,7 @@ export function FeedbackLessonCards() {
         className={`${TEXT_ACTION} -ml-1.5 mt-1.5`}
       >
         <YoutubeIcon />
-        All lessons on YouTube
+        {tr("interface:allLessonsOnYoutube")}
       </button>
     </>
   );

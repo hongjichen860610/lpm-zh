@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { toast } from "../notifications/toast";
 import { BrowserOpenURL } from "../../bridge/runtime";
@@ -18,6 +19,7 @@ function hostOf(addr: string): string {
 /** A browser tab whose pages open in the system browser, for platforms where a
  *  page can't be shown inside the pane. */
 export function ExternalBrowserPane({ projectName, projectLabel, active, services = [] }: BrowserPaneProps) {
+  const tr = useCoreText();
   const inputRef = useRef<HTMLInputElement>(null);
   const [address, setAddress] = useState("");
   const [opened, setOpened] = useState("");
@@ -54,7 +56,7 @@ export function ExternalBrowserPane({ projectName, projectLabel, active, service
             spellCheck={false}
             autoCapitalize="off"
             autoCorrect="off"
-            placeholder="Search Google or enter a URL…"
+            placeholder={tr("connected:searchGoogleOrEnterAUrl")}
             className="h-7 w-full rounded-md border border-[var(--border)] bg-[var(--bg-primary)] px-2.5 text-xs text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] focus:border-[var(--text-muted)]/60"
           />
         </form>
@@ -77,7 +79,7 @@ export function ExternalBrowserPane({ projectName, projectLabel, active, service
                 {opened ? `Opened ${hostOf(opened)}` : "Search the web"}
               </span>
               <span className="text-xs text-[var(--text-muted)]">
-                Pages open in your default browser
+                {tr("interface:pagesOpenInYourDefaultBrowser")}
               </span>
             </div>
             {opened && (
@@ -88,7 +90,7 @@ export function ExternalBrowserPane({ projectName, projectLabel, active, service
                 }}
                 className="rounded-md border border-[var(--border)] px-3 py-1.5 text-xs text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
               >
-                Open again
+                {tr("interface:openAgain")}
               </button>
             )}
           </>

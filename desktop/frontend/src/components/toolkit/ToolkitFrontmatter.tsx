@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 // Frontmatter keys every agent CLI reads. Anything else is vendor-specific and
 // gets flagged, because a skill carrying one will not port to another agent.
 const PORTABLE = new Set([
@@ -14,6 +15,7 @@ interface ToolkitFrontmatterProps {
 }
 
 export function ToolkitFrontmatter({ fields }: ToolkitFrontmatterProps) {
+  const tr = useCoreText();
   if (fields.length === 0) return null;
   return (
     <dl className="mb-4 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 border-b border-[var(--border)] pb-3">
@@ -25,7 +27,7 @@ export function ToolkitFrontmatter({ fields }: ToolkitFrontmatterProps) {
               className={`font-mono text-[10.5px] leading-5 ${
                 portable ? "text-[var(--text-muted)]" : "text-[var(--accent-amber-text)]"
               }`}
-              title={portable ? undefined : "Not portable — other agents ignore this key"}
+              title={portable ? undefined : tr("connected:notPortableOtherAgentsIgnoreThisKey")}
             >
               {field.key}
             </dt>

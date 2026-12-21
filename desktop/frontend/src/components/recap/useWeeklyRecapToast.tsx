@@ -1,3 +1,4 @@
+import { i18n } from "../../i18n";
 import { useEffect } from "react";
 import { PushWeeklyRecap } from "../../../bridge/commands";
 import { IS_MIRROR_WINDOW } from "../../mirror";
@@ -38,19 +39,19 @@ export function useWeeklyRecapToast(): void {
         if (stopped) return;
         await useSettingsStore.getState().update({ weeklyRecapToasted: week });
         if (view.empty) return;
-        toast("Your week in lpm is ready", {
+        toast(i18n.t("connected:yourWeekInLpmIsReady"), {
           id: `weekly-recap:${week}`,
           description: view.range,
           content: <RecapToastPreview view={view} />,
           // It comes once a week, so it waits to be answered.
           duration: Infinity,
-          action: { label: "View & share", onClick: () => useWeeklyRecapStore.getState().show("last") },
-          cancel: { label: "Not now", onClick: () => {} },
+          action: { label: i18n.t("connected:viewShare"), onClick: () => useWeeklyRecapStore.getState().show("last") },
+          cancel: { label: i18n.t("connected:notNow"), onClick: () => {} },
         });
         void PushWeeklyRecap(
           week,
-          "Your week in lpm is ready",
-          `${view.hours} of agents working for you · ${view.range}`,
+          i18n.t("connected:yourWeekInLpmIsReady"),
+          i18n.t("connected:weeklySummary", { hours: view.hours, range: view.range }),
         ).catch(() => {});
       } catch {
         // Read again at the next check.

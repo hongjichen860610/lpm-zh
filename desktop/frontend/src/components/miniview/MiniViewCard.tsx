@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useEffect, useMemo, useRef } from "react";
 import { useAgentDialog } from "../../agentDialogScreen";
 import { statusProvider, providerMeta } from "../../agentStatus";
@@ -25,6 +26,7 @@ const BORDER = {
 /** One kept tab: its name, state and time, its last lines of output, and a way
  *  to answer its agent. A click opens the tab itself. */
 export function MiniViewCard({ view }: { view: MiniView }) {
+  const tr = useCoreText();
   const project = useAppStore((s) => s.projects.find((p) => p.name === view.project));
   const title = useTerminalTitles((s) => s.byProject[view.project]?.[view.termId]) || view.label;
   const size = view.size ?? MINI_VIEW_DEFAULT_SIZE;
@@ -91,7 +93,7 @@ export function MiniViewCard({ view }: { view: MiniView }) {
         <button
           type="button"
           aria-label={`Close the mini view of ${title}`}
-          title="Close the mini view"
+          title={tr("interface:closeTheMiniView")}
           onClick={(e) => {
             e.stopPropagation();
             drop(view.termId);

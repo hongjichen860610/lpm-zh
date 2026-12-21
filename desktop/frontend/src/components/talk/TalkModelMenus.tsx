@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { levelName, modelName, resolveNewTabPick } from "../../newTabPick";
 import { aiEfforts, aiModels, type AICLI } from "../../types";
 import { TalkPickMenu } from "./TalkPickMenu";
@@ -12,6 +13,7 @@ interface TalkModelMenusProps {
 
 // The model and effort level of a new agent, for an agent whose CLI offers models.
 export function TalkModelMenus({ agent, model, effort, onPick }: TalkModelMenusProps) {
+  const tr = useCoreText();
   const cli = agent as AICLI;
   const models = aiModels(cli);
   if (models.length === 0) return null;
@@ -19,7 +21,7 @@ export function TalkModelMenus({ agent, model, effort, onPick }: TalkModelMenusP
   return (
     <>
       <TalkPickMenu
-        ariaLabel="Change the model"
+        ariaLabel={tr("connected:changeTheModel")}
         picks={models.map((m) => ({ id: m.value, label: m.label }))}
         picked={model}
         onPick={(value) => onPick({ model: value, effort: resolveNewTabPick(cli, { model: value, effort }).effort })}
@@ -29,13 +31,13 @@ export function TalkModelMenus({ agent, model, effort, onPick }: TalkModelMenusP
       </TalkPickMenu>
       {efforts.length > 0 && (
         <TalkPickMenu
-          ariaLabel="Change the effort level"
+          ariaLabel={tr("connected:changeTheEffortLevel")}
           picks={efforts.map((e) => ({ id: e.value, label: e.label }))}
           picked={effort}
           onPick={(value) => onPick({ effort: value })}
           className={TALK_VALUE_MENU}
         >
-          <span className="truncate">{effort ? levelName(cli, model, effort) : "Default effort"}</span>
+          <span className="truncate">{effort ? levelName(cli, model, effort) : tr("connected:defaultEffort")}</span>
         </TalkPickMenu>
       )}
     </>

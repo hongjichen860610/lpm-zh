@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { accountLabel, MAIN_LOGIN } from "../../claudePoolText";
 import { useAccountUsage } from "../../hooks/useAccountUsage";
 import { useClaudeAccountsOf } from "../../hooks/useClaudeAccountsOf";
@@ -19,6 +20,7 @@ export interface AIAccountChoice {
  *  project's accounts pick, or one of them for this window's runs, each with
  *  its usage. Only where account switching is on. */
 export function AIAccountMenuSection({ projectName, selected, onSelect, onClose }: AIAccountChoice) {
+  const tr = useCoreText();
   const machine = useClaudeAccountsOf(projectName);
   const usageOf = useAccountUsage(peerSlugOf(projectName));
   if (!machine?.pool?.active || machine.accounts.length === 0) return null;
@@ -32,9 +34,9 @@ export function AIAccountMenuSection({ projectName, selected, onSelect, onClose 
   return (
     <div className="-mx-1.5 border-b border-[var(--border)] pb-1.5 mb-1">
       <div className="px-3 pb-1 pt-1.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-        Claude account
+        {tr("workspace:claudeAccount")}
       </div>
-      <ContextMenuItem label="Auto: the one with room" selected={selected === null} onClick={pick(null)} />
+      <ContextMenuItem label={tr("workspace:automatic")} selected={selected === null} onClick={pick(null)} />
       {ids.map((id) => {
         const signedIn = machine.statuses[id]?.signedIn !== false;
         return (

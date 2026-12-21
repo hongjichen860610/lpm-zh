@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { unmanagedActionKeys } from "./actionYaml";
 
 // Surfaces fields present on the action's on-disk payload that the form can't
@@ -10,6 +11,7 @@ export function AlsoConfiguredChip({
   payload: Record<string, unknown> | null;
   onOpenEditor: () => void;
 }) {
+  const tr = useCoreText();
   const keys = unmanagedActionKeys(payload);
   if (keys.length === 0) return null;
 
@@ -19,9 +21,9 @@ export function AlsoConfiguredChip({
       onClick={onOpenEditor}
       className="inline-flex items-center gap-1.5 rounded-full border border-transparent bg-[var(--bg-secondary)] px-2.5 py-1 text-[11px] text-[var(--text-secondary)] transition-colors hover:border-[var(--text-muted)] hover:text-[var(--text-primary)]"
     >
-      <span className="text-[var(--text-muted)]">Also configured:</span>
+      <span className="text-[var(--text-muted)]">{tr("interface:alsoConfigured")}</span>
       <span className="font-medium">{keys.join(", ")}</span>
-      <span className="text-[var(--text-muted)]">— edit in YAML view</span>
+      <span className="text-[var(--text-muted)]">{tr("interface:editInYamlView")}</span>
     </button>
   );
 }

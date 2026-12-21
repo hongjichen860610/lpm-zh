@@ -1,3 +1,4 @@
+import { i18n, useCoreText } from "../../i18n";
 import { useCallback, useEffect, useState } from "react";
 import { Plug } from "lucide-react";
 import { toast } from "../../notifications/toast";
@@ -26,20 +27,20 @@ interface McpServersViewProps {
   visible: boolean;
 }
 
-const CHANGED_ELSEWHERE = "It changed in its file since you opened it, so nothing was saved. Here it is as it is now.";
-
-function errorText(err: unknown): string {
+function saveError(err: unknown) {
   const text = String(err).replace(/^Error:\s*/, "");
-  return text === "modified" ? CHANGED_ELSEWHERE : text;
+  const modified = text === "modified";
+  return { modified, message: modified ? i18n.t("workspace:itChangedInItsFileSinceYou") : text };
 }
 
 function restartHint(group: McpGroup): string {
-  return group === "project" ? "Restart the agents in this project to use it." : "Restart your agents to use it.";
+  return group === "project" ? i18n.t("workspace:restartTheAgentsInThisProjectTo") : i18n.t("workspace:restartYourAgentsToUseIt");
 }
 
 // The Skills tab's MCP servers: this project's and the global ones Claude Code
 // and Codex start, each switchable, with a form to add or change one.
 export function McpServersView({ projectName, projectLabel, visible }: McpServersViewProps) {
+  const tr = useCoreText();
   const list = useMcpServers(projectName, visible);
   const failure = useMcpServersFailure(projectName);
   const [query, setQuery] = useState("");
@@ -76,7 +77,7 @@ export function McpServersView({ projectName, projectLabel, visible }: McpServer
       <div className="flex h-full flex-col bg-[var(--bg-primary)]">
         <McpServersHeader />
         <div className="flex min-h-0 flex-1 items-center justify-center px-6 text-center text-[12px] text-[var(--text-muted)]">
-          {failure ? `Couldn't read the MCP servers: ${failure}` : "Loading…"}
+          {failure ? tr("workspace:couldnTReadTheMcpServersError", { error: failure }) : tr("workspace:loading")}
         </div>
       </div>
     );
@@ -92,7 +93,7 @@ export function McpServersView({ projectName, projectLabel, visible }: McpServer
       await op();
       return true;
     } catch (err) {
-      toast.error(errorText(err));
+      toast.error(saveError(err).message);
       return false;
     }
   };
@@ -102,11 +103,12 @@ export function McpServersView({ projectName, projectLabel, visible }: McpServer
     const input = draftInput(d);
     try {
       await saveMcpServer(projectName, input);
-      toast.success(`Saved ${input.name}. ${restartHint(input.group)}`);
+      toast.success(tr("workspace:savedNameHint", { name: input.name, hint: restartHint(input.group) }));
       await openKey(`${input.group}:${input.name}`).catch(() => setDraft(null));
     } catch (err) {
-      toast.error(errorText(err));
-      if (errorText(err) === CHANGED_ELSEWHERE && d.original) {
+      const { modified, message } = saveError(err);
+      toast.error(message);
+      if (modified && d.original) {
         await reloadMcpServers(projectName);
         await openKey(d.original.key).catch(() => setDraft(null));
       }
@@ -124,7 +126,7 @@ export function McpServersView({ projectName, projectLabel, visible }: McpServer
   const actions: McpRowActions = {
     open: (row) => {
       if (!row.editable) {
-        toast.info(row.problem?.text ?? "lpm can't edit this server.");
+        toast.info(row.problem?.text ?? tr("workspace:lpmCanTEditThisServer"));
         return;
       }
       guard(() => void attempt(() => openKey(row.key)));
@@ -132,15 +134,15 @@ export function McpServersView({ projectName, projectLabel, visible }: McpServer
     setOn: (row, on, agent) =>
       void attempt(async () => {
         await setMcpServerEnabled(projectName, row.key, on, agent ?? null);
-        const where = agent || row.everywhere ? "in every project" : "in this project";
-        toast.success(`${row.name} is ${on ? "on" : "off"} ${where}. Restart agents to pick it up.`);
+        const where = agent || row.everywhere ? tr("workspace:inEveryProject") : tr("workspace:inThisProject");
+        toast.success(tr(on ? "workspace:serverEnabled" : "workspace:serverDisabled", { name: row.name, where }));
       }),
     remove: (row) => setConfirm({ kind: "remove", row }),
     reveal: (path) => void revealInFinder(path),
     copyJson: (row) =>
       void attempt(async () => {
         const form = await getMcpServer(projectName, row.key);
-        await copyText(form.json, "Copied JSON");
+        await copyText(form.json, tr("workspace:copiedJson"));
       }),
   };
 
@@ -149,7 +151,7 @@ export function McpServersView({ projectName, projectLabel, visible }: McpServer
       const base = Object.fromEntries(row.sources.map((s) => [s.id, s.fingerprint]));
       await removeMcpServer(projectName, row.key, base);
       if (draft?.original?.key === row.key) setDraft(null);
-      toast.success(`Removed ${row.name}.`);
+      toast.success(tr("workspace:removedName", { name: row.name }));
     });
 
   return (
@@ -157,7 +159,7 @@ export function McpServersView({ projectName, projectLabel, visible }: McpServer
       <McpServersHeader />
       {list.unsupported ? (
         <div className="flex min-h-0 flex-1 items-start justify-center overflow-y-auto">
-          <EmptyState icon={<Plug size={20} />} title="Not on this computer" body={list.unsupported} />
+          <EmptyState icon={<Plug size={20} />} title={tr("workspace:notOnThisComputer")} body={list.unsupported} />
         </div>
       ) : (
         <div className="grid min-h-0 flex-1 grid-cols-[300px_minmax(0,1fr)]">
@@ -188,11 +190,11 @@ export function McpServersView({ projectName, projectLabel, visible }: McpServer
             <div className="flex min-h-0 items-start justify-center overflow-y-auto">
               <EmptyState
                 icon={<Plug size={20} />}
-                title={list.servers.length === 0 ? "Give your agents more tools" : "Pick a server"}
+                title={list.servers.length === 0 ? tr("workspace:giveYourAgentsMoreTools") : tr("workspace:pickAServer")}
                 body={
                   list.servers.length === 0
-                    ? "An MCP server adds tools an agent can use: docs, a database, a design file. Press New, or paste a server's JSON from its README."
-                    : "Or press New. The switch turns a server off in this project without removing it."
+                    ? tr("workspace:anMcpServerAddsToolsAnAgent")
+                    : tr("workspace:orPressNewTheSwitchTurnsA")
                 }
               />
             </div>

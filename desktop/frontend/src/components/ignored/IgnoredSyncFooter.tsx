@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import type { Prefer } from "./ignoredSyncApi";
 import type { Peer, Totals } from "./ignoredTree";
 import { countOf, listNames } from "./syncWords";
@@ -36,6 +37,7 @@ export function IgnoredSyncFooter({
   onCancel,
   onSync,
 }: IgnoredSyncFooterProps) {
+  const tr = useCoreText();
   const stopping = paths === 0 && syncing.length > 0;
   const withWhom = peers.length > 2 ? `${peers.length} computers` : listNames(peers.map((p) => p.name));
   const label = stopping
@@ -63,8 +65,8 @@ export function IgnoredSyncFooter({
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         {totals.differ > 0 && paths > 0 && peers.length > 0 ? (
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[12.5px] text-[var(--text-secondary)]">Where they differ, keep</span>
-            <div role="radiogroup" aria-label="Where they differ, keep" className="flex rounded-lg border border-[var(--border)] p-0.5">
+            <span className="text-[12.5px] text-[var(--text-secondary)]">{tr("interface:whereTheyDifferKeep")}</span>
+            <div role="radiogroup" aria-label={tr("interface:whereTheyDifferKeep")} className="flex rounded-lg border border-[var(--border)] p-0.5">
               {choices.map(([value, text]) => (
                 <button
                   key={value}
@@ -85,8 +87,7 @@ export function IgnoredSyncFooter({
           </div>
         ) : (
           <span className="text-[12px] leading-snug text-[var(--text-muted)]">
-            Ticked files stay the same on {peers.length > 1 ? "every computer" : "both computers"} while they're
-            connected.
+            {tr("interface:tickedFilesStayTheSameOn")} {peers.length > 1 ? "every computer" : "both computers"} {tr("interface:whileTheyReConnected")}
           </span>
         )}
         {syncing.length > 0 && (
@@ -97,7 +98,7 @@ export function IgnoredSyncFooter({
               onClick={onStop}
               className="rounded px-1 text-[var(--text-secondary)] underline-offset-2 hover:text-[var(--text-primary)] hover:underline"
             >
-              Stop syncing
+              {tr("connected:stopSyncing")}
             </button>
           </div>
         )}
@@ -109,7 +110,7 @@ export function IgnoredSyncFooter({
             onClick={onCancel}
             className="rounded-lg border border-[var(--border)] px-4 py-2 text-[13px] font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"
           >
-            Cancel
+            {tr("workflow:cancel")}
           </button>
           <button
             type="button"

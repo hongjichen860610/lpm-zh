@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import type { ReactNode } from "react";
 
 // The builder's "Status line order · N items" row, its actions, and the drop
@@ -11,11 +12,12 @@ export function StatusLineOrder({
   actions?: ReactNode;
   children: ReactNode;
 }) {
+  const tr = useCoreText();
   return (
     <div className="min-w-0">
       <div className="mb-2 flex items-center gap-2">
         <span className="text-[12px] font-medium text-[var(--text-secondary)]">
-          Status line order
+          {tr("interface:statusLineOrder")}
         </span>
         <span className="text-[12px] tabular-nums text-[var(--text-muted)]">
           · {count} {count === 1 ? "item" : "items"}

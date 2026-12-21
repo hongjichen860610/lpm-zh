@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { ArrowUpRight } from "lucide-react";
 import { BrowserOpenURL } from "../../bridge/runtime";
 import { PlayIcon } from "./icons";
@@ -5,6 +6,7 @@ import { PlayIcon } from "./icons";
 // The lesson on YouTube, under the Video button's hover card text: opened in
 // the browser without taking focus from the prompt being typed.
 export function VideoLessonLink({ url, length }: { url: string; length: string }) {
+  const tr = useCoreText();
   return (
     <button
       type="button"
@@ -15,7 +17,7 @@ export function VideoLessonLink({ url, length }: { url: string; length: string }
       <span aria-hidden className="flex [&>svg]:h-2.5 [&>svg]:w-2.5">
         <PlayIcon />
       </span>
-      Watch the lesson · {length}
+      {tr("interface:watchTheLesson")} {length}
       <ArrowUpRight aria-hidden size={11} strokeWidth={2.2} />
     </button>
   );

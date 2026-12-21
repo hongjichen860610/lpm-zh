@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 export function StatusLineStepper({
   value,
   min,
@@ -11,6 +12,7 @@ export function StatusLineStepper({
   disabled: boolean;
   onChange: (value: number) => void;
 }) {
+  const tr = useCoreText();
   const onValueKeyDown = (event: React.KeyboardEvent<HTMLSpanElement>) => {
     if (disabled) return;
     if (event.key === "ArrowDown" || event.key === "ArrowLeft") {
@@ -32,20 +34,20 @@ export function StatusLineStepper({
     <div
       className="inline-flex h-8 items-center overflow-hidden rounded-md border border-[var(--border)] bg-[var(--bg-primary)]"
       role="group"
-      aria-label="Meter width controls"
+      aria-label={tr("interface:meterWidthControls")}
     >
       <button
         type="button"
         disabled={disabled || value <= min}
         onClick={() => onChange(value - 1)}
-        aria-label="Make meter narrower"
+        aria-label={tr("interface:makeMeterNarrower")}
         className="flex h-8 w-8 items-center justify-center text-[var(--text-muted)] outline-none transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-[var(--accent-blue)] disabled:opacity-30"
       >
         <span className="text-[15px] leading-none">−</span>
       </button>
       <span
         role="spinbutton"
-        aria-label="Meter width"
+        aria-label={tr("interface:meterWidth")}
         aria-valuemin={min}
         aria-valuemax={max}
         aria-valuenow={value}
@@ -60,7 +62,7 @@ export function StatusLineStepper({
         type="button"
         disabled={disabled || value >= max}
         onClick={() => onChange(value + 1)}
-        aria-label="Make meter wider"
+        aria-label={tr("interface:makeMeterWider")}
         className="flex h-8 w-8 items-center justify-center text-[var(--text-muted)] outline-none transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-[var(--accent-blue)] disabled:opacity-30"
       >
         <span className="text-[15px] leading-none">+</span>

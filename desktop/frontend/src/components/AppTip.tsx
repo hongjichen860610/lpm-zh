@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Lightbulb } from "lucide-react";
 import { useSettingsStore } from "../store/settings";
@@ -17,6 +18,7 @@ const randomSeed = () => Math.floor(Math.random() * 0x7fffffff) || 1;
 // rowHeight: set while the footer is top-aligned, so the tip stays centred on
 // the first footer row.
 export function AppTip({ rowHeight }: { rowHeight?: number }) {
+  const tr = useCoreText();
   const dismissed = useSettingsStore((s) => s.appTipsDismissed ?? false);
 
   const tips = useMemo(() => shuffledTips(APP_TIPS, randomSeed()), []);
@@ -79,8 +81,8 @@ export function AppTip({ rowHeight }: { rowHeight?: number }) {
                 <button
                   type="button"
                   onClick={() => setShowAll(true)}
-                  aria-label="Show all tips"
-                  title="Show all tips"
+                  aria-label={tr("interface:showAllTips")}
+                  title={tr("interface:showAllTips")}
                   className="flex h-4 w-4 shrink-0 items-center justify-center rounded text-[var(--accent-amber)] transition-colors hover:bg-[var(--composer-hover-bg)]"
                 >
                   <Lightbulb className="h-3.5 w-3.5" />

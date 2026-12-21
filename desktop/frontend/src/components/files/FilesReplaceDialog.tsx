@@ -1,3 +1,5 @@
+import { useCoreText } from "../../i18n";
+import { i18n } from "../../i18n";
 import { count } from "../../count";
 import { basename } from "../../path";
 import { ConfirmDialog } from "../ui/ConfirmDialog";
@@ -25,12 +27,15 @@ export function FilesReplaceDialog({
   onCancel,
   onConfirm,
 }: FilesReplaceDialogProps) {
-  const what = `${count(matches, "match", "matches")} in ${count(files, "file", "files")}`;
+  const tr = useCoreText();
+  const what = i18n.language === "zh-CN"
+    ? tr("workspace:replaceSummary", { matches, files })
+    : `${count(matches, "match", "matches")} in ${count(files, "file", "files")}`;
   return (
     <ConfirmDialog
       open={open}
-      title="Replace all"
-      confirmLabel={replacement ? "Replace all" : "Delete all"}
+      title={tr("workspace:replaceAll")}
+      confirmLabel={replacement ? tr("workspace:replaceAll") : tr("workspace:deleteAll")}
       onCancel={onCancel}
       onConfirm={onConfirm}
       body={
@@ -38,22 +43,21 @@ export function FilesReplaceDialog({
           <span>
             {replacement ? (
               <>
-                Replace {what} with{" "}
+                {tr("workspace:replace")} {what} {tr("workspace:with")}{" "}
                 <span className="font-mono text-[var(--text-primary)]">{replacement}</span>?
               </>
             ) : (
-              <>Delete {what}? The replacement is empty.</>
+              <>{tr("workspace:delete")} {what}{tr("workspace:theReplacementIsEmpty")}</>
             )}
           </span>
           {unsaved.length === 1 && (
             <span>
-              <span className="font-mono text-[var(--text-primary)]">{basename(unsaved[0])}</span> has unsaved edits
-              and stays as it is.
+              <span className="font-mono text-[var(--text-primary)]">{basename(unsaved[0])}</span> {tr("workspace:hasUnsavedEditsAndStaysAsIt")}
             </span>
           )}
-          {unsaved.length > 1 && <span>{unsaved.length} files have unsaved edits and stay as they are.</span>}
-          {truncated && <span>The search stopped early, so only the files listed change.</span>}
-          <span>You can undo it right after.</span>
+          {unsaved.length > 1 && <span>{unsaved.length} {tr("workspace:filesHaveUnsavedEditsAndStayAs")}</span>}
+          {truncated && <span>{tr("workspace:theSearchStoppedEarlySoOnlyThe")}</span>}
+          <span>{tr("workspace:youCanUndoItRightAfter")}</span>
         </span>
       }
     />

@@ -1,3 +1,4 @@
+import { i18n } from "../i18n";
 import { newDiscussionUrl, newIssueUrl } from "../githubIssue";
 import type { FeedbackKind } from "./feedbackDraft";
 
@@ -15,28 +16,28 @@ export interface FeedbackKindOption {
 export const FEEDBACK_KINDS: readonly FeedbackKindOption[] = [
   {
     value: "bug",
-    title: "Bug",
+    get title() { return i18n.t("interface:bug"); },
     target: "issue",
-    where: "GitHub issue",
-    hint: "Bugs open a GitHub issue, where the fix is tracked",
+    get where() { return i18n.t("interface:githubIssue"); },
+    get hint() { return i18n.t("interface:bugsOpenAGithubIssueWhereThe"); },
     url: (title, body) => newIssueUrl({ title, body, labels: ["bug"] }),
   },
   {
     value: "suggestion",
-    title: "Idea",
+    get title() { return i18n.t("interface:idea"); },
     target: "discussion",
-    where: "GitHub discussion in Ideas",
-    hint: "Ideas start a GitHub discussion others can upvote",
+    get where() { return i18n.t("interface:githubDiscussionInIdeas"); },
+    get hint() { return i18n.t("interface:ideasStartAGithubDiscussionOthersCan"); },
     url: (title, body) => newDiscussionUrl({ title, body, category: "ideas" }),
   },
   {
     value: "question",
-    title: "Question",
+    get title() { return i18n.t("interface:question"); },
     target: "discussion",
-    where: "GitHub discussion in Q&A",
-    hint: "Questions start a Q&A discussion anyone can answer",
+    get where() { return i18n.t("interface:githubDiscussionInQA"); },
+    get hint() { return i18n.t("interface:questionsStartAQADiscussionAnyone"); },
     url: (title, body) => newDiscussionUrl({ title, body, category: "q-a" }),
   },
 ];
 
-export const SUBMIT_LABEL = { issue: "Open GitHub issue", discussion: "Start GitHub discussion" };
+export const SUBMIT_LABEL = { get issue() { return i18n.t("interface:openGithubIssue"); }, get discussion() { return i18n.t("interface:startGithubDiscussion"); } };

@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useState } from "react";
 import { ShieldAlert } from "lucide-react";
 import { AllowRepoCommands } from "../../../bridge/commands";
@@ -14,6 +15,7 @@ interface HeldCommandsBarProps {
 // the files those pages read, held until they're allowed: a repo from someone else mustn't run its code
 // just because its project is open.
 export function HeldCommandsBar({ projectName, commands }: HeldCommandsBarProps) {
+  const tr = useCoreText();
   const [reviewing, setReviewing] = useState(false);
   const [allowing, setAllowing] = useState(false);
   const one = commands.length === 1;
@@ -34,7 +36,7 @@ export function HeldCommandsBar({ projectName, commands }: HeldCommandsBarProps)
       <div className="flex items-center gap-2.5">
         <ShieldAlert size={13} className="shrink-0 text-[var(--accent-amber)]" />
         <span className="min-w-0 flex-1 truncate text-[var(--text-secondary)]">
-          This repo's <span className="font-mono">.lpm.yml</span> has{" "}
+          {tr("interface:thisRepoS")} <span className="font-mono">.lpm.yml</span> {tr("interface:has")}{" "}
           {one
             ? "something that runs by itself. It waits until you allow it."
             : `${commands.length} things that run by themselves. They wait until you allow them.`}
@@ -43,7 +45,7 @@ export function HeldCommandsBar({ projectName, commands }: HeldCommandsBarProps)
           {reviewing ? "Hide" : "Review"}
         </BarButton>
         <BarButton strong disabled={allowing} onClick={() => void allow()}>
-          Allow
+          {tr("connected:allow")}
         </BarButton>
       </div>
       {reviewing && (

@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useEffect, useState, type ReactNode } from "react";
 import { toast } from "../notifications/toast";
 import { MAIN_LOGIN, accountLabel } from "../claudePoolText";
@@ -30,6 +31,7 @@ const BTN_SIGN_IN =
  *  Settings shows, adding, renaming or removing them, and whether and in what
  *  order new sessions take turns across them. */
 export function ClaudeAccountsSection({ source }: { source: ClaudeAccountsSource }) {
+  const tr = useCoreText();
   const shows = useRowReach();
   const { accounts, statuses, usage, pool } = source;
   const usageOf = useAccountUsage(source.host);
@@ -73,22 +75,22 @@ export function ClaudeAccountsSection({ source }: { source: ClaudeAccountsSource
   const copyId = async (id: string) => {
     try {
       await navigator.clipboard.writeText(id);
-      toast.success("Account id copied");
+      toast.success(tr("workspace:accountIdCopied"));
     } catch {
-      toast.error("Copy failed");
+      toast.error(tr("workspace:copyFailed"));
     }
   };
 
   const detailFor = (id: string): ReactNode => {
-    if (!signedInOf(id)) return "Not signed in";
-    const email = poolAccount(id)?.email || statuses[id]?.email || "Signed in";
+    if (!signedInOf(id)) return tr("workspace:notSignedIn");
+    const email = poolAccount(id)?.email || statuses[id]?.email || tr("workspace:signedIn");
     const projects = usage[id] ?? [];
     if (projects.length === 0) return email;
     return (
       <>
         {email} ·{" "}
-        <span title={`Used by ${projects.join(", ")}`}>
-          {projects.length} project{projects.length === 1 ? "" : "s"}
+        <span title={tr("workspace:usedByProjects", { projects: projects.join(", ") })}>
+          {tr("workspace:projectCount", { count: projects.length })}
         </span>
       </>
     );
@@ -109,7 +111,7 @@ export function ClaudeAccountsSection({ source }: { source: ClaudeAccountsSource
       detail: (
         <>
           {detailFor(id)}
-          {sameAs && <span className="text-[var(--accent-amber-text)]"> · same login as {nameOf(sameAs)}</span>}
+          {sameAs && <span className="text-[var(--accent-amber-text)]"> {tr("workspace:sameLoginAsAlt")} {nameOf(sameAs)}</span>}
         </>
       ),
       usage: signedInOf(id) ? usageOf(id) : null,
@@ -118,7 +120,7 @@ export function ClaudeAccountsSection({ source }: { source: ClaudeAccountsSource
           ? {
               onCommit: (label: string) => {
                 setRenaming(null);
-                source.rename(id, label).catch((err) => toast.error(`Failed to rename account: ${err}`));
+                source.rename(id, label).catch((err) => toast.error(tr("workspace:failedToRenameAccountError", { error: err })));
               },
               onCancel: () => setRenaming(null),
             }
@@ -143,10 +145,10 @@ export function ClaudeAccountsSection({ source }: { source: ClaudeAccountsSource
       <button
         type="button"
         className={again ? BTN_SECONDARY_SM : BTN_SIGN_IN}
-        aria-label={again ? `Sign in again to ${account.label}` : undefined}
+        aria-label={again ? tr("workspace:signInAgainToAccount", { account: account.label }) : undefined}
         onClick={() => setLoginAccount(account)}
       >
-        {again ? "Sign in again" : "Sign in"}
+        {again ? tr("workspace:signInAgain") : tr("workspace:signIn")}
       </button>
     );
   };
@@ -171,12 +173,12 @@ export function ClaudeAccountsSection({ source }: { source: ClaudeAccountsSource
         </div>
         {!source.host && <ClaudeOtherMachinesNote />}
         <SettingsRow
-          label="Add account"
-          description="Another Claude login, like Work or Personal, for some projects or for switching near a limit"
+          label={tr("workspace:addAccount")}
+          description={tr("workspace:anotherClaudeLoginLikeWorkOrPersonal")}
         >
           <button onClick={() => setAdding(true)} className={`${BTN_SECONDARY} flex items-center gap-1.5`}>
             <PlusIcon />
-            Add…
+            {tr("workspace:add")}
           </button>
         </SettingsRow>
         {accounts.length > 0 && (!source.host || source.askOrg !== undefined) && shows("ai.askOrgAccount") && (
@@ -199,32 +201,30 @@ export function ClaudeAccountsSection({ source }: { source: ClaudeAccountsSource
       {configDirSet && (
         <div className="mt-3 flex items-start gap-2 px-1 text-[10px] leading-relaxed text-[var(--text-muted)]">
           <span className="mt-px shrink-0 rounded border border-[var(--border)] px-1.5 py-px font-medium uppercase tracking-wide">
-            Note
+            {tr("workspace:note")}
           </span>
           <p>
-            Remove a manually set <code className="text-[var(--text-secondary)]">CLAUDE_CONFIG_DIR</code> from your
-            shell profile. Login shells re-source it and override project accounts.
+            {tr("workspace:removeAManuallySet")} <code className="text-[var(--text-secondary)]">CLAUDE_CONFIG_DIR</code> {tr("workspace:fromYourShellProfileLoginShellsRe")}
           </p>
         </div>
       )}
 
       <ConfirmDialog
         open={confirmDelete !== null}
-        title="Remove account"
+        title={tr("workspace:removeAccount")}
         variant="destructive"
-        confirmLabel="Remove"
+        confirmLabel={tr("workspace:removeAlt")}
         body={
           <>
-            Remove <span className="font-medium text-[var(--text-primary)]">{confirmDelete?.label}</span>? It will be
-            signed out and its sign-in data deleted.{" "}
+            {tr("workspace:removeAlt")} <span className="font-medium text-[var(--text-primary)]">{confirmDelete?.label}</span>{tr("workspace:itWillBeSignedOutAndIts")}{" "}
             {confirmDelete && (usage[confirmDelete.id]?.length ?? 0) > 0 ? (
               <>
-                Used by{" "}
+                {tr("workspace:usedBy")}{" "}
                 <span className="font-medium text-[var(--text-primary)]">{usage[confirmDelete.id].join(", ")}</span>{" "}
-                — they will use your other accounts instead.
+                {tr("workspace:theyWillUseYourOtherAccountsInstead")}
               </>
             ) : (
-              <>Projects assigned to it will use your main Claude login instead.</>
+              <>{tr("workspace:projectsAssignedToItWillUseYour")}</>
             )}
           </>
         }
@@ -234,7 +234,7 @@ export function ClaudeAccountsSection({ source }: { source: ClaudeAccountsSource
             source
               .remove(confirmDelete.id)
               .then(refresh)
-              .catch((err) => toast.error(`Failed to remove account: ${err}`));
+              .catch((err) => toast.error(tr("workspace:failedToRemoveAccountError", { error: err })));
           }
           setConfirmDelete(null);
         }}
@@ -242,7 +242,7 @@ export function ClaudeAccountsSection({ source }: { source: ClaudeAccountsSource
 
       {adding && (
         <ClaudeAddAccountModal
-          takenNames={["Main login", ...accounts.map((a) => a.label)]}
+          takenNames={[tr("workspace:mainLogin"), ...accounts.map((a) => a.label)]}
           onClose={() => setAdding(false)}
           onAdd={async (label) => {
             try {
@@ -250,7 +250,7 @@ export function ClaudeAccountsSection({ source }: { source: ClaudeAccountsSource
               setAdding(false);
               setLoginAccount(account);
             } catch (err) {
-              toast.error(`Failed to add account: ${err}`);
+              toast.error(tr("workspace:failedToAddAccountError", { error: err }));
             }
           }}
         />

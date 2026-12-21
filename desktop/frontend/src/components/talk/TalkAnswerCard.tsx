@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { MessageCircleQuestion } from "lucide-react";
 import { useTalkStore } from "../../store/talk";
 import { useTTSStore } from "../../store/tts";
@@ -13,6 +14,7 @@ const quiet = () => {
 // What a question was answered with: a sentence and a few lines, read aloud
 // when the question was spoken. Nothing to approve.
 export function TalkAnswerCard() {
+  const tr = useCoreText();
   const answer = useTalkStore((s) => s.answer);
   const { close, sayAgain } = useTalkStore.getState();
   const done = () => {
@@ -53,7 +55,7 @@ export function TalkAnswerCard() {
       <TalkHeard fixed />
       <div className="flex items-center justify-end gap-2">
         <button type="button" onClick={done} className={BTN_QUIET}>
-          Close
+          {tr("connected:close")}
         </button>
         <button
           type="button"
@@ -64,7 +66,7 @@ export function TalkAnswerCard() {
           }}
           className={BTN_SECONDARY}
         >
-          Ask something else
+          {tr("connected:askSomethingElse")}
         </button>
       </div>
     </section>

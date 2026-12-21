@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { chordLabel } from "../../keys";
 import { basename } from "../../path";
 import { DEFAULT_STATUS, STATUS_DISPLAY } from "../ChangedFilesTree";
@@ -22,6 +23,7 @@ function parentDir(path: string): string {
 // What the Files tab shows before a file is open, while the working tree has
 // uncommitted changes: those files, each one click from its diff.
 export function FilesStart({ files, lineCounts, onOpen, onReviewAll }: FilesStartProps) {
+  const tr = useCoreText();
   let added = 0;
   let removed = 0;
   for (const c of lineCounts?.values() ?? []) {
@@ -36,7 +38,7 @@ export function FilesStart({ files, lineCounts, onOpen, onReviewAll }: FilesStar
       <div className="mx-auto flex max-w-[640px] flex-col gap-4">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <div className="text-[13px] font-semibold text-[var(--text-primary)]">Uncommitted changes</div>
+            <div className="text-[13px] font-semibold text-[var(--text-primary)]">{tr("workspace:uncommittedChanges")}</div>
             <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-[var(--text-muted)]">
               {files.length} {files.length === 1 ? "file" : "files"}
               {lineCounts && <LineCounts added={added} removed={removed} />}
@@ -47,7 +49,7 @@ export function FilesStart({ files, lineCounts, onOpen, onReviewAll }: FilesStar
             onClick={onReviewAll}
             className="shrink-0 rounded-md border border-[var(--border)] px-2.5 py-1 text-[12px] text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
           >
-            Review all
+            {tr("workspace:reviewAll")}
           </button>
         </div>
         <div className="overflow-hidden rounded-lg border border-[var(--border)]">
@@ -81,12 +83,12 @@ export function FilesStart({ files, lineCounts, onOpen, onReviewAll }: FilesStar
               onClick={onReviewAll}
               className="w-full border-t border-[var(--border)] px-3 py-2 text-left text-[11px] text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
             >
-              {more} more — review them all
+              {more} {tr("workspace:moreReviewThemAll")}
             </button>
           )}
         </div>
         <p className="text-[11px] text-[var(--text-muted)]">
-          Pick any file from the tree, or press {chordLabel({ key: "p", meta: true })} to jump to one by name or path.
+          {tr("workspace:pickAnyFileFromTheTreeOr")} {chordLabel({ key: "p", meta: true })} {tr("workspace:toJumpToOneByNameOr")}
         </p>
       </div>
     </div>

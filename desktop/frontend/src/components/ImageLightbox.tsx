@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useState } from "react";
 import { Modal } from "./ui/Modal";
 import { useImageDataUrl } from "./imageDataUrl";
@@ -21,6 +22,7 @@ interface ImageLightboxProps {
 // stays for at-a-glance peeking. Each chip already read its image for its
 // thumbnail, so stepping is served from the same cache.
 export function ImageLightbox({ paths, start, onClose, slug }: ImageLightboxProps) {
+  const tr = useCoreText();
   const [at, setAt] = useState(start);
   const { url, failed } = useImageDataUrl(paths[at], slug);
   const steps: ImageSteps | null =
@@ -81,8 +83,8 @@ export function ImageLightbox({ paths, start, onClose, slug }: ImageLightboxProp
       <button
         type="button"
         onClick={onClose}
-        title="Close"
-        aria-label="Close"
+        title={tr("navigation:close")}
+        aria-label={tr("navigation:close")}
         className="absolute right-2 top-2 rounded-md bg-black/60 p-1.5 text-white transition-colors hover:bg-black/80"
       >
         <XIcon />

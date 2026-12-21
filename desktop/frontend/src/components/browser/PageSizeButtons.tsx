@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { Monitor, Smartphone, Tablet } from "lucide-react";
 import { useBrowserWidths } from "../../store/browserWidths";
 
@@ -10,11 +11,12 @@ const SIZES: { size: number | null; Icon: typeof Monitor; title: string }[] = [
 /** The browser toolbar's page widths. Only the width changes: the page is told
  *  nothing about a device. */
 export function PageSizeButtons({ id, disabled }: { id: string; disabled: boolean }) {
+  const tr = useCoreText();
   const width = useBrowserWidths((s) => s.widths[id] ?? null);
   const setWidth = useBrowserWidths((s) => s.setWidth);
 
   return (
-    <div role="group" aria-label="Page width" className="flex shrink-0 items-center">
+    <div role="group" aria-label={tr("interface:pageWidth")} className="flex shrink-0 items-center">
       {width !== null && (
         <span className="px-1 text-[10px] tabular-nums text-[var(--text-muted)]">{width}</span>
       )}

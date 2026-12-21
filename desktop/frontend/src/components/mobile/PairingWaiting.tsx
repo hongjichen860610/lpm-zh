@@ -1,10 +1,11 @@
+import { useCoreText } from "../../i18n";
 import type { Pairing } from "../PairingModal";
 import { Spinner } from "../settings/Spinner";
 import { CopyCodeButton } from "./CopyCodeButton";
 import { PairingReach } from "./PairingReach";
 import { PRIMARY_BUTTON, SECONDARY_BUTTON } from "./styles";
 import { formatCountdown } from "../../mobile/pairingCode";
-import { MACHINE } from "../../machineWords";
+import { MACHINE } from "../../i18n/machineLabels";
 
 /** The code a phone scans or types, counting down to when it stops working. */
 export function PairingWaiting({
@@ -28,13 +29,14 @@ export function PairingWaiting({
   onClose: () => void;
   onSetUpTailscale?: () => void;
 }) {
+  const tr = useCoreText();
   return (
     <>
       <h3 className="text-base font-semibold text-[var(--text-primary)]">{title}</h3>
       <p className="mt-1 text-xs text-[var(--text-muted)]">
-        Open lpm Link and scan this code, or tap Enter a code.
+        {tr("connected:openLpmLinkAndScanThisCode")}
         {machine
-          ? ` The phone connects straight to that machine, so it keeps working while ${MACHINE.thisMachine} is off.`
+          ? tr("connected:thePhoneConnectsStraightToThatMachine", { device: MACHINE.thisMachine })
           : ""}
       </p>
       <div className="mt-4 flex flex-col items-center gap-3">
@@ -45,7 +47,7 @@ export function PairingWaiting({
             dangerouslySetInnerHTML={{ __html: pairing.svg }}
           />
         ) : (
-          <div className="text-[11px] text-[var(--text-muted)]">QR unavailable — enter the code manually.</div>
+          <div className="text-[11px] text-[var(--text-muted)]">{tr("connected:qrUnavailableEnterTheCodeManually")}</div>
         )}
         <div className="flex flex-col items-center text-center">
           <div className="flex items-center gap-1 pl-6">
@@ -68,14 +70,14 @@ export function PairingWaiting({
             }}
           >
             <Spinner size={10} />
-            Waiting for your phone… <span className="tabular-nums">{formatCountdown(secondsLeft)} left</span>
+            {tr("connected:waitingForYourPhone")} <span className="tabular-nums">{formatCountdown(secondsLeft)} {tr("connected:left")}</span>
           </span>
         </div>
       </div>
       <PairingReach hosts={hosts} machine={machine ?? MACHINE.thisMachine} onSetUpTailscale={onSetUpTailscale} />
       <div className="mt-5 flex justify-end gap-2">
         <button onClick={onClose} className={followed ? SECONDARY_BUTTON : PRIMARY_BUTTON}>
-          {followed ? "Cancel" : "Done"}
+          {followed ? tr("connected:cancel") : tr("connected:done")}
         </button>
       </div>
     </>

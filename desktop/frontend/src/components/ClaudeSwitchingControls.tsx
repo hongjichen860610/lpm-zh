@@ -1,3 +1,4 @@
+import { i18n, useCoreText } from "../i18n";
 import { accountLabel } from "../claudePoolText";
 import { rowProps } from "../settings-registry";
 import type { ClaudePool } from "../store/claudePool";
@@ -9,14 +10,11 @@ import { SegmentedControl } from "./ui/SegmentedControl";
 import { Toggle } from "./ui/Toggle";
 
 const UNAVAILABLE: Record<string, string> = {
-  headless: "This server runs an older lpm. Update it to switch accounts here.",
-  ambient:
-    "lpm was opened with a Claude config folder set in its environment, so it can't tell your accounts apart. Remove it from your shell profile and reopen lpm.",
-  profile:
-    "Your shell profile sets a Claude config folder, which would override the account lpm picks. Remove it from your shell profile and reopen lpm.",
+  get headless() { return i18n.t("interface:thisServerRunsAnOlderLpmUpdate"); },
+  get ambient() { return i18n.t("interface:lpmWasOpenedWithAClaudeConfig"); },
+  get profile() { return i18n.t("interface:yourShellProfileSetsAClaudeConfig"); },
 };
 
-const SWITCHING_OFF = "Turn on Switch accounts automatically to use this";
 
 interface ClaudeSwitchingControlsProps {
   pool: ClaudePool;
@@ -27,13 +25,14 @@ interface ClaudeSwitchingControlsProps {
 
 function statusLine(pool: ClaudePool): string {
   if (pool.unavailable) return UNAVAILABLE[pool.unavailable];
-  if (!pool.enabled) return "Off. Projects without their own account use your main login.";
-  return `New sessions start on the first account in turn order that is under ${pool.switchAt}% of its 5-hour and weekly limits. Sessions already running stay on their account.`;
+  if (!pool.enabled) return i18n.t("interface:offProjectsWithoutTheirOwnAccountUse");
+  return i18n.t("interface:newSessionsStartOnTheFirstAccount", { limit: pool.switchAt });
 }
 
 /** Settings › Accounts & usage › Claude: the switch that lets accounts take
  *  turns, why it's held back, and what happens near a limit. */
 export function ClaudeSwitchingControls({ pool, source, busy, run }: ClaudeSwitchingControlsProps) {
+  const tr = useCoreText();
   const { updatePool, resumePool, askConsent } = source;
   const setReadings = useClaudeReadings();
 
@@ -57,22 +56,22 @@ export function ClaudeSwitchingControls({ pool, source, busy, run }: ClaudeSwitc
             {statusLine(pool)}
           </p>
         }
-        details={<p>Need more room on one account? Usage credits keep it going past its limit.</p>}
+        details={<p>{tr("interface:needMoreRoomOnOneAccountUsage")}</p>}
       >
         <Toggle
           enabled={pool.enabled}
           onChange={toggle}
           disabled={busy || (!!pool.unavailable && !pool.enabled)}
-          aria-label="Switch accounts automatically"
+          aria-label={tr("interface:switchAccountsAutomatically")}
         />
       </SettingsRow>
 
       {pool.enabled && !pool.consented && !pool.unavailable && (
         <div className="flex flex-wrap items-center gap-4 bg-[color-mix(in_srgb,var(--accent-amber)_8%,transparent)] px-4 py-3">
           <div className="min-w-0 flex-1">
-            <div className="text-sm font-medium text-[var(--text-primary)]">Confirm your accounts again</div>
+            <div className="text-sm font-medium text-[var(--text-primary)]">{tr("interface:confirmYourAccountsAgain")}</div>
             <div className="text-[11px] text-[var(--text-muted)]">
-              The notice about switching changed. New sessions use your main login until you confirm.
+              {tr("interface:theNoticeAboutSwitchingChangedNewSessions")}
             </div>
           </div>
           <button
@@ -81,7 +80,7 @@ export function ClaudeSwitchingControls({ pool, source, busy, run }: ClaudeSwitc
             disabled={busy}
             onClick={() => askConsent({ patch: { enabled: true } })}
           >
-            Review
+            {tr("navigation:group_Review")}
           </button>
         </div>
       )}
@@ -89,40 +88,40 @@ export function ClaudeSwitchingControls({ pool, source, busy, run }: ClaudeSwitc
       {pool.enabled && pool.paused && (
         <div className="flex flex-wrap items-center gap-4 bg-[color-mix(in_srgb,var(--accent-red)_7%,transparent)] px-4 py-3">
           <div className="min-w-0 flex-1">
-            <div className="text-sm font-medium text-[var(--text-primary)]">Switching is paused</div>
+            <div className="text-sm font-medium text-[var(--text-primary)]">{tr("interface:switchingIsPaused")}</div>
             <div className="text-[11px] text-[var(--text-muted)]">
               {pool.paused === "hold"
-                ? `${accountLabel(pool.held ?? "", pool, source.accounts)} was put on hold. lpm won't move sessions between accounts until you turn this back on. You can still choose an account for a project yourself.`
-                : "Read Claude usage is off, so lpm can't tell when an account is close to a limit."}
+                ? i18n.t("interface:accountWasPutOnHoldLpmWon", { account: accountLabel(pool.held ?? "", pool, source.accounts) })
+                : i18n.t("interface:readClaudeUsageIsOffSoLpm")}
             </div>
           </div>
           {pool.paused === "hold" ? (
             <button type="button" className={BTN_SECONDARY} disabled={busy} onClick={() => void run(resumePool)}>
-              Hold lifted? Turn back on
+              {tr("interface:holdLiftedTurnBackOn")}
             </button>
           ) : (
             <button type="button" className={BTN_SECONDARY} disabled={busy} onClick={() => void run(() => setReadings(true))}>
-              Turn on Read Claude usage
+              {tr("interface:turnOnReadClaudeUsage")}
             </button>
           )}
         </div>
       )}
 
-      <SettingsRow label="Before switching" description={pool.enabled ? "Ask me first, or switch on its own" : SWITCHING_OFF}>
+      <SettingsRow label={tr("interface:beforeSwitching")} description={pool.enabled ? i18n.t("interface:askMeFirstOrSwitchOnIts") : tr("interface:turnOnSwitchAccountsAutomaticallyToUse")}>
         <SegmentedControl
-          ariaLabel="Before switching"
+          ariaLabel={tr("interface:beforeSwitching")}
           value={pool.mode}
           options={[
             {
               value: "ask",
-              label: "Ask me first",
-              tooltip: "lpm asks in the sidebar before new sessions move to the next account.",
+              label: i18n.t("interface:askMeFirst"),
+              tooltip: i18n.t("interface:lpmAsksInTheSidebarBeforeNew"),
               disabled: !pool.enabled,
             },
             {
               value: "auto",
-              label: "Switch on its own",
-              tooltip: "New sessions move to the next account and lpm tells you.",
+              label: i18n.t("interface:switchOnItsOwn"),
+              tooltip: i18n.t("interface:newSessionsMoveToTheNextAccount"),
               disabled: !pool.enabled,
             },
           ]}

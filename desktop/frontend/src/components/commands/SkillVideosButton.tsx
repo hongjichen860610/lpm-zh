@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useRef, useState } from "react";
 import { ChevronDown, SquarePlay } from "lucide-react";
 import { BrowserOpenURL } from "../../../bridge/runtime";
@@ -11,6 +12,7 @@ import { SKILL_VIDEOS } from "./skillVideos";
 // The Skills tab's lessons on YouTube, opened in the browser beside the page
 // they walk through.
 export function SkillVideosButton() {
+  const tr = useCoreText();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLButtonElement>(null);
   return (
@@ -24,7 +26,7 @@ export function SkillVideosButton() {
         className={VIDEO_LINK_CLASS}
       >
         <SquarePlay size={14} />
-        Video guides
+        {tr("workspace:videoGuides")}
         <ChevronDown size={11} />
       </button>
       {open && ref.current && (

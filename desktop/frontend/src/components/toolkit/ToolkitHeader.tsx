@@ -1,3 +1,4 @@
+import { i18n, useCoreText } from "../../i18n";
 import type { RefObject } from "react";
 import { SearchIcon, XIcon } from "../icons";
 import { AIButton } from "../ui/AIButton";
@@ -6,7 +7,7 @@ import { FIELD, QUIET_BUTTON } from "./surfaces";
 export type CliFilter = "all" | "claude" | "codex";
 
 const CLI_OPTIONS: { value: CliFilter; label: string }[] = [
-  { value: "all", label: "All" },
+  { value: "all", get label() { return i18n.t("connected:all"); } },
   { value: "claude", label: "Claude" },
   { value: "codex", label: "Codex" },
 ];
@@ -40,11 +41,12 @@ export function ToolkitHeader({
   onCreate,
   searchRef,
 }: ToolkitHeaderProps) {
+  const tr = useCoreText();
   return (
     <div className="flex shrink-0 items-center gap-2">
       <div
         role="group"
-        aria-label="Agent CLI"
+        aria-label={tr("connected:agentCli")}
         className="flex shrink-0 gap-0.5 rounded-[var(--tk-radius-s)] bg-[var(--tk-panel)] p-0.5"
       >
         {CLI_OPTIONS.map((option) => (
@@ -72,16 +74,16 @@ export function ToolkitHeader({
           ref={searchRef}
           value={query}
           onChange={(e) => onQuery(e.target.value)}
-          placeholder={count > 0 ? `Filter ${count} capabilities` : "Filter"}
+          placeholder={count > 0 ? tr("connected:filterTotalCapabilities", { total: count }) : tr("connected:filter")}
           spellCheck={false}
-          aria-label="Filter capabilities"
+          aria-label={tr("connected:filterCapabilities")}
           className="min-w-0 flex-1 bg-transparent text-[11.5px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
         />
         {query && (
           <button
             type="button"
             onClick={() => onQuery("")}
-            aria-label="Clear filter"
+            aria-label={tr("connected:clearFilter")}
             className="shrink-0 text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)] [&>svg]:h-3 [&>svg]:w-3"
           >
             <XIcon />
@@ -90,7 +92,7 @@ export function ToolkitHeader({
       </label>
 
       <button onClick={onRescan} disabled={loading} className={QUIET_BUTTON}>
-        {loading ? "Scanning…" : "Re-scan"}
+        {loading ? tr("connected:scanning") : tr("connected:reScan")}
       </button>
 
       {/* The app's AI button, because the form behind it drafts the skill for
@@ -100,7 +102,7 @@ export function ToolkitHeader({
       {canCreate && (
         <div className="shrink-0">
           <AIButton onClick={onCreate}>
-            New skill
+            {tr("connected:newSkill")}
           </AIButton>
         </div>
       )}

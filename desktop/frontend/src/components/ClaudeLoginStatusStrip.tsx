@@ -1,3 +1,4 @@
+import { i18n, useCoreText } from "../i18n";
 import { Check, CircleAlert } from "lucide-react";
 import { copyToClipboard } from "../copyToClipboard";
 import { toast } from "../notifications/toast";
@@ -24,13 +25,13 @@ const ACCENT: Record<Step, string> = { done: "green", shared: "orange", stopped:
 const LINE: Record<Step, (status: ClaudeLoginStatus) => string> = {
   done: signedInLine,
   shared: sameLoginLine,
-  stopped: () => "The sign-in stopped before it finished",
+  stopped: () => i18n.t("workspace:theSignInStoppedBeforeItFinished"),
   waiting: waitingLine,
 };
 
 const HINT: Partial<Record<Step, string>> = {
-  shared: "Switch accounts on claude.ai and sign in again, or open the link in a private window.",
-  waiting: "For a different one, open the link in a private window.",
+  get shared() { return i18n.t("workspace:switchAccountsOnClaudeAiAndSign"); },
+  get waiting() { return i18n.t("workspace:forADifferentOneOpenTheLink"); },
 };
 
 const ACTION =
@@ -43,10 +44,11 @@ function stepOf(status: ClaudeLoginStatus, done: boolean, ended: boolean): Step 
 }
 
 async function copyLink(link: string) {
-  if (await copyToClipboard(link)) toast.success("Link copied. Open it in a private window");
+  if (await copyToClipboard(link)) toast.success(i18n.t("workspace:linkCopiedOpenItInAPrivate"));
 }
 
 export function ClaudeLoginStatusStrip({ status, done, ended, link, onRetry }: ClaudeLoginStatusStripProps) {
+  const tr = useCoreText();
   const step = stepOf(status, done, ended);
   const stuck = step === "shared" || step === "stopped";
   return (
@@ -65,18 +67,18 @@ export function ClaudeLoginStatusStrip({ status, done, ended, link, onRetry }: C
         <p className="truncate">{LINE[step](status)}</p>
         {HINT[step] && (
           <p className="mt-0.5 font-normal leading-snug text-[var(--text-secondary)]">
-            Your browser signs in with the claude.ai account it's already on. {HINT[step]}
+            {tr("workspace:yourBrowserSignsInWithTheClaude")} {HINT[step]}
           </p>
         )}
       </div>
       {step !== "done" && link && (
         <button type="button" onClick={() => void copyLink(link)} className={ACTION}>
-          Copy link
+          {tr("workspace:copyLink")}
         </button>
       )}
       {stuck && (
         <button type="button" onClick={onRetry} className={ACTION}>
-          Sign in again
+          {tr("workspace:signInAgain")}
         </button>
       )}
     </div>

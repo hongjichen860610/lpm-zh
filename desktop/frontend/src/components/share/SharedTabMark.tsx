@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { Users } from "lucide-react";
 import { Tooltip } from "../ui/Tooltip";
 import { anyoneTypes, shareTint, useHostedShare, watchingCount } from "../../store/tabShares";
@@ -5,6 +6,7 @@ import { anyoneTypes, shareTint, useHostedShare, watchingCount } from "../../sto
 // Marks a tab this machine is sharing, so it's never shared without showing it,
 // and says when someone is waiting to be let in.
 export function SharedTabMark({ terminalId }: { terminalId: string }) {
+  const tr = useCoreText();
   const share = useHostedShare(terminalId);
   if (!share) return null;
   const watching = watchingCount(share);
@@ -12,11 +14,11 @@ export function SharedTabMark({ terminalId }: { terminalId: string }) {
   const waiting = share.waiting.length;
   const who =
     watching === 0
-      ? "No one is watching"
-      : `${watching} ${watching === 1 ? "person is" : "people are"} watching`;
+      ? tr("connected:noOneIsWatching")
+      : tr("connected:watchers", { count: watching });
   return (
     <Tooltip
-      content={`Shared · ${who}${typing ? " · some can type" : ""}${waiting ? ` · ${waiting} waiting` : ""}`}
+      content={tr("connected:sharedWhoTypingWaiting", { who, typing: typing ? tr("connected:someCanType") : "", waiting: waiting ? tr("connected:totalWaiting", { total: waiting }) : "" })}
       side="bottom"
     >
       <span className="flex shrink-0 items-center gap-1">

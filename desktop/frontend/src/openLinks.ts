@@ -22,7 +22,8 @@ export interface OpenLink {
 const TAB_WAIT_MS = 15_000;
 
 export function projectLink(projectName: string): string {
-  return `lpm://open?project=${encodeURIComponent(projectName)}`;
+  const scheme = import.meta.env.VITE_LPM_ZH_PERSONAL === "1" ? "lpm-zh" : "lpm";
+  return `${scheme}://open?project=${encodeURIComponent(projectName)}`;
 }
 
 export function tabLink(projectName: string, historyKey: string): string {

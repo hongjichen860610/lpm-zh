@@ -1,7 +1,8 @@
+import { useCoreText } from "../../i18n";
 import { PeerSetEnabled } from "../../../bridge/commands";
 import type { PeerClient, PeerHostDevice } from "../../peer/usePeerState";
 import { autoSyncHint, canSyncNow, type SyncDiff } from "../../peer/usePeerSync";
-import { MACHINE as M } from "../../machineWords";
+import { MACHINE as M } from "../../i18n/machineLabels";
 import { usePeerRowActions } from "./usePeerRowActions";
 import { MachineRowShell } from "./MachineRowShell";
 import { AgentsBothLine } from "./AgentsBothLine";
@@ -48,6 +49,7 @@ export function PeerMachineRow({
   onRemoveAccess: (device: PeerHostDevice) => void;
   onAllow: () => void;
 }) {
+  const tr = useCoreText();
   const { name, live, status, quickAction, upkeep, rename, disconnect, removal, dialogs } = usePeerRowActions({
     peer,
     onRemove: onDisconnect,
@@ -58,12 +60,12 @@ export function PeerMachineRow({
 
   const more: RowMenuItem[] = [
     ...(canSyncNow(peer, syncDiff, syncBusy) && !syncsItself
-      ? [{ label: "Sync config now…", onClick: onSyncNow }]
+      ? [{ label: tr("connected:syncConfigNow"), onClick: onSyncNow }]
       : []),
-    ...(!device && !pairing ? [{ label: `Let it open ${M.thisMachine}…`, onClick: onAllow }] : []),
-    ...(peer.enabled ? [{ label: "Pause connection", onClick: () => setEnabled(false) }] : []),
+    ...(!device && !pairing ? [{ label: tr("connected:letItOpenDevice", { device: M.thisMachine }), onClick: onAllow }] : []),
+    ...(peer.enabled ? [{ label: tr("connected:pauseConnection"), onClick: () => setEnabled(false) }] : []),
     ...(device
-      ? [{ label: `Stop it opening ${M.thisMachine}…`, destructive: true, onClick: () => onRemoveAccess(device) }]
+      ? [{ label: tr("connected:stopItOpeningDevice", { device: M.thisMachine }), destructive: true, onClick: () => onRemoveAccess(device) }]
       : []),
     ...upkeep,
     ...removal,
@@ -73,7 +75,7 @@ export function PeerMachineRow({
     <>
       <MachineRowShell
         name={name}
-        badge={device ? "Both ways" : undefined}
+        badge={device ? tr("connected:bothWays") : undefined}
         live={live}
         status={status}
         action={quickAction}
@@ -92,9 +94,9 @@ export function PeerMachineRow({
             />
           </>
         ) : (
-          <DetailLine title="Paused" subtitle="Its projects don't show here, and nothing syncs.">
+          <DetailLine title={tr("connected:paused")} subtitle={tr("connected:itsProjectsDonTShowHereAnd")}>
             <button type="button" onClick={() => setEnabled(true)} className={SECONDARY_BUTTON}>
-              Resume
+              {tr("connected:resume")}
             </button>
           </DetailLine>
         )}

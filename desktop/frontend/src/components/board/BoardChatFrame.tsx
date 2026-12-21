@@ -46,7 +46,7 @@ export function BoardChatFrame({ position, count, title, onStep, onClose, onOpen
         <span className="ml-auto max-w-[50%] truncate text-[12px] text-white/80">
           {position >= 0 && (
             <span className="tabular-nums text-white/60">
-              {position + 1} of {count} ·{" "}
+              {position + 1} {tr("workspace:of")} {count} ·{" "}
             </span>
           )}
           {title}

@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { SpinnerIcon } from "../project-detail/icons";
 import { ProgressBar } from "../ui/ProgressBar";
 import type { SyncProgress } from "./ignoredSyncApi";
@@ -13,6 +14,7 @@ export function IgnoredSyncProgress({
   several: boolean;
   onCancel: () => void;
 }) {
+  const tr = useCoreText();
   const copying = progress.phase === "copying" && (progress.total ?? 0) > 0;
   const percent = copying ? Math.min(100, Math.round(((progress.sent ?? 0) / (progress.total ?? 1)) * 100)) : 0;
   return (
@@ -34,7 +36,7 @@ export function IgnoredSyncProgress({
         onClick={onCancel}
         className="mt-2 rounded-lg border border-[var(--border)] px-4 py-2 text-[13px] font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"
       >
-        Stop
+        {tr("workflow:stop")}
       </button>
     </div>
   );

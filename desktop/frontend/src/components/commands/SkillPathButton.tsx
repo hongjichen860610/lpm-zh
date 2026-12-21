@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useRef, useState } from "react";
 import { ChevronDown, Copy, FileText, FolderSearch } from "lucide-react";
 import type { CommandScope } from "../../lpmCommands";
@@ -23,6 +24,7 @@ const TEXT = "font-mono text-[11px] text-[var(--text-muted)]";
 
 // A skill's footer: where its file is, and what can be done with it from here.
 export function SkillPathButton({ label, path, scope, files }: SkillPathButtonProps) {
+  const tr = useCoreText();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLButtonElement>(null);
 
@@ -53,7 +55,7 @@ export function SkillPathButton({ label, path, scope, files }: SkillPathButtonPr
       {open && ref.current && (
         <ContextMenuShell anchor={ref.current} trigger={ref.current} side="top" onClose={() => setOpen(false)}>
           {canOpenSkillFile(reach) && (
-            <ContextMenuItem icon={<FileText size={ICON} />} label="Open SKILL.md" onClick={run(() => files.open(path))} />
+            <ContextMenuItem icon={<FileText size={ICON} />} label={tr("workspace:openSkillMd")} onClick={run(() => files.open(path))} />
           )}
           {canRevealSkillFile(reach) && (
             <ContextMenuItem
@@ -64,7 +66,7 @@ export function SkillPathButton({ label, path, scope, files }: SkillPathButtonPr
           )}
           <ContextMenuItem
             icon={<Copy size={ICON} />}
-            label="Copy path"
+            label={tr("workspace:copyPath")}
             onClick={run(() => void copyAbsolutePath(path))}
           />
         </ContextMenuShell>

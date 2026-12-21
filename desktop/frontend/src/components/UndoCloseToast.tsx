@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { X } from "lucide-react";
 import { toast } from "../notifications/toast";
 import { FOOTER_TOASTER_ID } from "../toasterOffset";
@@ -11,6 +12,7 @@ interface UndoCloseToastProps {
 }
 
 export function UndoCloseToast({ toastId, title, detail, durationMs, onUndo }: UndoCloseToastProps) {
+  const tr = useCoreText();
   return (
     <div className="toast-surface group relative flex w-max min-w-[300px] max-w-[356px] items-center gap-2 overflow-hidden py-1.5 pl-3.5 pr-2">
       <span className="min-w-0 flex-1 truncate text-[13px] text-[var(--text-primary)]">
@@ -22,12 +24,12 @@ export function UndoCloseToast({ toastId, title, detail, durationMs, onUndo }: U
         onClick={onUndo}
         className="shrink-0 rounded-md px-2 py-1 text-[13px] font-medium text-[var(--accent-blue)] transition-colors hover:bg-[var(--bg-hover)]"
       >
-        Undo
+        {tr("workflow:undo")}
       </button>
       <button
         type="button"
         onClick={() => toast.dismiss(toastId)}
-        aria-label="Dismiss"
+        aria-label={tr("services:dismiss")}
         className="flex shrink-0 items-center justify-center rounded-md p-1 text-[var(--text-muted)] opacity-0 transition-[opacity,color,background-color] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] group-hover:opacity-100"
       >
         <X size={13} />

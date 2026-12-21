@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useState } from "react";
 import {
   modalErrorInputClass,
@@ -18,6 +19,7 @@ interface ClaudeAddAccountModalProps {
 
 /** Names a new Claude account; signing in to it comes right after. */
 export function ClaudeAddAccountModal({ takenNames, onClose, onAdd }: ClaudeAddAccountModalProps) {
+  const tr = useCoreText();
   const [name, setName] = useState("");
   const [saving, setSaving] = useState(false);
   const isTaken = (label: string) => takenNames.some((n) => n.toLowerCase() === label.toLowerCase());
@@ -49,24 +51,24 @@ export function ClaudeAddAccountModal({ takenNames, onClose, onAdd }: ClaudeAddA
           void submit();
         }}
       >
-        <h3 className="text-base font-semibold text-[var(--text-primary)]">Add a Claude account</h3>
+        <h3 className="text-base font-semibold text-[var(--text-primary)]">{tr("workspace:addClaude")}</h3>
         <p className="mt-1.5 text-[12px] leading-relaxed text-[var(--text-muted)]">
-          Give it a name you'll recognize. You'll sign in to Claude next, in a terminal.
+          {tr("workspace:addClaudeHint")}
         </p>
         <label htmlFor="claude-account-name" className="mt-4 block text-[11px] font-medium text-[var(--text-secondary)]">
-          Name
+          {tr("workspace:name")}
         </label>
         <input
           id="claude-account-name"
           autoFocus
           {...modalInputDefaults}
           value={name}
-          placeholder="e.g. Work"
+          placeholder={tr("workspace:work")}
           onChange={(e) => setName(e.target.value)}
           className={`mt-1.5 ${modalInputClass} ${taken ? modalErrorInputClass : ""}`}
         />
         {taken ? (
-          <p className={`mt-1.5 ${modalErrorTextClass}`}>You already have an account named {trimmed}.</p>
+          <p className={`mt-1.5 ${modalErrorTextClass}`}>{tr("workspace:exists", { name: trimmed })}</p>
         ) : (
           suggestions.length > 0 && (
             <div className="mt-2 flex flex-wrap gap-1.5">
@@ -89,14 +91,14 @@ export function ClaudeAddAccountModal({ takenNames, onClose, onAdd }: ClaudeAddA
             onClick={onClose}
             className="rounded-lg border border-[var(--border)] px-4 py-2 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)]"
           >
-            Cancel
+            {tr("workspace:cancel")}
           </button>
           <button
             type="submit"
             disabled={!canAdd}
             className="rounded-lg bg-[var(--text-primary)] px-4 py-2 text-sm font-medium text-[var(--bg-primary)] transition-all hover:opacity-90 disabled:opacity-40"
           >
-            {saving ? "Adding…" : "Add and sign in"}
+            {saving ? tr("workspace:adding") : tr("workspace:addSignIn")}
           </button>
         </div>
       </form>

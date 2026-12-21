@@ -86,9 +86,11 @@ pub fn uninstall_app(
     // CLI symlink) must not leave the user with a half-working install, so the
     // removal proceeds regardless.
     let _ = crate::services::stop_all(app.clone(), state);
-    let _ = crate::hooks::remove_agent_hooks_for_uninstall();
-    let _ = crate::session_memory::remove_for_uninstall();
-    let _ = crate::skill_install::remove_agent_skills();
+    if !crate::personal::ENABLED {
+        let _ = crate::hooks::remove_agent_hooks_for_uninstall();
+        let _ = crate::session_memory::remove_for_uninstall();
+        let _ = crate::skill_install::remove_agent_skills();
+    }
     let _ = crate::cli_install::remove_managed_symlink();
     let _ = crate::linkhelper_agent::remove_for_uninstall();
 

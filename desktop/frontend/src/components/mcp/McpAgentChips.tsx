@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { Check } from "lucide-react";
 import { AGENT_LABEL, MCP_AGENTS, type McpAgent } from "../../mcpServers";
 import { agentBlock, type McpDraft } from "./mcpDraft";
@@ -11,10 +12,11 @@ interface McpAgentChipsProps {
 // Which agents get the server. One that can't run what the form holds says
 // why, and can only be taken off.
 export function McpAgentChips({ draft, invalid, onChange }: McpAgentChipsProps) {
+  const tr = useCoreText();
   return (
     <div className="flex flex-col gap-1.5">
       <span id="mcp-agents-label" className="text-[11.5px] font-medium text-[var(--text-muted)]">
-        Works in
+        {tr("workspace:worksIn")}
       </span>
       <div role="group" aria-labelledby="mcp-agents-label" className="flex flex-wrap gap-1.5">
         {MCP_AGENTS.map((agent) => {

@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import type { KeepAwakeMachine } from "../keepAwakeMachines";
 
 // The computers at the top of the footer's Keep awake menu. An amber dot marks
@@ -11,8 +12,9 @@ export function KeepAwakeMachineTabs({
   picked: string | null;
   onPick: (slug: string | null) => void;
 }) {
+  const tr = useCoreText();
   return (
-    <div role="tablist" aria-label="Computers" className="flex flex-wrap gap-1 px-3 pb-0.5 pt-2">
+    <div role="tablist" aria-label={tr("interface:computers")} className="flex flex-wrap gap-1 px-3 pb-0.5 pt-2">
       {machines.map((m) => {
         const selected = m.slug === picked;
         const awake = m.reading?.state.active === true;
@@ -34,7 +36,7 @@ export function KeepAwakeMachineTabs({
               className={`h-1.5 w-1.5 shrink-0 rounded-full ${awake ? "bg-[var(--accent-amber)]" : "bg-[var(--text-muted)]/40"}`}
             />
             <span className="truncate">{m.name}</span>
-            {awake && <span className="sr-only">, kept awake</span>}
+            {awake && <span className="sr-only">{tr("interface:keptAwake")}</span>}
           </button>
         );
       })}

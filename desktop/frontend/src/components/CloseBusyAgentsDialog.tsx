@@ -41,7 +41,7 @@ export function CloseBusyAgentsDialog({
         question && (
           <>
             {waiting && tr("terminal:closesWhenDone")}
-            {i18n.language === "en" ? <>{CLOSING[question.what]} {waiting && "now "}ends {total === 1 ? "it" : "them"} mid-task:</> : tr("terminal:interruptWork", { action: tr("terminal:closing_" + question.what) })}
+            {i18n.language === "en" ? <>{CLOSING[question.what]} {waiting && "now "}{tr("interface:ends")} {total === 1 ? "it" : "them"} {tr("interface:midTask")}</> : tr("terminal:interruptWork", { action: tr("terminal:closing_" + question.what) })}
             <BusyAgentPlaceList places={question.agents} detail={busyPlaceState} />
             {question.what === "tab" && (
               <p className="mt-3 text-xs text-[var(--text-muted)]">

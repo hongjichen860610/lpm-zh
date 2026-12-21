@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useRef, useState } from "react";
 import { LoaderCircle, Pause, Play, X } from "lucide-react";
 import { useTTSStore } from "../store/tts";
@@ -14,6 +15,7 @@ const QUIET =
 // whose reply it is, the time, and a line along the bottom for how far it has
 // got. Its title opens the rest of the controls and the way back to the chat.
 export function ReadAloudFooter({ projectName, rowHeight }: { projectName: string; rowHeight?: number }) {
+  const tr = useCoreText();
   const status = useTTSStore((s) => s.status);
   const label = useTTSStore((s) => s.origin?.label ?? null);
   const progress = useTTSStore((s) => s.progress);
@@ -34,7 +36,7 @@ export function ReadAloudFooter({ projectName, rowHeight }: { projectName: strin
       <div
         ref={chip}
         role="group"
-        aria-label="Reading aloud"
+        aria-label={tr("terminal:readingAloud")}
         className="relative flex h-[26px] min-w-0 max-w-[380px] items-center gap-0.5 overflow-hidden rounded-md border border-[var(--composer-border)] bg-[var(--composer-surface)] px-[3px] text-[11px] text-[var(--composer-fg-secondary)]"
       >
         <Tooltip content={toggleLabel}>
@@ -59,7 +61,7 @@ export function ReadAloudFooter({ projectName, rowHeight }: { projectName: strin
           onClick={() => setOpen((v) => !v)}
           aria-haspopup="dialog"
           aria-expanded={open}
-          title="Reading controls"
+          title={tr("interface:readingControls")}
           className="flex h-5 min-w-0 items-center gap-1.5 rounded px-1.5 font-medium text-[var(--composer-fg)] transition-colors hover:bg-[var(--composer-hover-bg)]"
         >
           <ReadingBars
@@ -75,7 +77,7 @@ export function ReadAloudFooter({ projectName, rowHeight }: { projectName: strin
         </button>
         <TTSSpeedMenu className="shrink-0 rounded px-1 py-0.5 text-[11px] font-medium tabular-nums text-[var(--composer-fg-muted)] transition-colors hover:bg-[var(--composer-hover-bg)] hover:text-[var(--composer-fg)] data-[open=true]:bg-[var(--composer-hover-bg)] data-[open=true]:text-[var(--composer-fg)]" />
         <Tooltip content="Stop reading">
-          <button type="button" aria-label="Stop reading" onClick={stop} className={QUIET}>
+          <button type="button" aria-label={tr("workflow:stopReading")} onClick={stop} className={QUIET}>
             <X size={12} aria-hidden="true" />
           </button>
         </Tooltip>

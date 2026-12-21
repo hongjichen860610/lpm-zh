@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useLayoutEffect, useRef, useState } from "react";
 import { BASE_LEFT_PX, INDENT_PX, TreeChevron } from "../treeRow";
 import { FileTypeIcon } from "./FileTypeIcon";
@@ -23,6 +24,7 @@ const INPUT_CLASS =
 // wrong with the name shows under it. A file's name opens with the part
 // before its extension selected, so typing replaces just that.
 export function FilesNameInput({ edit, depth }: { edit: NameEditView; depth: number }) {
+  const tr = useCoreText();
   const [name, setName] = useState(edit.initial);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -71,7 +73,7 @@ export function FilesNameInput({ edit, depth }: { edit: NameEditView; depth: num
           }
         }}
         onBlur={() => edit.onBlur(name)}
-        aria-label={edit.initial ? `Rename ${edit.initial}` : edit.isDir ? "New folder name" : "New file name"}
+        aria-label={edit.initial ? tr("workspace:renameName", { name: edit.initial }) : edit.isDir ? tr("workspace:newFolderName") : tr("workspace:newFileName")}
         aria-invalid={edit.problem !== null}
         spellCheck={false}
         autoCorrect="off"

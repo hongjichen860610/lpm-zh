@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { primaryHint } from "../../shortcutHints";
 import { ConfirmNote } from "../ui/ConfirmNote";
 
@@ -27,6 +28,7 @@ export function ToolkitSource({
   onSave,
   onRevert,
 }: ToolkitSourceProps) {
+  const tr = useCoreText();
   const dirty = draft !== baseline;
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -47,7 +49,7 @@ export function ToolkitSource({
       <div className="flex items-center gap-2 border-t border-[var(--border)] px-4 py-2">
         <span className="flex-1 text-[11px] text-[var(--text-muted)]">
           {editable
-            ? `${primaryHint("s")} save`
+            ? tr("connected:shortcutSave", { shortcut: primaryHint("s") })
             : "Read-only — another tool owns this file's format. Change it with the agent's own command."}
         </span>
         {editable && dirty ? (
@@ -56,18 +58,18 @@ export function ToolkitSource({
               onClick={onRevert}
               className="rounded-md border border-[var(--border)] px-2.5 py-1 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
             >
-              Revert
+              {tr("connected:revert")}
             </button>
             <button
               onClick={onSave}
               disabled={saving}
               className="rounded-md bg-[var(--text-primary)] px-2.5 py-1 text-xs font-medium text-[var(--bg-primary)] transition-opacity hover:opacity-85 disabled:opacity-40"
             >
-              Save
+              {tr("connected:save")}
             </button>
           </>
         ) : (
-          saved && <ConfirmNote>Saved</ConfirmNote>
+          saved && <ConfirmNote>{tr("connected:saved")}</ConfirmNote>
         )}
       </div>
     </div>

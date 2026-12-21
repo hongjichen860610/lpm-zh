@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "../notifications/toast";
 import { AgentRecentAnswers, SetClipboardText } from "../../bridge/commands";
@@ -35,6 +36,7 @@ export function CopyAnswerList({
   session: AgentSessionRef;
   onCopied: () => void;
 }) {
+  const tr = useCoreText();
   const [answers, setAnswers] = useState<Answer[] | null>(null);
   const [activeIdx, setActiveIdx] = useState(0);
   const listRef = useRef<HTMLDivElement>(null);
@@ -126,7 +128,7 @@ export function CopyAnswerList({
   if (answers.length === 0) {
     return (
       <div className="px-3 py-2 text-[11px] text-[var(--text-muted)]">
-        No answers yet
+        {tr("interface:noAnswersYet")}
       </div>
     );
   }

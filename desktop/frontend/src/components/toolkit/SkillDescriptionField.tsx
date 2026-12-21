@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import type { ComposerValue } from "../../composerValue";
 import { estimateTokens, formatTokenCount } from "../../toolkit";
 import { SKILL_DESCRIPTION_MAX } from "../../toolkitSkill";
@@ -37,28 +38,29 @@ export function SkillDescriptionField({
   nameLength,
   error,
 }: SkillDescriptionFieldProps) {
+  const tr = useCoreText();
   const nearCap = text.length > SKILL_DESCRIPTION_MAX - 200;
   const figure = nearCap ? (
     <span className={text.length > SKILL_DESCRIPTION_MAX ? "text-[var(--accent-red-text)]" : ""}>
       {text.length} / {SKILL_DESCRIPTION_MAX}
     </span>
   ) : manual || !text ? null : (
-    `~${formatTokenCount(estimateTokens(nameLength + text.length))} tokens every turn`
+    tr("connected:totalTokensEveryTurn", { total: formatTokenCount(estimateTokens(nameLength + text.length)) })
   );
 
   return (
     <ToolkitComposerField
       name="description"
-      label="Description — what it does, and when to use it"
+      label={tr("connected:descriptionWhatItDoesAndWhenTo")}
       value={value}
       onChange={onChange}
       seed={seed}
       cwd={cwd}
-      placeholder="Deploys the web app to staging. Use when the user says deploy, release, ship or push it live."
+      placeholder={tr("connected:deploysTheWebAppToStagingUse")}
       note={
         manual
-          ? `Shown beside ${invocation} in the ${cli === "codex" ? "skill" : "slash"} menu.`
-          : "The only part your agent reads before deciding to open the skill."
+          ? tr("connected:shownBesideCommandInTheMenuMenu", { command: invocation, menu: cli === "codex" ? "skill" : "slash" })
+          : tr("connected:theOnlyPartYourAgentReadsBefore")
       }
       error={error}
       figure={figure}

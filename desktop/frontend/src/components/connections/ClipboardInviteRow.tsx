@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import type { PeerInvite } from "../../peer/invite";
 import { LaptopIcon } from "./LaptopIcon";
 
@@ -15,6 +16,7 @@ export function ClipboardInviteRow({
   onConnect: () => void;
   onDismiss: () => void;
 }) {
+  const tr = useCoreText();
   return (
     <div
       className="flex items-center gap-3 px-4 py-3"
@@ -30,9 +32,9 @@ export function ClipboardInviteRow({
         <LaptopIcon size={16} />
       </div>
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-medium text-[var(--text-primary)]">Invite found in your clipboard</p>
+        <p className="text-sm font-medium text-[var(--text-primary)]">{tr("connected:inviteFoundInYourClipboard")}</p>
         <p className="truncate text-[11px] text-[var(--text-muted)]">
-          Connect to {invite.hosts[0]}:{invite.port}?
+          {tr("connected:connectTo")} {invite.hosts[0]}:{invite.port}?
         </p>
       </div>
       <button
@@ -41,13 +43,13 @@ export function ClipboardInviteRow({
         className="shrink-0 rounded-lg px-3 py-1.5 text-[13px] font-medium text-white transition-colors hover:opacity-90 disabled:opacity-60"
         style={{ backgroundColor: "var(--accent-green)" }}
       >
-        {busy ? "Connecting…" : "Connect"}
+        {busy ? tr("connected:connecting") : tr("connected:connect")}
       </button>
       <button
         onClick={onDismiss}
         className="shrink-0 rounded-md px-2.5 py-1 text-xs text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)]"
       >
-        Dismiss
+        {tr("connected:dismiss")}
       </button>
     </div>
   );

@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { Columns2 } from "lucide-react";
 import { TrashIcon, XIcon } from "./icons";
 import { ContextMenuItem } from "./ui/ContextMenuItem";
@@ -38,6 +39,7 @@ export function SelectionContextMenu({
   onCancel,
   onClose,
 }: SelectionContextMenuProps) {
+  const tr = useCoreText();
   const close = (fn: () => void) => () => {
     fn();
     onClose();
@@ -46,7 +48,7 @@ export function SelectionContextMenu({
   return (
     <ContextMenuShell x={x} y={y} minWidth={180} onClose={onClose}>
       <div className="px-3 py-1.5 text-[11px] text-[var(--text-muted)]">
-        {count} selected
+        {count} {tr("navigation:selected")}
       </div>
       {onOpenSideBySide && (
         <ContextMenuItem
@@ -74,7 +76,7 @@ export function SelectionContextMenu({
         onClick={close(onDelete)}
         disabled={count === 0 || busy}
       />
-      <ContextMenuItem label="Cancel" icon={<XIcon />} onClick={close(onCancel)} />
+      <ContextMenuItem label={tr("workflow:cancel")} icon={<XIcon />} onClick={close(onCancel)} />
     </ContextMenuShell>
   );
 }

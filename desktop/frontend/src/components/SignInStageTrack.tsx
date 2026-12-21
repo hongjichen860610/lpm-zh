@@ -1,10 +1,12 @@
+import { useCoreText } from "../i18n";
 import type { SignInTrack } from "../signInSteps";
 
 // Where a sign-in is on its way: the steps done in green, the one it's on in
 // bold, and what's left.
 export function SignInStageTrack({ track }: { track: SignInTrack }) {
+  const tr = useCoreText();
   return (
-    <ol aria-label="Sign-in progress" className="flex items-center gap-1.5">
+    <ol aria-label={tr("interface:signInProgress")} className="flex items-center gap-1.5">
       {track.labels.map((label, i) => {
         const done = i < track.at;
         const now = i === track.at;
@@ -35,7 +37,7 @@ export function SignInStageTrack({ track }: { track: SignInTrack }) {
               }`}
             >
               {label}
-              {done && <span className="sr-only">, done</span>}
+              {done && <span className="sr-only">{tr("interface:done")}</span>}
             </span>
             {!last && (
               <span

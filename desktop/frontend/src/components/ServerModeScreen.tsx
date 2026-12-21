@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import type { ReactNode } from "react";
 import { CheckIcon, ClockIcon, ServerIcon, TerminalIcon } from "./icons";
 import { MACHINE } from "../machineWords";
@@ -31,6 +32,7 @@ const POINT_MARK: Record<PointKind, ReactNode> = {
 // A server can run lpm itself (paired like a Linux host in Settings →
 // Connections) or be reached for one folder at a time over SSH from here.
 export function ServerModeScreen({ onInstall, onSsh }: { onInstall: () => void; onSsh: () => void }) {
+  const tr = useCoreText();
   const modes: Mode[] = [
     {
       key: "install",
@@ -60,7 +62,7 @@ export function ServerModeScreen({ onInstall, onSsh }: { onInstall: () => void; 
 
   return (
     <div className="flex flex-col gap-2.5 px-4 pb-3.5 pt-1.5">
-      <p className="text-[12px] text-[var(--text-secondary)]">How should lpm work with it?</p>
+      <p className="text-[12px] text-[var(--text-secondary)]">{tr("interface:howShouldLpmWorkWithIt")}</p>
       {modes.map((m) => (
         <button
           key={m.key}
@@ -78,7 +80,7 @@ export function ServerModeScreen({ onInstall, onSsh }: { onInstall: () => void; 
               <span className="text-[13px] font-medium text-[var(--text-primary)]">{m.label}</span>
               {m.recommended && (
                 <span className="rounded-full bg-[var(--accent-green)]/10 px-1.5 text-[10px] font-medium leading-4 text-[var(--accent-green)]">
-                  Recommended
+                  {tr("workspace:recommended")}
                 </span>
               )}
             </div>

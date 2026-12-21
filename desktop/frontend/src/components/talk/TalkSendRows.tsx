@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { Send, SquareTerminal } from "lucide-react";
 import { useTalkStore } from "../../store/talk";
 import { talkTabLabel, type TalkPlan } from "../../talk/plan";
@@ -12,6 +13,7 @@ import { useTalkUnit } from "./useTalkRowStatus";
 
 // A message for an agent already open: which tab gets it, when, and what it says.
 export function TalkSendRows({ plan, part, onPicked }: { plan: TalkPlan; part?: number; onPicked: () => void }) {
+  const tr = useCoreText();
   const tabs = useTalkStore((s) => s.tabs);
   const projects = useTalkStore((s) => s.projects);
   const running = useTalkStore((s) => s.phase === "running");
@@ -28,13 +30,13 @@ export function TalkSendRows({ plan, part, onPicked }: { plan: TalkPlan; part?: 
         status={first}
         last={false}
         note={first === "failed" ? error : undefined}
-        title="Send to"
+        title={tr("connected:sendTo")}
       >
         {running ? (
           <TalkShown>{tabText}</TalkShown>
         ) : (
           <TalkPickMenu
-            ariaLabel="Change the agent it goes to"
+            ariaLabel={tr("connected:changeTheAgentItGoesTo")}
             picks={picks}
             picked={plan.tab}
             onPick={(key) => {
@@ -49,7 +51,7 @@ export function TalkSendRows({ plan, part, onPicked }: { plan: TalkPlan; part?: 
         )}
       </TalkPlanRow>
       <TalkWhenRow plan={plan} part={part} status={rest} onPicked={onPicked} />
-      <TalkPlanRow icon={<Send size={14} />} status={rest} last title="Send">
+      <TalkPlanRow icon={<Send size={14} />} status={rest} last title={tr("connected:sendAlt")}>
         {running ? (
           <TalkShownPrompt text={plan.prompt} />
         ) : (

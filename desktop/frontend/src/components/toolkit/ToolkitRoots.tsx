@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useState } from "react";
 import type { AgentCapabilities } from "../../toolkit";
 import { CLI_LABELS, shortPath } from "../../toolkit";
@@ -7,6 +8,7 @@ import { ChevronDownIcon, ChevronRightIcon } from "../icons";
 // first; the absent ones collapse to a count, because "we looked and found
 // nothing" is worth one line, not fifteen.
 export function ToolkitRoots({ data }: { data: AgentCapabilities }) {
+  const tr = useCoreText();
   const [open, setOpen] = useState(false);
   const present = data.roots.filter((r) => r.exists);
   const missing = data.roots.length - present.length;
@@ -22,10 +24,10 @@ export function ToolkitRoots({ data }: { data: AgentCapabilities }) {
         <span className="[&>svg]:h-2.5 [&>svg]:w-2.5">
           {open ? <ChevronDownIcon /> : <ChevronRightIcon />}
         </span>
-        <span className="uppercase tracking-wider">Scanned</span>
+        <span className="uppercase tracking-wider">{tr("connected:scanned")}</span>
         <span className="tabular-nums">
-          {present.length} location{present.length === 1 ? "" : "s"}
-          {missing > 0 && `, ${missing} absent`}
+          {tr("connected:locations", { count: present.length })}
+          {missing > 0 && tr("connected:totalAbsent", { total: missing })}
         </span>
       </button>
 

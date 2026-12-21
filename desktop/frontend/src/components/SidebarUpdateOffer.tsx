@@ -1,6 +1,7 @@
+import { useCoreText } from "../i18n";
 import { ArrowRight, ExternalLink } from "lucide-react";
 import { useEffect, useId, useRef, useState, type FocusEvent } from "react";
-import { UPDATES_INSTALL_IN_APP } from "../releasePage";
+import { PERSONAL_BUILD, UPDATES_INSTALL_IN_APP } from "../releasePage";
 import { loadReleaseNotes } from "../store/releaseNotes";
 import { updateVerdict, verdictAction, type UpdateImpact } from "../updateImpact";
 import { SidebarRowPopover } from "./SidebarRowPopover";
@@ -29,6 +30,7 @@ export function SidebarUpdateOffer({
   impact,
   onUpdate,
 }: SidebarUpdateOfferProps) {
+  const tr = useCoreText();
   const [anchor, setAnchor] = useState<DOMRect | null>(null);
   const timer = useRef<number | null>(null);
   const popoverId = useId();
@@ -73,7 +75,7 @@ export function SidebarUpdateOffer({
         onMouseLeave={hide}
         onFocus={showOnKeyboardFocus}
         onBlur={hide}
-        aria-label={`${UPDATES_INSTALL_IN_APP ? "Update to" : "Download"} ${target}`}
+        aria-label={`${UPDATES_INSTALL_IN_APP ? "Update to" : PERSONAL_BUILD ? tr("interface:upstreamNotes") : "Download"} ${target}`}
         aria-describedby={anchor ? popoverId : undefined}
         className={`flex flex-col gap-1 ${className}`}
       >
@@ -88,7 +90,7 @@ export function SidebarUpdateOffer({
             {latestVersion}
           </span>
           <span className="ml-auto flex shrink-0 items-center gap-1 text-[10px] font-medium text-[var(--accent-green-text)]">
-            {UPDATES_INSTALL_IN_APP ? (impact ? verdictAction(updateVerdict(impact)) : "Update") : "Download"}
+            {UPDATES_INSTALL_IN_APP ? (impact ? verdictAction(updateVerdict(impact)) : "Update") : PERSONAL_BUILD ? tr("interface:upstreamNotes") : "Download"}
             {!UPDATES_INSTALL_IN_APP && <ExternalLink size={10} />}
           </span>
         </span>

@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { StatusLineAlert } from "./StatusLineAlert";
 
 export function StatusLineAlerts({
@@ -17,6 +18,7 @@ export function StatusLineAlerts({
   onRetryLoad: () => void;
   onRetryPreset?: () => void;
 }) {
+  const tr = useCoreText();
   if (!loadError && !applyError && !presetError) return null;
   return (
     <div className="min-w-0 space-y-3">
@@ -26,7 +28,7 @@ export function StatusLineAlerts({
       {applyError && <StatusLineAlert details={applyError}>{applyMessage}</StatusLineAlert>}
       {presetError && onRetryPreset && (
         <StatusLineAlert tone="warning" action={{ label: "Retry", onClick: onRetryPreset }}>
-          Couldn’t load this preset’s customization controls.
+          {tr("interface:couldnTLoadThisPresetSCustomization")}
         </StatusLineAlert>
       )}
     </div>

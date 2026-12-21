@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { CornerUpLeft } from "lucide-react";
 import {
   LEVELS,
@@ -35,6 +36,7 @@ const ICON = { size: 13, strokeWidth: 1.75 } as const;
  *  a mute that lifts by itself, and a sound of its own: one of lpm's sets, or
  *  a system sound or file of the user's. */
 export function ProjectNotifySubmenu({ projectName, projectLabel, original, originalLabel, onClose }: ProjectNotifySubmenuProps) {
+  const tr = useCoreText();
   const map = useSettingsStore((s) => s.projectNotify);
   const now = Date.now();
   const target = { name: projectName, original };
@@ -54,7 +56,7 @@ export function ProjectNotifySubmenu({ projectName, projectLabel, original, orig
   };
 
   return (
-    <ContextMenuSubmenu label="Notifications" icon={<Icon {...ICON} />}>
+    <ContextMenuSubmenu label={tr("interface:notifications")} icon={<Icon {...ICON} />}>
       <div className="w-60">
         {original && (
           <>
@@ -86,9 +88,9 @@ export function ProjectNotifySubmenu({ projectName, projectLabel, original, orig
         <ProjectMuteSubmenu target={target} label={projectLabel} policy={policy} now={now} onClose={onClose} />
         <ContextMenuSeparator />
         <div className="px-3 pb-0.5 pt-1 text-[10px] uppercase tracking-[0.06em] text-[var(--text-muted)]">
-          Sound{inForce === "off" ? " · when it's on" : ""}
+          {tr("advanced:channel_sound")}{inForce === "off" ? " · when it's on" : ""}
         </div>
-        <ProjectSoundItem sound={undefined} label="Default" current={policy.sound} onPick={pickSound} />
+        <ProjectSoundItem sound={undefined} label={tr("workflow:defaultAlt")} current={policy.sound} onPick={pickSound} />
         {PROJECT_SOUND_SETS.map((set) => (
           <ProjectSoundItem key={set} sound={soundSetSpec(set)} label={SOUND_SET_LABEL[set]} current={policy.sound} onPick={pickSound} />
         ))}

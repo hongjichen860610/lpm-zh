@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import type { ReactNode } from "react";
 import { Files, TextSearch } from "lucide-react";
 import { chordLabel } from "../../keys";
@@ -26,6 +27,7 @@ function segment(icon: ReactNode, text: string, badge?: ReactNode) {
 // tree shows before switching; Search is an icon, leaving the other two their
 // width.
 export function FilesViewSwitch({ view, count, onChange }: FilesViewSwitchProps) {
+  const tr = useCoreText();
   const badge = count ? (
     <span
       className={`inline-flex h-4 min-w-4 items-center justify-center rounded-full px-1.5 text-[10px] font-semibold text-[var(--text-secondary)] ${
@@ -36,20 +38,20 @@ export function FilesViewSwitch({ view, count, onChange }: FilesViewSwitchProps)
     </span>
   ) : null;
   const options = [
-    { value: "files" as const, label: segment(<Files size={14} strokeWidth={1.6} />, "Files") },
+    { value: "files" as const, label: segment(<Files size={14} strokeWidth={1.6} />, tr("workspace:files")) },
     {
       value: "changes" as const,
-      label: segment(<SourceControlIcon size={14} />, "Changes", badge),
+      label: segment(<SourceControlIcon size={14} />, tr("workspace:changes"), badge),
     },
     {
       value: "search" as const,
       label: (
         <span className="inline-flex items-center justify-center">
           <TextSearch size={14} strokeWidth={1.6} aria-hidden />
-          <span className="sr-only">Search</span>
+          <span className="sr-only">{tr("workspace:search")}</span>
         </span>
       ),
-      tooltip: `Search in files (${chordLabel({ key: "f", meta: true, shift: true })})`,
+      tooltip: tr("workspace:searchInFilesKeys", { keys: chordLabel({ key: "f", meta: true, shift: true }) }),
       grow: false,
     },
   ];
@@ -61,7 +63,7 @@ export function FilesViewSwitch({ view, count, onChange }: FilesViewSwitchProps)
         onChange={onChange}
         variant="subtle"
         fullWidth
-        ariaLabel="Files view"
+        ariaLabel={tr("workspace:filesView")}
       />
     </div>
   );

@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useState } from "react";
 import { SetupStep } from "./SetupStep";
 import { AppleIcon } from "./AppleIcon";
@@ -23,13 +24,14 @@ export function NoPhoneCard({
   onPair: () => void;
   onSetUpAway: () => void;
 }) {
+  const tr = useCoreText();
   const words = useMachineWords();
   const [skipped, setSkipped] = useState(false);
   const ready = awayReady || skipped;
 
   return (
     <div className="divide-y divide-[var(--border)] overflow-hidden rounded-xl border border-[var(--border)]">
-      <SetupStep n={1} done={false} title="Get lpm Link" detail="On iPhone and iPad from the App Store, on Android from Google Play.">
+      <SetupStep n={1} done={false} title={tr("connected:getLpmLink")} detail={tr("connected:onIphoneAndIpadFromTheApp")}>
         <button onClick={() => BrowserOpenURL(APP_STORE_URL)} className={SECONDARY_BUTTON}>
           <span className="flex items-center gap-1.5">
             <AppleIcon size={12} /> App Store
@@ -44,20 +46,20 @@ export function NoPhoneCard({
       <SetupStep
         n={2}
         done={awayReady}
-        title="Set up Tailscale"
+        title={tr("connected:setUpTailscale")}
         detail={
           awayReady
-            ? "Done · the pairing code will work from anywhere."
+            ? tr("connected:doneThePairingCodeWillWorkFrom")
             : skipped
-              ? `Skipped · your device will connect only on ${words.thisMachine}'s network.`
-              : `So your device reaches ${words.thisMachine} from anywhere, not just this network.`
+              ? tr("connected:skippedYourDeviceWillConnectOnlyOn", { machine: words.thisMachine })
+              : tr("connected:soYourDeviceReachesMachineFromAnywhere", { machine: words.thisMachine })
         }
       >
         {!awayReady && (
           <>
             {!skipped && (
               <button onClick={() => setSkipped(true)} className={QUIET_BUTTON}>
-                Skip
+                {tr("connected:skip")}
               </button>
             )}
             <button
@@ -65,7 +67,7 @@ export function NoPhoneCard({
               disabled={settingUpAway}
               className={skipped ? SECONDARY_BUTTON : PRIMARY_BUTTON}
             >
-              {settingUpAway ? "Opening…" : "Set up"}
+              {settingUpAway ? tr("connected:opening") : tr("connected:setUp")}
             </button>
           </>
         )}
@@ -73,11 +75,11 @@ export function NoPhoneCard({
       <SetupStep
         n={3}
         done={false}
-        title="Pair a device"
-        detail="Turns on remote control and shows a code. Scan it with lpm Link, or approve it here."
+        title={tr("connected:pairADevice")}
+        detail={tr("connected:turnsOnRemoteControlAndShowsA")}
       >
         <button onClick={onPair} disabled={busy} className={ready ? PRIMARY_BUTTON : SECONDARY_BUTTON}>
-          {busy ? "Preparing…" : "Pair a device"}
+          {busy ? tr("connected:preparing") : tr("connected:pairADevice")}
         </button>
       </SetupStep>
     </div>

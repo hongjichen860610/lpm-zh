@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useEffect, useState } from "react";
 import { chapterAt, type GalleryChapter } from "../../gallery/galleryModel";
 import { formatDuration } from "../mediaPreview";
@@ -11,6 +12,7 @@ interface GalleryChaptersProps {
 
 // Follows the video itself, so only a change of chapter redraws anything.
 export function GalleryChapters({ chapters, video }: GalleryChaptersProps) {
+  const tr = useCoreText();
   const [current, setCurrent] = useState(0);
   useEffect(() => {
     if (!video) return;
@@ -27,7 +29,7 @@ export function GalleryChapters({ chapters, video }: GalleryChaptersProps) {
 
   return (
     <section className="flex flex-col gap-0.5">
-      <h2 className={`${DETAILS_HEADING} mb-1.5`}>Chapters</h2>
+      <h2 className={`${DETAILS_HEADING} mb-1.5`}>{tr("terminal:chapters")}</h2>
       {chapters.map((c, i) => {
         const on = i === current;
         return (

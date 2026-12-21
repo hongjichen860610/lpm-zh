@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import type { ComposerToolPresentation } from "../composerTools";
 import { HistoryIcon } from "./icons";
@@ -36,13 +37,16 @@ export function TerminalHistoryButton({
   onSend,
   initialCollection,
   icon = <HistoryIcon />,
-  tooltip = "Recent messages",
-  ariaLabel = "Message history",
+  tooltip: customTooltip,
+  ariaLabel: customLabel,
   boxRef,
   scheduled = false,
   variant = "button",
   onOpenChange,
 }: TerminalHistoryButtonProps & ComposerToolPresentation) {
+  const tr = useCoreText();
+  const tooltip = customTooltip ?? tr("terminal:tool_history");
+  const ariaLabel = customLabel ?? tr("terminal:messageHistory");
   const [open, setOpen] = useState(false);
   // The trigger: the icon button, or the row's box when the button is a row.
   const triggerRef = useRef<HTMLElement | null>(null);

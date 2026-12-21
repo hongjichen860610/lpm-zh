@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { type KeepAwakeSession, keepAwakeSource, useKeepAwakeLeft } from "../hooks/useKeepAwakeSession";
 import { EXTRA_MINUTES, keepAwakeLine, keepAwakePowerNote } from "../keepAwake";
 import type { KeepAwakeMachine } from "../keepAwakeMachines";
@@ -21,6 +22,7 @@ export function KeepAwakeHoverCard({
   others?: KeepAwakeMachine[];
   onOpen?: (slug: string | null) => void;
 }) {
+  const tr = useCoreText();
   const { state, endsAt, error, extend, set } = session;
   const left = useKeepAwakeLeft(endsAt);
   if (!state && others.length === 0) return null;
@@ -62,9 +64,9 @@ export function KeepAwakeHoverCard({
         {error && <span className="text-[11px] leading-snug text-[var(--accent-red-text)]">{error}</span>}
         <span className="mt-0.5 flex items-center gap-1.5">
           <button type="button" className={`${KA_CHIP} ${KA_CHIP_OFF}`} onClick={turnAllOff}>
-            Turn all off
+            {tr("interface:turnAllOff")}
           </button>
-          <span className="ml-auto text-[10.5px] text-[var(--text-muted)]">Click for more</span>
+          <span className="ml-auto text-[10.5px] text-[var(--text-muted)]">{tr("interface:clickForMore")}</span>
         </span>
       </span>
     );
@@ -87,9 +89,9 @@ export function KeepAwakeHoverCard({
           </button>
         )}
         <button type="button" className={`${KA_CHIP} ${KA_CHIP_OFF}`} onClick={() => set("off")}>
-          Turn off
+          {tr("workflow:turnOff")}
         </button>
-        <span className="ml-auto text-[10.5px] text-[var(--text-muted)]">Click for more</span>
+        <span className="ml-auto text-[10.5px] text-[var(--text-muted)]">{tr("interface:clickForMore")}</span>
       </span>
     </span>
   );

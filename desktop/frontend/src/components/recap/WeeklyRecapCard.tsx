@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import {
   RECAP_DEFAULT_THEME,
   RECAP_FONT,
@@ -23,6 +24,7 @@ export function WeeklyRecapCard({
   view: RecapView;
   theme?: RecapTheme;
 }) {
+  const tr = useCoreText();
   const C = RECAP_THEMES[theme];
   const row = { fontSize: L.rowSize, lineHeight: `${L.rowLine}px`, color: C.soft };
   const tileBox = {
@@ -97,7 +99,7 @@ export function WeeklyRecapCard({
                 {view.lines.added}
               </span>
               <span style={tileLabel}>
-                <span style={{ color: C.red }}>{view.lines.removed}</span> lines
+                <span style={{ color: C.red }}>{view.lines.removed}</span> {tr("connected:linesAlt")}
               </span>
             </div>
           )}

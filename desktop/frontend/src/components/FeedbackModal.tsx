@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import {
   useEffect,
   useLayoutEffect,
@@ -27,6 +28,7 @@ import { FEEDBACK_KINDS } from "./feedbackKinds";
 // A chat with the lpm team: the message is written first, then lpm says what it
 // reads as and shows the GitHub post it opens, still open to edits.
 export function FeedbackModal() {
+  const tr = useCoreText();
   const open = useAppStore((state) => state.feedbackOpen);
   const setFeedbackOpen = useAppStore((state) => state.setFeedbackOpen);
   const [text, setText] = useState("");
@@ -127,8 +129,7 @@ export function FeedbackModal() {
         >
           <div className="mx-auto mt-auto flex w-full max-w-[720px] flex-col gap-3 px-6 py-4">
             <FeedbackBotMessage wide>
-              Hi! What's on your mind? Bugs, ideas and questions all go to
-              GitHub, ready to post. A short lesson might already answer it:
+              {tr("interface:hiWhatSOnYourMindBugs")}
               <FeedbackLessonCards />
             </FeedbackBotMessage>
             {review && (
@@ -154,7 +155,7 @@ export function FeedbackModal() {
                         strokeWidth={2.6}
                         className="shrink-0 text-[var(--accent-green)]"
                       />
-                      It's open on GitHub in your browser. Thank you!
+                      {tr("interface:itSOpenOnGithubInYour")}
                     </span>
                   </FeedbackBotMessage>
                 )}
@@ -175,7 +176,7 @@ export function FeedbackModal() {
                 className={`${BTN_SECONDARY} inline-flex items-center gap-1.5`}
               >
                 <Pencil size={12} strokeWidth={2} />
-                Edit message
+                {tr("interface:editMessage")}
               </button>
               <p className="flex items-center gap-1.5 text-[12px] leading-snug text-[var(--text-muted)]">
                 {review.target === "issue" ? (

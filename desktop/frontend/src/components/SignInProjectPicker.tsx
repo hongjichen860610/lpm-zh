@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 // The other projects whose agents may use a saved login too.
 export function SignInProjectPicker({
   projects,
@@ -13,8 +14,9 @@ export function SignInProjectPicker({
   onChange: (picked: string[]) => void;
   disabled: boolean;
 }) {
+  const tr = useCoreText();
   if (projects.length === 0) {
-    return <p className="text-[11px] text-[var(--text-muted)]">You have no other projects yet.</p>;
+    return <p className="text-[11px] text-[var(--text-muted)]">{tr("interface:youHaveNoOtherProjectsYet")}</p>;
   }
   const toggle = (project: string) =>
     onChange(picked.includes(project) ? picked.filter((p) => p !== project) : [...picked, project]);

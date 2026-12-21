@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useEffect, useRef, type KeyboardEvent, type MouseEvent, type RefObject } from "react";
 import { interfaceZoom } from "../../interfaceZoom";
 import { useBrowserWidths } from "../../store/browserWidths";
@@ -9,6 +10,7 @@ const STEP = 10;
  *  width, and out to the pane's edge for the full one. It sits next to the page
  *  as nothing can be drawn over it. */
 export function PageWidthHandle({ id, pageRef }: { id: string; pageRef: RefObject<HTMLElement | null> }) {
+  const tr = useCoreText();
   const width = useBrowserWidths((s) => s.widths[id]);
   const stop = useRef<(() => void) | null>(null);
   useEffect(() => () => stop.current?.(), []);
@@ -70,10 +72,10 @@ export function PageWidthHandle({ id, pageRef }: { id: string; pageRef: RefObjec
     <div
       role="separator"
       aria-orientation="vertical"
-      aria-label="Page width"
+      aria-label={tr("interface:pageWidth")}
       aria-valuenow={width}
       tabIndex={0}
-      title="Drag to change the page's width"
+      title={tr("interface:dragToChangeThePageSWidth")}
       onMouseDown={onMouseDown}
       onKeyDown={onKeyDown}
       className="group flex w-2.5 shrink-0 cursor-ew-resize items-center justify-center outline-none"

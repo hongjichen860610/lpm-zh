@@ -1,3 +1,4 @@
+import { i18n, useCoreText } from "../../i18n";
 import { useEffect, useRef } from "react";
 import { CornerDownLeft } from "lucide-react";
 import { useTalkStore } from "../../store/talk";
@@ -12,26 +13,26 @@ import { TalkPlanRows } from "./TalkPlanRows";
 
 function footNote(plan: TalkPlan, projects: TalkProjectOption[]): string {
   if (plan.kind === "agent" && plan.when === "at") {
-    return plan.project ? `Saves an automation in ${talkProjectLabel(plan.project, projects)}` : "Saves an automation";
+    return plan.project ? i18n.t("connected:savesAnAutomationInProject", { project: talkProjectLabel(plan.project, projects) }) : i18n.t("connected:savesAnAutomation");
   }
-  if (plan.kind === "send" && plan.when === "done") return "Waits for the agent to finish its turn";
-  if (plan.kind === "send" && plan.when === "at") return "Waits in Send later until then";
-  if (plan.kind === "todo") return "Kept for later. Nothing runs.";
-  if (plan.kind === "parts") return "Runs in order. Nothing runs until you approve";
-  return "Nothing runs until you approve";
+  if (plan.kind === "send" && plan.when === "done") return i18n.t("connected:waitsForTheAgentToFinishIts");
+  if (plan.kind === "send" && plan.when === "at") return i18n.t("connected:waitsInSendLaterUntilThen");
+  if (plan.kind === "todo") return i18n.t("connected:keptForLaterNothingRuns");
+  if (plan.kind === "parts") return i18n.t("connected:runsInOrderNothingRunsUntilYou");
+  return i18n.t("connected:nothingRunsUntilYouApprove");
 }
 
 // The card's heading for what the plan does, before, while and after it runs.
 function cardTitle(plan: TalkPlan, running: boolean, stuck: boolean): { title: string; subtitle: string } {
-  if (stuck) return { title: "The plan stopped", subtitle: "Try that step again, skip it, or stop here" };
+  if (stuck) return { title: i18n.t("connected:thePlanStopped"), subtitle: i18n.t("connected:tryThatStepAgainSkipItOr") };
   if (plan.kind === "todo") {
-    return { title: running ? "Saving the to-do" : "Save this to-do?", subtitle: "Change anything before it's saved" };
+    return { title: running ? i18n.t("connected:savingTheToDo") : i18n.t("connected:saveThisToDo"), subtitle: i18n.t("connected:changeAnythingBeforeItSSaved") };
   }
-  if (running) return { title: "Running the plan", subtitle: "Each step shows how it went" };
+  if (running) return { title: i18n.t("connected:runningThePlan"), subtitle: i18n.t("connected:eachStepShowsHowItWent") };
   if (plan.kind === "parts") {
-    return { title: `Run these ${plan.parts?.length ?? 0} things?`, subtitle: "Change anything before it runs" };
+    return { title: i18n.t("connected:runTheseTotalThings", { total: plan.parts?.length ?? 0 }), subtitle: i18n.t("connected:changeAnythingBeforeItRuns") };
   }
-  return { title: plan.todo ? "Run this to-do?" : "Run this plan?", subtitle: "Change anything before it runs" };
+  return { title: plan.todo ? i18n.t("connected:runThisToDo") : i18n.t("connected:runThisPlan"), subtitle: i18n.t("connected:changeAnythingBeforeItRuns") };
 }
 
 // The first new agent still asking which project, and the projects it could mean.
@@ -48,6 +49,7 @@ const typing = (el: EventTarget) =>
 // button that runs it. Nothing happens before Approve; a step that stops the
 // run is tried again or skipped from here.
 export function TalkPlanCard() {
+  const tr = useCoreText();
   const plan = useTalkStore((s) => s.plan);
   const projects = useTalkStore((s) => s.projects);
   const candidates = useTalkStore((s) => s.candidates);
@@ -111,14 +113,14 @@ export function TalkPlanCard() {
       {(!running || stuck) && (
         <div className="flex flex-wrap items-center gap-2">
           <span className="min-w-0 flex-[1_1_200px] text-[11px] text-[var(--text-muted)]">
-            {stuck ? "Nothing after this step has run" : footNote(plan, projects)}
+            {stuck ? tr("connected:nothingAfterThisStepHasRun") : footNote(plan, projects)}
           </span>
           <button type="button" onClick={close} className={BTN_QUIET}>
-            {stuck ? "Close" : "Cancel"}
+            {stuck ? tr("connected:close") : tr("connected:cancel")}
           </button>
           {stuck && (
             <button type="button" onClick={() => void skip()} className={BTN_SECONDARY}>
-              Skip
+              {tr("connected:skip")}
             </button>
           )}
           <button
@@ -128,7 +130,7 @@ export function TalkPlanCard() {
             className={`${BTN_PRIMARY} flex items-center gap-2`}
             title="Return"
           >
-            {stuck ? "Retry" : later ? "Schedule" : plan.kind === "todo" ? "Save" : "Approve"}
+            {stuck ? tr("connected:retry") : later ? tr("connected:schedule") : plan.kind === "todo" ? tr("connected:save") : tr("connected:approve")}
             <CornerDownLeft size={12} aria-hidden className="opacity-60" />
           </button>
         </div>

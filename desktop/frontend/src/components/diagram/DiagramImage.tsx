@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import type { DiagramPicture } from "./diagramPicture";
 
 // A diagram shrinks to fit the column and this height, but no smaller than its
@@ -9,13 +10,14 @@ const roomFor = (code: string) => Math.min(Math.max(code.split("\n").length * 32
 
 // A diagram in its block, or the room it's taken to need until it's drawn.
 export function DiagramImage({ code, picture }: { code: string; picture: DiagramPicture | undefined }) {
+  const tr = useCoreText();
   if (!picture) return <div style={{ height: roomFor(code) }} className="bg-[var(--bg-primary)]" />;
   const scale = Math.min(1, Math.max(SMALLEST, MAX_HEIGHT / picture.height));
   return (
     <div className="overflow-x-auto bg-[var(--bg-primary)] p-3">
       <img
         src={picture.src}
-        alt="Diagram"
+        alt={tr("interface:diagram")}
         draggable={false}
         className="mx-auto block h-auto max-w-full"
         style={{

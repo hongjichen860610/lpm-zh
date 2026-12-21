@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { Replace, ReplaceAll } from "lucide-react";
 import { Tooltip } from "../ui/Tooltip";
 import { TEXT_INPUT, fieldInputClass, sideButtonClass } from "./searchFieldStyles";
@@ -15,6 +16,7 @@ interface FilesSearchReplaceProps {
 // The replacement, under the query, with Replace all beside it; Enter in the
 // field asks for Replace all too.
 export function FilesSearchReplace({ value, onChange, total, busy, onReplaceAll, regex }: FilesSearchReplaceProps) {
+  const tr = useCoreText();
   const canReplace = total > 0 && !busy;
   return (
     <div className="flex shrink-0 items-center gap-1 pl-8 pr-2 pt-1">
@@ -31,17 +33,17 @@ export function FilesSearchReplace({ value, onChange, total, busy, onReplaceAll,
             e.preventDefault();
             if (canReplace) onReplaceAll();
           }}
-          placeholder={regex ? "Replace, $1 for a group" : "Replace"}
-          aria-label="Replace with"
+          placeholder={regex ? tr("workspace:replace1ForAGroup") : tr("workspace:replace")}
+          aria-label={tr("workspace:replaceWith")}
           className={`${fieldInputClass(false)} pl-7 pr-2`}
         />
       </div>
-      <Tooltip content={total > 0 ? `Replace all ${total.toLocaleString()}` : "Replace all"} side="bottom">
+      <Tooltip content={total > 0 ? tr("workspace:replaceAllTotal", { total: total.toLocaleString() }) : tr("workspace:replaceAll")} side="bottom">
         <button
           type="button"
           onClick={onReplaceAll}
           disabled={!canReplace}
-          aria-label="Replace all"
+          aria-label={tr("workspace:replaceAll")}
           className={sideButtonClass()}
         >
           <ReplaceAll size={14} strokeWidth={1.8} />

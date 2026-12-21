@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { Clock, LoaderCircle, X } from "lucide-react";
 import { useUpdateImpact } from "../hooks/useUpdateImpact";
 import { UPDATES_INSTALL_IN_APP } from "../releasePage";
@@ -27,6 +28,7 @@ function progressLabel(update: UpdateInstall, target: string): { label: string; 
 // The row offers the update (SidebarUpdateOffer), saying whether now is a safe
 // time, then fills up while it downloads.
 export function SidebarUpdateRow({ currentVersion, latestVersion, update, onUpdate }: SidebarUpdateRowProps) {
+  const tr = useCoreText();
   const target = latestVersion || "update";
   const offering = UPDATES_INSTALL_IN_APP && !update.active && !update.error && !update.scheduled;
   const impact = useUpdateImpact(offering && Boolean(latestVersion));
@@ -62,8 +64,8 @@ export function SidebarUpdateRow({ currentVersion, latestVersion, update, onUpda
           {!installing && !update.cancelling && (
             <button
               onClick={update.cancel}
-              aria-label="Cancel update"
-              title="Cancel update"
+              aria-label={tr("interface:cancelUpdate")}
+              title={tr("interface:cancelUpdate")}
               className={`${detail ? "" : "ml-auto"} ${ICON_BUTTON}`}
             >
               <X size={12} />
@@ -78,14 +80,14 @@ export function SidebarUpdateRow({ currentVersion, latestVersion, update, onUpda
     return (
       <div role="alert" className={`flex flex-col gap-1 ${ROW} bg-[var(--accent-red)]/8 ring-[var(--accent-red)]/30`}>
         <span className="flex items-center gap-2">
-          <span className="text-xs text-[var(--text-primary)]">Update failed</span>
+          <span className="text-xs text-[var(--text-primary)]">{tr("interface:updateFailed")}</span>
           <button
             onClick={onUpdate}
             className="ml-auto rounded px-1 text-[11px] font-medium text-[var(--accent-green-text)] transition-colors hover:bg-[var(--bg-active)]"
           >
-            Retry
+            {tr("navigation:retry")}
           </button>
-          <button onClick={update.dismissError} aria-label="Dismiss" title="Dismiss" className={ICON_BUTTON}>
+          <button onClick={update.dismissError} aria-label={tr("services:dismiss")} title={tr("services:dismiss")} className={ICON_BUTTON}>
             <X size={12} />
           </button>
         </span>
@@ -105,18 +107,18 @@ export function SidebarUpdateRow({ currentVersion, latestVersion, update, onUpda
       >
         <span className="flex items-center gap-2">
           <Clock size={12} className="shrink-0 text-[var(--accent-green-text)]" />
-          <span className="min-w-0 truncate text-xs text-[var(--text-primary)]">{version} installs when done</span>
+          <span className="min-w-0 truncate text-xs text-[var(--text-primary)]">{version} {tr("interface:installsWhenDone")}</span>
           <button
             onClick={update.cancelScheduled}
-            aria-label="Cancel scheduled update"
-            title="Cancel scheduled update"
+            aria-label={tr("interface:cancelScheduledUpdate")}
+            title={tr("interface:cancelScheduledUpdate")}
             className={`ml-auto ${ICON_BUTTON}`}
           >
             <X size={12} />
           </button>
         </span>
         {waiting && (
-          <span className="min-w-0 truncate pl-5 text-[11px] text-[var(--text-muted)]">Waiting for {waiting}</span>
+          <span className="min-w-0 truncate pl-5 text-[11px] text-[var(--text-muted)]">{tr("connected:waitingFor")} {waiting}</span>
         )}
       </div>
     );

@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { PairingModal } from "./PairingModal";
 import { RemoteNotice } from "./RemoteNotice";
@@ -47,7 +48,7 @@ interface RemoteStateShape {
 
 const DEFAULT_STATE: RemoteStateShape = {
   enabled: false,
-  port: 8765,
+  port: import.meta.env.VITE_LPM_ZH_PERSONAL === "1" ? 18765 : 8765,
   tailscale: true,
   keepAwake: false,
   keepAwakeStatus: "off",
@@ -64,6 +65,7 @@ const DEFAULT_STATE: RemoteStateShape = {
 };
 
 export function MobileSettingsPane() {
+  const tr = useCoreText();
   const words = useMachineWords();
   const { machine, commands } = useSettingsTarget();
   const { mobile } = commands;
@@ -228,7 +230,7 @@ export function MobileSettingsPane() {
       {status.problem && (
         <RemoteNotice tone={REMOTE_TONE_STYLE[status.tone]}>
           <span className="font-medium" style={{ color: REMOTE_TONE_STYLE[status.tone].text }}>
-            Remote control couldn&#39;t start.
+            {tr("interface:remoteControlCouldnTStart")}
           </span>{" "}
           {status.problem}
         </RemoteNotice>
@@ -237,12 +239,10 @@ export function MobileSettingsPane() {
       {state.enabled && state.identityRotated && state.devices.length > 0 && (
         <RemoteNotice tone={REMOTE_TONE_STYLE.starting}>
           <span className="font-medium" style={{ color: "var(--accent-amber-text)" }}>
-            {words.ThisMachine}&#39;s security identity was reset.
+            {words.ThisMachine}{tr("interface:sSecurityIdentityWasReset")}
           </span>{" "}
-          Devices paired before the reset can&#39;t connect until they trust it again. On each one,
-          open lpm Link, check it shows{" "}
-          <span className="font-mono font-semibold text-[var(--text-primary)]">{state.identityCode}</span>, and
-          tap The codes match — or pair it again below.
+          {tr("interface:devicesPairedBeforeTheResetCanT")}{" "}
+          <span className="font-mono font-semibold text-[var(--text-primary)]">{state.identityCode}</span>{tr("interface:andTapTheCodesMatchOrPair")}
         </RemoteNotice>
       )}
 

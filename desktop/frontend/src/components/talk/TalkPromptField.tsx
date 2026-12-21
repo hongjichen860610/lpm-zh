@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useLayoutEffect, useRef } from "react";
 import { isImeComposing } from "../../imeComposing";
 
@@ -12,6 +13,7 @@ interface TalkPromptFieldProps {
 // The prompt the agent will get, open to changes until Approve. It grows with
 // what it holds; Return approves and Shift+Return starts a new line.
 export function TalkPromptField({ value, onChange, onSubmit }: TalkPromptFieldProps) {
+  const tr = useCoreText();
   const fieldRef = useRef<HTMLTextAreaElement>(null);
 
   useLayoutEffect(() => {
@@ -34,8 +36,8 @@ export function TalkPromptField({ value, onChange, onSubmit }: TalkPromptFieldPr
         }
       }}
       rows={1}
-      aria-label="Prompt"
-      placeholder="What the agent should do"
+      aria-label={tr("connected:prompt")}
+      placeholder={tr("connected:whatTheAgentShouldDo")}
       className="min-w-0 flex-1 resize-none overflow-y-auto rounded-md border border-[var(--border)] bg-[var(--bg-primary)] px-2 py-1 text-[13px] leading-[18px] text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-muted)] focus:border-[var(--text-muted)]"
     />
   );

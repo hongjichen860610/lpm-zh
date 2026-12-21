@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useDroppable } from "@dnd-kit/core";
 import { PictureInPicture2 } from "lucide-react";
 import { MINI_VIEW_DROP_ID } from "../tabDropIds";
@@ -5,6 +6,7 @@ import { MINI_VIEW_DROP_ID } from "../tabDropIds";
 /** While a terminal tab is dragged: the corner a drop keeps it in a mini view
  *  from, where the mini views sit. */
 export function MiniViewDropZone() {
+  const tr = useCoreText();
   const { setNodeRef, isOver } = useDroppable({ id: MINI_VIEW_DROP_ID });
   return (
     <div
@@ -16,7 +18,7 @@ export function MiniViewDropZone() {
       }`}
     >
       <PictureInPicture2 size={18} strokeWidth={1.6} />
-      Keep in a mini view
+      {tr("terminal:keepInAMiniView")}
     </div>
   );
 }

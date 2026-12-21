@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { Info, Undo2 } from "lucide-react";
 
 export function StatusLineCustomNotice({
@@ -11,6 +12,7 @@ export function StatusLineCustomNotice({
   disabled: boolean;
   onAction: () => void;
 }) {
+  const tr = useCoreText();
   return (
     <div
       role="status"
@@ -34,7 +36,7 @@ export function StatusLineCustomNotice({
       >
         {replaced ? (
           <>
-            <Undo2 aria-hidden size={12} /> Restore my Custom line
+            <Undo2 aria-hidden size={12} /> {tr("interface:restoreMyCustomLine")}
           </>
         ) : (
           "Edit my Custom line instead"

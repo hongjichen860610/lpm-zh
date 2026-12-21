@@ -1,3 +1,4 @@
+import { i18n } from "../../i18n";
 // Shared formatting for the usage-limit meters and the full Usage page.
 
 import type { LimitWindow } from "../../hooks/useAgentLimits";
@@ -79,13 +80,13 @@ export function computePace(
 export function paceLabel(pace: Pace | null): string {
   switch (pace?.verdict) {
     case "over":
-      return "too fast";
+      return i18n.t("workspace:paceFast");
     case "under":
-      return "will last";
+      return i18n.t("workspace:paceLast");
     case "on":
-      return "on pace";
+      return i18n.t("workspace:paceNormal");
     case "exhausted":
-      return "limit reached";
+      return i18n.t("workspace:paceHit");
     default:
       return "";
   }
@@ -117,15 +118,15 @@ export function fmtPct(pct: number): string {
 export function resetText(resetsAt: number, now: number): string {
   if (!resetsAt) return "";
   const delta = resetsAt * 1000 - now;
-  if (delta <= 0) return "resets now";
+  if (delta <= 0) return i18n.t("workspace:resetNow");
   const mins = Math.round(delta / 60000);
-  if (mins < 60) return `resets in ${Math.max(1, mins)}m`;
+  if (mins < 60) return i18n.t("workspace:resetMinutes", { mins: Math.max(1, mins) });
   const hours = Math.floor(mins / 60);
   const rem = mins % 60;
-  if (hours < 24) return rem ? `resets in ${hours}h ${rem}m` : `resets in ${hours}h`;
+  if (hours < 24) return rem ? i18n.t("workspace:resetHourMin", { hours, rem }) : i18n.t("workspace:resetHours", { hours });
   const days = Math.floor(hours / 24);
   const remH = hours % 24;
-  return remH ? `resets in ${days}d ${remH}h` : `resets in ${days}d`;
+  return remH ? i18n.t("workspace:resetDayHour", { days, remH }) : i18n.t("workspace:resetDays", { days });
 }
 
 export function resetAbsolute(resetsAt: number): string {

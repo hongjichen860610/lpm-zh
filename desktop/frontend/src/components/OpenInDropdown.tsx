@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useEffect, useMemo, useState } from "react";
 import { ChevronDownIcon, CheckIcon } from "./icons";
 import { useOutsideClick } from "../hooks/useOutsideClick";
@@ -36,6 +37,7 @@ export function OpenInDropdown({ projectPath, isRemote = false, peerViaSsh = fal
   // The project's paired machine is reached over SSH.
   peerViaSsh?: boolean;
 }) {
+  const tr = useCoreText();
   const [open, setOpen] = useState(false);
   const allTargets = useOpenInTargets();
   const targets = useMemo(
@@ -82,7 +84,7 @@ export function OpenInDropdown({ projectPath, isRemote = false, peerViaSsh = fal
         </button>
         <button
           onClick={() => setOpen((v) => !v)}
-          title="Choose app"
+          title={tr("interface:chooseApp")}
           className={`flex items-center rounded-r-lg border-l border-[var(--border)] px-1.5 transition-all duration-100 hover:bg-[var(--terminal-header-active)] hover:text-[var(--text-primary)] active:scale-[0.97] ${
             open ? "bg-[var(--bg-active)] text-[var(--text-primary)]" : "text-[var(--text-secondary)]"
           }`}

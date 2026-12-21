@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import type { DiscoveredPeer } from "../../peer/usePeerState";
 import { Row } from "./GroupedList";
 import { groupSas } from "./groupSas";
@@ -20,6 +21,7 @@ export function NearbyMacRow({
   onConnect: () => void;
   onCancel: () => void;
 }) {
+  const tr = useCoreText();
   return (
     <Row>
       <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--bg-active)] text-[var(--text-muted)]">
@@ -30,7 +32,7 @@ export function NearbyMacRow({
         {waiting ? (
           <>
             <p className="truncate text-[11px] text-[var(--text-muted)]">
-              Waiting for approval on {mac.name}
+              {tr("connected:waitingForApprovalOn")} {mac.name}
             </p>
             {sas ? (
               <p className="mt-1 font-mono text-base font-semibold tracking-[0.2em] text-[var(--text-primary)] tabular-nums">
@@ -39,7 +41,7 @@ export function NearbyMacRow({
             ) : null}
           </>
         ) : (
-          <p className="text-[11px] text-[var(--text-muted)]">Nearby on this network</p>
+          <p className="text-[11px] text-[var(--text-muted)]">{tr("connected:nearbyOnThisNetwork")}</p>
         )}
       </div>
       {waiting ? (
@@ -47,7 +49,7 @@ export function NearbyMacRow({
           onClick={onCancel}
           className="shrink-0 rounded-md px-2.5 py-1 text-xs text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--accent-red)]"
         >
-          Cancel
+          {tr("connected:cancel")}
         </button>
       ) : (
         <button
@@ -55,7 +57,7 @@ export function NearbyMacRow({
           disabled={disabled}
           className="flex shrink-0 items-center gap-1.5 rounded-lg border border-[var(--border)] px-3 py-1.5 text-[13px] font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-active)] disabled:opacity-40"
         >
-          Connect
+          {tr("connected:connect")}
         </button>
       )}
     </Row>

@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useEffect, useState } from "react";
 import { Modal } from "./ui/Modal";
 import { BTN_QUIET } from "./ui/buttons";
@@ -33,6 +34,7 @@ interface VoiceToTextInstallModalProps {
 }
 
 export function VoiceToTextInstallModal({ open, onClose, onInstalled }: VoiceToTextInstallModalProps) {
+  const tr = useCoreText();
   const [waiting, setWaiting] = useState(false);
 
   useEffect(() => {
@@ -73,7 +75,7 @@ export function VoiceToTextInstallModal({ open, onClose, onInstalled }: VoiceToT
             </h3>
             {!waiting && (
               <span className="rounded-full border border-[var(--border)] px-1.5 py-px text-[10px] font-medium uppercase tracking-[0.07em] text-[var(--text-muted)]">
-                Free
+                {tr("workflow:free")}
               </span>
             )}
           </div>
@@ -91,7 +93,7 @@ export function VoiceToTextInstallModal({ open, onClose, onInstalled }: VoiceToT
         {waiting ? (
           <button type="button" onClick={() => BrowserOpenURL(DOWNLOAD_URL)} className={LINK_BTN}>
             <DownloadIcon size={11} />
-            <span className="truncate">Download again</span>
+            <span className="truncate">{tr("interface:downloadAgain")}</span>
           </button>
         ) : (
           <button type="button" onClick={() => BrowserOpenURL(HOME_URL)} className={LINK_BTN}>
@@ -111,7 +113,7 @@ export function VoiceToTextInstallModal({ open, onClose, onInstalled }: VoiceToT
               className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--text-primary)] px-3 py-1.5 text-xs font-medium text-[var(--bg-primary)] transition-all hover:opacity-90 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--text-muted)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-primary)]"
             >
               <DownloadIcon size={13} />
-              Download
+              {tr("navigation:download")}
               <kbd className="ml-1 inline-flex h-[15px] min-w-[15px] items-center justify-center rounded border border-[var(--bg-primary)]/30 px-1 text-[10px] leading-none opacity-70">
                 ⏎
               </kbd>

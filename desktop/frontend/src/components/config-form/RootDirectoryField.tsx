@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { Folder } from "lucide-react";
 import { BrowseFolder } from "../../../bridge/commands";
 import { Tooltip } from "../ui/Tooltip";
@@ -15,6 +16,7 @@ export function RootDirectoryField({
   onChange: (root: string) => void;
   browsable: boolean;
 }) {
+  const tr = useCoreText();
   const browse = async () => {
     try {
       const dir = await BrowseFolder(value);
@@ -24,7 +26,7 @@ export function RootDirectoryField({
     }
   };
   return (
-    <ConfigField label="Root directory">
+    <ConfigField label={tr("interface:rootDirectory")}>
       <div className="flex gap-1.5">
         <ConfigInput value={value} onChange={onChange} placeholder="~/Projects/my-app" />
         {browsable && (
@@ -32,7 +34,7 @@ export function RootDirectoryField({
             <button
               type="button"
               onClick={() => void browse()}
-              aria-label="Choose folder"
+              aria-label={tr("interface:chooseFolder")}
               className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--border)] text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
             >
               <Folder size={14} strokeWidth={1.8} />

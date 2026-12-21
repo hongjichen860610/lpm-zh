@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { midSentence } from "../workSharing";
 import { Toggle } from "./ui/Toggle";
 
@@ -11,13 +12,14 @@ export function WorkSharingSpareRow({
   on: boolean;
   onChange: (on: boolean) => void;
 }) {
+  const tr = useCoreText();
   const title = `Spare ${midSentence(name)} on battery`;
   return (
     <div className="flex items-center gap-2.5 px-3.5 py-[7px]">
       <div className="min-w-0 flex-1">
         <div className="truncate text-[13px] font-medium leading-[18px] text-[var(--text-primary)]">{title}</div>
         <div className="text-[11px] leading-[15px] text-[var(--text-muted)]">
-          In every project, others go first until it's plugged in
+          {tr("interface:inEveryProjectOthersGoFirstUntil")}
         </div>
       </div>
       <Toggle enabled={on} aria-label={title} onChange={onChange} />

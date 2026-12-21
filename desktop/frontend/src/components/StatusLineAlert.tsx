@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import type { ReactNode } from "react";
 
 const TONES = {
@@ -24,6 +25,7 @@ export function StatusLineAlert({
   details?: string;
   children: ReactNode;
 }) {
+  const tr = useCoreText();
   const colors = TONES[tone];
   return (
     <div
@@ -36,7 +38,7 @@ export function StatusLineAlert({
         {details && (
           <details className="mt-1 select-text text-[11px] opacity-80">
             <summary className="w-fit cursor-pointer outline-none focus-visible:ring-1 focus-visible:ring-current">
-              Show details
+              {tr("terminal:showDetails")}
             </summary>
             <p className="mt-1 break-words">{details}</p>
           </details>

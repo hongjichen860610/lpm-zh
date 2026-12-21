@@ -1,9 +1,11 @@
+import { useCoreText } from "../i18n";
 import { CircleAlert } from "lucide-react";
 import { joinWords } from "../jobsScheduleRules";
 
 /** Said above the accounts when several of them ended up on one login, which
  *  happens when the browser was still on another account during sign-in. */
 export function ClaudeSameLoginNotice({ names }: { names: string[] }) {
+  const tr = useCoreText();
   return (
     <div
       role="status"
@@ -12,11 +14,10 @@ export function ClaudeSameLoginNotice({ names }: { names: string[] }) {
       <CircleAlert size={15} className="mt-0.5 shrink-0 text-[var(--accent-amber-text)]" />
       <div className="min-w-0">
         <p className="text-[13px] font-medium text-[var(--text-primary)]">
-          {joinWords(names)} are signed in to the same Claude account
+          {tr("workspace:sharedLogin", { names: joinWords(names) })}
         </p>
         <p className="mt-0.5 text-[11px] leading-relaxed text-[var(--text-secondary)]">
-          They share one set of limits, so switching between them gives you no extra room. Sign in again to any that
-          should be a different account.
+          {tr("workspace:sharedLimits")}
         </p>
       </div>
     </div>

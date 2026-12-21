@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "../../notifications/toast";
 import { ReadAgentCapability, UpdateAgentSkill } from "../../../bridge/commands";
@@ -38,6 +39,7 @@ interface ToolkitEditProps {
 // the agent resolves the skill by, so they are shown rather than offered: a
 // skill's name is its folder, and moving it is not an edit to its text.
 export function ToolkitEdit({ cwd, cap, open, onBack, onSaved }: ToolkitEditProps) {
+  const tr = useCoreText();
   const [baseline, setBaseline] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [description, setDescription] = useState<ComposerValue>(EMPTY_COMPOSER);
@@ -109,12 +111,12 @@ export function ToolkitEdit({ cwd, cap, open, onBack, onSaved }: ToolkitEditProp
         manual,
         rewritten ? joinSkillBody(saved.heading, instructionsText) : null,
       );
-      toast.success("Saved");
+      toast.success(tr("connected:saved"));
       onSaved();
       onBack();
     } catch (err) {
       if (String(err).includes("modified")) {
-        toast.error("Changed on disk since you opened it — reloading.");
+        toast.error(tr("connected:changedOnDiskSinceYouOpenedIt"));
         await load();
       } else {
         toast.error(String(err));
@@ -127,27 +129,27 @@ export function ToolkitEdit({ cwd, cap, open, onBack, onSaved }: ToolkitEditProp
   const hint = error
     ? error
     : baseline === null
-      ? "Opening…"
-      : (descriptionError ?? instructionsError ?? (edited ? `${enterHint({}, "↩")} saves it` : ""));
+      ? tr("connected:opening")
+      : (descriptionError ?? instructionsError ?? (edited ? tr("connected:shortcutSavesIt", { shortcut: enterHint({}, "↩") }) : ""));
 
   return (
     <ToolkitSkillModal
       open={open}
-      title="Edit skill"
-      subtitle="What this skill says it does, and what your agent reads once it opens it."
+      title={tr("connected:editSkill")}
+      subtitle={tr("connected:whatThisSkillSaysItDoesAnd")}
       hint={hint}
-      submitLabel="Save changes"
-      busyLabel="Saving…"
+      submitLabel={tr("connected:saveChanges")}
+      busyLabel={tr("connected:saving")}
       busy={saving}
       blocked={!edited || Boolean(descriptionError) || Boolean(instructionsError)}
       dirty={edited && !saving}
-      discardTitle="Discard your changes?"
-      discardBody="The skill on disk stays as it is."
+      discardTitle={tr("connected:discardYourChanges")}
+      discardBody={tr("connected:theSkillOnDiskStaysAsIt")}
       onClose={onBack}
       onSubmit={() => void save()}
     >
       <div className="flex flex-col gap-1">
-        <span className={LABEL}>Name</span>
+        <span className={LABEL}>{tr("connected:name")}</span>
         <p className="truncate font-mono text-[12.5px] text-[var(--text-primary)]">{cap.name}</p>
         <p className="truncate font-mono text-[11.5px] text-[var(--text-muted)]">
           {shortPath(cap.path)}
@@ -183,7 +185,7 @@ export function ToolkitEdit({ cwd, cap, open, onBack, onSaved }: ToolkitEditProp
 
           <ToolkitComposerField
             name="instructions"
-            label="Instructions"
+            label={tr("connected:instructions")}
             value={instructions}
             onChange={setInstructions}
             seed={seed}
@@ -191,7 +193,7 @@ export function ToolkitEdit({ cwd, cap, open, onBack, onSaved }: ToolkitEditProp
             placeholder={
               "1. Build with npm run build, then run ./scripts/deploy.sh staging\n2. Check the staging site loads before saying it shipped"
             }
-            note="Read only once the skill runs, so its length costs nothing up front."
+            note={tr("connected:readOnlyOnceTheSkillRunsSo")}
             error={instructionsError}
           />
         </>

@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { IgnoredEnvCompare } from "./IgnoredEnvCompare";
 import { IgnoredTreeRow, rowContentLeft } from "./IgnoredTreeRow";
 import { tickOf } from "./ignoredSelection";
@@ -32,6 +33,7 @@ export function IgnoredTreeList({
   onToggleTick,
   onCompare,
 }: IgnoredTreeListProps) {
+  const tr = useCoreText();
   if (!rows.length) {
     return (
       <div className="px-6 py-10 text-center text-[12.5px] text-[var(--text-muted)]">
@@ -49,7 +51,7 @@ export function IgnoredTreeList({
               className="py-1.5 pr-5 text-[11.5px] text-[var(--text-muted)]"
               style={{ paddingLeft: rowContentLeft(depth) }}
             >
-              {node.more.toLocaleString()} more not listed. Tick {node.name}/ to take them all.
+              {node.more.toLocaleString()} {tr("interface:moreNotListedTick")} {node.name}{tr("interface:toTakeThemAll")}
             </div>
           );
         }

@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { Copy, Folder, GitBranch, Send, Sparkles, Tag } from "lucide-react";
 import { resolveNewTabPick } from "../../newTabPick";
 import { useTalkStore } from "../../store/talk";
@@ -39,6 +40,7 @@ interface TalkAgentRowsProps {
 // A new agent's plan: where it starts (and the copy's name), which agent on
 // which model, when (only once a time is said), and what it's told.
 export function TalkAgentRows({ plan, part, candidates, onPicked }: TalkAgentRowsProps) {
+  const tr = useCoreText();
   const projects = useTalkStore((s) => s.projects);
   const running = useTalkStore((s) => s.phase === "running");
   const { status: first, rest, error } = useTalkUnit(part);
@@ -67,7 +69,7 @@ export function TalkAgentRows({ plan, part, candidates, onPicked }: TalkAgentRow
             talkPlaceLabel(plan.where)
           ) : (
             <TalkPickMenu
-              ariaLabel="Change where it runs"
+              ariaLabel={tr("connected:changeWhereItRuns")}
               picks={PLACE_PICKS}
               picked={plan.where}
               onPick={(where) => pick({ where: where as TalkPlace })}
@@ -89,7 +91,7 @@ export function TalkAgentRows({ plan, part, candidates, onPicked }: TalkAgentRow
           />
         ) : (
           <TalkPickMenu
-            ariaLabel="Change the project"
+            ariaLabel={tr("connected:changeTheProject")}
             picks={projectPicks}
             picked={plan.project}
             onPick={(project) => pick({ project })}
@@ -100,16 +102,16 @@ export function TalkAgentRows({ plan, part, candidates, onPicked }: TalkAgentRow
         )}
       </TalkPlanRow>
       {copied && (
-        <TalkPlanRow icon={<Tag size={14} />} status={rest} last={false} title="Name">
+        <TalkPlanRow icon={<Tag size={14} />} status={rest} last={false} title={tr("connected:name")}>
           {running ? (
-            <TalkShown>{plan.label || "Default name"}</TalkShown>
+            <TalkShown>{plan.label || tr("connected:defaultName")}</TalkShown>
           ) : (
             <TalkLineField
               value={plan.label}
               onChange={(label) => edit({ label }, part)}
               onSubmit={() => void approve()}
-              placeholder="Empty uses the default name"
-              ariaLabel={plan.where === "worktree" ? "Worktree name" : "Copy name"}
+              placeholder={tr("connected:emptyUsesTheDefaultName")}
+              ariaLabel={plan.where === "worktree" ? tr("connected:worktreeName") : tr("connected:copyName")}
             />
           )}
         </TalkPlanRow>
@@ -118,14 +120,14 @@ export function TalkAgentRows({ plan, part, candidates, onPicked }: TalkAgentRow
         icon={<Sparkles size={14} className={plan.agent === "claude" ? "text-[var(--accent-claude)]" : undefined} />}
         status={rest}
         last={false}
-        title="Start"
+        title={tr("connected:start")}
       >
         {running ? (
           <TalkShown>{modelText ? `${talkAgentLabel(plan.agent)} · ${modelText}` : talkAgentLabel(plan.agent)}</TalkShown>
         ) : (
           <div className="flex min-w-0 flex-wrap items-center gap-1.5">
             <TalkPickMenu
-              ariaLabel="Change the agent"
+              ariaLabel={tr("connected:changeTheAgent")}
               picks={TALK_AGENTS}
               picked={plan.agent}
               onPick={(agent) => pick(resolveNewTabPick(agent as AICLI, plan))}
@@ -138,7 +140,7 @@ export function TalkAgentRows({ plan, part, candidates, onPicked }: TalkAgentRow
         )}
       </TalkPlanRow>
       {timed && <TalkWhenRow plan={plan} part={part} status={rest} onPicked={onPicked} />}
-      <TalkPlanRow icon={<Send size={14} />} status={rest} last title="Send">
+      <TalkPlanRow icon={<Send size={14} />} status={rest} last title={tr("connected:sendAlt")}>
         {running ? (
           <TalkShownPrompt text={plan.prompt} />
         ) : (

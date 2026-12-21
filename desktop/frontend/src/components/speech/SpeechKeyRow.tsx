@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import type { SpeechKeyId } from "../../speech";
 import { OpenAIKeyField } from "../OpenAIKeyField";
 import { SettingsRow } from "../SettingsRow";
@@ -34,19 +35,20 @@ export function SpeechKeyRow({
   onSave: (key: string) => Promise<unknown>;
   onClear: () => Promise<unknown>;
 }) {
+  const tr = useCoreText();
   const description =
     saved === null ? (
-      "Checking…"
+      tr("connected:checking")
     ) : saved ? (
-      [`Saved ${where}`, scope].filter(Boolean).join(" · ")
+      [tr("connected:savedWhere", { where }), scope].filter(Boolean).join(" · ")
     ) : (
-      <NeededNote>{scope ?? `${keyLabel} bills this key`}</NeededNote>
+      <NeededNote>{scope ?? tr("connected:providerBillsThisKey", { provider: keyLabel })}</NeededNote>
     );
 
   return (
     <SettingsRow
       id={id}
-      label={`${keyLabel} API key`}
+      label={tr("connected:providerApiKey", { provider: keyLabel })}
       description={description}
       below={saved === false ? <KeyLinks keyId={keyId} /> : undefined}
     >
@@ -54,7 +56,7 @@ export function SpeechKeyRow({
         saved={saved}
         autoFocus={autoFocus}
         placeholder={PLACEHOLDER[keyId]}
-        label={`${keyLabel} API key`}
+        label={tr("connected:providerApiKey", { provider: keyLabel })}
         onSave={onSave}
         onClear={onClear}
       />

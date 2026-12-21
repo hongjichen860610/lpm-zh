@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useEffect, useRef } from "react";
 import { useTalkStore } from "../../store/talk";
 import { FLOATING_CARD } from "../ui/floatingCard";
@@ -9,6 +10,7 @@ import { TalkWaitFooter } from "./TalkWaitFooter";
 // While the plan is made: the sentence, open to a fix, over the plan's rows
 // waiting where they will fill in.
 export function TalkPlanning() {
+  const tr = useCoreText();
   const close = useTalkStore((s) => s.close);
   const cardRef = useRef<HTMLElement>(null);
 
@@ -33,8 +35,8 @@ export function TalkPlanning() {
       <TalkCardHeader
         id="talk-planning-title"
         tile="working"
-        title="Making the plan"
-        subtitle="Matching your words to a project, an agent and a prompt"
+        title={tr("connected:makingThePlan")}
+        subtitle={tr("connected:matchingYourWordsToAProjectAn")}
       />
       <TalkHeard fixed={false} />
       <TalkPlanSkeleton />

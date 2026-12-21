@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useState } from "react";
 import { BTN_PRIMARY, BTN_QUIET, BTN_SECONDARY } from "./ui/buttons";
 import { FIELD_CLASS } from "./ui/fields";
@@ -18,6 +19,7 @@ export function SignInCodeForm({
   onSelf?: () => void;
   onCancel: () => void;
 }) {
+  const tr = useCoreText();
   const [code, setCode] = useState("");
   const ready = code.trim().length > 0 && !busy;
   return (
@@ -37,7 +39,7 @@ export function SignInCodeForm({
         value={code}
         disabled={busy}
         onChange={(e) => setCode(e.target.value)}
-        placeholder="Code"
+        placeholder={tr("interface:code")}
         className={`${FIELD_CLASS} px-3 py-2 font-mono tracking-[0.2em] placeholder:font-sans placeholder:tracking-normal`}
       />
       <div className="flex flex-wrap items-center gap-2">
@@ -50,7 +52,7 @@ export function SignInCodeForm({
           onClick={onCancel}
           className={BTN_QUIET}
         >
-          Cancel
+          {tr("workflow:cancel")}
         </button>
         {onSelf && (
           <button
@@ -59,11 +61,11 @@ export function SignInCodeForm({
             onClick={onSelf}
             className={BTN_SECONDARY}
           >
-            I’ll sign in myself
+            {tr("interface:iLlSignInMyself")}
           </button>
         )}
         <button type="submit" disabled={!ready} className={BTN_PRIMARY}>
-          Continue
+          {tr("workflow:continue")}
         </button>
       </div>
     </form>

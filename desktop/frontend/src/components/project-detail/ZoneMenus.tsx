@@ -133,9 +133,7 @@ export function ZoneMenus({ projectName, layout, menu, onClose }: ZoneMenusProps
           result: tr(zoneDisplayOf(sharedToRemove) === "footer" ? "services:backFooter" : "services:backHeader"),
         }) :
           <>
-            <span className="font-medium text-[var(--text-primary)]">{sharedToRemove?.label}</span> is declared in
-            the {sharedToRemove && sharedFileOf(sharedToRemove)}. Removing it takes it away
-            from every project that uses it; {sharedToRemove && buttonsAfterRemoval(sharedToRemove)}.
+            <span className="font-medium text-[var(--text-primary)]">{sharedToRemove?.label}</span> {tr("interface:isDeclaredInThe")} {sharedToRemove && sharedFileOf(sharedToRemove)}{tr("interface:removingItTakesItAwayFromEvery")} {sharedToRemove && buttonsAfterRemoval(sharedToRemove)}.
           </>
         }
         confirmLabel={tr("services:remove")}
@@ -157,11 +155,11 @@ export function ZoneMenus({ projectName, layout, menu, onClose }: ZoneMenusProps
         }) :
           <>
             <LayerNames labels={layersToRemove?.labels ?? []} /> {several ? "are layers of" : "is a layer of"}{" "}
-            {layersToRemove?.zone.label}, declared in the {layersToRemove && sharedFileOf(layersToRemove.zone)}.
+            {layersToRemove?.zone.label}{tr("interface:declaredInThe")} {layersToRemove && sharedFileOf(layersToRemove.zone)}.
             {several
               ? " Removing them takes them away from every project that uses them; this project's buttons move to a layer that stays"
               : " Removing it takes it away from every project that uses it; this project's buttons move to the layer beside it"}{" "}
-            and other projects show theirs in the first layer.
+            {tr("interface:andOtherProjectsShowTheirsInThe")}
           </>
         }
         confirmLabel={tr("services:remove")}

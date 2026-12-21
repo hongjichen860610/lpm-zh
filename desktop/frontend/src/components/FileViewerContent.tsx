@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import type { ContentZoom } from "../hooks/useContentZoom";
 import { uriPath } from "../path";
 import type { HostFile } from "../sshProjects";
@@ -69,6 +70,7 @@ export function FileViewerContent({
   onChange,
   onSave,
 }: FileViewerContentProps) {
+  const tr = useCoreText();
   if (video) return <VideoFileView video={video} compact={compact} />;
   if (audio) {
     return (
@@ -88,7 +90,7 @@ export function FileViewerContent({
   if (loading || !file) {
     return (
       <div className="flex h-full items-center justify-center text-[13px] text-[var(--text-muted)]">
-        Loading…
+        {tr("workflow:loading")}
       </div>
     );
   }

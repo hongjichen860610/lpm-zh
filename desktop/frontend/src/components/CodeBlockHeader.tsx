@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useContext, useMemo, type ReactNode } from "react";
 import { Check, Copy, FileText, Play } from "lucide-react";
 import { copyToClipboard } from "../copyToClipboard";
@@ -23,6 +24,7 @@ export function CodeBlockHeader({
   file?: CodeFile;
   children?: ReactNode;
 }) {
+  const tr = useCoreText();
   const run = useContext(CodeRunContext);
   const open = useContext(CodeOpenContext);
   const [copied, flashCopied] = useConfirmFlash();
@@ -49,22 +51,22 @@ export function CodeBlockHeader({
             type="button"
             onClick={() => run(command)}
             className={BUTTON}
-            title="Open a terminal with this typed at the prompt, for you to run"
+            title={tr("interface:openATerminalWithThisTypedAt")}
           >
             <Play size={11} aria-hidden="true" />
-            Run in terminal
+            {tr("interface:runInTerminal")}
           </button>
         )}
         {open && file && (
           <button type="button" onClick={() => open(file)} className={BUTTON} title={`Open ${where}`}>
             <FileText size={12} aria-hidden="true" />
-            Open
+            {tr("workflow:open")}
           </button>
         )}
         <button
           type="button"
           onClick={copy}
-          title="Copy"
+          title={tr("services:copy")}
           aria-label={copied ? "Copied" : "Copy"}
           className={`${BUTTON} w-6 justify-center px-0 ${copied ? "text-[var(--accent-green-text)]" : ""}`}
         >

@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { CommandsTab } from "./commands/CommandsTab";
 import { ProjectTodosTab } from "./todos/ProjectTodosTab";
 import { ProjectPullsTab } from "./pulls/ProjectPullsTab";
@@ -363,6 +364,7 @@ export interface PaneViewProps {
 }
 
 function PaneViewImpl(props: PaneViewProps) {
+  const tr = useCoreText();
   const {
     pane,
     projectName,
@@ -692,7 +694,7 @@ function PaneViewImpl(props: PaneViewProps) {
           >
           {hasMultipleServices && (
             <HeaderTab
-              label="All"
+              label={tr("workflow:all")}
               icon={<Columns2 size={14} />}
               active={isAllActive}
               stripKey={ALL_STRIP_KEY}
@@ -853,7 +855,7 @@ function PaneViewImpl(props: PaneViewProps) {
               {paneActions.menu.length > 0 && (
                 <PaneMenuButton
                   actions={paneActions.menu}
-                  badges={{ pulls: <CountBadge count={pullsToReview} label="waiting for your review" /> }}
+                  badges={{ pulls: <CountBadge count={pullsToReview} label={tr("interface:waitingForYourReview")} /> }}
                   isDefault={paneActions.isDefault}
                   onRun={(id) => runPaneAction(id, false)}
                   onMove={(id) => paneActions.move(id, true)}
@@ -863,26 +865,26 @@ function PaneViewImpl(props: PaneViewProps) {
               <Tooltip
                 content={
                   <>
-                    Split right <span className="ml-1 opacity-70">{chordLabel({ key: "d", meta: true })}</span>
+                    {tr("interface:splitRight")} <span className="ml-1 opacity-70">{chordLabel({ key: "d", meta: true })}</span>
                   </>
                 }
                 side="bottom"
                 align="end"
               >
-                <IconBtn onClick={() => onSplit(pane.id, "row")} ariaLabel="Split right">
+                <IconBtn onClick={() => onSplit(pane.id, "row")} ariaLabel={tr("interface:splitRight")}>
                   <SplitRightIcon />
                 </IconBtn>
               </Tooltip>
               <Tooltip
                 content={
                   <>
-                    Split down <span className="ml-1 opacity-70">{chordLabel({ key: "d", meta: true, shift: true })}</span>
+                    {tr("interface:splitDown")} <span className="ml-1 opacity-70">{chordLabel({ key: "d", meta: true, shift: true })}</span>
                   </>
                 }
                 side="bottom"
                 align="end"
               >
-                <IconBtn onClick={() => onSplit(pane.id, "col")} ariaLabel="Split down">
+                <IconBtn onClick={() => onSplit(pane.id, "col")} ariaLabel={tr("interface:splitDown")}>
                   <SplitDownIcon />
                 </IconBtn>
               </Tooltip>
@@ -915,7 +917,7 @@ function PaneViewImpl(props: PaneViewProps) {
               side="bottom"
               align="end"
             >
-              <IconBtn onClick={() => onClosePane(pane.id)} ariaLabel="Close pane">
+              <IconBtn onClick={() => onClosePane(pane.id)} ariaLabel={tr("interface:closePane")}>
                 <XIcon />
               </IconBtn>
             </Tooltip>
@@ -1414,7 +1416,7 @@ function PaneViewImpl(props: PaneViewProps) {
       })()}
       <RenameModal
         open={renamingTabIdx !== null}
-        title="Rename tab"
+        title={tr("interface:renameTab")}
         withEmoji={
           renamingTabIdx !== null &&
           !!pane.tabs[renamingTabIdx] &&

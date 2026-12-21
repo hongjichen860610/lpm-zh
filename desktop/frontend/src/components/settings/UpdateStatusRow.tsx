@@ -1,6 +1,6 @@
 import { i18n, useCoreText } from "../../i18n";
 import { useState, type ReactNode } from "react";
-import { openReleasePage, UPDATES_INSTALL_IN_APP } from "../../releasePage";
+import { openReleasePage, PERSONAL_BUILD, UPDATES_INSTALL_IN_APP } from "../../releasePage";
 import { relativeAgo } from "../../relativeTime";
 import { rowProps } from "../../settings-registry";
 import { checkForUpdate, useUpdateCheck } from "../../store/updateCheck";
@@ -54,7 +54,7 @@ export function UpdateStatusRow({ version, update }: { version: string; update: 
       onClick={() => openReleasePage(latest)}
       className="rounded-md bg-[var(--accent-green)] px-3 py-1.5 text-xs font-medium text-white transition-opacity hover:opacity-90"
     >
-      {tr("services:download")}
+      {PERSONAL_BUILD ? tr("interface:upstreamNotes") : tr("services:download")}
     </button>
   );
 

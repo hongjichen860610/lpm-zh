@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import type { OtherSkill } from "../../lpmCommands";
 import { Switch } from "../ui/Switch";
 import { useSkillUpdatesView } from "./skillUpdatesContext";
@@ -5,6 +6,7 @@ import { useSkillUpdatesView } from "./skillUpdatesContext";
 // Sharing a global skill not made in lpm with this person's other computers. A
 // computer on an older lpm says nothing of it, and gets no switch.
 export function CommandOtherShare({ skill }: { skill: OtherSkill }) {
+  const tr = useCoreText();
   const { share } = useSkillUpdatesView();
   if (skill.shared === undefined) return null;
   return (
@@ -17,9 +19,9 @@ export function CommandOtherShare({ skill }: { skill: OtherSkill }) {
         className="flex w-fit items-center gap-2 text-[12.5px] text-[var(--text-primary)]"
       >
         <Switch checked={skill.shared} />
-        Share with my computers
+        {tr("workspace:shareWithMyComputers")}
       </button>
-      <p className="text-[11.5px] text-[var(--text-muted)]">Kept in lpm's own list, so an update can't unshare it.</p>
+      <p className="text-[11.5px] text-[var(--text-muted)]">{tr("workspace:keptInLpmSOwnListSo")}</p>
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useState } from "react";
 import { FIELD_CLASS } from "../ui/fields";
 import { parsePasted, type PastedServer } from "./mcpParse";
@@ -10,6 +11,7 @@ interface McpPasteBoxProps {
 // Paste a server from a README: its JSON (any agent's shape) or the
 // `claude mcp add …` line, and the form fills itself in.
 export function McpPasteBox({ onUse, onClose }: McpPasteBoxProps) {
+  const tr = useCoreText();
   const [text, setText] = useState("");
   const [failed, setFailed] = useState(false);
   const use = (value: string) => {
@@ -39,20 +41,20 @@ export function McpPasteBox({ onUse, onClose }: McpPasteBoxProps) {
         }}
         onKeyDown={(e) => e.key === "Escape" && onClose()}
         placeholder={'{ "mcpServers": { "context7": { "command": "npx", "args": ["-y", "@upstash/context7-mcp"] } } }\n\nor  claude mcp add context7 -- npx -y @upstash/context7-mcp'}
-        aria-label="Server JSON or mcp add command"
+        aria-label={tr("workspace:serverJsonOrMcpAddCommand")}
         spellCheck={false}
         className={`${FIELD_CLASS} resize-y px-2.5 py-1.5 font-mono text-[12px]`}
       />
       <div className="flex items-center gap-2">
         <p className={`min-w-0 flex-1 text-[11.5px] ${failed ? "text-[var(--accent-amber-text)]" : "text-[var(--text-muted)]"}`}>
-          {failed ? "No server found in that. Paste its JSON or its mcp add command." : "Paste a server's JSON or its mcp add command."}
+          {failed ? tr("workspace:noServerFoundInThatPasteIts") : tr("workspace:pasteAServerSJsonOrIts")}
         </p>
         <button
           type="button"
           onClick={onClose}
           className="rounded-md px-2.5 py-1 text-[12px] text-[var(--text-muted)] hover:bg-[var(--bg-hover)]"
         >
-          Cancel
+          {tr("workspace:cancel")}
         </button>
         <button
           type="button"
@@ -60,7 +62,7 @@ export function McpPasteBox({ onUse, onClose }: McpPasteBoxProps) {
           onClick={() => use(text)}
           className="rounded-md bg-[var(--bg-active)] px-2.5 py-1 text-[12px] font-medium text-[var(--text-primary)] hover:brightness-110 disabled:opacity-40"
         >
-          Fill in
+          {tr("workspace:fillIn")}
         </button>
       </div>
     </div>

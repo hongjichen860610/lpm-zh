@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useState } from "react";
 import type { notes } from "../../bridge/models";
 import { PlusIcon, PencilIcon, TrashIcon, SidebarIcon, SearchIcon } from "./icons";
@@ -27,6 +28,7 @@ export function ChatList({
   onCollapse,
   canDelete,
 }: ChatListProps) {
+  const tr = useCoreText();
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
@@ -38,30 +40,30 @@ export function ChatList({
     <div className="-ml-2 flex w-52 shrink-0 flex-col border-r border-[var(--border)] pr-2">
       <div className="flex items-center justify-between px-2 pb-2 pt-3">
         <span className="text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
-          Chats
+          {tr("workspace:chats")}
         </span>
         <div className="flex items-center gap-0.5">
           <button
             onClick={onSearch}
             className="flex h-6 w-6 items-center justify-center rounded-md text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
-            title="Search notes"
-            aria-label="Search notes"
+            title={tr("workspace:searchNotes")}
+            aria-label={tr("workspace:searchNotes")}
           >
             <SearchIcon />
           </button>
           <button
             onClick={onCreate}
             className="flex h-6 w-6 items-center justify-center rounded-md text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
-            title="New chat"
-            aria-label="New chat"
+            title={tr("workspace:newChat")}
+            aria-label={tr("workspace:newChat")}
           >
             <PlusIcon />
           </button>
           <button
             onClick={onCollapse}
             className="flex h-6 w-6 items-center justify-center rounded-md text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
-            title="Collapse sidebar"
-            aria-label="Collapse sidebar"
+            title={tr("workspace:collapseSidebar")}
+            aria-label={tr("workspace:collapseSidebar")}
           >
             <SidebarIcon />
           </button>
@@ -117,8 +119,8 @@ export function ChatList({
                         setRenamingId(c.id);
                       }}
                       className="flex h-5 w-5 items-center justify-center rounded text-[var(--text-muted)] hover:bg-[var(--bg-primary)] hover:text-[var(--text-primary)]"
-                      title="Rename"
-                      aria-label="Rename chat"
+                      title={tr("workspace:rename")}
+                      aria-label={tr("workspace:renameChat")}
                     >
                       <PencilIcon />
                     </button>
@@ -129,8 +131,8 @@ export function ChatList({
                           setConfirmDeleteId(c.id);
                         }}
                         className="flex h-5 w-5 items-center justify-center rounded text-[var(--text-muted)] hover:bg-[var(--bg-primary)] hover:text-[var(--accent-red)]"
-                        title="Delete"
-                        aria-label="Delete chat"
+                        title={tr("workspace:delete")}
+                        aria-label={tr("workspace:deleteChat")}
                       >
                         <TrashIcon />
                       </button>
@@ -145,17 +147,17 @@ export function ChatList({
 
       <ConfirmDialog
         open={confirmDeleteId !== null}
-        title="Delete chat?"
+        title={tr("workspace:deleteChatAlt")}
         body={
           <>
-            This will permanently delete{" "}
+            {tr("workspace:thisWillPermanentlyDelete")}{" "}
             <span className="font-medium text-[var(--text-primary)]">
               {confirmChat?.title}
             </span>{" "}
-            and every message inside it.
+            {tr("workspace:andEveryMessageInsideIt")}
           </>
         }
-        confirmLabel="Delete"
+        confirmLabel={tr("workspace:delete")}
         variant="destructive"
         onCancel={() => setConfirmDeleteId(null)}
         onConfirm={() => {

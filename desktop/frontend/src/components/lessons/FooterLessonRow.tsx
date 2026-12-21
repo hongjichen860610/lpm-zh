@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { lessonLength, type CatalogLesson } from "../../lessonCatalog";
 import { lessonDate } from "../../lessons";
 import { YoutubeIcon } from "../icons";
@@ -6,6 +7,7 @@ import { CARD_ROW, keepFocus } from "./cardRow";
 import { openLesson } from "./lessonLinks";
 
 export function FooterLessonRow({ lesson }: { lesson: CatalogLesson }) {
+  const tr = useCoreText();
   return (
     <button
       type="button"
@@ -21,7 +23,7 @@ export function FooterLessonRow({ lesson }: { lesson: CatalogLesson }) {
       </span>
       <span className="flex items-center gap-1.5 text-[11px] text-[var(--text-muted)] [&>svg]:h-3.5 [&>svg]:w-3.5">
         <YoutubeIcon />
-        {lessonLength(lesson.seconds)} · {lessonDate(lesson.published)} · Opens on YouTube
+        {lessonLength(lesson.seconds)} · {lessonDate(lesson.published)} {tr("interface:opensOnYoutube")}
       </span>
     </button>
   );

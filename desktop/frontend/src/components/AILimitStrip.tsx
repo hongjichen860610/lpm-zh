@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useState } from "react";
 import { Gauge, PauseCircle } from "lucide-react";
 import { agentLabel, limitAgents, otherClaudeModel, type AIRetry } from "../aiLimit";
@@ -53,6 +54,7 @@ export function AILimitStrip({
   onRetry,
   onDismiss,
 }: AILimitStripProps) {
+  const tr = useCoreText();
   const now = useNow(true, 60000);
   const machine = useClaudeAccountsOf(projectName);
   const projects = useAppStore((s) => s.projects);
@@ -98,7 +100,7 @@ export function AILimitStrip({
         </span>
         <button
           type="button"
-          aria-label="Dismiss"
+          aria-label={tr("services:dismiss")}
           onClick={onDismiss}
           className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
         >
@@ -132,7 +134,7 @@ export function AILimitStrip({
               className={SECONDARY}
               style={{ borderColor: `color-mix(in srgb, ${tone} 30%, var(--border))` }}
             >
-              Open settings
+              {tr("terminal:openSettings")}
             </button>
           )}
         </div>

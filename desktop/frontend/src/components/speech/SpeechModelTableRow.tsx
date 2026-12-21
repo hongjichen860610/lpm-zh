@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { shortDate, type SpeechModel } from "../../speech";
 
 const CELL = "border-t border-[var(--border)] px-3 py-2";
@@ -25,6 +26,7 @@ export function SpeechModelTableRow({
   onPick: (model: SpeechModel) => void;
   radioRef: (el: HTMLButtonElement | null) => void;
 }) {
+  const tr = useCoreText();
   return (
     <tr
       onClick={() => onPick(model)}
@@ -53,7 +55,7 @@ export function SpeechModelTableRow({
             <span className="text-[12.5px] font-medium text-[var(--text-primary)]">{model.label}</span>
             {recommended && (
               <span className="rounded-full bg-[color-mix(in_srgb,var(--accent-violet)_14%,transparent)] px-1.5 py-px text-[10px] font-semibold text-[var(--accent-violet)]">
-                Recommended
+                {tr("connected:recommended")}
               </span>
             )}
           </span>
@@ -64,7 +66,7 @@ export function SpeechModelTableRow({
           model.retires ? "text-[var(--accent-amber-text)]" : "text-[var(--text-secondary)]"
         }`}
       >
-        {model.retires ? `Stops working ${shortDate(model.retires)}` : model.blurb}
+        {model.retires ? tr("connected:stopsWorkingDate", { date: shortDate(model.retires) }) : model.blurb}
       </td>
       <td className={CELL}>
         <span className="flex items-center justify-end gap-2.5">
@@ -80,7 +82,7 @@ export function SpeechModelTableRow({
         </span>
         {month && (
           <span className="mt-0.5 block text-right text-[11px] text-[var(--accent-violet-text)] tabular-nums">
-            {month} a month
+            {month} {tr("connected:aMonth")}
           </span>
         )}
       </td>

@@ -1,3 +1,4 @@
+import { i18n, useCoreText } from "../../i18n";
 import { Clock } from "lucide-react";
 import { useTalkStore } from "../../store/talk";
 import type { TalkPlan } from "../../talk/plan";
@@ -21,7 +22,7 @@ import { TALK_TIME_FIELD, TALK_VALUE_MENU } from "./talkStyles";
 // The menu reads the way the plan runs; the field beside it holds the time.
 function triggerLabel(plan: TalkPlan, choice: TalkWhenChoice): string {
   if (plan.when !== "at") return talkWhenText(plan);
-  if (choice === "once") return plan.kind === "send" ? "At" : "Once";
+  if (choice === "once") return plan.kind === "send" ? i18n.t("connected:at") : i18n.t("connected:once");
   return talkWhenChoices(plan.kind).find((c) => c.id === choice)?.label ?? "";
 }
 
@@ -37,6 +38,7 @@ interface TalkWhenRowProps {
 // When the plan runs: a menu of the ways it can, and the time it runs at once
 // one is picked. A repeating plan edits its clock, and a weekly one its day too.
 export function TalkWhenRow({ plan, part, status, last = false, onPicked }: TalkWhenRowProps) {
+  const tr = useCoreText();
   const running = useTalkStore((s) => s.phase === "running");
   const { edit } = useTalkStore.getState();
   const choice = talkWhenChoice(plan);
@@ -45,13 +47,13 @@ export function TalkWhenRow({ plan, part, status, last = false, onPicked }: Talk
   };
 
   return (
-    <TalkPlanRow icon={<Clock size={14} />} status={status} last={last} title="When">
+    <TalkPlanRow icon={<Clock size={14} />} status={status} last={last} title={tr("connected:when")}>
       {running ? (
         <TalkShown>{talkWhenText(plan)}</TalkShown>
       ) : (
         <div className="flex min-w-0 flex-wrap items-center gap-1.5">
           <TalkPickMenu
-            ariaLabel="Change when it runs"
+            ariaLabel={tr("connected:changeWhenItRuns")}
             picks={talkWhenChoices(plan.kind)}
             picked={choice}
             onPick={(id) => {
@@ -66,7 +68,7 @@ export function TalkWhenRow({ plan, part, status, last = false, onPicked }: Talk
             (talkWhenTakesDate(plan) ? (
               <input
                 type="datetime-local"
-                aria-label="Date and time"
+                aria-label={tr("connected:dateAndTime")}
                 value={localDateTimeValue(plan.at)}
                 onChange={(e) => setAt(fromLocalDateTime(e.target.value))}
                 className={TALK_TIME_FIELD}
@@ -74,7 +76,7 @@ export function TalkWhenRow({ plan, part, status, last = false, onPicked }: Talk
             ) : (
               <input
                 type="time"
-                aria-label="Time"
+                aria-label={tr("connected:time")}
                 value={clockValue(plan.at)}
                 onChange={(e) => setAt(withClock(plan.at, e.target.value))}
                 className={TALK_TIME_FIELD}

@@ -1,3 +1,4 @@
+import { i18n, useCoreText } from "../../i18n";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { PeerShareLeave } from "../../../bridge/commands";
 import { SharedTabTerminal, type SharedTabTerminalHandle } from "./SharedTabTerminal";
@@ -14,19 +15,20 @@ import { useAppStore } from "../../store/app";
 function endedText(tab: JoinedTab): string {
   switch (tab.ended) {
     case "removed":
-      return `${tab.hostName} removed you from this tab`;
+      return i18n.t("connected:hostRemovedYouFromThisTab", { host: tab.hostName });
     case "closed":
-      return `This tab was closed on ${tab.hostName}`;
+      return i18n.t("connected:thisTabWasClosedOnHost", { host: tab.hostName });
     case "left":
-      return "You left this tab";
+      return i18n.t("connected:youLeftThisTab");
     default:
-      return `${tab.hostName} stopped sharing this tab`;
+      return i18n.t("connected:hostStoppedSharingThisTab", { host: tab.hostName });
   }
 }
 
 // A tab someone shared with this machine, live at their terminal's size. When
 // it ends, its last screen stays, dimmed, until it's removed.
 export function SharedTabView() {
+  const tr = useCoreText();
   const slug = useTabShares((s) => s.openTab);
   const tab = useTabShares((s) => s.joined.find((j) => j.slug === slug));
   const setOpenTab = useTabShares((s) => s.setOpenTab);
@@ -75,7 +77,7 @@ export function SharedTabView() {
   if (!tab) {
     return (
       <div className="flex flex-1 items-center justify-center text-sm text-[var(--text-muted)]">
-        This shared tab is no longer here.
+        {tr("connected:thisSharedTabIsNoLongerHere")}
       </div>
     );
   }
@@ -104,7 +106,7 @@ export function SharedTabView() {
                 <SharedTabComposer
                   slug={tab.slug}
                   terminalId={tab.terminalId}
-                  label={tab.label || "Shared tab"}
+                  label={tab.label || tr("connected:sharedTab")}
                   hostName={tab.hostName}
                   canType={tab.canType}
                   asked={tab.asked}
@@ -118,7 +120,7 @@ export function SharedTabView() {
           {live && !tab.connected && (
             <div className="absolute inset-x-0 top-0 flex justify-center p-2">
               <span className="rounded-full bg-[var(--bg-primary)]/90 px-3 py-1 text-xs text-[var(--text-secondary)] shadow">
-                Reconnecting to {tab.hostName}…
+                {tr("connected:reconnectingTo")} {tab.hostName}…
               </span>
             </div>
           )}
@@ -136,7 +138,7 @@ export function SharedTabView() {
       ) : (
         <div className="terminal-surface -mx-6 -mb-6 flex min-h-0 flex-1 flex-col items-center justify-center gap-2 border-t border-[var(--border)] bg-[var(--terminal-bg)] px-6 text-center">
           <p className="text-sm text-[var(--text-primary)]">
-            {tab.ended ? `${endedText(tab)}.` : `Connecting to ${tab.hostName}…`}
+            {tab.ended ? `${endedText(tab)}.` : tr("connected:connectingToHost", { host: tab.hostName })}
           </p>
           {!tab.ended && tab.lastError && (
             <p className="max-w-sm text-xs text-[var(--text-muted)]">{tab.lastError}</p>

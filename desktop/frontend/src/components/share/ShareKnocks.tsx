@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useEffect, useRef, useState } from "react";
 import { ShareKnockCard } from "./ShareKnockCard";
 import { ShareAskCard } from "./ShareAskCard";
@@ -33,6 +34,7 @@ function knocksOf(hosted: HostedShare[]): Knock[] {
 // corner. They never take the keyboard from what you're typing, and closing
 // one leaves the person waiting in the Share list rather than turning them away.
 export function ShareKnocks() {
+  const tr = useCoreText();
   const hosted = useTabShares((s) => s.hosted);
   // That share's popover lists the same people, with the same buttons.
   const inPopover = useTabShares((s) => s.shareDialog?.terminalId);
@@ -84,7 +86,7 @@ export function ShareKnocks() {
       }, UNDO_MS),
     );
     show({
-      text: `${k.waiting.name} won't be let in`,
+      text: tr("connected:nameWonTBeLetIn", { name: k.waiting.name }),
       tone: "out",
       undo: () => {
         window.clearTimeout(denyTimers.current.get(k.id));
@@ -98,7 +100,7 @@ export function ShareKnocks() {
     apply(respondToJoin(k.share, k.id, true, canType));
     const types = canType ?? k.share.canType;
     show({
-      text: types ? `${k.waiting.name} is in and can type` : `${k.waiting.name} is watching`,
+      text: types ? tr("connected:nameIsInAndCanType", { name: k.waiting.name }) : tr("connected:nameIsWatching", { name: k.waiting.name }),
       tone: types ? "type" : "watch",
     });
   };
@@ -106,7 +108,7 @@ export function ShareKnocks() {
   const allowTyping = (k: Extract<Knock, { kind: "ask" }>) => {
     apply(setGuestCanType(k.share, k.guest.id, true));
     show({
-      text: `${k.guest.name} can type now`,
+      text: tr("connected:nameCanTypeNow", { name: k.guest.name }),
       tone: "type",
       undo: () => {
         apply(setGuestCanType(k.share, k.guest.id, false));
@@ -156,7 +158,7 @@ export function ShareKnocks() {
           >
             <PersonAvatar name={name} size={22} />
             <span className="min-w-0 flex-1 truncate">
-              {k.kind === "join" ? `${name} is waiting to join ${k.share.label}` : `${name} asks to type`}
+              {k.kind === "join" ? tr("connected:nameIsWaitingToJoinLabel", { name, label: k.share.label }) : tr("connected:nameAsksToType", { name })}
             </span>
           </div>
         );

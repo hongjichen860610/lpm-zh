@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useState } from "react";
 import { createFolder, type Folder } from "../store/messageHistory";
 
@@ -11,6 +12,7 @@ interface NewFolderInputProps {
 // per-row move-to-folder menu. data-folder-input lets the history popover's
 // Escape guard cancel just this input instead of closing the whole popover.
 export function NewFolderInput({ className, onCreated, onCancel }: NewFolderInputProps) {
+  const tr = useCoreText();
   const [name, setName] = useState("");
   const submit = async () => {
     const folder = await createFolder(name);
@@ -29,7 +31,7 @@ export function NewFolderInput({ className, onCreated, onCancel }: NewFolderInpu
         }
       }}
       onBlur={onCancel}
-      placeholder="Folder name"
+      placeholder={tr("workspace:folderName")}
       autoFocus
       data-folder-input
       className={className}

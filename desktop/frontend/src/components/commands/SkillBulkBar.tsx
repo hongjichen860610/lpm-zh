@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useRef, useState } from "react";
 import { ChevronDown, EyeOff, FolderInput, X } from "lucide-react";
 import { ContextMenuShell } from "../ui/ContextMenuShell";
@@ -11,6 +12,7 @@ const BUTTON =
 // What to do with the skills picked by ⌘-click or Shift-click, at the foot of
 // the list while two or more are picked.
 export function SkillBulkBar() {
+  const tr = useCoreText();
   const { pickedSkills: picked, menu, clearPicks } = useSkillTree();
   const [moving, setMoving] = useState(false);
   const moveRef = useRef<HTMLButtonElement>(null);
@@ -24,23 +26,23 @@ export function SkillBulkBar() {
   return (
     <div
       role="toolbar"
-      aria-label={`${picked.length} skills picked`}
+      aria-label={tr("workspace:totalSkillsPicked", { total: picked.length })}
       className="mx-2 mb-2 flex shrink-0 flex-wrap items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--bg-secondary)] p-1.5 shadow-lg"
     >
-      <span className="px-1 text-[11.5px] font-semibold text-[var(--text-primary)]">{picked.length} picked</span>
+      <span className="px-1 text-[11.5px] font-semibold text-[var(--text-primary)]">{picked.length} {tr("workspace:picked")}</span>
       <button ref={moveRef} type="button" onClick={() => setMoving((v) => !v)} className={BUTTON}>
         <FolderInput size={12} />
-        Move to
+        {tr("workspace:moveTo")}
         <ChevronDown size={11} />
       </button>
       {toGlobal && (
         <button type="button" onClick={() => menu.copyTo(picked, "global")} className={BUTTON}>
-          Copy to Global
+          {tr("workspace:copyToGlobal")}
         </button>
       )}
       {toProject && (
         <button type="button" onClick={() => menu.copyTo(picked, "project")} className={BUTTON}>
-          Copy to this project
+          {tr("workspace:copyToThisProject")}
         </button>
       )}
       {gitable.length > 0 && (
@@ -51,7 +53,7 @@ export function SkillBulkBar() {
           className={`${BUTTON} ${allKept ? "text-[var(--accent-cyan)]" : ""}`}
         >
           <EyeOff size={12} />
-          Keep out of Git
+          {tr("workspace:keepOutOfGit")}
         </button>
       )}
       <button
@@ -59,13 +61,13 @@ export function SkillBulkBar() {
         onClick={() => menu.remove(picked)}
         className={`${BUTTON} text-[var(--accent-red-text)] hover:text-[var(--accent-red-text)]`}
       >
-        Delete
+        {tr("workspace:delete")}
       </button>
       <button
         type="button"
         onClick={clearPicks}
-        title="Clear (Esc)"
-        aria-label="Clear the picked skills"
+        title={tr("workspace:clearEsc")}
+        aria-label={tr("workspace:clearThePickedSkills")}
         className="ml-auto grid h-6 w-6 place-items-center rounded-md text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
       >
         <X size={13} />

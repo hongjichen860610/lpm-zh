@@ -23,7 +23,7 @@ use std::path::{Path, PathBuf};
 
 #[cfg(target_os = "macos")]
 const INSTALL_DIR: &str = "/usr/local/bin";
-const LINK_NAME: &str = "lpm";
+const LINK_NAME: &str = if crate::personal::ENABLED { "lpm-zh" } else { "lpm" };
 /// Bundled sidecar file name (Tauri strips the target-triple suffix on bundling).
 pub(crate) const BUNDLED_BIN: &str = if cfg!(windows) {
     "lpm-cli.exe"
@@ -33,6 +33,9 @@ pub(crate) const BUNDLED_BIN: &str = if cfg!(windows) {
 
 #[cfg(target_os = "macos")]
 fn link_path() -> PathBuf {
+    if crate::personal::ENABLED {
+        return dirs::home_dir().expect("missing home").join(".local/bin").join(LINK_NAME);
+    }
     Path::new(INSTALL_DIR).join(LINK_NAME)
 }
 
@@ -295,7 +298,7 @@ fn should_escalate(kind: std::io::ErrorKind, replace: bool) -> bool {
 fn do_install(expected: &Path, link: &Path, replace: bool) -> Result<(), String> {
     match symlink_direct(expected, link, replace) {
         Ok(()) => Ok(()),
-        Err(e) if should_escalate(e.kind(), replace) => symlink_escalated(expected, link),
+        Err(e) if !crate::personal::ENABLED && should_escalate(e.kind(), replace) => symlink_escalated(expected, link),
         Err(e) => Err(format!("failed to create symlink: {e}")),
     }
 }

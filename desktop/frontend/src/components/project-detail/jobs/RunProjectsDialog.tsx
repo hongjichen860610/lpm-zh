@@ -108,7 +108,7 @@ export function RunProjectsDialog({
 
         <footer className="flex items-center justify-between gap-3 border-t border-[var(--border)] px-5 py-3">
           <span className="text-[12px] text-[var(--text-muted)]">
-            {selected.length} of {targets.length} {tr("workflow:selected")}
+            {selected.length} {tr("workspace:of")} {targets.length} {tr("workflow:selected")}
           </span>
           <div className="flex items-center gap-2">
             <button

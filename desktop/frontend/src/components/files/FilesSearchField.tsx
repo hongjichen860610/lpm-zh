@@ -1,3 +1,4 @@
+import { i18n, useCoreText } from "../../i18n";
 import type { KeyboardEvent, ReactNode, RefObject } from "react";
 import { CaseSensitive, ChevronRight, ListFilter, Regex, WholeWord } from "lucide-react";
 import { SearchIcon } from "../icons";
@@ -6,9 +7,9 @@ import type { SearchOptions } from "./fileSearch";
 import { FIELD_ERROR, TEXT_INPUT, fieldInputClass, sideButtonClass } from "./searchFieldStyles";
 
 const TOGGLES: Array<{ key: keyof SearchOptions; label: string; icon: ReactNode }> = [
-  { key: "matchCase", label: "Match case", icon: <CaseSensitive size={14} strokeWidth={1.8} /> },
-  { key: "wholeWord", label: "Match whole word", icon: <WholeWord size={14} strokeWidth={1.8} /> },
-  { key: "regex", label: "Use regular expression", icon: <Regex size={14} strokeWidth={1.8} /> },
+  { key: "matchCase", get label() { return i18n.t("workspace:matchCase"); }, icon: <CaseSensitive size={14} strokeWidth={1.8} /> },
+  { key: "wholeWord", get label() { return i18n.t("workspace:matchWholeWord"); }, icon: <WholeWord size={14} strokeWidth={1.8} /> },
+  { key: "regex", get label() { return i18n.t("workspace:useRegularExpression"); }, icon: <Regex size={14} strokeWidth={1.8} /> },
 ];
 
 interface FilesSearchFieldProps {
@@ -44,14 +45,15 @@ export function FilesSearchField({
   filtersSet,
   onToggleFilters,
 }: FilesSearchFieldProps) {
+  const tr = useCoreText();
   return (
     <div className="shrink-0 px-2 pt-2">
       <div className="flex items-center gap-1">
-        <Tooltip content={replaceOpen ? "Hide replace" : "Replace"} side="bottom">
+        <Tooltip content={replaceOpen ? tr("workspace:hideReplace") : tr("workspace:replace")} side="bottom">
           <button
             type="button"
             onClick={onToggleReplace}
-            aria-label="Replace"
+            aria-label={tr("workspace:replace")}
             aria-expanded={replaceOpen}
             className={sideButtonClass()}
           >
@@ -72,8 +74,8 @@ export function FilesSearchField({
             value={query}
             onChange={(e) => onQueryChange(e.target.value)}
             onKeyDown={onKeyDown}
-            placeholder="Search in files…"
-            aria-label="Search in files"
+            placeholder={tr("workspace:searchInFiles")}
+            aria-label={tr("workspace:searchInFilesAlt")}
             aria-invalid={invalid !== null}
             className={`${fieldInputClass(invalid !== null)} pl-7 pr-[74px]`}
           />
@@ -100,11 +102,11 @@ export function FilesSearchField({
             ))}
           </div>
         </div>
-        <Tooltip content={filtersOpen ? "Hide file filters" : "Files to include or exclude"} side="bottom">
+        <Tooltip content={filtersOpen ? tr("workspace:hideFileFilters") : tr("workspace:filesToIncludeOrExclude")} side="bottom">
           <button
             type="button"
             onClick={onToggleFilters}
-            aria-label="Files to include or exclude"
+            aria-label={tr("workspace:filesToIncludeOrExclude")}
             aria-expanded={filtersOpen}
             className={sideButtonClass(filtersSet && !filtersOpen)}
           >
@@ -114,7 +116,7 @@ export function FilesSearchField({
       </div>
       {invalid !== null && (
         <p role="alert" className={`${FIELD_ERROR} pl-6 pr-6`}>
-          Not a valid regular expression: {invalid}
+          {tr("workspace:notAValidRegularExpression")} {invalid}
         </p>
       )}
     </div>

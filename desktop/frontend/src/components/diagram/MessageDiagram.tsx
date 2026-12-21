@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useContext, useMemo, useRef, useState } from "react";
 import { CodeBlockHeader } from "../CodeBlockHeader";
 import type { CodeFile } from "../codeBlockInfo";
@@ -18,6 +19,7 @@ const VIEWS = [
 // A diagram written as code, drawn, with a switch to the code. Code that's no
 // diagram stays code, and so does any while Find looks through the words.
 export function MessageDiagram({ code, lang, file }: { code: string; lang: string; file?: CodeFile }) {
+  const tr = useCoreText();
   const frame = useRef<HTMLDivElement>(null);
   const revealed = useContext(CodeRevealContext);
   const [picked, setPicked] = useState<"diagram" | "code">("diagram");
@@ -29,7 +31,7 @@ export function MessageDiagram({ code, lang, file }: { code: string; lang: strin
     <MessageCodeFrame ref={frame}>
       <CodeBlockHeader code={code} lang={lang} file={file}>
         {picture !== null && (
-          <SegmentedControl variant="subtle" ariaLabel="Show as" value={view} options={VIEWS} onChange={setPicked} />
+          <SegmentedControl variant="subtle" ariaLabel={tr("workflow:showAs")} value={view} options={VIEWS} onChange={setPicked} />
         )}
         {lines && wraps && <CodeWrapButton />}
       </CodeBlockHeader>

@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useState } from "react";
 import {
   ChromeImportPick as PickFile,
@@ -36,6 +37,7 @@ export function ChromeImportDialog({
   touchId: boolean;
   onClose: () => void;
 }) {
+  const tr = useCoreText();
   const [file, setFile] = useState<ChromeImportFile | null>(null);
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [rule, setRule] = useState<ImportRule>("ask");
@@ -45,7 +47,7 @@ export function ChromeImportDialog({
 
   const openChrome = () => {
     ChromePasswordSettings().catch((err) =>
-      toast.error("Couldn't open Chrome", { description: String(err) }),
+      toast.error(tr("connected:couldnTOpenChrome"), { description: String(err) }),
     );
   };
 
@@ -69,9 +71,9 @@ export function ChromeImportDialog({
 
   const close = () => {
     if (file && !busy) {
-      toast.info(`“${file.name}” is still on this computer`, {
+      toast.info(tr("connected:fileIsStillOnThisComputer", { file: file.name }), {
         description:
-          "Delete it when you’re done: it holds every password in plain text.",
+          tr("connected:deleteItWhenYouReDoneIt"),
       });
     }
     onClose();
@@ -91,12 +93,12 @@ export function ChromeImportDialog({
         rule,
         deleteFile,
       );
-      toast.success(`Imported ${plural(saved, "login")} from Chrome`, {
-        description: deleteFile ? `lpm deleted “${file.name}”.` : undefined,
+      toast.success(tr("connected:imported", { count: saved }), {
+        description: deleteFile ? tr("connected:lpmDeletedFile", { file: file.name }) : undefined,
       });
       onClose();
     } catch (err) {
-      toast.error("Couldn't import the logins", { description: String(err) });
+      toast.error(tr("connected:couldnTImportTheLogins"), { description: String(err) });
       setBusy(false);
     }
   };
@@ -116,17 +118,17 @@ export function ChromeImportDialog({
       <div className="shrink-0 px-5 pb-3 pt-5">
         <h3 className="text-base font-semibold text-[var(--text-primary)]">
           {file
-            ? `Pick the logins ${name}'s agents need`
-            : "Import logins from Chrome"}
+            ? tr("connected:pickTheLoginsNameSAgentsNeed", { name })
+            : tr("connected:importLoginsFromChrome")}
         </h3>
         <p className="mt-1 text-[12px] leading-snug text-[var(--text-muted)]">
           {file
-            ? `${plural(file.rows.length, "website login")} in “${file.name}”. ${
+            ? `${plural(file.rows.length, tr("connected:websiteLogin"))} in “${file.name}”. ${
                 suggested
-                  ? `lpm ticked the ${suggested === 1 ? "one" : suggested} that ${name} keeps or its agents use. `
+                  ? tr("connected:lpmTickedTheTotalThatProjectKeeps", { total: suggested === 1 ? tr("connected:one") : suggested, project: name })
                   : ""
               }Agents never see them: lpm types them into the site.`
-            : "lpm never reads Chrome’s passwords on its own: only the file you export and choose here."}
+            : tr("connected:lpmNeverReadsChromeSPasswordsOn")}
         </p>
       </div>
       <div className="flex min-h-0 flex-col gap-3.5 overflow-y-auto px-5 pb-4">
@@ -139,7 +141,7 @@ export function ChromeImportDialog({
               disabled={busy}
             />
             <SignInSegmented
-              legend="When an agent needs them"
+              legend={tr("connected:whenAnAgentNeedsThem")}
               value={rule}
               choices={rules}
               onChange={setRule}
@@ -149,12 +151,12 @@ export function ChromeImportDialog({
                   <p className="order-last text-[11.5px] leading-snug text-[var(--text-muted)]">
                     {sensitive &&
                       (touchId
-                        ? "Email, banking and accounts like them get “Ask with Touch ID”. "
+                        ? tr("connected:emailBankingAndAccountsLikeThemGet")
                         : rule === "always"
-                          ? "Email, banking and accounts like them still ask each time. "
+                          ? tr("connected:emailBankingAndAccountsLikeThemStill")
                           : "")}
                     {updates &&
-                      `Logins ${name} already keeps get the new password and keep their rule and code.`}
+                      tr("connected:loginsNameAlreadyKeepsGetTheNew", { name })}
                   </p>
                 )
               }
@@ -174,10 +176,9 @@ export function ChromeImportDialog({
                 disabled={busy}
               />
               <span className="flex flex-col">
-                <span>Delete “{file.name}” afterwards</span>
+                <span>{tr("connected:deleteAlt")}{file.name}{tr("connected:afterwards")}</span>
                 <span className="text-[11.5px] text-[var(--text-muted)]">
-                  Deleted for good, not moved to the {trashName()}: it holds
-                  every password in plain text.
+                  {tr("connected:deletedForGoodNotMovedToThe")} {trashName()}{tr("connected:itHoldsEveryPasswordInPlainText")}
                 </span>
               </span>
             </label>
@@ -193,7 +194,7 @@ export function ChromeImportDialog({
       </div>
       <div className="flex shrink-0 justify-end gap-2 border-t border-[var(--border)] px-5 py-3">
         <button type="button" className={BTN_QUIET} onClick={close}>
-          Cancel
+          {tr("connected:cancel")}
         </button>
         {file && (
           <button
@@ -203,10 +204,10 @@ export function ChromeImportDialog({
             onClick={() => void save()}
           >
             {busy
-              ? "Importing…"
+              ? tr("connected:importing")
               : picked.size
-                ? `Import ${plural(picked.size, "login")}`
-                : "Import"}
+                ? tr("connected:importLogins", { count: picked.size })
+                : tr("connected:import")}
           </button>
         )}
       </div>

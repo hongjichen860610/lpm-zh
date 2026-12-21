@@ -19,7 +19,7 @@ export function StopEverythingBox() {
       const changed = await SignInsStopEverything();
       toast.success(tr("services:stoppedEveryAgentBrowserAndSignedOut"), {
         description: changed
-          ? `${plural(changed, "login")} went back to Ask me each time.`
+          ? tr("connected:askAgain", { count: changed })
           : undefined,
       });
     } catch (err) {
@@ -50,7 +50,7 @@ export function StopEverythingBox() {
       <ConfirmDialog
         open={asking}
         title={tr("services:stopAndSignOutEverywhere")}
-        body="Every project's agents lose their sign-ins and the agent browsers close. Saved logins stay, and lpm asks you before using any of them again."
+        body={tr("connected:everyProjectSAgentsLoseTheirSign")}
         confirmLabel={tr("services:stopEverything")}
         variant="destructive"
         onCancel={() => setAsking(false)}

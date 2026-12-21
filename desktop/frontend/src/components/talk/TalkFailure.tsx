@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { AudioLines } from "lucide-react";
 import { useTalkStore } from "../../store/talk";
 import { BTN_QUIET, BTN_SECONDARY } from "../ui/buttons";
@@ -6,6 +7,7 @@ import { FLOATING_CARD, FLOATING_CARD_TILE } from "../ui/floatingCard";
 // Why there is no plan, or why it didn't run, with the sentence kept for
 // another go.
 export function TalkFailure() {
+  const tr = useCoreText();
   const failure = useTalkStore((s) => s.failure);
   const changing = useTalkStore((s) => s.base !== null);
   const { askAgain, close } = useTalkStore.getState();
@@ -36,10 +38,10 @@ export function TalkFailure() {
       </div>
       <div className="flex items-center justify-end gap-2">
         <button type="button" onClick={close} className={BTN_QUIET}>
-          {changing ? "Back to the plan" : "Cancel"}
+          {changing ? tr("connected:backToThePlan") : tr("connected:cancel")}
         </button>
         <button type="button" autoFocus onClick={askAgain} className={BTN_SECONDARY}>
-          Try again
+          {tr("connected:tryAgainAlt")}
         </button>
       </div>
     </section>

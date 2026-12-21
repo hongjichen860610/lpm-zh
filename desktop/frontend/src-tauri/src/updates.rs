@@ -139,7 +139,9 @@ pub(crate) fn replaces_itself() -> bool {
     #[cfg(windows)]
     return crate::updates_windows::installed();
     #[cfg(not(windows))]
-    cfg!(target_os = "macos")
+    {
+        cfg!(target_os = "macos") && !crate::personal::ENABLED
+    }
 }
 
 #[tauri::command(async)]
@@ -218,7 +220,7 @@ pub(crate) fn do_check() -> Result<Check, String> {
     let channel = Channel::current();
     let Choice { newest, stable } = crate::updatechannel::fetch(channel, &download)?;
     let update_avail = newest.as_ref().is_some_and(|f| newer(&f.version, &current));
-    let rollback_avail = stable.as_ref().is_some_and(|f| newer(&current, &f.version));
+    let rollback_avail = !crate::personal::ENABLED && stable.as_ref().is_some_and(|f| newer(&current, &f.version));
     let version = |f: &Option<Found>| f.as_ref().map(|f| f.version.clone()).unwrap_or_default();
     let url = |f: &Option<Found>| f.as_ref().map(|f| f.url.clone()).unwrap_or_default();
     Ok(Check {
@@ -406,6 +408,9 @@ pub(crate) fn install_observed(
 /// newest on its channel.
 #[cfg(any(target_os = "macos", windows))]
 pub(crate) fn pending_version(target: Target) -> Result<Option<String>, String> {
+    if crate::personal::ENABLED {
+        return Err("中文版不支持预约安装原版更新。".into());
+    }
     let check = do_check()?;
     if target == Target::Newest && !check.info.update_avail {
         return Ok(None);
@@ -441,6 +446,9 @@ fn install(
     report: &Observer,
     target: Target,
 ) -> Result<(), String> {
+    if crate::personal::ENABLED {
+        return Err("中文版仅提示上游版本，不能安装或回退到原版。".into());
+    }
     report("update-status", Value::from("checking"));
 
     // Re-check so we install the actual latest release, not whatever an earlier

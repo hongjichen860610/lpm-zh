@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useCallback, useEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
 import { FilesReplaceDialog } from "./FilesReplaceDialog";
 import { FilesSearchField } from "./FilesSearchField";
@@ -20,6 +21,7 @@ interface FilesSearchProps {
 // what is typed, grouped by file; with the replace field open, each shows what
 // it would become and can be replaced.
 export function FilesSearch({ search, openedKey, onOpen, unsaved }: FilesSearchProps) {
+  const tr = useCoreText();
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const { query, setQuery, state, focusRequest, history } = search;
@@ -75,13 +77,13 @@ export function FilesSearch({ search, openedKey, onOpen, unsaved }: FilesSearchP
 
   let status: ReactNode = null;
   if (problem?.kind === "error") {
-    status = <span className="text-[var(--accent-red-text)]">Couldn't search: {problem.message}</span>;
+    status = <span className="text-[var(--accent-red-text)]">{tr("workspace:couldnTSearch")} {problem.message}</span>;
   } else if (query && problem?.kind !== "invalid") {
-    status = searching ? "Searching…" : result ? resultSummary(result) : null;
+    status = searching ? tr("workspace:searching") : result ? resultSummary(result) : null;
     if (status && !searching && updated) {
       status = (
         <>
-          {status} · <span className="text-[var(--accent-green)]">Updated</span>
+          {status} · <span className="text-[var(--accent-green)]">{tr("workspace:updated")}</span>
         </>
       );
     }

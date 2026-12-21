@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useState } from "react";
 import { SettingsRow } from "./SettingsRow";
 import { TelegramChatList } from "./TelegramChatList";
@@ -17,6 +18,7 @@ const CHAT_BTN =
 // linked, the row lists the chats jobs can pick from, with a test and a remove
 // for each.
 export function TelegramRow({ host }: { host: string | null }) {
+  const tr = useCoreText();
   const link = useTelegramLink({ host });
   const { status, waiting, busy, bot } = link;
   const [dialog, setDialog] = useState<ConnectIntent | null>(null);
@@ -28,12 +30,12 @@ export function TelegramRow({ host }: { host: string | null }) {
 
   const description =
     status === undefined
-      ? "Checking…"
+      ? tr("connected:checking")
       : status.connected
-        ? `Posts through ${bot}. Each automation picks which of these chats it sends to.`
+        ? tr("connected:postsThroughBotEachAutomationPicksWhich", { bot })
         : waiting
-          ? (link.problem?.text ?? `Almost there: open ${bot} in Telegram and tap Start`)
-          : "Send automation results to a Telegram chat, group or channel";
+          ? (link.problem?.text ?? tr("connected:almostThereOpenBotInTelegramAnd", { bot }))
+          : tr("connected:sendAutomationResultsToATelegramChat");
 
   return (
     <>
@@ -49,12 +51,12 @@ export function TelegramRow({ host }: { host: string | null }) {
                     <button onClick={() => sendTest(chat.key)} disabled={busy} className={CHAT_BTN}>
                       <ConfirmLabel
                         confirmed={testedKey === chat.key}
-                        label="Send test"
-                        done="Sent"
+                        label={tr("connected:sendTest")}
+                        done={tr("connected:sent")}
                       />
                     </button>
                     <button onClick={() => link.removeChat(chat.key)} disabled={busy} className={CHAT_BTN}>
-                      Remove
+                      {tr("connected:remove")}
                     </button>
                   </>
                 )}
@@ -66,15 +68,15 @@ export function TelegramRow({ host }: { host: string | null }) {
         {status === undefined ? null : status.connected ? (
           <div className="flex items-center gap-2">
             <button onClick={() => setDialog("add")} disabled={busy} className={BTN_SECONDARY}>
-              Add chat
+              {tr("connected:addChat")}
             </button>
             <button onClick={link.disconnect} disabled={busy} className={BTN_SECONDARY}>
-              Disconnect
+              {tr("connected:disconnectAlt")}
             </button>
           </div>
         ) : (
           <button onClick={() => setDialog("connect")} className={BTN_SECONDARY}>
-            {waiting ? "Finish connecting" : "Connect"}
+            {waiting ? tr("connected:finishConnecting") : tr("connected:connect")}
           </button>
         )}
       </SettingsRow>

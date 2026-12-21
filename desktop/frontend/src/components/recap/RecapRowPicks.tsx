@@ -1,12 +1,13 @@
+import { i18n, useCoreText } from "../../i18n";
 import { useSettingsStore } from "../../store/settings";
 import { RECAP_ROWS, type RecapRow, type RecapView } from "./weeklyRecapModel";
 
 const LABELS: Record<RecapRow, string> = {
   tokens: "Tokens",
-  prompts: "Prompts",
-  sessions: "Sessions",
-  lines: "Lines",
-  agents: "Agents",
+  get prompts() { return i18n.t("connected:prompts"); },
+  get sessions() { return i18n.t("connected:sessions"); },
+  get lines() { return i18n.t("connected:lines"); },
+  get agents() { return i18n.t("connected:agents"); },
 };
 
 // Every row while the week is still being read.
@@ -23,6 +24,7 @@ function rowsOn(view: RecapView | null): readonly RecapRow[] {
 /** A check for each row the week has; an unchecked one leaves the card and
  *  everything shared from it. */
 export function RecapRowPicks({ full, leftOut }: { full: RecapView | null; leftOut: RecapRow[] }) {
+  const tr = useCoreText();
   const update = useSettingsStore((s) => s.update);
   const toggle = (row: RecapRow) =>
     void update({
@@ -32,7 +34,7 @@ export function RecapRowPicks({ full, leftOut }: { full: RecapView | null; leftO
     });
 
   return (
-    <div role="group" aria-label="Show on the card" className="flex flex-wrap items-center gap-1">
+    <div role="group" aria-label={tr("connected:showOnTheCard")} className="flex flex-wrap items-center gap-1">
       {rowsOn(full).map((row) => {
         const on = !leftOut.includes(row);
         return (

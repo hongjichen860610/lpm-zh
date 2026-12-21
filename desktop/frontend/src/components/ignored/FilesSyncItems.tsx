@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { FolderSync, RefreshCw } from "lucide-react";
 import { useEffect, useState } from "react";
 import { DownloadIcon, UploadIcon } from "../icons";
@@ -28,6 +29,7 @@ function keptBy(path: string, saved: SavedList | null | undefined): string | und
 // in sync with them (ignored files only — tracked ones travel with git), send
 // or get a copy once, or choose more in Sync Ignored Files.
 export function FilesSyncItems({ projectName, path, isDir, ignored, onClose }: FilesSyncItemsProps) {
+  const tr = useCoreText();
   const pairs = useSyncPairs(projectName);
   const [saved, setSaved] = useState<Record<string, SavedList | null>>({});
   const pairKey = pairs.map((p) => p.slug).join(",");
@@ -79,10 +81,10 @@ export function FilesSyncItems({ projectName, path, isDir, ignored, onClose }: F
       <ContextMenuSeparator />
       {ignored &&
         (several ? (
-          <ContextMenuSubmenu label="Keep in sync with" icon={<RefreshCw size={14} />}>
+          <ContextMenuSubmenu label={tr("interface:keepInSyncWith")} icon={<RefreshCw size={14} />}>
             {notYet.length > 1 && (
               <ContextMenuItem
-                label="All computers"
+                label={tr("interface:allComputers")}
                 icon={<RefreshCw size={14} />}
                 onClick={run(() => void keepInSync(notYet, syncPath))}
               />
@@ -94,10 +96,10 @@ export function FilesSyncItems({ projectName, path, isDir, ignored, onClose }: F
         ))}
       {several ? (
         <>
-          <ContextMenuSubmenu label="Send a copy to" icon={<UploadIcon />}>
+          <ContextMenuSubmenu label={tr("interface:sendACopyTo")} icon={<UploadIcon />}>
             {pairs.map((p) => copyItem(p, true))}
           </ContextMenuSubmenu>
-          <ContextMenuSubmenu label="Get a copy from" icon={<DownloadIcon />}>
+          <ContextMenuSubmenu label={tr("interface:getACopyFrom")} icon={<DownloadIcon />}>
             {pairs.map((p) => copyItem(p, false))}
           </ContextMenuSubmenu>
         </>
@@ -108,7 +110,7 @@ export function FilesSyncItems({ projectName, path, isDir, ignored, onClose }: F
         </>
       )}
       <ContextMenuItem
-        label="Sync Ignored Files…"
+        label={tr("projects:sync")}
         icon={<FolderSync size={14} />}
         onClick={run(() => useIgnoredSyncStore.getState().open({ pairs, focus: ignored ? syncPath : undefined }))}
       />

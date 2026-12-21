@@ -1,9 +1,11 @@
+import { useCoreText } from "../../i18n";
 import { useState } from "react";
 
 // The invite string as one copy-and-hand-off object. The chip truncates; the
 // button carries the whole action. Copying happens inside the click gesture —
 // WKWebView only permits clipboard writes from a user gesture.
 export function InviteChip({ invite }: { invite: string }) {
+  const tr = useCoreText();
   const [copied, setCopied] = useState(false);
 
   const copy = () => {
@@ -32,7 +34,7 @@ export function InviteChip({ invite }: { invite: string }) {
             : "bg-[var(--text-primary)] text-[var(--bg-primary)] hover:opacity-85"
         }`}
       >
-        {copied ? "Copied" : "Copy invite"}
+        {copied ? tr("connected:copied") : tr("connected:copyInvite")}
       </button>
     </div>
   );

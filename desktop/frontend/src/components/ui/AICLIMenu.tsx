@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useState } from "react";
 import {
   AI_CLI_OPTIONS,
@@ -140,11 +141,12 @@ function EffortPanel({
   selectedFast: boolean;
   onToggleFast?: () => void;
 }) {
+  const tr = useCoreText();
   return (
     <div className="flex min-h-0 w-40 flex-col overflow-y-auto border-r border-[var(--border)] bg-[var(--bg-secondary)]/40 p-1.5">
       {efforts.length > 0 && (
         <>
-          <SectionHeader label="Effort" />
+          <SectionHeader label={tr("workflow:effort")} />
           {efforts.map((e) => (
             <MenuRow
               key={e.value || "default"}
@@ -158,9 +160,9 @@ function EffortPanel({
       )}
       {fastAvailable && onToggleFast && (
         <>
-          <SectionHeader label="Speed" />
+          <SectionHeader label={tr("terminal:speed")} />
           <MenuRow
-            label="Fast"
+            label={tr("interface:fast")}
             indent
             active={selectedFast}
             onClick={onToggleFast}

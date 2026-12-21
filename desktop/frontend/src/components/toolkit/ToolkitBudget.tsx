@@ -1,3 +1,4 @@
+import { i18n, useCoreText } from "../../i18n";
 import type { AgentCapability, CapabilityKind } from "../../toolkit";
 import { KIND_LABELS, formatTokenCount, formatTokens } from "../../toolkit";
 import type { BudgetSegment } from "../../toolkitBudget";
@@ -14,9 +15,9 @@ const SEGMENT_COLORS: Record<CapabilityKind, string> = {
 };
 
 const KIND_CAVEATS: Partial<Record<CapabilityKind, string>> = {
-  instructions: "read in full, every turn",
-  skill: "name and description only",
-  subagent: "name and description only",
+  get instructions() { return i18n.t("connected:readInFullEveryTurn"); },
+  get skill() { return i18n.t("connected:nameAndDescriptionOnly"); },
+  get subagent() { return i18n.t("connected:nameAndDescriptionOnly"); },
 };
 
 // Sized to its own share of the total rather than to a percentage width, so the
@@ -57,6 +58,7 @@ function Segment({ segment }: { segment: BudgetSegment }) {
 // explicitly unmeasured block, because a headline figure that is visibly wrong
 // discredits the pane.
 export function ToolkitBudget({ items }: { items: AgentCapability[] }) {
+  const tr = useCoreText();
   const ledger = buildLedger(items);
   if (!hasBudget(ledger)) return null;
 
@@ -66,10 +68,10 @@ export function ToolkitBudget({ items }: { items: AgentCapability[] }) {
   // of the bar rather than a width that would imply a size nobody measured.
   const measured = servers > 0 ? 68 : 100;
   const made = [
-    ledger.files > 0 && `${ledger.files} instruction file${ledger.files === 1 ? "" : "s"}`,
-    ledger.skills > 0 && `${ledger.skills} skill description${ledger.skills === 1 ? "" : "s"}`,
+    ledger.files > 0 && tr("connected:instructions", { count: ledger.files }),
+    ledger.skills > 0 && tr("connected:skills", { count: ledger.skills }),
     ledger.subagents > 0 &&
-      `${ledger.subagents} subagent description${ledger.subagents === 1 ? "" : "s"}`,
+      tr("connected:subagents", { count: ledger.subagents }),
   ].filter(Boolean) as string[];
 
   return (
@@ -83,28 +85,28 @@ export function ToolkitBudget({ items }: { items: AgentCapability[] }) {
         <span className="line-clamp-2 min-w-0 flex-1 text-[11px] text-[var(--text-secondary)]">
           {bytes > 0 ? (
             <>
-              tokens in context{" "}
+              {tr("connected:tokensInContext")}{" "}
               <span className="font-semibold text-[var(--text-primary)]">
-                before you type anything
+                {tr("connected:beforeYouTypeAnything")}
               </span>
               {made.length > 0 && ` — ${made.join(", ")}`}
             </>
           ) : (
             <>
-              Nothing measurable loads{" "}
+              {tr("connected:nothingMeasurableLoads")}{" "}
               <span className="font-semibold text-[var(--text-primary)]">
-                before you type anything
+                {tr("connected:beforeYouTypeAnything")}
               </span>{" "}
-              — only MCP tool schemas, which are not counted here.
+              {tr("connected:onlyMcpToolSchemasWhichAreNot")}
             </>
           )}
         </span>
         {bytes > 0 && (
           <span
-            title="Counted from file size at roughly four characters per token, not from the model's tokeniser."
+            title={tr("connected:countedFromFileSizeAtRoughlyFour")}
             className="shrink-0 rounded-[3px] border border-[color-mix(in_srgb,var(--accent-amber)_40%,transparent)] bg-[color-mix(in_srgb,var(--accent-amber)_12%,transparent)] px-1.5 text-[9.5px] uppercase tracking-[0.06em] text-[var(--accent-amber-text)]"
           >
-            Estimate
+            {tr("connected:estimate")}
           </span>
         )}
       </div>
@@ -119,14 +121,14 @@ export function ToolkitBudget({ items }: { items: AgentCapability[] }) {
         )}
         {servers > 0 && (
           <div
-            title="Measuring a server's tool schemas means connecting to it, which lpm will not do as part of a refresh."
+            title={tr("connected:measuringAServerSToolSchemasMeans")}
             className="flex min-w-0 flex-1 flex-col justify-between rounded-[2px] border border-dashed border-[color-mix(in_srgb,var(--text-muted)_55%,transparent)] px-1.5 py-1 [background-image:repeating-linear-gradient(45deg,color-mix(in_srgb,var(--text-muted)_40%,transparent)_0_1px,transparent_1px_5px)]"
           >
             <span className="truncate font-mono text-[10px] leading-none text-[var(--text-secondary)]">
-              {servers} MCP server{servers === 1 ? "" : "s"}
+              {tr("connected:servers", { count: servers })}
             </span>
             <span className="truncate text-[10px] font-semibold leading-none text-[var(--text-muted)]">
-              ? tool schemas not counted
+              {tr("connected:toolSchemasNotCounted")}
             </span>
           </div>
         )}
@@ -173,7 +175,7 @@ export function ToolkitBudget({ items }: { items: AgentCapability[] }) {
         {servers > 0 && (
           <span className="flex items-center gap-1.5">
             <i className="h-[7px] w-[7px] shrink-0 rounded-[1px] border border-dashed border-[color-mix(in_srgb,var(--text-muted)_60%,transparent)]" />
-            schemas load up front; measuring them means connecting
+            {tr("connected:schemasLoadUpFrontMeasuringThemMeans")}
           </span>
         )}
       </div>
@@ -182,7 +184,7 @@ export function ToolkitBudget({ items }: { items: AgentCapability[] }) {
         title={excludedSummary(ledger)}
         className="mt-1 line-clamp-2 text-[10px] leading-snug text-[var(--text-muted)]"
       >
-        <span className="font-semibold text-[var(--text-secondary)]">Not in the bar:</span>{" "}
+        <span className="font-semibold text-[var(--text-secondary)]">{tr("connected:notInTheBar")}</span>{" "}
         {excludedSummary(ledger)}
       </p>
     </div>

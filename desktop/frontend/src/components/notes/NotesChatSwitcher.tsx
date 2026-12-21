@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { Check, ChevronDown, MessagesSquare, PanelLeft, Plus } from "lucide-react";
@@ -22,6 +23,7 @@ interface NotesChatSwitcherProps {
 // The chat the notes belong to, in the page header: switch to another, start
 // one, or open the chat list beside the notes.
 export function NotesChatSwitcher({ chats, activeId, onSelect, onCreate, onShowList }: NotesChatSwitcherProps) {
+  const tr = useCoreText();
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
   const { triggerRef, panelRef, style } = useAnchoredPanel<HTMLButtonElement, HTMLDivElement>({
@@ -48,12 +50,12 @@ export function NotesChatSwitcher({ chats, activeId, onSelect, onCreate, onShowL
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label={`Chat: ${active?.title ?? "none"}`}
-        title="Switch chat"
+        aria-label={tr("connected:chatTitle", { title: active?.title ?? tr("connected:noChat") })}
+        title={tr("connected:switchChat")}
         className={`${BTN_SECONDARY} flex max-w-[220px] items-center gap-1.5`}
       >
         <MessagesSquare size={14} strokeWidth={1.8} className="shrink-0 text-[var(--text-muted)]" />
-        <span className="truncate">{active?.title ?? "Chats"}</span>
+        <span className="truncate">{active?.title ?? tr("connected:chats")}</span>
         <ChevronDown size={13} strokeWidth={2} className="shrink-0 text-[var(--text-muted)]" />
       </button>
       {open &&
@@ -63,7 +65,7 @@ export function NotesChatSwitcher({ chats, activeId, onSelect, onCreate, onShowL
             ref={panelRef}
             style={style}
             role="menu"
-            aria-label="Chats"
+            aria-label={tr("connected:chats")}
             className="z-[80] overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--bg-primary)] py-1.5 shadow-2xl"
           >
             <div className="max-h-64 overflow-y-auto">
@@ -84,11 +86,11 @@ export function NotesChatSwitcher({ chats, activeId, onSelect, onCreate, onShowL
             <div className="my-1.5 h-px bg-[var(--border)]" />
             <button type="button" role="menuitem" onClick={pick(onCreate)} className={ROW}>
               <Plus size={14} strokeWidth={1.8} className="shrink-0" />
-              New chat
+              {tr("connected:newChat")}
             </button>
             <button type="button" role="menuitem" onClick={pick(onShowList)} className={ROW}>
               <PanelLeft size={14} strokeWidth={1.8} className="shrink-0" />
-              Show chat list
+              {tr("connected:showChatList")}
             </button>
           </div>,
           document.body,

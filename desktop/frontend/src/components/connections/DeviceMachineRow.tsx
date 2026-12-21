@@ -1,9 +1,10 @@
+import { useCoreText } from "../../i18n";
 import type { PeerHostDevice } from "../../peer/usePeerState";
 import { MachineRowShell } from "./MachineRowShell";
 import { AgentsBothLine } from "./AgentsBothLine";
 import { RowLink } from "./RowLink";
 import { RowLinks } from "./RowLinks";
-import { MACHINE as M } from "../../machineWords";
+import { MACHINE as M } from "../../i18n/machineLabels";
 
 // A computer that opens this one, which this one doesn't open (yet).
 export function DeviceMachineRow({
@@ -21,6 +22,7 @@ export function DeviceMachineRow({
   onRemoveAccess: (device: PeerHostDevice) => void;
   onPasteInvite: () => void;
 }) {
+  const tr = useCoreText();
   const name = device.name || M.Noun;
 
   return (
@@ -30,8 +32,8 @@ export function DeviceMachineRow({
       status={
         <p className="truncate text-[11px] text-[var(--text-muted)]">
           {hostEnabled
-            ? `Can open ${M.thisMachine}'s projects from over there`
-            : `Can open ${M.thisMachine} once Allow control is on`}
+            ? tr("connected:canOpenDeviceSProjectsFromOver", { device: M.thisMachine })
+            : tr("connected:canOpenDeviceOnceAllowControlIs", { device: M.thisMachine })}
         </p>
       }
       open={open}
@@ -39,8 +41,8 @@ export function DeviceMachineRow({
     >
       <AgentsBothLine name={name} peer={null} device={device} hostEnabled={hostEnabled} />
       <RowLinks>
-        <RowLink label="Open its projects here…" onClick={onPasteInvite} />
-        <RowLink label="Remove access…" destructive onClick={() => onRemoveAccess(device)} />
+        <RowLink label={tr("connected:openItsProjectsHereAlt")} onClick={onPasteInvite} />
+        <RowLink label={tr("connected:removeAccess")} destructive onClick={() => onRemoveAccess(device)} />
       </RowLinks>
     </MachineRowShell>
   );

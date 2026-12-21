@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { Play } from "lucide-react";
 import { SyncGlyph } from "./SyncGlyph";
 import { isFirstSync, type FollowState } from "../followApi";
@@ -18,6 +19,7 @@ export function SyncTooltipCard({
   /// Whether clicking the mark opens the copy, which the card offers as its last line.
   canOpen: boolean;
 }) {
+  const tr = useCoreText();
   const { headline, body, meta } = summarize(follow, macName);
 
   return (
@@ -32,14 +34,13 @@ export function SyncTooltipCard({
       <span className="flex items-start gap-2 rounded-lg bg-[var(--bg-hover)] px-2.5 py-2 text-[12px] leading-[1.45] text-[var(--text-secondary)]">
         <Play size={11} strokeWidth={2} className="mt-[3px] shrink-0 text-[var(--accent-green)]" />
         <span>
-          <span className="text-[var(--text-primary)]">Run it on {MACHINE.thisMachine}.</span> Start its services
-          and agents here, without touching {macName}.
+          <span className="text-[var(--text-primary)]">{tr("interface:runItOn")} {MACHINE.thisMachine}.</span> {tr("interface:startItsServicesAndAgentsHereWithout")} {macName}.
         </span>
       </span>
 
       <span className="flex flex-col gap-1 border-t border-[var(--border)] pt-2 text-[11px] leading-[1.45] text-[var(--text-muted)]">
         <span>{meta}</span>
-        {canOpen && <span className="text-[var(--text-secondary)]">Click to open this copy →</span>}
+        {canOpen && <span className="text-[var(--text-secondary)]">{tr("interface:clickToOpenThisCopy")}</span>}
       </span>
     </span>
   );

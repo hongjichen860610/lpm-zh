@@ -1,3 +1,4 @@
+import { i18n } from "../../i18n";
 import type { SearchField } from "./fileSearch";
 import { FIELD_ERROR, TEXT_INPUT, fieldInputClass } from "./searchFieldStyles";
 
@@ -11,8 +12,8 @@ interface FilesSearchFiltersProps {
 }
 
 const FIELDS = [
-  { field: "include", label: "Files to include", placeholder: "Include: src, *.ts" },
-  { field: "exclude", label: "Files to exclude", placeholder: "Exclude: *.test.ts" },
+  { field: "include", get label() { return i18n.t("workspace:filesToInclude"); }, get placeholder() { return i18n.t("workspace:includeSrcTs"); } },
+  { field: "exclude", get label() { return i18n.t("workspace:filesToExclude"); }, get placeholder() { return i18n.t("workspace:excludeTestTs"); } },
 ] as const;
 
 // Comma lists of globs under the query. A plain name or path takes the

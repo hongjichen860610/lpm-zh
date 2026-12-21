@@ -40,7 +40,7 @@ mod native {
     };
     use security_framework_sys::keychain_item::{SecItemAdd, SecItemCopyMatching, SecItemDelete};
 
-    const SERVICE: &str = "lpm";
+    const SERVICE: &str = if crate::personal::ENABLED { "cx.lpm.desktop.zh" } else { "lpm" };
 
     fn cf_const(s: CFStringRef) -> CFType {
         unsafe { CFString::wrap_under_get_rule(s).as_CFType() }
@@ -203,7 +203,7 @@ mod file {
 // Whether this process uses the OS keystore; see the note at the top.
 #[cfg(any(target_os = "macos", windows))]
 fn native_store() -> bool {
-    !crate::config::own_data_dir()
+    crate::personal::ENABLED || !crate::config::own_data_dir()
 }
 
 fn read(account: &str) -> Result<Option<String>, String> {

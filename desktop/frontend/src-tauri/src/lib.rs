@@ -1,3 +1,4 @@
+pub mod personal;
 mod action_exec;
 mod action_labels;
 mod actions;
@@ -1257,14 +1258,16 @@ pub fn run() {
             // both rewrite ~/.claude/settings.json, and two writers racing left
             // whichever wrote last holding a copy without the other's change.
             std::thread::spawn(move || {
-                if chores {
+                if chores && !personal::ENABLED {
                     hooks::install_agent_hooks();
                     skill_install::refresh_at_startup();
                     cli_install::repair_symlink_quietly();
                     claude_statusline::reapply_claude_limits_if_enabled();
                     claude_statusline::refresh_active_claude_statusline_template();
                 }
-                session_memory::cleanup_at_startup();
+                if !personal::ENABLED {
+                    session_memory::cleanup_at_startup();
+                }
                 session_memory_scope::adopt_duplicate_memory_at_startup();
             });
 
@@ -1274,7 +1277,9 @@ pub fn run() {
             // A lesson recording must not surface an update banner mid-video.
             if chores {
                 updates::start_auto_check(handle.clone());
-                updateidle::start(handle.clone());
+                if !personal::ENABLED {
+                    updateidle::start(handle.clone());
+                }
                 dailyping::start(handle.clone());
             }
 
@@ -1303,7 +1308,7 @@ pub fn run() {
                 // Before anything else on this thread: services left running by
                 // the tmux-era build are invisible to this one, and a start
                 // would collide with the ports they still hold.
-                if chores {
+                if chores && !personal::ENABLED {
                     tmuxmigrate::run_once();
                 }
                 clipboard::reap_stale_clipboard_images();

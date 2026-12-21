@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Ban, Check, ChevronDown, CircleAlert, Copy, Loader2, X } from "lucide-react";
 import { useConfirmFlash } from "../hooks/useConfirmFlash";
@@ -54,6 +55,7 @@ export function BackgroundRunToast({
   onResize,
   onDismiss,
 }: BackgroundRunToastProps) {
+  const tr = useCoreText();
   const lines = useSyncExternalStore(
     (cb) => subscribeBackgroundRun(runId, cb),
     () => getBackgroundRunLines(runId),
@@ -140,7 +142,7 @@ export function BackgroundRunToast({
           }}
           className="flex shrink-0 items-center gap-0.5 rounded-md px-1.5 py-1 text-[11px] text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
         >
-          Output
+          {tr("workflow:output")}
           <ChevronDown
             size={12}
             className={`transition-transform ${expanded ? "rotate-180" : ""}`}
@@ -152,13 +154,13 @@ export function BackgroundRunToast({
             onClick={onCancel}
             className="shrink-0 rounded-md border border-[var(--border)] px-2 py-0.5 text-[11px] font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
           >
-            Cancel
+            {tr("workflow:cancel")}
           </button>
         ) : (
           <button
             type="button"
             onClick={onDismiss}
-            aria-label="Dismiss"
+            aria-label={tr("services:dismiss")}
             className="shrink-0 rounded-md p-1 text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
           >
             <X size={13} />

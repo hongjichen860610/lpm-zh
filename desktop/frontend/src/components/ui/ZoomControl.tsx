@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { Tooltip } from "./Tooltip";
 
 interface ZoomControlProps {
@@ -23,24 +24,25 @@ export function ZoomControl({
   canZoomIn,
   canZoomOut,
 }: ZoomControlProps) {
+  const tr = useCoreText();
   return (
     <div className="flex shrink-0 items-center rounded-lg bg-[var(--bg-secondary)]/70 p-0.5">
       <Tooltip content="Zoom out" side="bottom">
-        <button onClick={onZoomOut} disabled={!canZoomOut} aria-label="Zoom out" className={btn}>
+        <button onClick={onZoomOut} disabled={!canZoomOut} aria-label={tr("advanced:zoomOut")} className={btn}>
           &#8722;
         </button>
       </Tooltip>
       <Tooltip content="Reset zoom" side="bottom">
         <button
           onClick={onReset}
-          aria-label="Reset zoom"
+          aria-label={tr("advanced:zoomReset")}
           className="h-6 min-w-[2.75rem] rounded-md px-1 text-[10px] font-medium tabular-nums text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
         >
           {percent}%
         </button>
       </Tooltip>
       <Tooltip content="Zoom in" side="bottom">
-        <button onClick={onZoomIn} disabled={!canZoomIn} aria-label="Zoom in" className={btn}>
+        <button onClick={onZoomIn} disabled={!canZoomIn} aria-label={tr("advanced:zoomIn")} className={btn}>
           +
         </button>
       </Tooltip>

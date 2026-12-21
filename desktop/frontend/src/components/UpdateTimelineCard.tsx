@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { dayLabel } from "../sendLater/time";
 import { useReleaseNotesBetween } from "../store/releaseNotes";
 
@@ -19,6 +20,7 @@ function releaseDay(publishedAt: string, now: number): string {
 // the top and the running one at the bottom, so it's clear how far behind this
 // is and what each skipped release brought.
 export function UpdateTimelineCard({ since, until }: { since: string; until: string }) {
+  const tr = useCoreText();
   const entry = useReleaseNotesBetween(since, until);
   const ready = entry?.status === "ready" ? entry : null;
   const releases = ready?.releases ?? [];
@@ -67,12 +69,12 @@ export function UpdateTimelineCard({ since, until }: { since: string; until: str
                   {day && <span className="text-[11px] text-[var(--text-muted)]">{day}</span>}
                   {i === 0 && (
                     <span className={`${TAG} bg-[var(--accent-green)]/15 text-[var(--accent-green-text)]`}>
-                      Latest
+                      {tr("workflow:latest")}
                     </span>
                   )}
                   {release.beta && (
                     <span className={`${TAG} bg-[var(--accent-amber)]/15 text-[var(--accent-amber-text)]`}>
-                      Beta
+                      {tr("settings:beta")}
                     </span>
                   )}
                 </span>
@@ -91,7 +93,7 @@ export function UpdateTimelineCard({ since, until }: { since: string; until: str
               <span aria-hidden="true" className={`${NODE} border-dashed border-[var(--text-muted)] bg-[var(--bg-secondary)]`} />
               <span className="text-[var(--text-muted)]">
                 {earlier}
-                {more} earlier {releasesWord(earlier)}
+                {more} {tr("interface:earlier")} {releasesWord(earlier)}
               </span>
             </li>
           )}
@@ -99,7 +101,7 @@ export function UpdateTimelineCard({ since, until }: { since: string; until: str
             <span aria-hidden="true" className={`${NODE} border-[var(--text-muted)] bg-[var(--bg-secondary)]`} />
             <span className="flex items-baseline gap-2">
               <span className="font-medium tabular-nums">{since}</span>
-              <span className={`${TAG} bg-[var(--bg-active)] text-[var(--text-secondary)]`}>You're here</span>
+              <span className={`${TAG} bg-[var(--bg-active)] text-[var(--text-secondary)]`}>{tr("interface:youReHere")}</span>
             </span>
           </li>
         </ol>

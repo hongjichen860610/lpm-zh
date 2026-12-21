@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { MessageSquare } from "lucide-react";
 import { toast } from "../notifications/toast";
@@ -70,6 +71,7 @@ export function activeChatStorageKey(projectName: string) {
 const SIDEBAR_COLLAPSED_KEY = "notes:sidebarCollapsed";
 
 export function NotesView({ projectName, visible, back }: NotesViewProps) {
+  const tr = useCoreText();
   const qc = useQueryClient();
   const [pending, setPending] = useState<PendingAttachment[]>([]);
   const [activeChatID, setActiveChatID] = useState<string | null>(null);
@@ -583,7 +585,7 @@ export function NotesView({ projectName, visible, back }: NotesViewProps) {
     <>
       <button type="button" onClick={openSearch} className={`${BTN_SECONDARY} flex items-center gap-1.5`}>
         <SearchIcon />
-        Search
+        {tr("workspace:search")}
       </button>
       <NotesChatSwitcher
         chats={chats}
@@ -622,9 +624,9 @@ export function NotesView({ projectName, visible, back }: NotesViewProps) {
     >
       <ProjectSubpage
         back={back}
-        title="Notes"
+        title={tr("projects:notes")}
         icon={MessageSquare}
-        description="Commands, credentials and context for this project that don't belong in the repo."
+        description={tr("interface:commandsCredentialsAndContextForThisProject")}
         actions={headerActions}
         scroll={false}
       >
@@ -671,7 +673,7 @@ export function NotesView({ projectName, visible, back }: NotesViewProps) {
                 <div className="flex flex-1 items-center justify-center">
                   <EmptyState
                     icon={<MessageSquare size={20} strokeWidth={1.8} />}
-                    title="Knowledge you can't commit"
+                    title={tr("interface:knowledgeYouCanTCommit")}
                     body="Credentials, commands, context, screenshots: the stuff you'd otherwise lose in a DM to yourself. End-to-end encrypted, and it never leaves this device."
                   />
                 </div>

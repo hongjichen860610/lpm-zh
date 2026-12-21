@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { launchOpenFileTarget, useOpenFileTargets } from "../../hooks/useOpenFileTargets";
 import { OpenTargetIcon } from "../OpenTargetIcon";
 import { ContextMenuItem } from "../ui/ContextMenuItem";
@@ -5,9 +6,10 @@ import { ContextMenuSubmenu } from "../ui/ContextMenuSubmenu";
 
 // The editor header's "Open" choices for any row's file.
 export function FilesOpenWithSubmenu({ absPath, onClose }: { absPath: string; onClose: () => void }) {
+  const tr = useCoreText();
   const targets = useOpenFileTargets(absPath);
   return (
-    <ContextMenuSubmenu label="Open with">
+    <ContextMenuSubmenu label={tr("workspace:openWith")}>
       {targets.map((t) => (
         <ContextMenuItem
           key={t.id}

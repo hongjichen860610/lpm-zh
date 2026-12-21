@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useRef, type KeyboardEvent, type MouseEvent } from "react";
 import { useTTSStore } from "../store/tts";
 
@@ -18,6 +19,7 @@ export function TTSSeekTrack({
   fillClassName: string;
   knobClassName: string;
 }) {
+  const tr = useCoreText();
   const progress = useTTSStore((s) => s.progress);
   const duration = useTTSStore((s) => s.duration);
   const seekTo = useTTSStore((s) => s.seekTo);
@@ -43,7 +45,7 @@ export function TTSSeekTrack({
       ref={track}
       role="slider"
       tabIndex={0}
-      aria-label="Reading position"
+      aria-label={tr("interface:readingPosition")}
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={Math.round(pct)}

@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useEffect, useRef } from "react";
 import { HideQuickTerminal } from "../../../bridge/commands";
 import { useTerminalFontSize } from "../../hooks/useTerminalFontSize";
@@ -22,6 +23,7 @@ const noop = () => {};
 // The window the quick terminal key drops over any app: one shell, with lpm's
 // input under it.
 export function QuickTerminalApp() {
+  const tr = useCoreText();
   const theme = useResolvedTheme();
   useSystemThemeSync();
   const { fontSize } = useTerminalFontSize();
@@ -44,12 +46,12 @@ export function QuickTerminalApp() {
         <span className="font-medium">{LABEL}</span>
         <span className="min-w-0 truncate font-mono text-[var(--text-muted)]">{shortPath(cwd)}</span>
         <span className="ml-auto shrink-0 text-[var(--text-muted)]">
-          {globalKeyLabel(key)} or Esc to hide
+          {globalKeyLabel(key)} {tr("interface:orEscToHide")}
         </span>
         <button
           type="button"
           onClick={() => void HideQuickTerminal()}
-          aria-label="Hide"
+          aria-label={tr("navigation:hide")}
           className="flex h-5 w-5 shrink-0 items-center justify-center rounded text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
         >
           <XIcon />

@@ -84,7 +84,7 @@ export function QuestionsDemo({
         ))}
         {inputs.length > shown.length && (
           <div className="text-[6px] text-[var(--text-muted)]">
-            +{inputs.length - shown.length} more
+            +{inputs.length - shown.length} {tr("workflow:more")}
           </div>
         )}
       </div>

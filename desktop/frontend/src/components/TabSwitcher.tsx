@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useLayoutEffect, useRef } from "react";
 import { Modal } from "./ui/Modal";
 import { useAppStore } from "../store/app";
@@ -16,6 +17,7 @@ interface TabSwitcherProps {
 }
 
 export function TabSwitcher({ active, list, index, peers }: TabSwitcherProps) {
+  const tr = useCoreText();
   const projects = useAppStore((s) => s.projects);
   const listRef = useRef<HTMLDivElement>(null);
 
@@ -36,7 +38,7 @@ export function TabSwitcher({ active, list, index, peers }: TabSwitcherProps) {
     >
       <div className="switcher-in w-[min(380px,86vw)] overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--bg-primary)] p-2 shadow-2xl">
         <div className="px-2 pb-1.5 pt-1 text-[11px] font-medium uppercase tracking-wide text-[var(--text-muted)]">
-          Switch tab
+          {tr("interface:switchTab")}
         </div>
         <div ref={listRef} className="flex max-h-[60vh] flex-col gap-0.5 overflow-y-auto">
           {list.map((visit, i) => {

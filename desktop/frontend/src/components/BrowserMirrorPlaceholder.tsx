@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { GlobeIcon } from "./icons";
 
 // A browser tab is backed by a single native webview keyed by the tab id, which
@@ -5,10 +6,11 @@ import { GlobeIcon } from "./icons";
 // of a second BrowserPane so we never fight the owner over the webview's bounds
 // or tear it down when the mirror closes.
 export function BrowserMirrorPlaceholder() {
+  const tr = useCoreText();
   return (
     <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-2 bg-[var(--bg-primary)] text-[var(--text-muted)]">
       <GlobeIcon />
-      <div className="text-xs">Browser is available in the main window</div>
+      <div className="text-xs">{tr("interface:browserIsAvailableInTheMainWindow")}</div>
     </div>
   );
 }

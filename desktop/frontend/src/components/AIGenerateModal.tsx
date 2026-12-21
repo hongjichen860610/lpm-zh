@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useEffect, useRef, useState } from "react";
 import { Modal } from "./ui/Modal";
 import { isCanceledError, useAIGeneration } from "../hooks/useAIGeneration";
@@ -87,6 +88,7 @@ export function AIGenerateModal({
   onGenerate,
   onApply,
 }: AIGenerateModalProps) {
+  const tr = useCoreText();
   const [availability, setAvailability] = useState<main.AICLIAvailability | null>(null);
   const [cli, setCli] = useState<AICLI>("claude");
   const [prompt, setPrompt] = useState(DEFAULT_PROMPT);
@@ -176,7 +178,7 @@ export function AIGenerateModal({
       contentClassName="w-[480px] rounded-xl border border-[var(--border)] bg-[var(--bg-primary)] p-6 shadow-xl"
     >
       <h3 className="text-base font-semibold text-[var(--text-primary)]">
-        Generate with AI
+        {tr("workflow:generateWithAi")}
       </h3>
 
       <div className="mt-5">
@@ -194,13 +196,13 @@ export function AIGenerateModal({
         </div>
         {noneAvailable && (
           <p className="mt-2 text-xs text-[var(--accent-red)]">
-            No AI CLI is installed. Install Claude Code, Codex, Gemini CLI, or OpenCode and reopen.
+            {tr("interface:noAiCliIsInstalledInstallClaude")}
           </p>
         )}
       </div>
 
       <div className="mt-5">
-        <SectionLabel>Instructions</SectionLabel>
+        <SectionLabel>{tr("workspace:instructions")}</SectionLabel>
         <div className="mb-3 flex flex-wrap gap-1.5">
           {PRESETS.map((p) => (
             <button
@@ -227,7 +229,7 @@ export function AIGenerateModal({
           rows={3}
           disabled={running}
           className="w-full resize-none border-b border-[var(--border)] bg-transparent px-0.5 pb-1.5 font-mono text-xs text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-muted)] focus:border-[var(--text-secondary)] disabled:opacity-60"
-          placeholder="e.g. Only include backend services, ignore docker-compose"
+          placeholder={tr("interface:eGOnlyIncludeBackendServicesIgnore")}
         />
       </div>
 
@@ -236,7 +238,7 @@ export function AIGenerateModal({
           {progress.length === 0 ? (
             <div className="flex items-center gap-2">
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--accent-green)]" />
-              Starting{"\u2026"}
+              {tr("services:starting")}{"\u2026"}
             </div>
           ) : (
             progress.map((line, i) => (
@@ -257,16 +259,16 @@ export function AIGenerateModal({
 
       <div className="mt-6 flex items-center justify-between">
         <div className="text-[11px] text-[var(--text-muted)]">
-          <kbd className="font-mono">{enterHint({ meta: true })}</kbd> Generate
+          <kbd className="font-mono">{enterHint({ meta: true })}</kbd> {tr("workflow:generate")}
           <span className="mx-1.5">·</span>
-          <kbd className="font-mono">Esc</kbd> Cancel
+          <kbd className="font-mono">Esc</kbd> {tr("workflow:cancel")}
         </div>
         <div className="flex gap-2">
           <button
             onClick={close}
             className="rounded-md px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
           >
-            Cancel
+            {tr("workflow:cancel")}
           </button>
           <button
             onClick={running ? gen.cancel : handleGenerate}

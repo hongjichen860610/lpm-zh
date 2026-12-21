@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { CATALOG_LESSONS } from "../../lessonCatalog";
 import { LESSON_TOPICS } from "../../lessonTopics";
 import { TODO_CHIP, TODO_CHIP_OFF, TODO_CHIP_ON } from "../todos/todoStyles";
@@ -19,8 +20,9 @@ export function LessonTopicFilter({
   value: TopicFilter;
   onChange: (topic: TopicFilter) => void;
 }) {
+  const tr = useCoreText();
   return (
-    <div role="group" aria-label="Topics" className="flex flex-wrap gap-1.5">
+    <div role="group" aria-label={tr("interface:topics")} className="flex flex-wrap gap-1.5">
       {CHIPS.map((chip) => {
         const on = chip.id === value;
         return (

@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useCallback, useMemo, useState, type KeyboardEvent, type RefObject } from "react";
 import { FilesSearchRow, SEARCH_ROW_PX } from "./FilesSearchRow";
 import { searchRows, type FileMatches, type LineMatch, type SearchRow } from "./fileSearch";
@@ -34,6 +35,7 @@ export function FilesSearchResults({
   literalReplacement,
   unsaved,
 }: FilesSearchResultsProps) {
+  const tr = useCoreText();
   const [folded, setFolded] = useState<{ files: FileMatches[]; paths: ReadonlySet<string> }>({ files, paths: NONE });
   const collapsed = folded.files === files ? folded.paths : NONE;
   const rows = useMemo(() => searchRows(files, collapsed), [files, collapsed]);
@@ -113,7 +115,7 @@ export function FilesSearchResults({
     <div
       ref={listRef}
       role="tree"
-      aria-label="Search results"
+      aria-label={tr("workspace:searchResults")}
       tabIndex={0}
       onKeyDown={onKeyDown}
       onFocus={() => {

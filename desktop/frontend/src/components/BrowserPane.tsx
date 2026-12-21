@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   OpenBrowser,
@@ -55,6 +56,7 @@ function hostOf(addr: string): string {
 }
 
 function EmbeddedBrowserPane({ id, projectName, projectLabel, active, services = [] }: BrowserPaneProps) {
+  const tr = useCoreText();
   const areaRef = useRef<HTMLDivElement>(null);
   const holeRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -148,7 +150,7 @@ function EmbeddedBrowserPane({ id, projectName, projectLabel, active, services =
     try {
       target = await projectAddress(projectName, target);
     } catch (err) {
-      toast.error(`Couldn't open ${target}: ${err}`);
+      toast.error(tr("connected:couldnTOpenTargetError", { target, error: err }));
       return;
     }
     // Known before the page reports it, so a second link to the same server
@@ -206,13 +208,13 @@ function EmbeddedBrowserPane({ id, projectName, projectLabel, active, services =
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex items-center gap-1 border-b border-[var(--border)] bg-[var(--bg-secondary)] px-2 py-1.5">
-        <button className={navBtn} onClick={() => BrowserBack(id)} title="Back" aria-label="Back">
+        <button className={navBtn} onClick={() => BrowserBack(id)} title={tr("connected:back")} aria-label={tr("connected:back")}>
           <ChevronLeftIcon />
         </button>
-        <button className={navBtn} onClick={() => BrowserForward(id)} title="Forward" aria-label="Forward">
+        <button className={navBtn} onClick={() => BrowserForward(id)} title={tr("connected:forward")} aria-label={tr("connected:forward")}>
           <ChevronRightIcon />
         </button>
-        <button className={navBtn} onClick={() => BrowserReload(id)} title="Reload" aria-label="Reload">
+        <button className={navBtn} onClick={() => BrowserReload(id)} title={tr("connected:reload")} aria-label={tr("connected:reload")}>
           <RefreshIcon />
         </button>
         <form onSubmit={go} className="min-w-0 flex-1">
@@ -223,7 +225,7 @@ function EmbeddedBrowserPane({ id, projectName, projectLabel, active, services =
             spellCheck={false}
             autoCapitalize="off"
             autoCorrect="off"
-            placeholder="Search Google or enter a URL…"
+            placeholder={tr("connected:searchGoogleOrEnterAUrl")}
             className="h-7 w-full rounded-md border border-[var(--border)] bg-[var(--bg-primary)] px-2.5 text-xs text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] focus:border-[var(--text-muted)]/60"
           />
         </form>
@@ -234,8 +236,8 @@ function EmbeddedBrowserPane({ id, projectName, projectLabel, active, services =
           className={`${navBtn} disabled:pointer-events-none disabled:opacity-40`}
           onClick={() => InspectBrowser(id).catch((err) => toast.error(String(err)))}
           disabled={!opened}
-          title="Inspect the page"
-          aria-label="Inspect the page"
+          title={tr("connected:inspectThePage")}
+          aria-label={tr("connected:inspectThePage")}
         >
           <CodeIcon />
         </button>
@@ -250,8 +252,8 @@ function EmbeddedBrowserPane({ id, projectName, projectLabel, active, services =
                 return next;
               })
             }
-            title={dark ? "Switch browser to light" : "Switch browser to dark"}
-            aria-label="Toggle browser theme"
+            title={dark ? tr("connected:switchBrowserToLight") : tr("connected:switchBrowserToDark")}
+            aria-label={tr("connected:toggleBrowserTheme")}
           >
             {dark ? <SunIcon /> : <MoonIcon />}
           </button>
@@ -279,10 +281,10 @@ function EmbeddedBrowserPane({ id, projectName, projectLabel, active, services =
                   </div>
                   <div className="flex flex-col gap-1.5">
                     <span className={`text-[15px] font-semibold tracking-tight ${emptyTitle}`}>
-                      Search the web
+                      {tr("connected:searchTheWeb")}
                     </span>
                     <span className={`text-xs ${emptySub}`}>
-                      Type a search or enter a web address to get started
+                      {tr("connected:typeASearchOrEnterAWeb")}
                     </span>
                   </div>
                 </>
@@ -296,7 +298,7 @@ function EmbeddedBrowserPane({ id, projectName, projectLabel, active, services =
                 <div className={`flex h-14 w-14 items-center justify-center rounded-2xl border ${badge} [&>svg]:h-6 [&>svg]:w-6`}>
                   <GlobeIcon />
                 </div>
-                <span className={`text-xs font-medium tracking-wide ${emptyTitle}`}>{hostOf(address) || "New tab"}</span>
+                <span className={`text-xs font-medium tracking-wide ${emptyTitle}`}>{hostOf(address) || tr("connected:newTab")}</span>
               </div>
             )
           )}

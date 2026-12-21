@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import type { KeepAwakeSession } from "../hooks/useKeepAwakeSession";
 import { KeepAwakeLidNote } from "./KeepAwakeLidNote";
 import { KeepAwakeModeRow } from "./KeepAwakeModeRow";
@@ -22,6 +23,7 @@ export function KeepAwakePanel({
   /** The connected computer it controls; null for this one. */
   slug?: string | null;
 }) {
+  const tr = useCoreText();
   const { state, endsAt, set, extend, setPrefs } = session;
 
   return (
@@ -32,13 +34,13 @@ export function KeepAwakePanel({
           <div role="radiogroup" aria-label={title} className="flex flex-col gap-0.5">
             <KeepAwakeModeRow
               checked={state.mode === "off"}
-              label="Off"
+              label={tr("workflow:off")}
               detail="Sleeps on its usual schedule"
               onSelect={() => set("off")}
             />
             <KeepAwakeModeRow
               checked={state.mode === "agents"}
-              label="While agents work"
+              label={tr("interface:whileAgentsWork")}
               detail={state.mode === "agents" ? undefined : "Stays awake while any agent works"}
               onSelect={() => set("agents")}
             >
@@ -46,7 +48,7 @@ export function KeepAwakePanel({
                 <KeepAwakeTailChips value={state.tailMinutes} onChange={(tailMinutes) => setPrefs({ tailMinutes })} />
               )}
             </KeepAwakeModeRow>
-            <KeepAwakeModeRow checked={state.mode === "timed"} label="For a set time">
+            <KeepAwakeModeRow checked={state.mode === "timed"} label={tr("interface:forASetTime")}>
               <KeepAwakeTime
                 endsAt={state.mode === "timed" ? endsAt : null}
                 onPick={(minutes) => set("timed", minutes)}
@@ -55,7 +57,7 @@ export function KeepAwakePanel({
             </KeepAwakeModeRow>
             <KeepAwakeModeRow
               checked={state.mode === "always"}
-              label="Until I turn it off"
+              label={tr("interface:untilITurnItOff")}
               detail="Also ends when you quit lpm"
               onSelect={() => set("always")}
             />

@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useEffect, useRef, useState } from "react";
 import { PeerSetAutoSync } from "../../../bridge/commands";
 import type { PeerClient } from "../../peer/usePeerState";
@@ -17,8 +18,9 @@ interface Asking {
 // Mounted at the app root: a computer can be added, or come back, from any
 // screen. Two that already match just start. Asked once; either answer is kept.
 export function FirstSyncPrompt({ peers }: { peers: PeerClient[] }) {
+  const tr = useCoreText();
   const [asking, setAsking] = useState<Asking | null>(null);
-  const { run } = useSaving("Couldn't change config sync");
+  const { run } = useSaving(tr("connected:couldnTChangeConfigSync"));
   // Once per connection, so a comparison that fails isn't repeated in a loop.
   const looked = useRef(new Set<string>());
 

@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useState } from "react";
 import { useDraggable, useDroppable } from "@dnd-kit/core";
 import { ChevronDown, ChevronRight, FolderClosed, FolderOpen } from "lucide-react";
@@ -33,6 +34,7 @@ export function CommandTreeFolder({
   selectedKey,
   running,
 }: CommandTreeFolderProps) {
+  const tr = useCoreText();
   const { setNodeRef, isOver } = useDroppable({ id: `folder:${folder.key}`, data: { folderKey: folder.key } });
   const drag = useDraggable({
     id: `drag-folder:${folder.key}`,
@@ -144,14 +146,14 @@ export function CommandTreeFolder({
       {menu && (
         <ContextMenuShell x={menu.x} y={menu.y} onClose={() => setMenu(null)}>
           <ContextMenuItem
-            label="New skill here"
+            label={tr("workspace:newSkillHere")}
             onClick={pick(() => folderActions.onNew({ scope, folder: folder.name }))}
           />
-          <ContextMenuItem label="New folder here" onClick={pick(() => setAdding(true))} />
-          <ContextMenuItem label="Rename" onClick={pick(() => setRenaming(true))} />
+          <ContextMenuItem label={tr("workspace:newFolderHere")} onClick={pick(() => setAdding(true))} />
+          <ContextMenuItem label={tr("workspace:rename")} onClick={pick(() => setRenaming(true))} />
           <ContextMenuItem
-            label="Delete folder"
-            description="What's inside moves up a level"
+            label={tr("workspace:deleteFolder")}
+            description={tr("workspace:whatSInsideMovesUpALevel")}
             destructive
             onClick={pick(() => folderActions.onDeleteFolder(folder.name))}
           />

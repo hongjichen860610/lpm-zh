@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import {
   STATUS_LINE_SEGMENT_DEFAULT_LABELS,
   STATUS_LINE_SEGMENT_LABELS,
@@ -14,6 +15,7 @@ export function StatusLineSegmentLabelField({
   disabled: boolean;
   onUpdate: (patch: Partial<Segment>) => void;
 }) {
+  const tr = useCoreText();
   const name = STATUS_LINE_SEGMENT_LABELS[segment.id];
   const defaultLabel = STATUS_LINE_SEGMENT_DEFAULT_LABELS[segment.id];
   const effectiveLabel = segment.label ?? defaultLabel;
@@ -23,9 +25,9 @@ export function StatusLineSegmentLabelField({
   return (
     <label className="mt-4 block">
       <span className="mb-1.5 flex items-center justify-between gap-2 text-[11px] font-medium text-[var(--text-secondary)]">
-        <span>Label</span>
+        <span>{tr("workflow:label")}</span>
         <span className="text-[9.5px] font-normal text-[var(--text-muted)]">
-          Clear to hide
+          {tr("interface:clearToHide")}
         </span>
       </span>
       <div className="flex gap-2">
@@ -37,7 +39,7 @@ export function StatusLineSegmentLabelField({
           aria-label={`${name} label`}
           aria-invalid={Boolean(error)}
           aria-describedby={error ? errorId : undefined}
-          placeholder="e.g. repo"
+          placeholder={tr("interface:eGRepo")}
           className={`h-9 min-w-0 flex-1 rounded-lg border bg-[var(--bg-primary)] px-2.5 text-[12px] text-[var(--text-primary)] outline-none transition-colors focus:ring-1 ${
             error
               ? "border-[var(--accent-red)] focus:ring-[var(--accent-red)]/30"
@@ -51,7 +53,7 @@ export function StatusLineSegmentLabelField({
           aria-label={`Reset ${name} label`}
           className="h-9 rounded-lg border border-[var(--border)] px-2.5 text-[10.5px] font-medium text-[var(--text-muted)] outline-none transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-secondary)] focus-visible:ring-1 focus-visible:ring-[var(--accent-blue)] disabled:cursor-not-allowed disabled:opacity-35"
         >
-          Reset
+          {tr("navigation:resetLayout")}
         </button>
       </div>
       {error ? (

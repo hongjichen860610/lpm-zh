@@ -42,7 +42,7 @@ pub fn receive(app: &AppHandle, urls: &[Url]) {
 }
 
 fn parse(url: &Url) -> Option<OpenLink> {
-    if url.scheme() != "lpm" {
+    if url.scheme() != "lpm" && !(crate::personal::ENABLED && url.scheme() == "lpm-zh") {
         return None;
     }
     let kind = match url.host_str()? {

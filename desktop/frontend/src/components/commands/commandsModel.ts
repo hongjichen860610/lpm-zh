@@ -1,3 +1,4 @@
+import { i18n } from "../../i18n";
 import {
   allCommands,
   commandKey,
@@ -154,7 +155,7 @@ export function agentReach(agents: string[]): { label: string; reads: boolean }[
 }
 
 export function scopeTitle(scope: CommandScope, projectLabel: string): string {
-  return scope === "project" ? `This project · ${projectLabel}` : "Global";
+  return scope === "project" ? i18n.t("workspace:thisProjectProject", { project: projectLabel }) : i18n.t("workspace:global");
 }
 
 // The skills folder a SKILL.md sits in, from its dot folder on: `.claude/skills`
@@ -258,7 +259,7 @@ export function keptOutNote(draft: Draft, lists: LpmCommandLists): string | null
   if (!draft.keepOutOfGit || !draft.original) return null;
   const saved = allCommands(lists).find((c) => sameCommand(c, draft.original));
   if (!saved?.tracked) return null;
-  return "Already committed. After saving, commit to remove it from the repo. Past commits keep a copy, and computers that aren't connected lose it when they pull.";
+  return i18n.t("workspace:keptOutNote");
 }
 
 // Why the draft can't be saved yet, the field that's wrong, and a name that
@@ -272,18 +273,20 @@ export interface DraftIssue {
 export function draftIssue(draft: Draft, lists: LpmCommandLists): DraftIssue | null {
   const others = (scopeList(lists, draft.scope)?.commands ?? []).filter((c) => !sameCommand(c, draft.original));
   const taken = new Set(others.map((c) => c.name.toLowerCase()));
-  if (!draft.name) return { field: "name", message: "Give it a name." };
+  if (!draft.name) return { field: "name", message: i18n.t("workspace:needSkillName") };
   if (!isValidCommandName(draft.name)) {
     const fix = nameSuggestion(draft.name);
     const free = fix && taken.has(fix) ? nextFreeName(fix, taken) : fix;
-    return { field: "name", message: NAME_RULE, fix: free ?? undefined };
+    return { field: "name", message: i18n.t("workspace:skillRule", { defaultValue: NAME_RULE }), fix: free ?? undefined };
   }
-  if (!draft.body.trim()) return { field: "body", message: "Write the prompt." };
+  if (!draft.body.trim()) return { field: "body", message: i18n.t("workspace:needPrompt") };
   const clash = others.find((c) => c.name.toLowerCase() === draft.name.toLowerCase());
   if (clash) {
     return {
       field: "name",
-      message: `/${clash.name} already exists in ${clash.folder ? `the ${clash.folder} folder` : "No folder"}.`,
+      message: clash.folder
+        ? i18n.t("workspace:skillClash", { name: clash.name, folder: clash.folder })
+        : i18n.t("workspace:skillClashRoot", { name: clash.name }),
       fix: nextFreeName(draft.name, taken),
     };
   }

@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { FolderIcon } from "./icons";
 import { ContextMenuItem } from "./ui/ContextMenuItem";
 import { ContextMenuSeparator } from "./ui/ContextMenuSeparator";
@@ -22,13 +23,14 @@ export function MoveToFolderItems({
   onCreateGroupWith,
   onClose,
 }: MoveToFolderItemsProps) {
+  const tr = useCoreText();
   const close = (fn: () => void) => () => {
     fn();
     onClose();
   };
   return (
     <>
-      <ContextMenuItem label="New folder…" icon={<FolderIcon />} onClick={close(onCreateGroupWith)} />
+      <ContextMenuItem label={tr("workspace:newFolderAlt")} icon={<FolderIcon />} onClick={close(onCreateGroupWith)} />
       {(groups.length > 0 || showRemove) && <ContextMenuSeparator />}
       {groups.map((g) => (
         <ContextMenuItem
@@ -39,7 +41,7 @@ export function MoveToFolderItems({
         />
       ))}
       {showRemove && (
-        <ContextMenuItem label="Move out of folder" onClick={close(() => onMoveToGroup(null))} />
+        <ContextMenuItem label={tr("interface:moveOutOfFolder")} onClick={close(() => onMoveToGroup(null))} />
       )}
     </>
   );

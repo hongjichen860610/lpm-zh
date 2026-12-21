@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import type { ReactNode } from "react";
 import { rowNameClass, type ProjectStatus } from "../agentStatus";
 import type { SidebarAgentRow } from "../sidebarAgents";
@@ -69,6 +70,7 @@ interface SidebarNavRowProps {
 }
 
 export function SidebarNavRow({ entry, menuOpen = false, onOpenMenu, inMenu = false }: SidebarNavRowProps) {
+  const tr = useCoreText();
   const { status, agents } = entry;
   const canExpand = agents !== undefined && agents.rows.length > 0;
   const isExpanded = canExpand && agents.expanded;
@@ -136,8 +138,8 @@ export function SidebarNavRow({ entry, menuOpen = false, onOpenMenu, inMenu = fa
               ? "opacity-100"
               : "pointer-events-none opacity-0 group-hover:pointer-events-auto group-hover:opacity-100"
           }`}
-          title="Move this row, or reset the layout"
-          aria-label={`More options for ${entry.label}`}
+          title={tr("interface:moveThisRowOrResetTheLayout")}
+          aria-label={tr("interface:moreFor", { name: entry.label })}
         >
           <MoreVerticalIcon />
         </button>

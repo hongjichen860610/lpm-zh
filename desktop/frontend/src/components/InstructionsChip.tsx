@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { useRef, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { SOURCE_LABEL, type InstructionsTarget } from "../instructionSources";
@@ -20,6 +21,7 @@ interface InstructionsChipProps {
 // Which AI instructions are in effect for this project, with a way to edit
 // them on top of the dialog the chip sits in.
 export function InstructionsChip({ projectName, target, backTitle }: InstructionsChipProps) {
+  const tr = useCoreText();
   const [open, setOpen] = useState(false);
   const machine = useProjectMachine(projectName);
   const inEffect = useInstructionsInEffect(projectName, target, machine.commands);
@@ -47,7 +49,7 @@ export function InstructionsChip({ projectName, target, backTitle }: Instruction
         aria-haspopup="dialog"
         className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
       >
-        Instructions:
+        {tr("interface:instructions")}
         <span className="font-medium text-[var(--text-secondary)]">
           {inEffect ? SOURCE_LABEL[inEffect.source] : "…"}
         </span>

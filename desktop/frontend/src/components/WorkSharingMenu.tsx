@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import type { WorkSharingControls } from "../hooks/useWorkSharing";
 import { canTakeWork, HERE, sharingSummary } from "../workSharing";
 import { WorkSharingRow } from "./WorkSharingRow";
@@ -10,6 +11,7 @@ const SECTION = "mt-1.5 border-t border-[var(--border)]";
 // The computers a project's heavy work can go to, each with its switch and what
 // it runs, the commands that wait, then the computers that can't take any now.
 export function WorkSharingMenu({ controls }: { controls: WorkSharingControls }) {
+  const tr = useCoreText();
   const { work, readAt, setOn, setSparing, stop, use } = controls;
   const { computers, waiting, sparing } = work;
   const rest = computers.filter((c) => !canTakeWork(c));
@@ -17,11 +19,11 @@ export function WorkSharingMenu({ controls }: { controls: WorkSharingControls })
   return (
     <div
       role="dialog"
-      aria-label="Computers for this project"
+      aria-label={tr("interface:computersForThisProject")}
       className="flex max-h-[inherit] flex-col overflow-y-auto rounded-xl border border-[var(--border)] bg-[var(--bg-primary)] pb-2 text-left shadow-xl"
     >
       <div className="px-3.5 pb-2 pt-3">
-        <h2 className="text-[13px] font-semibold leading-[18px] text-[var(--text-primary)]">Run heavy work on</h2>
+        <h2 className="text-[13px] font-semibold leading-[18px] text-[var(--text-primary)]">{tr("interface:runHeavyWorkOn")}</h2>
         <p className="mt-0.5 text-[12px] leading-[17px] text-[var(--text-secondary)]">{sharingSummary(work)}</p>
       </div>
       {computers.filter(canTakeWork).map((c) => (
@@ -41,7 +43,7 @@ export function WorkSharingMenu({ controls }: { controls: WorkSharingControls })
       )}
       {rest.length > 0 && (
         <div className={`${SECTION} pt-2.5`}>
-          <h3 className="px-3.5 pb-1 text-[11px] font-semibold text-[var(--text-muted)]">Can't be used now</h3>
+          <h3 className="px-3.5 pb-1 text-[11px] font-semibold text-[var(--text-muted)]">{tr("interface:canTBeUsedNow")}</h3>
           {rest.map((c) => (
             <WorkSharingUnusableRow key={c.id} computer={c} onUse={() => use(c.id)} />
           ))}

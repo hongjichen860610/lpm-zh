@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import type { KeyboardEvent } from "react";
 import { basename, relTo } from "../path";
 import { stripMarker } from "../peer/markers";
@@ -26,21 +27,22 @@ function moveFocus(e: KeyboardEvent<HTMLUListElement>) {
 // A terminal reference that fits several project files, such as a bare
 // `README.md`: pick one and the viewer opens it at the same line.
 export function FileViewerChoices({ choices, line, col, projectRoot, onHost, onClose }: FileViewerChoicesProps) {
+  const tr = useCoreText();
   return (
     <div className="flex max-h-[70vh] w-[min(640px,calc(100vw-32px))] flex-col">
       <header className="flex items-center justify-between gap-4 border-b border-[var(--border)] px-6 py-3">
         <div className="min-w-0">
           <div className="truncate text-[15px] font-semibold text-[var(--text-primary)]">
-            Which {basename(choices[0])}?
+            {tr("interface:which")} {basename(choices[0])}?
           </div>
           <div className="text-[12px] text-[var(--text-muted)]">
-            {choices.length} files in this project match
+            {choices.length} {tr("interface:filesInThisProjectMatch")}
           </div>
         </div>
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close"
+          aria-label={tr("navigation:close")}
           className="rounded-xl p-2 text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
         >
           <XIcon />

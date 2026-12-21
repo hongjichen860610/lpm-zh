@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { MoreHorizontal } from "lucide-react";
 import {
   belongsLabel,
@@ -51,10 +52,11 @@ export function SiteRowView({
   onDone: (done: boolean) => void;
   onMenu: (anchor: HTMLElement) => void;
 }) {
+  const tr = useCoreText();
   const out = row.status === "out";
   const busy = state === "busy";
   const belongs = belongsLabel(row, project, nameOf);
-  const rule = row.rule ? RULE_LABELS[row.rule] : "You sign in";
+  const rule = row.rule ? RULE_LABELS[row.rule] : tr("connected:youSignIn");
   const used = lastUsed(row);
   return (
     <div
@@ -109,7 +111,7 @@ export function SiteRowView({
         <span
           className={`${NARROW_ONLY} max-w-full truncate text-[11.5px] text-[var(--text-muted)]`}
         >
-          {row.lastUsed ? used : "Not used yet"}
+          {row.lastUsed ? used : tr("connected:notUsedYet")}
         </span>
       </div>
       <div
@@ -132,14 +134,14 @@ export function SiteRowView({
               className={BTN_PRIMARY_SM}
               onClick={() => onDone(true)}
             >
-              Done
+              {tr("connected:done")}
             </button>
             <button
               type="button"
               className={BTN_SECONDARY_SM}
               onClick={() => onDone(false)}
             >
-              Cancel
+              {tr("connected:cancel")}
             </button>
           </>
         ) : row.status === "in" && !myChrome ? (
@@ -149,7 +151,7 @@ export function SiteRowView({
             disabled={busy}
             onClick={onSignOut}
           >
-            Sign out
+            {tr("connected:signOut")}
           </button>
         ) : onServer ? null : (
           <button
@@ -158,12 +160,12 @@ export function SiteRowView({
             disabled={busy}
             onClick={onSignIn}
           >
-            {busy ? "Signing in…" : "Sign in"}
+            {busy ? tr("connected:signingIn") : tr("connected:signIn")}
           </button>
         )}
         <button
           type="button"
-          aria-label={`More for ${row.site}`}
+          aria-label={tr("connected:moreForSite", { site: row.site })}
           className={ICON_ACTION}
           disabled={busy}
           onClick={(e) => onMenu(e.currentTarget)}

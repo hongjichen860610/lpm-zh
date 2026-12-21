@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useCallback, useState } from "react";
 import { ConfirmDialog } from "../ui/ConfirmDialog";
 import {
@@ -22,7 +23,7 @@ import { AddRow } from "./AddRow";
 import { AddMachineModal } from "./AddMachineModal";
 import { SyncPreviewModal } from "./SyncPreviewModal";
 import { isMac } from "../../platform";
-import { MACHINE as M } from "../../machineWords";
+import { MACHINE as M } from "../../i18n/machineLabels";
 
 // Every computer in one list, one row each whichever way they connect: the ones
 // this one opens, the ones that open this one, and the ones that do both. New
@@ -40,6 +41,7 @@ export function MachinesSection({
   refresh: () => Promise<void>;
   cancelPairingOnLeave?: boolean;
 }) {
+  const tr = useCoreText();
   const [open, setOpen] = useState<string | null>(null);
   const [addOpen, setAddOpen] = useState(false);
   const [disconnecting, setDisconnecting] = useState<PeerClient | null>(null);
@@ -88,7 +90,7 @@ export function MachinesSection({
 
   return (
     <section className="mt-8" data-settings-row={rowProps("connections.sync").id}>
-      <GroupHeader>{connectsOnlyToMacs(macs, isMac) ? "Your Macs" : "Your computers"}</GroupHeader>
+      <GroupHeader>{connectsOnlyToMacs(macs, isMac) ? tr("connected:yourMacs") : tr("connected:yourComputers")}</GroupHeader>
       <Group>
         {entries.map(({ key, peer, device }) =>
           peer ? (
@@ -148,12 +150,12 @@ export function MachinesSection({
         ))}
 
         <AddRow
-          title={isMac ? "Add a Mac" : "Add a computer"}
-          action={isMac ? "Add Mac…" : "Add computer…"}
+          title={isMac ? tr("connected:addAMac") : tr("connected:addAComputer")}
+          action={isMac ? tr("connected:addMac") : tr("connected:addComputer")}
           description={
             entries.length === 0 && !host.pairing
-              ? `Nothing connected yet. Open ${M.anotherMachine}'s projects here, or let it open yours.`
-              : "Paste the invite it created, or create one for it."
+              ? tr("connected:nothingConnectedYetOpenDeviceSProjects", { device: M.anotherMachine })
+              : tr("connected:pasteTheInviteItCreatedOrCreate")
           }
           onClick={() => setAddOpen(true)}
         />
@@ -173,17 +175,17 @@ export function MachinesSection({
       />
       <ConfirmDialog
         open={disconnecting !== null}
-        title={`Disconnect ${disconnecting ? peerNoun(disconnecting) : "Mac"}`}
+        title={tr("connected:disconnectDevice", { device: disconnecting ? peerNoun(disconnecting) : "Mac" })}
         variant="destructive"
-        confirmLabel="Disconnect"
+        confirmLabel={tr("connected:disconnectAlt")}
         body={
           <>
-            Disconnect from{" "}
+            {tr("connected:disconnectFrom")}{" "}
             <span className="font-medium text-[var(--text-primary)]">
               {disconnecting?.alias || disconnecting?.host}
             </span>
-            ? Its projects will no longer appear here, and {M.thisMachine} is removed there too.
-            {disconnectKeepsAccess && ` It can still open ${M.thisMachine} until you remove its access.`}
+            {tr("connected:itsProjectsWillNoLongerAppearHere")} {M.thisMachine} {tr("connected:isRemovedThereToo")}
+            {disconnectKeepsAccess && tr("connected:itCanStillOpenDeviceUntilYou", { device: M.thisMachine })}
           </>
         }
         onCancel={() => setDisconnecting(null)}
@@ -194,15 +196,14 @@ export function MachinesSection({
       />
       <ConfirmDialog
         open={revoking !== null}
-        title={`Remove access for ${revoking?.name || M.Noun}`}
+        title={tr("connected:removeAccessForName", { name: revoking?.name || M.Noun })}
         variant="destructive"
-        confirmLabel="Remove access"
+        confirmLabel={tr("connected:removeAccessAlt")}
         body={
           <>
-            Stop letting{" "}
+            {tr("connected:stopLetting")}{" "}
             <span className="font-medium text-[var(--text-primary)]">{revoking?.name || M.Noun}</span>{" "}
-            open {M.thisMachine}? {M.ThisMachine} is removed there too, and it will need a new invite to
-            open {M.thisMachine} again.
+            {tr("connected:openAlt")} {M.thisMachine}? {M.ThisMachine} {tr("connected:isRemovedThereTooAndItWill")} {M.thisMachine} {tr("connected:again")}
           </>
         }
         onCancel={() => setRevoking(null)}

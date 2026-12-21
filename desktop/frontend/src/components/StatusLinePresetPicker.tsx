@@ -1,3 +1,4 @@
+import { i18n, useCoreText } from "../i18n";
 import type { CSSProperties, KeyboardEvent, ReactNode } from "react";
 import { AnsiLine } from "./AnsiLine";
 import { StatusLineChoiceRow } from "./StatusLineChoiceRow";
@@ -13,13 +14,13 @@ export type StatusLineTemplateId =
   | "ai";
 
 export const STATUSLINE_LABELS: Record<StatusLineTemplateId, string> = {
-  current: "My status line",
-  minimal: "Minimalistic",
-  context: "Context",
-  meters: "Clean",
-  vibrant: "Modern",
-  custom: "Custom",
-  ai: "AI edited",
+  get current() { return i18n.t("interface:myStatusLine"); },
+  get minimal() { return i18n.t("interface:minimalistic"); },
+  get context() { return i18n.t("interface:context"); },
+  get meters() { return i18n.t("interface:clean"); },
+  get vibrant() { return i18n.t("interface:modern"); },
+  get custom() { return i18n.t("interface:customAlt"); },
+  get ai() { return i18n.t("interface:aiEdited"); },
 };
 
 export type StatusLineSamples = Partial<Record<StatusLineTemplateId, string>>;
@@ -36,23 +37,23 @@ export interface StatusLinePresetPickerProps {
 const PRESETS = [
   {
     id: "meters",
-    hint: "Usage, limits & cost",
+    get hint() { return i18n.t("interface:usageLimitsCost"); },
   },
   {
     id: "minimal",
-    hint: "Quiet, neutral usage view",
+    get hint() { return i18n.t("interface:quietNeutralUsageView"); },
   },
   {
     id: "vibrant",
-    hint: "Colorful with emojis",
+    get hint() { return i18n.t("interface:colorfulWithEmojis"); },
   },
   {
     id: "custom",
-    hint: "Arrange every item in the builder below",
+    get hint() { return i18n.t("interface:arrangeEveryItemInTheBuilderBelow"); },
   },
   {
     id: "current",
-    hint: "Keep your existing setup",
+    get hint() { return i18n.t("interface:keepYourExistingSetup"); },
   },
 ] as const;
 
@@ -122,10 +123,10 @@ function presetSample(id: (typeof PRESETS)[number]["id"]): ReactNode {
 
   return (
     <span className="flex items-center gap-1.5 font-sans text-[11px]">
-      <span className="rounded bg-current/12 px-1.5 py-px opacity-85">Folder</span>
-      <span className="rounded bg-current/12 px-1.5 py-px opacity-85">Model</span>
+      <span className="rounded bg-current/12 px-1.5 py-px opacity-85">{i18n.t("interface:folder")}</span>
+      <span className="rounded bg-current/12 px-1.5 py-px opacity-85">{i18n.t("interface:model")}</span>
       <span className="rounded border border-dashed border-current/30 px-1.5 py-px opacity-60">
-        + Add item
+        {i18n.t("interface:addItemAlt")}
       </span>
     </span>
   );
@@ -139,6 +140,7 @@ export function StatusLinePresetPicker({
   samples = {},
   terminalStyle,
 }: StatusLinePresetPickerProps) {
+  const tr = useCoreText();
   const hasVisibleSelection = PRESETS.some((preset) => preset.id === selected);
 
   const onPresetKeyDown = (
@@ -168,7 +170,7 @@ export function StatusLinePresetPicker({
   return (
     <div
       role="radiogroup"
-      aria-label="Status line templates"
+      aria-label={tr("interface:statusLineTemplates")}
       className={`${CARD_CLASS} divide-y divide-[var(--border)] overflow-hidden`}
     >
       {PRESETS.map((preset, index) => {

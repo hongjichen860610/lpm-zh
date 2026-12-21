@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useDictationStore } from "../../store/dictation";
 import { useDelayedFlag } from "../../hooks/useDelayedFlag";
 import { AlertCircleIcon, XIcon } from "../icons";
@@ -20,6 +21,7 @@ const ghostButton =
 // above themselves (DictationRecorder). Colors come from `--dictation-*`, set
 // by the host (`.dictation-tone-*`).
 export function DictationStrip() {
+  const tr = useCoreText();
   const phase = useDictationStore((s) => s.phase);
   const modelName = useDictationStore((s) => s.modelName);
   const progress = useDictationStore((s) => s.progress);
@@ -55,10 +57,10 @@ export function DictationStrip() {
             onClick={() => void start(target)}
             className="shrink-0 rounded-lg px-2 py-1 text-[11.5px] font-medium text-[var(--dictation-ink)] transition-colors hover:bg-[var(--dictation-hover)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--dictation-muted)]"
           >
-            Record again
+            {tr("interface:recordAgain")}
           </button>
         )}
-        <button type="button" onClick={cancel} aria-label="Dismiss" className={ghostButton}>
+        <button type="button" onClick={cancel} aria-label={tr("services:dismiss")} className={ghostButton}>
           <XIcon />
         </button>
       </div>
@@ -71,7 +73,7 @@ export function DictationStrip() {
         {announcement}
       </span>
       <Tooltip content="Cancel · Esc" delay={400}>
-        <button type="button" onClick={cancel} aria-label="Cancel dictation" className={ghostButton}>
+        <button type="button" onClick={cancel} aria-label={tr("terminal:cancelVoice")} className={ghostButton}>
           <XIcon />
         </button>
       </Tooltip>

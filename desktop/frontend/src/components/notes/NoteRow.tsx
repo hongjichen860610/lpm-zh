@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { memo, useRef, useState } from "react";
 import type { notes } from "../../../bridge/models";
 import { useAutoGrowTextarea } from "../../hooks/useAutoGrowTextarea";
@@ -25,6 +26,7 @@ export const NoteRow = memo(function NoteRow({
   onSave,
   onDelete,
 }: NoteRowProps) {
+  const tr = useCoreText();
   const [draft, setDraft] = useState<string | null>(null);
   const editing = draft !== null;
   const editRef = useRef<HTMLTextAreaElement | null>(null);
@@ -46,7 +48,7 @@ export const NoteRow = memo(function NoteRow({
     >
       <span className="w-[64px] shrink-0 text-[12px] tabular-nums text-[var(--text-muted)]">
         {formatTime(message.ts)}
-        {message.editedAt && <span className="block">edited</span>}
+        {message.editedAt && <span className="block">{tr("connected:edited")}</span>}
       </span>
       <div className="min-w-0 max-w-[720px] flex-1">
         {editing ? (
@@ -66,13 +68,13 @@ export const NoteRow = memo(function NoteRow({
             />
             <div className="flex items-center gap-2">
               <button onClick={save} className={BTN_PRIMARY}>
-                Save
+                {tr("connected:save")}
               </button>
               <button onClick={cancel} className={BTN_SECONDARY}>
-                Cancel
+                {tr("connected:cancel")}
               </button>
               <span className="ml-auto text-[11px] text-[var(--text-muted)]">
-                {enterHint({ meta: true })} save · Esc cancel
+                {enterHint({ meta: true })} {tr("connected:saveEscCancel")}
               </span>
             </div>
           </div>
@@ -92,16 +94,16 @@ export const NoteRow = memo(function NoteRow({
           <button
             onClick={() => setDraft(message.text)}
             className={ICON_ACTION}
-            aria-label="Edit note"
-            title="Edit"
+            aria-label={tr("connected:editNote")}
+            title={tr("connected:edit")}
           >
             <PencilIcon />
           </button>
           <button
             onClick={() => onDelete(message.id, message.chatId)}
             className={ICON_ACTION_DANGER}
-            aria-label="Delete note"
-            title="Delete"
+            aria-label={tr("connected:deleteNote")}
+            title={tr("connected:delete")}
           >
             <TrashIcon />
           </button>

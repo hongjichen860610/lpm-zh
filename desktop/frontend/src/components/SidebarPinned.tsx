@@ -1,3 +1,4 @@
+import { useCoreText } from "../i18n";
 import { agentOnScreen, sidebarProjectAlert, type SidebarAgentRow } from "../sidebarAgents";
 import { useCollapsedPinnedAgents } from "../sidebarCollapsed";
 import { foldAgentRows } from "../sidebarPinnedAgents";
@@ -51,13 +52,14 @@ export function SidebarPinned({
   keepPinned,
   readingTerminal,
 }: SidebarPinnedProps) {
+  const tr = useCoreText();
   const collapsed = useCollapsedPinnedAgents((s) => s.collapsed);
   const toggle = useCollapsedPinnedAgents((s) => s.toggle);
   const ids = projects.map((p) => p.name);
   return (
-    <section aria-label="Pinned projects" className="shrink-0 pb-2" style={{ minWidth: width }}>
+    <section aria-label={tr("interface:pinnedProjects")} className="shrink-0 pb-2" style={{ minWidth: width }}>
       <h2 className="pb-1 pl-[18px] pr-4 pt-3.5 text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">
-        Pinned
+        {tr("terminal:pinned")}
       </h2>
       <div className="max-h-[35vh] overflow-y-auto px-2">
         <SortableList ids={ids} onReorder={onReorder}>

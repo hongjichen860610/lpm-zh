@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { useState, type ClipboardEvent, type RefObject } from "react";
 import { useAutoGrowTextarea } from "../../hooks/useAutoGrowTextarea";
 import { enterHint } from "../../shortcutHints";
@@ -46,6 +47,7 @@ export function NotesComposer({
   disabled,
   ready,
 }: NotesComposerProps) {
+  const tr = useCoreText();
   const [text, setText] = useState("");
   useAutoGrowTextarea(textareaRef, text, TEXTAREA_MAX_HEIGHT_PX);
   const canSend = ready && (text.trim().length > 0 || pending.length > 0);
@@ -68,7 +70,7 @@ export function NotesComposer({
               <button
                 onClick={() => onRemovePending(p.id)}
                 className="ml-0.5 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-                aria-label={`Remove ${p.name}`}
+                aria-label={tr("connected:removeFile", { file: p.name })}
               >
                 ×
               </button>
@@ -94,12 +96,12 @@ export function NotesComposer({
         style={{ minHeight: 44, maxHeight: TEXTAREA_MAX_HEIGHT_PX }}
       />
       <div className="flex items-center justify-between px-2 pb-2 pt-0.5">
-        <Tooltip content="Attach files" side="top">
+        <Tooltip content={tr("connected:attachFiles")} side="top">
           <button
             onClick={() => fileInputRef.current?.click()}
             disabled={disabled}
             className={ICON_ACTION}
-            aria-label="Attach files"
+            aria-label={tr("connected:attachFiles")}
           >
             <PaperclipIcon />
           </button>
@@ -116,17 +118,16 @@ export function NotesComposer({
         />
         <div className="flex items-center gap-3">
           <span aria-hidden="true" className="hidden text-[12px] text-[var(--text-muted)] sm:inline">
-            <kbd className="font-sans">{enterHint()}</kbd> send · <kbd className="font-sans">{enterHint({ shift: true })}</kbd> new
-            line · Markdown
+            <kbd className="font-sans">{enterHint()}</kbd> {tr("connected:send")} <kbd className="font-sans">{enterHint({ shift: true })}</kbd> {tr("connected:newLineMarkdown")}
           </span>
           <button
             onClick={send}
             disabled={!canSend}
             className={`${BTN_PRIMARY} flex h-7 items-center gap-1.5`}
-            aria-label="Send note"
+            aria-label={tr("connected:sendNote")}
           >
             <SendIcon />
-            Send
+            {tr("connected:sendAlt")}
           </button>
         </div>
       </div>

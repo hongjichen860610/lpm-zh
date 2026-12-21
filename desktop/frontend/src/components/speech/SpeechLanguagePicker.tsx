@@ -1,3 +1,4 @@
+import { useCoreText } from "../../i18n";
 import { languageName } from "../../speech";
 import { AnchoredSelect } from "../ui/AnchoredSelect";
 
@@ -12,13 +13,14 @@ export function SpeechLanguagePicker({
   value: string;
   onChange: (language: string) => void;
 }) {
+  const tr = useCoreText();
   return (
     <AnchoredSelect
       value={value}
       options={languages.includes(value) ? languages : [value, ...languages]}
       onChange={onChange}
       label={languageName}
-      ariaLabel="Language"
+      ariaLabel={tr("connected:language")}
       panelWidth={260}
       triggerClassName="w-56"
       renderOption={(code) => (
